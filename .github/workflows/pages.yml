@@ -38,7 +38,25 @@ jobs:
         run: |
           test -f website/index.html
           node --check website/site.js
+          node --check website/showcase.js
           node scripts/build-website-catalog.mjs --check
+      - name: Check the published installer matches this version
+        run: |
+          version=$(node -p 'require("./apps/desktop/package.json").version')
+          name="Ateam-$version-arm64.dmg"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version/$name"
+          digest=$(jq -er --arg version "$version" --arg url "$url" '
+            select(.version == $version and .mac.url == $url)
+            | .mac.sha256 | select(test("^[0-9a-f]{64}$"))
+          ' website/release.json) || {
+            echo 'website/release.json must match the desktop version and release URL.'
+            exit 1
+          }
+          checksum=$(curl --fail --silent --show-error --location --retry 3 --max-time 20 "$url.sha256")
+          if [[ "$checksum" != "$digest  $name" ]]; then
+            echo 'website/release.json does not match the checksum on GitHub Releases.'
+            exit 1
+          fi
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
