@@ -335,7 +335,7 @@ node scripts/generate-rust-migrations.mjs --check
 pnpm --filter @silverhand/shared --filter @silverhand/cli --filter @silverhand/host build
 case "${ATEAM_DISTRIBUTION:-community}" in
   community) pnpm --filter maestro-daemon pack:community ;;
-  internal) echo "Only community resources are included in this source." >&2; exit 2 ;;
+  internal) pnpm --filter maestro-daemon pack:internal ;;
   *) echo "Unknown ATEAM_DISTRIBUTION (expected community or internal)" >&2; exit 2 ;;
 esac
 pnpm --filter @silverhand/desktop build
@@ -395,6 +395,8 @@ else
       printf -v encoded_release_rust_flags '%s\x1f' "${release_rust_flags[@]}"
       export CARGO_ENCODED_RUSTFLAGS="${encoded_release_rust_flags%$'\x1f'}"
     fi
+    # Offline license collection inspects the locked workspace dependency graph.
+    cargo fetch --locked --target "$BACKEND_TARGET"
     cargo build --locked --release --bin silverhand-backend --target "$BACKEND_TARGET"
   )
   SIDECAR_SRC="$CARGO_OUTPUT_DIR/$BACKEND_TARGET/release/silverhand-backend"

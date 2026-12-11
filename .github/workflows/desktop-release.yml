@@ -4,18 +4,25 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build, for example v0.4.9-rc.1
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-release-${{ github.ref }}
+  group: desktop-release-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 60
+    outputs:
+      release_tag: ${{ steps.source.outputs.tag }}
     env:
       ATEAM_DISTRIBUTION: community
       ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
@@ -25,18 +32,39 @@ jobs:
       CARGO_INCREMENTAL: '0'
       RUSTUP_TOOLCHAIN: '1.99.0'
     steps:
+      - name: Resolve release source
+        id: source
+        shell: bash
+        env:
+          REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          checkout_ref="$GITHUB_SHA"
+          release_tag="$REQUESTED_RELEASE_TAG"
+          if [[ -n "$release_tag" ]]; then
+            if [[ "$release_tag" != v* ]] || ! git check-ref-format "refs/tags/$release_tag"; then
+              echo 'Enter an existing release tag beginning with v' >&2
+              exit 1
+            fi
+            checkout_ref="refs/tags/$release_tag"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            release_tag="$GITHUB_REF_NAME"
+          fi
+          printf 'ref=%s\ntag=%s\n' "$checkout_ref" "$release_tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ steps.source.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '>=22.13.0 <23'
       - name: Check runner and tag
         shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
         run: |
           test "$(uname -m)" = arm64
           version=$(node -p 'require("./apps/desktop/package.json").version')
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+          if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "v$version" ]]; then
             echo "Release tag must match the canonical desktop version v$version" >&2
             exit 1
           fi
@@ -46,6 +74,7 @@ jobs:
       - name: Install public dependencies
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-darwin
+          cargo fetch --locked --target aarch64-apple-darwin --manifest-path rust/Cargo.toml
           pnpm install --frozen-lockfile
       - name: Package and verify DMG
         shell: bash
@@ -69,7 +98,7 @@ jobs:
           if-no-files-found: error
 
   draft-release:
-    if: github.ref_type == 'tag'
+    if: needs.build.outputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,11 +114,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
         run: |
           cd installer
           sha256sum --check ./*.sha256
           flags=(--verify-tag --draft --generate-notes)
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
+          if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$RELEASE_TAG" "${flags[@]}" \
             --notes 'Apple Silicon macOS DMG. The app is ad-hoc signed and has no Apple notarization. Verify the DMG from this Release against the accompanying SHA-256 file. If macOS blocks the first launch of the verified app, [follow Apple’s Open Anyway instructions for Ateam](https://support.apple.com/en-us/102445).' \
             ./*.dmg ./*.sha256
