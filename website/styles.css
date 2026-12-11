@@ -220,6 +220,7 @@ summary::marker { color: var(--violet); }
   .hero-secondary { font-size: 12px; }
   .constellation { margin-top: 12px; margin-bottom: 16px; }
   .portrait { border-radius: 43% 43% 11px 11px / 25% 25% 11px 11px; box-shadow: 0 13px 25px #150e2366, inset 0 0 0 3px #ffffff65; }
+  .portrait-claude { --left: 21.5%; }
   .portrait-gpt { --left: 43%; --top: 33%; }
   .portrait::before { inset-block-start: 1px; }
   .section { padding-block: 59px; }

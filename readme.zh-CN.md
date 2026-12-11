@@ -41,7 +41,7 @@ shasum -a 256 -c Ateam-0.4.9-rc.1-arm64.dmg.sha256
 
 ```sh
 pnpm install --frozen-lockfile
-DONE_DATA_DIR="$PWD/.cache/community-dev" pnpm dev
+DONE_DATA_DIR="$HOME/.ateam-community-dev" pnpm dev
 ```
 
 项目数据写入上述本地目录。第一次启动会编译 Rust 服务端。首次构建 Apple Silicon 应用时请留出时间和磁盘空间。

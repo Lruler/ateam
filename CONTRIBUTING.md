@@ -8,7 +8,7 @@ Use macOS for the desktop workflow. Install Node.js 22.13+ (22.x), pnpm 10.32.1,
 
 ```sh
 pnpm install --frozen-lockfile
-DONE_DATA_DIR="$PWD/.cache/contributor-profile" pnpm dev
+DONE_DATA_DIR="$HOME/.ateam-contributor-dev" pnpm dev
 ```
 
 A fresh profile has no teammates or project history. Create a project and open its group chat. To run a model, install and authenticate a supported CLI on the computer hosting that agent. The team overview remains usable without provider credentials.

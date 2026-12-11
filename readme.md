@@ -25,8 +25,7 @@ This edition includes the Electron desktop app, React UI, CLI, host daemon, Rust
 
 ```sh
 pnpm install --frozen-lockfile
-export DONE_DATA_DIR="$PWD/.cache/community-dev"
-pnpm dev
+DONE_DATA_DIR="$HOME/.ateam-community-dev" pnpm dev
 ```
 
 Ateam opens with its local server. Register a local account, add an agent on a connected computer, and invite it to a group conversation. In a project group conversation, select a source message, choose participating agents and confirm their assignments together. Confirmation creates one task per selected agent. You can also ask a Lead for a proposed split in the original thread. Review and edit that draft before confirming the assignments. This release does not run an unattended Lead or create Git worktrees automatically. Task links stay with the source message. Open Tasks to see the full list or select a project to narrow it down. Delivery records show completed work and file changes. Run history shows Agent activity and assignments. Select a file in a member’s row to open its recorded diff beside the change list. Open the source to return to its original message or conversation. Switch to Local Git workspace on desktop to inspect the current branch, staging area and working tree of an authorized local repository. The first launch includes a Rust build and may take several minutes.
