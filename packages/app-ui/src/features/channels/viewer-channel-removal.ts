@@ -421,6 +421,10 @@ export const VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION: Record<string, ChannelKeyC
   },
   "inline-find": { verdicts: ["swept"], reason: "['inline-find', cid, …] → position 1" },
   "lead-plan-reply": { verdicts: ["swept"], reason: "['lead-plan-reply', cid, …] → position 1" },
+  "local-ego-browser": {
+    verdicts: ["exempt"],
+    reason: "local browser setup and profile selection; no conversation axis",
+  },
   me: { verdicts: ["exempt"], reason: "viewer identity + capabilities; no conversation axis" },
   "me-email": { verdicts: ["exempt"], reason: "viewer's own email; no conversation axis" },
   "message-reactions": {

@@ -533,7 +533,7 @@ e6ecbaa6a44f88bb8f649943e54c17c5a75573851e4343c66c02b4d205cfb84a  packages/app-u
 51f01c94f68351887e3f7fbabe9a1c172d80ddd5936ae4fe51bb22218d9d2b16  packages/app-ui/src/features/channels/use-message-jump-controller.ts
 fe941f6a69ad3d2f71567ba9f6067070aa381673b8e1b724825065b4c58afa4a  packages/app-ui/src/features/channels/use-viewer-channel-removal-sync.ts
 b24e71c05f625ba88c21e7d69924d28b2c2008db4babe4b74ed7a6b63928cb29  packages/app-ui/src/features/channels/viewer-channel-removal.test.ts
-a364c3f573042503390334750cb8394902bbca6da4fbbb91fea580cad09b9013  packages/app-ui/src/features/channels/viewer-channel-removal.ts
+6e389ca6f04165eb133d3762a021255689519987057b94ab07d9dbd5018c3ffe  packages/app-ui/src/features/channels/viewer-channel-removal.ts
 8898e356a486b0c5dfdf37520e930cb388316c963a023ea47487113e33e0b8bb  packages/app-ui/src/features/channels/viewer-channel-removal.type-test.ts
 deb3926a6c5736410de452c499c26a1c2f763ad74b40a15236cc1a082b70bd4d  packages/app-ui/src/features/computers/components/computer-picker.tsx
 041c2936595137294b5a2d95a77e0db7aa28bdd3bca0a8c2dd7851f06c16350c  packages/app-ui/src/features/computers/hooks/hooks.ts
