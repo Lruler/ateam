@@ -1,5 +1,11 @@
 {
   "repository": "Lruler/ateam",
-  "version": null,
-  "mac": null
+  "version": "0.4.9-rc.1",
+  "mac": {
+    "url": "https://github.com/Lruler/ateam/releases/download/v0.4.9-rc.1/Ateam-0.4.9-rc.1-arm64.dmg",
+    "sha256": "8616d0fffcce492dddece13f94f96a8d9a1e314a5a82940835b73f4d37cc406e",
+    "sizeBytes": 138727753,
+    "minimumMacOS": "13.0",
+    "signing": "adhoc"
+  }
 }
