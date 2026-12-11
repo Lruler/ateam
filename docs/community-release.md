@@ -9,15 +9,16 @@ Ateam 的社区仓库发布桌面、服务端、Host、CLI、可选飞书连接�
 ```sh
 pnpm install --frozen-lockfile
 ./scripts/package.sh --output-dir release-validation
-hdiutil verify apps/desktop/release-validation/Ateam-0.4.9-rc.1-arm64.dmg
+ateam_package_version="$(node -p 'require("./apps/desktop/package.json").version')"
+hdiutil verify "apps/desktop/release-validation/Ateam-$ateam_package_version-arm64.dmg"
 codesign --verify --deep --strict apps/desktop/release-validation/mac-arm64/Ateam.app
 ```
 
-以上命令以 `0.4.9-rc.1` 为例。打包脚本从 `apps/desktop/package.json` 读取版本，每次构建验证应用版本、Host 程序和最终签名。要检查首次启动，先把 DMG 中的 `.app` 拷贝到本地测试目录，再使用独立的 `DONE_DATA_DIR` 启动。注册测试用户并确认团队和任务界面可打开。
+打包脚本从 `apps/desktop/package.json` 读取版本，每次构建验证应用版本、Host 程序和最终签名。要检查首次启动，先把 DMG 中的 `.app` 拷贝到本地测试目录，再使用独立的 `DONE_DATA_DIR` 启动。注册测试用户并确认团队和任务界面可打开。
 
 ## GitHub Release
 
-`Build Ateam macOS installer` 工作流可手动运行，构建的 DMG 和 SHA-256 校验文件在 Actions 制品中。推送与 `apps/desktop/package.json` 版本一致的 `v<版本>` 标签，会在校验完成后创建 GitHub Release 草稿。测试完安装包并核对签名、公证状态后，编辑发行说明并发布。默认构建使用 ad-hoc 签名，发行说明应明确记录。
+`Build Ateam macOS installer` 工作流可手动运行，构建的 DMG 和 SHA-256 校验文件在 Actions 制品中。推送与 `apps/desktop/package.json` 版本一致的 `v<版本>` 标签，会在校验完成后创建 GitHub Release 草稿。重试已有标签时，从 `main` 手动运行工作流并填写 `release_tag`。测试完安装包并核对签名、公证状态后，编辑发行说明并发布。默认构建使用 ad-hoc 签名，发行说明应明确记录。
 
 ## GitHub Pages
 

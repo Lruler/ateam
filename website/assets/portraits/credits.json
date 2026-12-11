@@ -7,7 +7,7 @@
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "redistribution": "noncommercial",
-    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。 该角色同时用于桌面主题的全身合绘。"
   },
   {
     "id": "gpt",
@@ -17,7 +17,7 @@
     "license": "原作者声明允许署名、非商业的再创作",
     "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
     "redistribution": "noncommercial",
-    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。 该角色同时用于桌面主题的全身合绘。"
   },
   {
     "id": "claude",
@@ -27,7 +27,7 @@
     "license": "原作者声明允许署名、非商业的再创作",
     "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
     "redistribution": "noncommercial",
-    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。 该角色同时用于桌面主题的全身合绘。"
   },
   {
     "id": "gemini",
@@ -100,6 +100,22 @@
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
+    "id": "wenxin",
+    "name": "文心一言（百度）",
+    "artist": "ZipZipPipe",
+    "source": "https://www.pixiv.net/artworks/148186519",
+    "license": "作者在原作图集注明可署名、非商业取用。",
+    "licenseUrl": "https://www.pixiv.net/artworks/148186519",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "stepfun",
+    "name": "阶跃星辰（StepFun）",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1257516954839678982",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
     "id": "mimo",
     "name": "MiMo（小米）",
     "artist": "@甶丶",
@@ -150,6 +166,13 @@
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
+    "id": "jev",
+    "name": "JEV（TypeSafe AI）",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1253808555541135367",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
     "id": "github",
     "name": "GitHub",
     "artist": "ZipZipPipe",
@@ -180,6 +203,13 @@
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1223053724992143377",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
     "id": "huggingface",
     "name": "Hugging Face",
     "artist": "ZipZipPipe",
@@ -187,6 +217,20 @@
     "license": "原作者声明允许署名、非商业的再创作",
     "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
     "redistribution": "noncommercial",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "lobehub",
+    "name": "LobeHub",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1257825333538717705",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "ascend",
+    "name": "昇腾（华为）",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1254840996970102805",
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
@@ -207,6 +251,20 @@
     "license": "原作者声明允许署名、非商业的再创作",
     "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
     "redistribution": "noncommercial",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "ghcopilot",
+    "name": "GitHub Copilot",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1258988140077514757",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "mscopilot",
+    "name": "Microsoft Copilot",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1258535892903002133",
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
@@ -237,6 +295,13 @@
     "license": "原作者声明允许署名、非商业的再创作",
     "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
     "redistribution": "noncommercial",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+  },
+  {
+    "id": "muse",
+    "name": "Muse（Meta）",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1275718047036866562",
     "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   },
   {
@@ -288,5 +353,12 @@
     "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
     "redistribution": "original",
     "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+  },
+  {
+    "id": "suno",
+    "name": "Suno",
+    "artist": "ZipZipPipe",
+    "source": "https://www.bilibili.com/opus/1271629650487935008",
+    "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
   }
 ]

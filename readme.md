@@ -6,7 +6,7 @@ Ateam is a workspace where people and coding agents share context in group conve
 
 ## Install on macOS
 
-Download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding [GitHub release](https://github.com/Lruler/ateam/releases). Verify the checksum before opening the disk image. In the mount window, drag Ateam to Applications. Read the release notes for signing and notarization status.
+Download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding [GitHub release](https://github.com/Lruler/ateam/releases). Verify the checksum before opening the disk image. In the mount window, drag Ateam to Applications. Read the release notes for signing and notarization status. Use the checksum filename from your download in the command below.
 
 ```sh
 cd ~/Downloads
@@ -18,6 +18,8 @@ The community installer is ad-hoc signed and has no Apple notarization. If macOS
 Register a local account the first time you open Ateam. For model-backed work, install and authenticate a supported agent CLI separately on the computer that will run it.
 
 New agents can use Claude Code, Codex CLI, Qoder, OpenCode, Pi, Grok Build, TRAE CLI, or Antigravity CLI. The portrait catalog also recognizes Cursor, which has a runtime driver, and Gemini, which appears in historical records and the catalog.
+
+The desktop avatar catalog includes 39 illustrated characters. They contain 34 Model Muses redraws and five original Ateam characters for coding CLIs. Ateam selects a matching portrait when available, and you can choose other characters in the avatar picker. [Artwork credits and license terms](COMMUNITY.md)
 
 ## Run from source
 

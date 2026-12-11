@@ -19,6 +19,8 @@ shasum -a 256 -c Ateam-0.4.9-rc.1-arm64.dmg.sha256
 
 新建 Agent 可选 Claude Code、Codex CLI、Qoder、OpenCode、Pi、Grok Build、TRAE CLI 和 Antigravity CLI。角色目录也识别 Cursor 和 Gemini，其中 Cursor 有运行驱动，Gemini 用于识别历史记录与角色展示。
 
+桌面头像图鉴收录 39 个卡通形象，包含 34 个 Model Muses 改绘角色和 5 个 Ateam 原创 CLI 角色。CLI 有对应形象时会自动匹配，其他角色可在头像选择器中选用。 [素材署名与许可](COMMUNITY.md)
+
 ## 一次协作怎么发生
 
 1. 在项目群聊里描述工作，在来源消息上发起派工，选择参与的 Agent 并编辑每项任务。
