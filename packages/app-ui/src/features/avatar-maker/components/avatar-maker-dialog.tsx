@@ -103,7 +103,7 @@ function AvatarMakerBody({
   return (
     <div className="flex min-w-0 flex-col">
       <DialogHeader className="px-5 pt-4 pb-3">
-        <DialogTitle>{t("avatarMaker.makeAnAvatar")}</DialogTitle>
+        <DialogTitle>{t("avatarMaker.chooseAvatar")}</DialogTitle>
       </DialogHeader>
 
       <div className="avatar-maker-body">
@@ -119,7 +119,7 @@ function AvatarMakerBody({
               disabled={saving || AVATAR_PORTRAIT_IDS.length < 2}
             >
               <RandomizeIcon className="size-3.5" />
-              {t("avatarMaker.randomCharacter")}
+              {t("avatarMaker.random")}
             </Button>
             <Button
               variant="neutral"

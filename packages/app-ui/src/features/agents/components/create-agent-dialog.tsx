@@ -541,7 +541,7 @@ export function CreateAgentDialog({
                     onClick={() => setAvatarMakerOpen(true)}
                     className="focus-outline rounded text-xs font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
                   >
-                    {t("avatarMaker.character")}
+                    {t("avatarMaker.chooseAvatar")}
                   </button>
                 )}
                 {avatar && !createdAgentId && (

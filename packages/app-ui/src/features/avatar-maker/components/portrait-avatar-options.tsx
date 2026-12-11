@@ -16,8 +16,7 @@ export function PortraitAvatarOptions({
 
   return (
     <div className="avatar-maker-portrait-options">
-      <fieldset disabled={disabled}>
-        <legend className="avatar-maker-option-legend">{t("avatarMaker.character")}</legend>
+      <fieldset disabled={disabled} aria-label={t("avatarMaker.avatarOptions")}>
         <div className="avatar-maker-character-grid">
           {AVATAR_PORTRAIT_IDS.map((id) => {
             const selected = config.character === id;

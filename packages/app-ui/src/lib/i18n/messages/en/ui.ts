@@ -64,7 +64,6 @@ export const ui = {
   archived: "archived",
   saving: "Saving…",
   couldNotSave: "Could not save.",
-  makeAvatar: "Make avatar",
   uploadPhoto: "Upload photo",
   updateSilverhand: "Update Ateam",
   allTime: "All time",

@@ -17,7 +17,7 @@ d0c3fba9084bcaa6915e9bdf141a195cab6ab2fc68cc864f63758bdb8f99c8aa  apps/desktop/.
 ed1fde85513c5f86cad5ecabf00adf9de98e714808e561ce2ec03a9244b8fb39  apps/desktop/electron-builder.remote-only.yml
 54eaba3bf9ee76f6a0d534d406d4c5f3a7a6d400c2b747385899f460ad609b61  apps/desktop/electron-builder.yml
 022d352c4f035a0ad239dff988dacc2343e91f8cadc9125c32a634183b44abac  apps/desktop/electron.vite.config.ts
-4d6bdef4dd1c278c32eb4a097cbb492e7aaaa0e21f3831436db3534ba45429ac  apps/desktop/package.json
+3ec3eee3e5b629599bb1dd739688237c5a74239adf73a7e7d51514b16feb199b  apps/desktop/package.json
 3579eda46795fa071ae83b22d83784d6b81867430b891b39d683457de094f4bc  apps/desktop/package.remote-only.json
 f12514fb411b8f0e3a350889d647dd794d4ce8f81b5331685873bca290cd7873  apps/desktop/scripts/afterPack.cjs
 6fcc87e21c83c95efdce068eef90bef8744d4c6592792c3f2f45ba7a60be3ad5  apps/desktop/scripts/mac-executable-identity.cjs
@@ -218,7 +218,7 @@ c112a15364c7c8e832213655925cd18c4ce6d70ec7658c25e4b6996c0903aebe  packages/app-u
 2e37d72001f5408250ecf68ac9954aa4ef0e4b29bdcb23122650d1f52fb4044a  packages/app-ui/src/assets/agent-portraits/wenxin.webp
 3b781e5ad22332bb9f4c958227c3cdee11745ae7f34584c7059d1c8365e29e0a  packages/app-ui/src/assets/agent-portraits/zcode.webp
 43142c486207063ca8c38bd4af69bf6c9b66e25aab422c52baf1fb25a703ac70  packages/app-ui/src/components/agent-avatar.tsx
-5b4823cde6771f65fb01aa6b9b6683b3ab74b8461c44c8f4db0d4cbb7b79524e  packages/app-ui/src/components/avatar-picker-button.tsx
+aff75231e973d7340013aa198941a65666ba86c8736a79f442b153823526db06  packages/app-ui/src/components/avatar-picker-button.tsx
 b245d5394eca494fa48a96395d702cd6b5a8a2d3402d00e6fc6a973a97cb0037  packages/app-ui/src/components/avatar-scale-fence.test.ts
 eb79efd22addcc1e12d0cb83481c8e2f418462517302612b444c5850c5ddae85  packages/app-ui/src/components/avatar-scale.test.ts
 69451d02dba1e6a2f89c7149558832af620c6a354b3e8689503a7fc8f1d955ca  packages/app-ui/src/components/avatar-scale.ts
@@ -332,7 +332,7 @@ cbcfb85f5d306df322b96cc9ee6787504c7d836dea4f046c23b57d9d055b9fc3  packages/app-u
 6b6a254fe3ca3e76fe3dae2d52032fa61383b571331c6c9686c48abb6ee3217c  packages/app-ui/src/features/agents/components/agent-workspace-pane.tsx
 5905f5b16102de13caeb0181f2b44c524dafaf07d82b8fa53128858dc30fa245  packages/app-ui/src/features/agents/components/agent-workspace-source.test.ts
 7d5069dd2a2c54151977a4a316db47b9f6948068fc0180f137526a05e9b54bf6  packages/app-ui/src/features/agents/components/create-agent-dialog.test.ts
-a42d66b67f4eb067027f3c2ad9c92afb5dd8b878b876effaf20534169dae8499  packages/app-ui/src/features/agents/components/create-agent-dialog.tsx
+15f26d6fce03b53e9869274ff3bfbee74b859993ce9ee8f50e9f37746acb02e2  packages/app-ui/src/features/agents/components/create-agent-dialog.tsx
 cab537b6c1d87aca7f732be3470b886eabb2a1e6f60dd56dceed809766118f37  packages/app-ui/src/features/agents/components/current-chrome-card.test.ts
 a5bc336620e8d1fd0ecff74e6dda0d8839b7a8515214efb175bd95e1352c784b  packages/app-ui/src/features/agents/components/current-chrome-card.tsx
 5f00fbed3b65b7d2d2f22252bec6cd6e454508cd8de0745555faa3f4d52c679a  packages/app-ui/src/features/agents/components/delete-agent-dialog.tsx
@@ -475,12 +475,12 @@ e65bcf5ceea8e41941c6ee6222fe953c2519c5b20ea41e985866bb19b1d36412  packages/app-u
 76872ca9a0f4767d49fd00597396d1bf73cf370baa2a56cdfbeaf9da87a2dd75  packages/app-ui/src/features/attention/system-notice.test.ts
 fa1488fb322b9fe3c606af0eec9255f79b354837abd63c425646be81f4bf2d49  packages/app-ui/src/features/attention/system-notice.ts
 979d196bd22ade2029518dd1328dfc072fa006441daa90030200d448d8e4c286  packages/app-ui/src/features/avatar-maker/components/avatar-config-preview.tsx
-4c626d56978286773a8195f5154d1c363c8be859bcf13b793635e74082a47184  packages/app-ui/src/features/avatar-maker/components/avatar-maker-dialog.tsx
+c19af2d86d31aef41b06768684b5df10652ff76393dee3734e763827237a8632  packages/app-ui/src/features/avatar-maker/components/avatar-maker-dialog.tsx
 754e8b1148bbe173f73ddf4d1ce1109ff590b46b414685176a14e75692728452  packages/app-ui/src/features/avatar-maker/components/avatar-maker-glyph.tsx
 a862a7ea263767d19c24987bd686fa9ad557d04ae3fea6c65f3b56006f206976  packages/app-ui/src/features/avatar-maker/components/avatar-maker-sheet.tsx
-227e3faebebc07040639f05dfef82837f2c26b57a0303b3fb389b0fee1fd99bd  packages/app-ui/src/features/avatar-maker/components/avatar-maker.css
-59a764226ae675a920122c8eba3b377572c9fced21ac49d00161fbb49e96a74f  packages/app-ui/src/features/avatar-maker/components/draft-avatar-card.tsx
-dbe883d270c0e8e4799158b513ea244b1332211c99d15fb3ec15d1e971e7d861  packages/app-ui/src/features/avatar-maker/components/portrait-avatar-options.tsx
+1eef90ddd5fcf693ed2fc454ed8c950e96410b7ff090bec4c455f09dd72774f5  packages/app-ui/src/features/avatar-maker/components/avatar-maker.css
+f5d6c64d75779832dee18ad8e7c1dcc83ebeed1bb7d284db9666bc5f4790eef7  packages/app-ui/src/features/avatar-maker/components/draft-avatar-card.tsx
+5c9d47b48a88002e8bb78301a4f08bd87cae1afc1517ffdd94df0661f927f07f  packages/app-ui/src/features/avatar-maker/components/portrait-avatar-options.tsx
 84da27afd73a01d1c54b2f15b085e8cdc8248ad6fedb705a56af335ee99bfc4d  packages/app-ui/src/features/avatar-maker/hooks/use-avatar-design.ts
 0636b65daf18d4545a34658fce097d4eaea7241fe060dacfb089340543a6e3d2  packages/app-ui/src/features/avatar-maker/hooks/use-draft-avatar.ts
 45ce65cfc8ae729fcfc5c76da0cb5bdb2da6d0f4988a50478d955392e604511b  packages/app-ui/src/features/avatar-maker/model/avatar-design-wire.test.ts
@@ -1070,7 +1070,7 @@ bffc1ecc8b92ad10a4ba6492bbc4ce3df55d8fd231de22bdb5b8af291012bdad  packages/app-u
 44b3bf33e511a02ec832bfc2d30f607e9b36637ecb19d56d15102281eea1b788  packages/app-ui/src/lib/i18n/messages/en/app-shell.ts
 6c1195ad876ea1ec870bf3d5d161c3f3c33b1e451f83517bad551b90109f2917  packages/app-ui/src/lib/i18n/messages/en/app-update.ts
 efa7a69063c2ea3d89425a1f805227774567f4ef00dd183f3e94ede71dd8b79a  packages/app-ui/src/lib/i18n/messages/en/attention.ts
-13e9bd3ba02699fa68f7df2de1fa503b354c76a58c315be18d9ff2187d14f5f6  packages/app-ui/src/lib/i18n/messages/en/avatar-maker.ts
+e782e47596f07170cc9b0dd036f53ea4e0b28742de018e70de2a9ae4a6d9b81e  packages/app-ui/src/lib/i18n/messages/en/avatar-maker.ts
 e29b22814f665cbed7314116688da7031d9f6b0756de6039a94c8c8fef7696e6  packages/app-ui/src/lib/i18n/messages/en/channels.ts
 bc0a705e870cf900b851eaa7c745e7c4c8cf6a50fc168ebae68b6f4f60afed20  packages/app-ui/src/lib/i18n/messages/en/chat.ts
 6a804cabb746870a53c7e9b5131f917b7cb12e389b70af9d98b2d4b9020901de  packages/app-ui/src/lib/i18n/messages/en/common.ts
@@ -1089,7 +1089,7 @@ d0f32d04fc7739efc8c183f672da1698bd412efec433779f7ee9b80d4f031e5f  packages/app-u
 9014f876d89474797be8bb62dc3983b49b9accad176d4b0cea9f96532c0e9eb1  packages/app-ui/src/lib/i18n/messages/en/task-page.ts
 9285f22aa3f90c8a7f70c910e96dec75c9ea28567d0374a3b2d40157120d4f85  packages/app-ui/src/lib/i18n/messages/en/tasks.ts
 68b48922c2192705b4aba80c0799de1c54f9dfbefcd592a50c28a7867c4d8e44  packages/app-ui/src/lib/i18n/messages/en/team-work.ts
-aa6e47825250a48eef111eed5f147ad887251cbc6b99e2edfa62acf53d81aec8  packages/app-ui/src/lib/i18n/messages/en/ui.ts
+a7df388aca28cfa015839598757b3c995f4d7ffa45ce6a6b1660fa1c2296b4a6  packages/app-ui/src/lib/i18n/messages/en/ui.ts
 7608680ec52f30d2095adb786f014721ec3b0f7d52955df46d963d76340512e3  packages/app-ui/src/lib/i18n/messages/en/workspaces.ts
 62c2b09a92c050a10d9a0774b15fb807e6dc5cba99e4c5729ec7dfc264c0f336  packages/app-ui/src/lib/i18n/messages/zh/activity.ts
 7b5ff909536ea5fbd8e65f3fdbda2838ee35a18bb6efcf9740fdcac2255e4df4  packages/app-ui/src/lib/i18n/messages/zh/agent-page.ts
@@ -1097,7 +1097,7 @@ aa6e47825250a48eef111eed5f147ad887251cbc6b99e2edfa62acf53d81aec8  packages/app-u
 bc1ee1efd3e7337575f91842a05cc85e31e32866598c1c1f1b8d10c7ceb94931  packages/app-ui/src/lib/i18n/messages/zh/app-shell.ts
 1df997233082e5b33401814f8b2449859e3d8c0aca67a0bf5aac25dd4894aa92  packages/app-ui/src/lib/i18n/messages/zh/app-update.ts
 cd1eb980004758513397d96b3a6fe792e5804f85ba1d600d0a7d018db1db5fd5  packages/app-ui/src/lib/i18n/messages/zh/attention.ts
-83b564157651c430876b21eca0e438bc01061999f925aa2ef82c1e46352654c7  packages/app-ui/src/lib/i18n/messages/zh/avatar-maker.ts
+ca74bff9681877b37f9bd7717fd4a4013561f4afca606cd46810d80385e44484  packages/app-ui/src/lib/i18n/messages/zh/avatar-maker.ts
 c13ac60d8f1576bffd7d5a7de640bec8a851c8a93b4367a6bea9d2d32bce5017  packages/app-ui/src/lib/i18n/messages/zh/channels.ts
 59ed0e430c9df0c19f5c6f04463448bb5ff6f3de34b47ab114ba4b4b2b1220a1  packages/app-ui/src/lib/i18n/messages/zh/chat.ts
 23ac0c40346d8fecc1c0d9a45cb88faa3cc33a76b72e6305cefece92a15466db  packages/app-ui/src/lib/i18n/messages/zh/common.ts
@@ -1116,7 +1116,7 @@ da2ddea506f8baf138c4eb695227e2d8336d8554854814cf2347d95b55c8b9ce  packages/app-u
 332fa4e77e37ea4b1a4394569e51f2a254863a2b7991175d4739b9e8e0132d2c  packages/app-ui/src/lib/i18n/messages/zh/task-page.ts
 0c6b0c41855bbbc4c287c37a9ef119f78042fa53121af2bb391a4eac5be3bae3  packages/app-ui/src/lib/i18n/messages/zh/tasks.ts
 ae03a8a699b32e7a6d8a42351397acbf11f0c25e216f12666e80b962c30a0287  packages/app-ui/src/lib/i18n/messages/zh/team-work.ts
-9b17d87807aa10ca428879b000f73c930ef58ff024d789df9a97f57e317e6dc8  packages/app-ui/src/lib/i18n/messages/zh/ui.ts
+d8097fdc588ca9e4494513ce77ce9ace719d10161a7ce075cf9468b0c113fe95  packages/app-ui/src/lib/i18n/messages/zh/ui.ts
 b2243ec690081f7098ac29f3463f4267fa0cdfc656cc8500d33938d9ae8d836a  packages/app-ui/src/lib/i18n/messages/zh/workspaces.ts
 68b36ff01a729e3941e268fb5fae8a086980437b6201febfff8c4568bebda092  packages/app-ui/src/lib/i18n/rich.tsx
 0cdd48813be07b851c76ddc88681c90292715be59fa612d17652016b30a513f8  packages/app-ui/src/lib/i18n/translate.test.ts

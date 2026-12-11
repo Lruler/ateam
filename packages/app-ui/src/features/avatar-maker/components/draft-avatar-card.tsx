@@ -8,9 +8,7 @@ import { AvatarConfigPreview } from "./avatar-config-preview";
 import { AvatarMakerDialog } from "./avatar-maker-dialog";
 import { t } from "@/lib/i18n";
 
-/** The avatar block at the top of signup and profile setup. A composed face is
- *  already there, with Random and Customize beside it, so the maker is discovered
- *  before the account exists. */
+/** Avatar controls shared by signup and profile setup. */
 export function DraftAvatarCard({ draft, disabled }: { draft: DraftAvatar; disabled?: boolean }) {
   const [makerOpen, setMakerOpen] = useState(false);
   const size = AVATAR_PX.profile;
@@ -47,7 +45,7 @@ export function DraftAvatarCard({ draft, disabled }: { draft: DraftAvatar; disab
               disabled={disabled}
               onClick={() => setMakerOpen(true)}
             >
-              {t("avatarMaker.customize")}
+              {t("avatarMaker.chooseAvatar")}
             </CardAction>
           </div>
         )}

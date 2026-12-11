@@ -119,7 +119,7 @@ export function AvatarPickerButton({
       {onMake ? (
         <AppDropdownMenu align="start" contentClassName="min-w-[160px]" trigger={trigger}>
           <AppDropdownMenuItem icon={makeIcon} onSelect={onMake}>
-            {t("ui.makeAvatar")}
+            {t("avatarMaker.chooseAvatar")}
           </AppDropdownMenuItem>
           <AppDropdownMenuItem
             icon={<CameraIcon className="size-3.5" />}

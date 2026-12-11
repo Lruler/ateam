@@ -58,13 +58,6 @@
   opacity: 0.65;
 }
 
-.avatar-maker-option-legend {
-  margin-bottom: 7px;
-  color: var(--text-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 .avatar-maker-character-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
