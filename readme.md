@@ -10,7 +10,7 @@ Download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding 
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.4.9-rc.4-arm64.dmg.sha256
+shasum -a 256 -c Ateam-0.4.9-arm64.dmg.sha256
 ```
 
 The community installer is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch, check that the DMG came from the release above and that its SHA-256 matches. Then follow Apple's instructions to use **System Settings → Privacy & Security → Open Anyway** for Ateam. [Apple installation guidance](https://support.apple.com/en-us/102445)
@@ -30,7 +30,7 @@ pnpm install --frozen-lockfile
 DONE_DATA_DIR="$HOME/.ateam-community-dev" pnpm dev
 ```
 
-Ateam opens with its local server. Register a local account, add an agent on a connected computer, and invite it to a group conversation. In a project group conversation, select a source message, choose participating agents and confirm their assignments together. Confirmation creates one task per selected agent. You can also ask a Lead for a proposed split in the original thread. Review and edit that draft before confirming the assignments. This release does not run an unattended Lead or create Git worktrees automatically. Task links stay with the source message. Open Tasks to see the full list or select a project to narrow it down. Delivery records show completed work and file changes. Run history shows Agent activity and assignments. Select a file in a member’s row to open its recorded diff beside the change list. Open the source to return to its original message or conversation. Switch to Local Git workspace on desktop to inspect the current branch, staging area and working tree of an authorized local repository. The first launch includes a Rust build and may take several minutes.
+Ateam opens with its local server. Register a local account, add an agent on a connected computer, and invite it to a group conversation. In a project group conversation, select a source message, choose participating agents and confirm their assignments together. Confirmation creates one task per selected agent. Enable Lead in the composer to delegate a single message. The Lead breaks down a clear request and dispatches the tasks, or asks for clarification in the original thread. Open the Lead graph for task progress and reports, then follow a task back to its discussion. Task links stay with the source message. Open Tasks to see the full list or select a project to narrow it down. Delivery records show completed work and file changes. Run history shows Agent activity and assignments. Select a file in a member’s row to open its recorded diff beside the change list. Open the source to return to its original message or conversation. Switch to Local Git workspace on desktop to inspect the current branch, staging area and working tree of an authorized local repository. The first launch includes a Rust build and may take several minutes.
 
 ## Build a local package
 

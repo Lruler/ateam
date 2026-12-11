@@ -72,6 +72,14 @@ describe("avatar design persistence", () => {
         character: source ? portraitId : null,
       });
       expect(agentAvatarImage(runtime)).toBe(source ?? NEUTRAL_AVATAR_PORTRAIT);
+      expect(
+        editorStartConfig(
+          { parts_version: 2, config: { kind: "portrait", character: runtime } },
+          "claude",
+        ),
+      ).toEqual(
+        source ? { kind: "portrait", character: portraitId } : defaultPortraitAvatar("claude"),
+      );
     },
   );
 

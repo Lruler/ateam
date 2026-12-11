@@ -1,4 +1,5 @@
 use super::*;
+use silverhand_backend_core::identity_access::agents::runtime::RuntimeKind;
 
 const BOUNDARY: &str = "XDESIGN2856";
 const DESIGN: &str = r#"{"parts_version":3,"config":{"parts":{"hair":2,"hat":-1},"bg":1}}"#;
@@ -126,7 +127,13 @@ async fn assert_design_lifecycle(
     assert_eq!(design_rows(pool).await, 1, "a replaced design is released");
 
     assert_eq!(portrait_marker(router, read_uri).await, None);
-    for (previous, expected) in [("codex", "gpt"), ("trae", "trae")] {
+    for runtime in RuntimeKind::ALL {
+        let previous = runtime.as_str();
+        let expected = if runtime == RuntimeKind::Codex {
+            "gpt"
+        } else {
+            previous
+        };
         let legacy = serde_json::json!({
             "parts_version": 2,
             "config": { "kind": "portrait", "character": previous },

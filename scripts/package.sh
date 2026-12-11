@@ -335,7 +335,7 @@ node scripts/generate-rust-migrations.mjs --check
 pnpm --filter @silverhand/shared --filter @silverhand/cli --filter @silverhand/host build
 case "${ATEAM_DISTRIBUTION:-community}" in
   community) pnpm --filter maestro-daemon pack:community ;;
-  internal) pnpm --filter maestro-daemon pack:internal ;;
+  internal) echo "Only community resources are included in this source." >&2; exit 2 ;;
   *) echo "Unknown ATEAM_DISTRIBUTION (expected community or internal)" >&2; exit 2 ;;
 esac
 pnpm --filter @silverhand/desktop build

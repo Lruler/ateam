@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#211831">
+  <meta name="theme-color" content="#180e28">
   <meta name="description" content="Ateam 是人和编码 Agent 共用的项目群聊。让 Lead 分工，在看板跟进，回原话题审阅交付。">
   <title>Ateam · 和 Agent 一起做项目</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
@@ -30,33 +30,46 @@
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="page-width hero-inner">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="celestial-chart" aria-hidden="true">
+        <i class="sky-orbit"></i><i class="sky-orbit alt"></i><i class="sky-dial"></i>
+        <i class="sky-spark" style="--x:11%;--y:20%;--size:32px;--delay:-2s"></i>
+        <i class="sky-spark" style="--x:19%;--y:33%;--size:14px;--delay:-1s"></i>
+        <i class="sky-spark" style="--x:24%;--y:12%;--size:13px;--delay:-4s"></i>
+        <i class="sky-spark" style="--x:73%;--y:9%;--size:16px;--delay:-2s"></i>
+        <i class="sky-spark" style="--x:88%;--y:25%;--size:38px;--delay:-3s"></i>
+        <i class="sky-spark" style="--x:94%;--y:38%;--size:13px;--delay:-1s"></i>
+      </div>
+      <div class="page-width">
         <div class="hero-copy">
-          <h1 id="hero-title">把 Agent 叫进群。<br><span>回原话题验收。</span></h1>
-          <p>在项目群聊里发需求，选 Lead 拆分工作。看板上的每项任务都能回到原话题查看交付。</p>
+          <h1 id="hero-title"><span>从一条消息，</span><wbr><em>到一次交付。</em></h1>
+          <p>在群里发需求，选 Lead 分工。看板跟进，回原话题审阅交付。</p>
           <div class="hero-actions">
-            <a class="button button-gold" href="#work">上手试试 <span aria-hidden="true">↓</span></a>
+            <a class="button button-primary" href="#work">体验工作台 <span aria-hidden="true">↘</span></a>
             <a class="button button-quiet" href="#install">下载 macOS 版</a>
           </div>
         </div>
-        <figure class="hero-art">
-          <span class="art-orbit" aria-hidden="true"></span>
-          <span class="art-star art-star-one" aria-hidden="true">✦</span>
-          <span class="art-star art-star-two" aria-hidden="true">✧</span>
-          <span class="art-star art-star-three" aria-hidden="true">✦</span>
-          <img src="./assets/deepseek-standing.webp" width="1109" height="1418" alt="DeepSeek 立绘，蓝发角色抬手，裙摆旁是鲸尾" fetchpriority="high">
-        </figure>
-      </div>
-    </section>
-
-    <section class="work-section" id="work" aria-labelledby="work-title">
-      <div class="page-width">
-        <div class="section-heading work-heading">
-          <h2 id="work-title">试一次群聊派工</h2>
-          <p>看看 Lead 怎么拆分需求，从原话题确认任务，到看板跟进，再打开交付。</p>
-        </div>
-        <div data-ateam-demo></div>
+        <section id="work" class="showcase" aria-label="Ateam 协作演示" data-active-scene="chat">
+          <nav class="showcase-stages" aria-label="协作流程">
+            <button type="button" data-scene="chat" data-start="0.000" data-preview="3.853"
+              data-compact-start="0.000" data-compact-preview="2.890" aria-controls="showcase-screen" aria-pressed="true">群聊</button>
+            <button type="button" data-scene="lead" data-start="4.804" data-preview="15.655"
+              data-compact-start="3.991" data-compact-preview="14.779" aria-controls="showcase-screen" aria-pressed="false">Lead 派工</button>
+            <button type="button" data-scene="board" data-start="16.486" data-preview="17.212"
+              data-compact-start="15.580" data-compact-preview="17.301" aria-controls="showcase-screen" aria-pressed="false">任务看板</button>
+            <button type="button" data-scene="thread" data-start="19.840" data-preview="20.545"
+              data-compact-start="19.737" data-compact-preview="20.405" aria-controls="showcase-screen" aria-pressed="false">回原话题</button>
+          </nav>
+          <div class="showcase-frame">
+            <span class="showcase-companion" aria-hidden="true">
+              <span class="showcase-companion-head"><img src="./assets/deepseek-standing.webp" width="1109" height="1418" alt=""></span>
+            </span>
+            <video id="showcase-screen" width="2880" height="1800" muted playsinline preload="metadata"
+              aria-label="Ateam 桌面演示，查看群聊和 Agent 回复，启用单条 Lead，在看板查看任务，再回原话题"
+              data-compact-src="./assets/ateam-lead-narrow-hd.mp4" data-compact-poster="./assets/ateam-lead-narrow-poster.webp"
+              poster="./assets/ateam-lead-native-poster.webp" src="./assets/ateam-lead-native-hd.mp4"></video>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -69,14 +82,14 @@
         <article class="feature-item" data-reveal>
           <span class="feature-symbol" aria-hidden="true">✦</span>
           <h3>每条消息自己选 Lead</h3>
-          <p>在输入框选择这一次的 Lead。它在原话题里拟定分工，你可以调整人选和任务再确认。</p>
-          <a href="#work">试试 Lead <span aria-hidden="true">↗</span></a>
+          <p>在输入框选择本条消息的 Lead。派工进度和成员回报都能从原话题打开。</p>
+          <a href="#work" data-showcase-jump="lead">看 Lead 派工 <span aria-hidden="true">↗</span></a>
         </article>
         <article class="feature-item" data-reveal>
           <span class="feature-symbol" aria-hidden="true">▤</span>
           <h3>从看板找回上下文</h3>
           <p>按项目看谁在做什么。打开任务可以追溯需求，查看负责人、运行记录和交付。</p>
-          <a href="#work">看任务如何流转 <span aria-hidden="true">↗</span></a>
+          <a href="#work" data-showcase-jump="board">看任务如何流转 <span aria-hidden="true">↗</span></a>
         </article>
         <article class="feature-item" data-reveal>
           <span class="feature-symbol" aria-hidden="true">〈/〉</span>
@@ -126,7 +139,7 @@
       <div class="page-width install-inner">
         <div><h2 id="install-title">把队友叫进群。</h2><p>在 Apple Silicon Mac 上使用 Ateam。</p></div>
         <div class="install-actions">
-          <a class="button button-gold" href="https://github.com/Lruler/ateam/releases" data-download>下载 macOS 版 <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" href="https://github.com/Lruler/ateam/releases" data-download>下载 macOS 版 <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="https://github.com/Lruler/ateam">查看 GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -142,7 +155,10 @@
       <a href="https://github.com/stickmy/silverhand">上游 Silverhand</a>
       <details class="portrait-credits">
         <summary>立绘署名</summary>
-        <ul><li>DeepSeek · 上善无形（角色原案「溟月」）、ZipZipPipe（立绘） · <a href="https://xn--pssy23gqgbz2d718b.com/works/deepseek202610170005.html">原作</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · 卡通重绘与透明背景</li></ul>
+        <ul>
+          <li>DeepSeek · 上善无形（角色原案「溟月」）、ZipZipPipe（立绘） · <a href="https://xn--pssy23gqgbz2d718b.com/works/deepseek202610170005.html">原作</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · 卡通重绘与透明背景</li>
+          <li>Claude 与 Codex 头像 · ZipZipPipe · <a href="https://xn--pssy23gqgbz2d718b.com/works/claude202610030001.html">Claude 原作</a> · <a href="https://xn--pssy23gqgbz2d718b.com/works/gpt202610170006.html">GPT 原作</a> · <a href="./assets/portraits/credits.json">逐图署名与授权</a> · 卡通重绘、表情调整及头像裁切</li>
+        </ul>
       </details>
     </nav>
   </footer>

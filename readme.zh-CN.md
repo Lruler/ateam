@@ -6,11 +6,11 @@ Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论�
 
 ## 安装
 
-桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.4.9-rc.4` 为例。
+桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.4.9` 为例。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.4.9-rc.4-arm64.dmg.sha256
+shasum -a 256 -c Ateam-0.4.9-arm64.dmg.sha256
 ```
 
 社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)
@@ -19,12 +19,12 @@ shasum -a 256 -c Ateam-0.4.9-rc.4-arm64.dmg.sha256
 
 新建 Agent 可选 Claude Code、Codex CLI、Qoder、OpenCode、Pi、Grok Build、TRAE CLI 和 Antigravity CLI。角色目录也识别 Cursor 和 Gemini，其中 Cursor 有运行驱动，Gemini 用于识别历史记录与角色展示。
 
-桌面头像图鉴收录 39 个卡通形象，包含 34 个 Model Muses 改绘角色和 5 个 Ateam 原创 CLI 角色。CLI 有对应形象时会自动匹配，其他角色可在头像选择器中选用。[素材署名与许可](COMMUNITY.md)
+桌面头像图鉴收录 39 个卡通形象，包含 34 个 Model Muses 改绘角色和 5 个 Ateam 原创 CLI 角色。CLI 有对应形象时会自动匹配，其他角色可在头像选择器中选用。 [素材署名与许可](COMMUNITY.md)
 
 ## 一次协作怎么发生
 
 1. 在项目群聊里描述工作，在来源消息上发起派工，选择参与的 Agent 并编辑每项任务。
-2. 需要 Lead 先帮忙拆解时，在当前消息选择 Lead。它在原消息的线程里拟定分工，经人审阅确认后创建任务。
+2. 需要 Lead 拆解时，在输入框为本条消息选择 Lead。需求明确后，Lead 拆分并派发任务。需要补充信息时，会在原话题内提问。打开协作图可查看进度和回报。
 3. 从「工作台」看负责人、任务状态和运行记录。打开交付条目时可以查看记录的文件差异，也可以沿来源回到原讨论。
 
 ## 架构
