@@ -3,6 +3,8 @@
   "version": "0.4.9",
   "mac": {
     "url": "https://github.com/Lruler/ateam/releases/download/v0.4.9/Ateam-0.4.9-arm64.dmg",
+    "sha256": "c339580e1d7539897516c05fc82616850d3412405db125ddd3f4ba9d300d0a83",
+    "sizeBytes": 142769559,
     "minimumMacOS": "13.0",
     "signing": "adhoc"
   }
