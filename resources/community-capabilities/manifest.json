@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "frontend": {
+      "skills": [
+        "ui-delivery"
+      ]
+    },
+    "backend": {
+      "skills": [
+        "service-delivery"
+      ]
+    },
+    "qa": {
+      "skills": [
+        "acceptance-checks"
+      ]
+    }
+  }
+}

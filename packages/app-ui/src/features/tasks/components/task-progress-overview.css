@@ -1,0 +1,214 @@
+/* One compact progress strip above the task views. */
+.task-progress {
+  --task-progress-track: color-mix(in srgb, var(--text-primary) 8%, var(--bg-base));
+  --task-progress-gold: var(--studio-gold, var(--warning));
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px 13px;
+}
+
+.task-progress-heading,
+.task-progress-summary {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.task-progress-summary {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.task-progress [data-task-progress-spark] {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 16px;
+  height: 24px;
+  margin-inline-end: 2px;
+  place-items: center;
+}
+
+.task-progress [data-task-progress-spark] .ateam-magic-mark {
+  width: 8px;
+  height: 8px;
+  color: var(--task-progress-gold);
+}
+
+.task-progress [data-task-progress-spark] .ateam-magic-feedback[data-effect="finish"] {
+  inset: -5px -9px;
+}
+
+.task-progress [data-task-progress-spark] .ateam-magic-feedback[data-effect="finish"] i { right: 18px; }
+.task-progress [data-task-progress-spark] .ateam-magic-feedback[data-effect="finish"] i:nth-child(2) { right: 8px; }
+.task-progress [data-task-progress-spark] .ateam-magic-feedback[data-effect="finish"] i:nth-child(3) { right: 25px; }
+
+.task-progress [data-stage="todo"] { --progress-tone: var(--task-status-todo-solid); --progress-ink: 48%; }
+.task-progress [data-stage="in_progress"] { --progress-tone: var(--warning); --progress-ink: 78%; }
+.task-progress [data-stage="in_review"] { --progress-tone: var(--task-status-in-review-solid); --progress-ink: 73%; }
+.task-progress [data-stage="done"] { --progress-tone: var(--accent); --progress-ink: 100%; }
+.task-progress [data-stage="closed"] { --progress-tone: var(--task-status-closed-solid); --progress-ink: 28%; }
+
+.task-progress-track {
+  display: flex;
+  flex: 0 1 clamp(48px, 7vw, 100px);
+  height: 5px;
+  overflow: hidden;
+  gap: 1px;
+  border-radius: 6px;
+  background: var(--task-progress-track);
+}
+
+.task-progress-segment {
+  flex-basis: 0;
+  min-width: 0;
+  background: color-mix(in srgb, var(--progress-tone) var(--progress-ink), var(--bg-base));
+}
+
+.task-progress[data-condensed] {
+  flex: 1 1 13rem;
+  flex-wrap: nowrap;
+}
+
+.task-progress[data-condensed] .task-progress-track {
+  order: -1;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 3px;
+  min-width: 44px;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+.task-progress[data-condensed] .task-progress-track:empty {
+  height: 5px;
+  background: var(--task-progress-track);
+}
+
+.task-progress[data-condensed] .task-progress-segment {
+  position: relative;
+  align-self: stretch;
+  min-height: 12px;
+  background: transparent;
+}
+
+.task-progress[data-condensed] button.task-progress-segment {
+  min-width: 6px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.task-progress[data-condensed] .task-progress-segment::before {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 2.5px);
+  height: 5px;
+  background: color-mix(in srgb, var(--progress-tone) var(--progress-ink), var(--bg-base));
+  content: "";
+}
+
+.task-progress[data-condensed] .task-progress-segment:first-child::before { border-start-start-radius: 5px; border-end-start-radius: 5px; }
+.task-progress[data-condensed] .task-progress-segment:last-child::before { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+.task-progress[data-condensed] .task-progress-segment:is(:hover, :focus-visible)::before {
+  top: calc(50% - 3.5px);
+  height: 7px;
+}
+
+.task-progress-stages {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-progress-stage {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-align: start;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+button.task-progress-stage {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+button.task-progress-stage:is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.task-progress-stage-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-progress-stage-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--progress-tone) var(--progress-ink), var(--bg-base));
+}
+
+.task-progress-stage-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+}
+
+.task-progress[data-condensed][data-task-progress-touch] {
+  flex-wrap: wrap;
+}
+
+.task-progress[data-condensed][data-task-progress-touch] .task-progress-stages {
+  flex-basis: 100%;
+}
+
+@media (pointer: coarse) {
+  button.task-progress-stage { min-height: 44px; padding-inline: 6px; }
+}
+
+@container tasks-board (max-width: 630px) {
+  .task-progress { flex-basis: 100%; }
+  .task-progress-stage { padding-inline: 4px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-progress-segment { transition: flex-grow 260ms ease-out; }
+  button.task-progress-stage { transition: color 140ms ease, background-color 140ms ease; }
+}
+
+@media (forced-colors: active) {
+  .task-progress-track { border: 1px solid CanvasText; }
+  .task-progress-segment,
+  .task-progress-stage-dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .task-progress[data-condensed] .task-progress-segment::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

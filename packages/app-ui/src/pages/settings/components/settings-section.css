@@ -1,0 +1,59 @@
+/* Inset hairlines between consecutive rows inside a settings group. */
+[data-settings-group] {
+  --settings-divider-inset: 16px;
+}
+
+[data-settings-group] > [data-settings-row],
+[data-settings-group] > [data-settings-row-wrap] {
+  position: relative;
+}
+
+[data-settings-group] > [data-settings-row] + [data-settings-row]::before,
+[data-settings-group] > [data-settings-row] + [data-settings-row-wrap]::before,
+[data-settings-group] > [data-settings-row-wrap] + [data-settings-row]::before,
+[data-settings-group] > [data-settings-row-wrap] + [data-settings-row-wrap]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--settings-divider-inset);
+  right: var(--settings-divider-inset);
+  height: 1px;
+  background-color: var(--border-subtle);
+  pointer-events: none;
+}
+
+:root[data-client="desktop"][data-theme="studio-light"] {
+  & [data-settings-group] {
+    border: 0;
+    background: var(--bg-primary);
+  }
+
+  & [data-settings-group] > :is([data-settings-row], [data-settings-row-wrap]) + :is([data-settings-row], [data-settings-row-wrap])::before {
+    content: none;
+  }
+
+  & [data-settings-links] {
+    margin-block-start: 20px;
+    padding-block-start: 4px;
+    border-block-start: 0;
+  }
+
+  &[data-layout="regular"] {
+    & [data-sidebar="settings"] {
+      --pane-bg: #fafafb;
+      padding-inline: 12px;
+    }
+
+    & [data-settings-nav] {
+      padding-block-start: 10px;
+    }
+
+    & .settings-detail [data-pane-header] {
+      border-block-end: 0;
+    }
+
+    & [data-desktop-chrome="contextual"] .settings-detail [data-pane-header] {
+      display: none;
+    }
+  }
+}

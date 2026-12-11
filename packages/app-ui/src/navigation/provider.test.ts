@@ -1,0 +1,131 @@
+import { expect, it } from "vitest";
+import { NavigationStore } from "./store";
+const url = (s: NavigationStore) =>
+  s.getSnapshot().location.pathname + s.getSnapshot().location.search;
+it("restores independent tab histories after a new push in the previous tab", () => {
+  const s = new NavigationStore("/chat");
+  s.go("/chat/d/c");
+  s.selectTab("tasks");
+  s.go("/tasks?task=t");
+  s.go("/chat/d/c");
+  s.selectTab("chat");
+  s.go("/chat/d/c?settings=c");
+  s.selectTab("tasks");
+  expect(url(s)).toBe("/chat/d/c");
+  s.back();
+  expect(url(s)).toBe("/tasks?task=t");
+});
+it("uses the same history for members, overview and conversation", () => {
+  const s = new NavigationStore("/chat/d/c");
+  s.go("/chat/d/c?settings=c");
+  s.go("/chat/d/c?settings=c&settingsPage=members");
+  s.back();
+  expect(url(s)).toBe("/chat/d/c?settings=c");
+  s.back();
+  expect(url(s)).toBe("/chat/d/c");
+});
+it("Close replaces the current pane instead of going back to an earlier thread", () => {
+  const s = new NavigationStore("/chat/d/c");
+  s.go("/chat/d/c?thread=a");
+  s.go("/chat/d/c?thread=b");
+  s.go("/chat/d/c", { replace: true });
+  expect(url(s)).toBe("/chat/d/c");
+});
+it("More belongs to its source tab and same URL tab switches publish state", () => {
+  const s = new NavigationStore("/chat");
+  s.selectTab("activity");
+  s.go("/members");
+  s.selectTab("chat");
+  s.go("/members");
+  s.selectTab("activity");
+  expect(s.getSnapshot().tab).toBe("activity");
+  s.back();
+  expect(url(s)).toBe("/activity");
+});
+it("external links choose their tab, deep links have a parent, disposed sessions ignore callbacks", () => {
+  const s = new NavigationStore("/chat/d/c?settings=c&settingsPage=members");
+  s.back();
+  expect(url(s)).toBe("/chat/d/c?settings=c");
+  s.external("/tasks?task=t");
+  expect(s.getSnapshot().tab).toBe("tasks");
+  s.dispose();
+  s.external("/chat/private");
+  expect(url(s)).toBe("/tasks?task=t");
+});
+it("keeps library forward traversal within the active tab", () => {
+  const s = new NavigationStore("/chat");
+  s.go("/chat/d/c");
+  s.go("/chat/d/c?settings=c");
+  s.traverse(-1);
+  expect(url(s)).toBe("/chat/d/c");
+  s.traverse(1);
+  expect(url(s)).toBe("/chat/d/c?settings=c");
+  s.selectTab("tasks");
+  s.traverse(1);
+  expect(url(s)).toBe("/tasks");
+});
+it("Closing an overlay returns to the entry that opened it", () => {
+  const s = new NavigationStore("/tasks");
+  s.go("/tasks?task=t");
+  s.go("/tasks", { replace: true });
+  expect(url(s)).toBe("/tasks");
+  expect(s.getSnapshot().canBack).toBe(false);
+});
+it("a push starts a page, a replace keeps it, and Back returns to the kept page", () => {
+  const s = new NavigationStore("/chat/d/c");
+  const channel = s.getSnapshot().page;
+  s.go("/chat/d/c?thread=a");
+  const thread = s.getSnapshot();
+  expect(thread.page).not.toBe(channel);
+  expect(thread.keptPages[0]).toBe(channel);
+  s.go("/chat/d/c?thread=b", { replace: true });
+  expect(s.getSnapshot().page).toBe(thread.page);
+  s.back();
+  expect(s.getSnapshot().page).toBe(channel);
+});
+it("keeps every page of every Tab's stack", () => {
+  const s = new NavigationStore("/chat");
+  const chats = s.getSnapshot().page;
+  s.go("/chat/d/c");
+  const channel = s.getSnapshot().page;
+  s.go("/chat/d/c?settings=c");
+  const settings = s.getSnapshot().page;
+  s.go("/chat/d/c?settings=c&settingsPage=members");
+  expect(s.getSnapshot().keptPages).toEqual(
+    expect.arrayContaining([chats, channel, settings, s.getSnapshot().page]),
+  );
+  s.selectTab("tasks");
+  expect(s.getSnapshot().keptPages).toEqual(expect.arrayContaining([chats, channel, settings]));
+  s.selectTab("chat");
+  s.back();
+  s.back();
+  expect(s.getSnapshot().page).toBe(channel);
+  expect(s.getSnapshot().keptPages).not.toContain(settings);
+});
+
+
+it("opens all tasks on the compact tab and keeps the chat draft history", () => {
+  const s = new NavigationStore("/chat/d/draft");
+  s.selectTab("tasks",true);
+  expect(url(s)).toBe("/tasks?project=");
+  expect(s.getSnapshot().canBack).toBe(false);
+  s.openSection("tasks","/projects");
+  s.go("/projects/design?view=channels");
+  s.selectTab("chat",true);
+  expect(url(s)).toBe("/chat/d/draft");
+  s.selectTab("tasks",true);
+  expect(url(s)).toBe("/projects/design?view=channels");
+  s.back();
+  expect(url(s)).toBe("/projects");
+  s.selectTab("tasks",true);
+  expect(url(s)).toBe("/tasks?project=");
+});
+
+it("opens Me even when a legacy desktop project was parked on its history", () => {
+  const s = new NavigationStore("/projects/design");
+  s.selectTab("chat",true);
+  s.selectTab("me",true);
+  expect(url(s)).toBe("/me");
+  s.back();
+  expect(url(s)).toBe("/projects/design");
+});

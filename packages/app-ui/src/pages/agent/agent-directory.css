@@ -1,0 +1,103 @@
+.agent-directory {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  container-type: inline-size;
+}
+.agent-directory-content {
+  padding-block-end: 24px;
+}
+.agent-directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 80px;
+}
+.agent-directory-header h1 {
+  margin: 0;
+  font-size: clamp(22px, 3.3cqw, 29px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.agent-directory-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agent-directory-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(6rem, auto) 5.5rem 1rem;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  text-align: start;
+}
+.agent-directory-row:is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+}
+.agent-directory-identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.agent-directory-identity :is(strong, span) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.agent-directory-identity strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.agent-directory-identity span,
+.agent-directory-runtime,
+.agent-directory-status {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.agent-directory-status {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  grid-column: 4;
+}
+.agent-directory-status i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+.agent-directory-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  grid-column: 5;
+}
+.agent-directory-empty {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+@container (max-width: 500px) {
+  .agent-directory-header { min-height: 64px; }
+  .agent-directory-row {
+    grid-template-columns: auto minmax(0, 1fr) auto 14px;
+    gap: 7px 9px;
+    padding-inline: 7px;
+  }
+  .agent-directory-runtime { grid-column: 3; }
+  .agent-directory-status { grid-column: 3; grid-row: 2; }
+  .agent-directory-chevron { grid-column: 4; grid-row: 1 / span 2; }
+  .agent-directory-identity, .agent-directory-row > :first-child { grid-row: 1 / span 2; }
+}

@@ -1,0 +1,62 @@
+/* Profile fact band: a breakpoint-driven responsive grid, keyed off the band's
+   OWN width (container query) so it adapts to its pane — narrow in a side panel,
+   wide in a full page — independent of the viewport. Each fact is three grid
+   cells (icon, label, value) via `display: contents`, so however many facts
+   share a row, their icon / label / value columns stay aligned. Tracks are
+   `auto` (not `1fr`) so unused column groups collapse — a 2-fact card left-packs
+   instead of stretching across a 4-fact template. */
+[data-fact-band] {
+  container-type: inline-size;
+}
+
+[data-fact-band-grid] {
+  display: grid;
+  align-items: center;
+  row-gap: 6px;
+  /* Narrow: one fact per row. */
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+}
+
+/* Medium: two facts per row. */
+@container (min-width: 360px) {
+  [data-fact-band-grid] {
+    grid-template-columns: repeat(2, auto auto auto);
+  }
+}
+
+/* Wide: up to four facts on one row. */
+@container (min-width: 720px) {
+  [data-fact-band-grid] {
+    grid-template-columns: repeat(4, auto auto auto);
+  }
+}
+
+[data-fact] {
+  display: contents;
+}
+
+/* A phone is just past the two-fact width, which wraps an ID mid-value; it
+   takes one fact per row. */
+[data-layout="compact"] [data-fact-band-grid] {
+  grid-template-columns: auto auto auto;
+}
+
+[data-client="desktop"][data-theme="studio-light"] [data-fact-band] {
+  padding: 10px 12px;
+  border-radius: var(--card-radius);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-base);
+}
+
+[data-client="desktop"][data-theme="studio-light"] [data-fact-band-grid] {
+  row-gap: 9px;
+}
+
+[data-client="desktop"][data-theme="studio-light"] [data-fact] > :first-child {
+  color: var(--accent);
+}
+
+[data-client="desktop"][data-theme="studio-light"] [data-fact] > :last-child {
+  overflow-wrap: anywhere;
+}

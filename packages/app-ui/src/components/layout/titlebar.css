@@ -1,0 +1,54 @@
+[data-titlebar-context] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+[data-titlebar-context] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-titlebar-scope] {
+  flex: 0 1 auto;
+  max-width: 42%;
+  color: var(--text-secondary);
+}
+
+[data-titlebar-context] > svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+[data-titlebar-name] {
+  min-width: 2em;
+  font-weight: 650;
+}
+
+[data-titlebar-workbench] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Leave the macOS window controls and the desktop pane aligned with the rail. */
+:root[data-client="desktop"][data-layout="regular"][data-theme="studio-light"] {
+  & [data-titlebar-contextual] {
+    border-bottom-color: transparent;
+    background: var(--bg-base);
+  }
+
+  & [data-titlebar-contextual] > div:first-child {
+    background: var(--explorer-surface, var(--bg-base));
+  }
+}

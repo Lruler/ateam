@@ -1,0 +1,242 @@
+import { useNavigationDriver } from "@/navigation/provider";
+import { selectSecondarySurface } from "./model/secondary-surface";
+import { useContextualCloseResponder } from "@/features/app-shell/keyboard-shortcuts";
+import { useSecondaryPaneModel } from "@/features/app-shell/secondary-pane-model";
+import { useMarkMessageChannelRead } from "@/features/channels/hooks";
+import { resolveTaskDetailSurface } from "@/features/tasks/model/task-detail-surface";
+import {
+  selectSecondaryViewInputs,
+  selectSidebarSelectedConversationId,
+} from "@/features/conversation-shell/model/secondary-pane";
+import { useNav, useRouteState } from "@/router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  PaneAttachmentRequest,
+  PaneJumpModel,
+  PaneReadModel,
+} from "./conversation-shell-models";
+import type { WorkspacePresentation } from "./conversation-content";
+
+/** Owns pane-local state and visible-conversation effects across Chat/Activity presentations. */
+export function useConversationPanes(
+  read: PaneReadModel,
+  jump: PaneJumpModel,
+  { compact, previewOpen = false, workspace }: {
+    compact: boolean;
+    previewOpen?: boolean;
+    workspace?: WorkspacePresentation;
+  },
+) {
+  const route = useRouteState();
+  const nav = useNav();
+  const {
+    workspaceId: selectedWorkspaceId,
+    channelId: selectedChannelId,
+    sideConversationId,
+    fullscreen: routeFullscreen,
+    taskDetailId,
+    threadRootId,
+  } = route;
+  const { primaryPointer, hasChannelNamespace, deferredChannelId } = read;
+  const { jumpTarget, isPrimePendingFor, primePhaseFor, locateMessage } = jump;
+
+  const lastSelectedMessageReadKey = useRef<string | null>(null);
+
+  const lastThreadMessageReadKey = useRef<string | null>(null);
+
+  const { secondaryDescriptor, visibleConversations, focusedConversation } = useSecondaryPaneModel({
+    primary: primaryPointer,
+    sideConversationId,
+    selectedWorkspaceId,
+    routeFullscreen: routeFullscreen || compact,
+  });
+
+  const markMessageChannelRead = useMarkMessageChannelRead();
+
+  const taskSurface = resolveTaskDetailSurface(route);
+  const taskPaneId = taskSurface === "pane" ? taskDetailId : null;
+  const surface = selectSecondarySurface({
+    agent: Boolean(route.agentPanelId),
+    human: Boolean(route.humanPanelId),
+    settings: Boolean(route.channelSettingsId && selectedChannelId),
+    task: Boolean(taskPaneId && selectedChannelId),
+    conversation: Boolean(secondaryDescriptor),
+    thread: Boolean(threadRootId && selectedChannelId),
+  });
+  const compactSecondary = workspace
+    ? workspace.stacked && workspace.surface !== "hidden"
+    : compact && surface !== "none";
+  const previewCoversSecondary = workspace
+    ? workspace.surface !== "routed"
+    : previewOpen && !compact && !routeFullscreen;
+  const visiblePrimary = compactSecondary ? null : visibleConversations.primary;
+  const visibleSecondary =
+    previewCoversSecondary || (compact && surface !== "conversation")
+      ? null
+      : visibleConversations.secondary;
+  const notificationFocus =
+    previewCoversSecondary
+      ? visiblePrimary
+      : compactSecondary && surface !== "conversation" && surface !== "thread"
+        ? null
+        : compact && surface === "conversation" && !visibleSecondary
+          ? null
+          : focusedConversation;
+
+  useEffect(() => {
+    if (!visiblePrimary) {
+      lastSelectedMessageReadKey.current = null;
+      return;
+    }
+    const readKey = visiblePrimary.id;
+    if (lastSelectedMessageReadKey.current === readKey) {
+      return;
+    }
+    lastSelectedMessageReadKey.current = readKey;
+    markMessageChannelRead.mutate(visiblePrimary.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visiblePrimary?.id]);
+
+  useEffect(() => {
+    if (!visibleSecondary) {
+      lastThreadMessageReadKey.current = null;
+      return;
+    }
+    const readKey = visibleSecondary.id;
+    if (lastThreadMessageReadKey.current === readKey) {
+      return;
+    }
+    lastThreadMessageReadKey.current = readKey;
+    markMessageChannelRead.mutate(visibleSecondary.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleSecondary?.id]);
+
+  const openTaskRef = useRef(nav.openTask);
+
+  openTaskRef.current = nav.openTask;
+
+  const openTaskInPane = useCallback((taskId: string) => openTaskRef.current(taskId), []);
+
+  const taskPaneEditingRef = useRef(false);
+  const { registerLeaveGuard } = useNavigationDriver();
+  useEffect(
+    () => registerLeaveGuard(() => taskPaneId === null || !taskPaneEditingRef.current),
+    [registerLeaveGuard, taskPaneId],
+  );
+
+  const setTaskPaneEditing = useCallback((editing: boolean) => {
+    taskPaneEditingRef.current = editing;
+  }, []);
+
+  const requestCloseTaskPane = useCallback(() => {
+    if (taskPaneEditingRef.current) {
+      return;
+    }
+    nav.closeTask();
+  }, [nav]);
+
+  const [paneAttachmentRequest, setPaneAttachmentRequest] = useState<PaneAttachmentRequest | null>(
+    null,
+  );
+
+  useContextualCloseResponder(
+    route,
+    { ...nav, closeTask: requestCloseTaskPane },
+    taskPaneId !== null || taskSurface === "board-pane",
+    workspace,
+  );
+
+  const closeSecondary = useCallback((): void => {
+    nav.closeSide();
+  }, [nav.closeSide]);
+
+  const secondaryViewInputs = useMemo(
+    () =>
+      selectSecondaryViewInputs({
+        secondary: secondaryDescriptor,
+        primaryHasChannelNamespace: hasChannelNamespace,
+        primaryWorkspaceId: selectedWorkspaceId,
+      }),
+    [secondaryDescriptor, hasChannelNamespace, selectedWorkspaceId],
+  );
+
+  const secondaryConversationDescriptor = secondaryViewInputs.conversationDescriptor;
+
+  const sidebarSelectedConversationId = selectSidebarSelectedConversationId({
+    primarySelectedChannelId: selectedChannelId,
+    secondary: secondaryDescriptor,
+    primaryWorkspaceId: selectedWorkspaceId,
+  });
+
+  const parentJumpTarget = useMemo(
+    () =>
+      jumpTarget && !jumpTarget.threadRootId && jumpTarget.channelId === deferredChannelId
+        ? { channelId: jumpTarget.channelId, messageId: jumpTarget.messageId }
+        : null,
+    [jumpTarget, deferredChannelId],
+  );
+
+  const secondaryJumpTarget: { channelId: string; messageId: string } | null = null;
+
+  const secondaryJumpPrimePending = false;
+
+  const threadJumpMessageId = useMemo(
+    () =>
+      jumpTarget &&
+      jumpTarget.threadRootId &&
+      jumpTarget.threadRootId === threadRootId &&
+      jumpTarget.channelId === selectedChannelId
+        ? jumpTarget.messageId
+        : null,
+    [jumpTarget, threadRootId, selectedChannelId],
+  );
+
+  const parentJumpPrimePending = useMemo(
+    () =>
+      parentJumpTarget !== null &&
+      isPrimePendingFor(parentJumpTarget.channelId, parentJumpTarget.messageId),
+    [isPrimePendingFor, parentJumpTarget],
+  );
+
+  const threadJumpPhase = useMemo(
+    () =>
+      threadJumpMessageId !== null && selectedChannelId !== null
+        ? primePhaseFor(selectedChannelId, threadJumpMessageId)
+        : null,
+    [primePhaseFor, threadJumpMessageId, selectedChannelId],
+  );
+
+  const handleOpenThreadFromChannel = (rootMessageId: string, jumpToMessageId?: string): void => {
+    if (jumpToMessageId && selectedChannelId) {
+      // The parent is already open. Only the thread's own read cursor should advance.
+      locateMessage({
+        workspaceId: selectedWorkspaceId ?? undefined,
+        channelId: selectedChannelId,
+        threadRootId: rootMessageId,
+        messageId: jumpToMessageId,
+      });
+    }
+    nav.openThread(rootMessageId);
+  };
+  return {
+    secondaryDescriptor,
+    focusedConversation: notificationFocus,
+    openTaskInPane,
+    taskPaneId,
+    setTaskPaneEditing,
+    requestCloseTaskPane,
+    paneAttachmentRequest,
+    setPaneAttachmentRequest,
+    closeSecondary,
+    secondaryViewInputs,
+    secondaryConversationDescriptor,
+    sidebarSelectedConversationId,
+    parentJumpTarget,
+    secondaryJumpTarget,
+    secondaryJumpPrimePending,
+    threadJumpMessageId,
+    parentJumpPrimePending,
+    threadJumpPhase,
+    handleOpenThreadFromChannel,
+  };
+}

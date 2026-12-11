@@ -1,0 +1,248 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { FeishuOnboardingSnapshot } from "@silverhand/client";
+import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
+import { registerFeishuOnboarding } from "./feishu-onboarding.js";
+import type {
+  FeishuBotInfo,
+  FeishuCredentials,
+  registerAgentBot,
+} from "../../../../../integrations/feishu/onboarding.mjs";
+
+const sdk = vi.hoisted(() => ({
+  registerAgentBot: vi.fn<typeof registerAgentBot>(),
+  inspectAgentBot: vi.fn(),
+  createPrivateChat: vi.fn(),
+  startRegisteredRuntime: vi.fn(),
+  close: vi.fn(),
+}));
+vi.mock("../../../../../integrations/feishu/onboarding.mjs", () => ({
+  registerAgentBot: sdk.registerAgentBot,
+  inspectAgentBot: sdk.inspectAgentBot,
+}));
+vi.mock("../../../../../integrations/feishu/registered-runtime.mjs", () => ({
+  createPrivateChat: sdk.createPrivateChat,
+  startRegisteredRuntime: sdk.startRegisteredRuntime,
+}));
+const osStore = vi.hoisted(() => ({
+  isEncryptionAvailable: vi.fn(() => true),
+  getSelectedStorageBackend: () => "mock_keychain",
+  encryptString: vi.fn((text: string) => Buffer.from(text).map((b) => b ^ 0x9f)),
+  decryptString: vi.fn((bytes: Buffer) => bytes.map((b) => b ^ 0x9f).toString()),
+}));
+vi.mock("electron", () => ({ safeStorage: osStore }));
+
+const target = { workspaceId: "w", channelId: "c", agentId: "a" };
+const credentials: FeishuCredentials = {
+  appId: "cli_0123456789abcdef",
+  appSecret: "fixture-secret-123",
+  ownerOpenId: "ou_feishu_user",
+  brand: "feishu",
+};
+const identity: FeishuBotInfo = {
+  appId: credentials.appId,
+  ownerOpenId: credentials.ownerOpenId,
+  brand: "feishu",
+  botName: "小蓝",
+  botOpenId: "ou_bot",
+  tenantKey: "tenant",
+  brandingStatus: "accepted",
+};
+type Session = ReturnType<Parameters<typeof registerFeishuOnboarding>[2]>;
+const alice = {
+  userId: "alice",
+  token: "fixture-ateam-token",
+  scope: "local-account",
+  origin: "http://127.0.0.1:4333",
+};
+let directory: string;
+let user: Session;
+let ownerId: string;
+let systems: ReturnType<typeof registerFeishuOnboarding>[];
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { resolve, promise };
+}
+function mockRegistration(pause?: Promise<void>) {
+  sdk.registerAgentBot.mockImplementation(async (options) => {
+    options.onQRCode({
+      url: "https://open.feishu.cn/page/launcher?user_code=fixture",
+      expiresAt: Date.now() + 30000,
+    });
+    if (pause)
+      await Promise.race([
+        pause,
+        new Promise<void>((done) =>
+          options.signal?.addEventListener("abort", () => done(), { once: true }),
+        ),
+      ]);
+    options.signal?.throwIfAborted();
+    await options.onCredentials?.(credentials);
+    await options.onAuthorized({ ...identity, ...credentials });
+    return identity;
+  });
+}
+function boot() {
+  type Handler = (
+    e: unknown,
+    input: unknown,
+  ) => FeishuOnboardingSnapshot | Promise<FeishuOnboardingSnapshot>;
+  const handlers = new Map<string, Handler>();
+  const ipc = {
+    handle: (name: string, h: Handler) => handlers.set(name, h),
+  } as unknown as GuardedIpcRegistrar;
+  const request = vi.fn(async (input: string | URL, init?: RequestInit) => {
+    const url = new URL(input);
+    expect(url.origin).toBe(alice.origin);
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer " + user?.token);
+    let data: unknown;
+    switch (url.pathname) {
+      case "/api/agents/a":
+        data = {
+          agent: { id: "a", created_by_user_id: ownerId, name: "cli-slug", display_name: "小蓝" },
+        };
+        break;
+      case "/api/conversations/c/members":
+        data = { members: [{ kind: "agent", agent_id: "a" }] };
+        break;
+      case "/api/workspaces/w/channels":
+        data = { channels: [{ id: "c", is_member: true }] };
+        break;
+      default:
+        throw Error("unexpected request");
+    }
+    return Response.json(data);
+  });
+  const system = registerFeishuOnboarding(ipc, directory, () => user, request);
+  systems.push(system);
+  system.attach();
+  const invoke = async (action: string, extra = {}) =>
+    handlers.get("feishu-onboarding:" + action)!(null, { ...target, ...extra });
+  async function expectState(status: FeishuOnboardingSnapshot["status"]) {
+    await vi.waitFor(async () => expect((await invoke("status")).status).toBe(status), {
+      interval: 5,
+      timeout: 1000,
+    });
+    return invoke("status");
+  }
+  return { system, invoke, expectState };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  osStore.isEncryptionAvailable.mockReturnValue(true);
+  directory = mkdtempSync(join(tmpdir(), "ateam-feishu-ipc-"));
+  user = alice;
+  ownerId = alice.userId;
+  systems = [];
+  sdk.inspectAgentBot.mockResolvedValue(identity);
+  sdk.createPrivateChat.mockReset().mockResolvedValue("oc_private");
+  sdk.startRegisteredRuntime.mockReset().mockReturnValue({ close: sdk.close });
+  sdk.close.mockResolvedValue(undefined);
+  mockRegistration();
+});
+afterEach(async () => {
+  await Promise.all(systems.map((s) => s.stop()));
+  rmSync(directory, { recursive: true, force: true });
+});
+
+describe("Ateam desktop Feishu onboarding", () => {
+  it("denies binding another channel member’s agent before asking Feishu to create an app", async () => {
+    ownerId = "bob";
+    const { invoke, expectState } = boot();
+    await invoke("start");
+    await expectState("failed");
+    expect(sdk.registerAgentBot).not.toHaveBeenCalled();
+    expect(sdk.createPrivateChat).not.toHaveBeenCalled();
+    expect(readdirSync(directory)).toEqual([]);
+  });
+  it("keeps a pending scan cancellable and ignores cancellation for a different session", async () => {
+    const gate = deferred();
+    mockRegistration(gate.promise);
+    const { invoke, expectState } = boot();
+    await invoke("start");
+    const waiting = await expectState("waiting");
+    expect(waiting.verificationUrl).toContain("https://open.feishu.cn/");
+    expect((await invoke("start")).sessionId).toBe(waiting.sessionId);
+    expect((await invoke("cancel", { sessionId: "another" })).status).toBe("waiting");
+    expect((await invoke("cancel", { sessionId: waiting.sessionId })).status).toBe("idle");
+    gate.resolve();
+    await expectState("idle");
+    expect(sdk.createPrivateChat).not.toHaveBeenCalled();
+  });
+  it("stores grants only through the keychain, and reports connected only after WebSocket readiness", async () => {
+    const h = boot();
+    await h.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1), {
+      interval: 5,
+    });
+    expect(sdk.registerAgentBot.mock.calls[0]![0].name).toBe("小蓝");
+    expect((await h.invoke("status")).status).toBe("connecting");
+    expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
+    const account = join(directory, readdirSync(directory)[0]!);
+    const files = readdirSync(account);
+    expect(files).toHaveLength(1);
+    const filename = join(account, files[0]!);
+    expect(filename).toMatch(/\.enc$/);
+    const encrypted = readFileSync(filename);
+    expect(encrypted.includes(credentials.appSecret)).toBe(false);
+    expect(encrypted.includes(alice.token)).toBe(false);
+    expect(statSync(filename).mode & 0o777).toBe(0o600);
+    const data = JSON.parse(osStore.decryptString(encrypted));
+    expect(data).toMatchObject({ ...credentials, chatId: "oc_private", agentId: "a" });
+    expect(JSON.stringify(data)).not.toContain(alice.token);
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    const state = await h.expectState("connected");
+    expect(state.groupUrl).toContain("oc_private");
+    expect(JSON.stringify(state)).not.toContain(credentials.appSecret);
+    await h.system.stop();
+    const recovered = boot();
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2), {
+      interval: 5,
+    });
+    expect(sdk.registerAgentBot).toHaveBeenCalledTimes(1);
+    expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
+    expect((await recovered.invoke("status")).status).toBe("connecting");
+    sdk.startRegisteredRuntime.mock.calls[1]![3]("connected");
+    await recovered.expectState("connected");
+  });
+  it("isolates stored bindings and live sessions after switching Ateam account", async () => {
+    const h = boot();
+    await h.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1), {
+      interval: 5,
+    });
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    user = { ...alice, userId: "bob", token: "bob-token" };
+    await expect(h.invoke("status")).rejects.toThrow();
+    h.system.attach();
+    await h.expectState("idle");
+    await vi.waitFor(() => expect(sdk.close).toHaveBeenCalledTimes(1), { interval: 5 });
+    expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1);
+    user = null;
+    h.system.attach();
+    await expect(h.invoke("start")).rejects.toThrow();
+  });
+  it("retries partial registration using the same credentials and group request id after a lost create response", async () => {
+    sdk.createPrivateChat.mockRejectedValueOnce(Error("lost response"));
+    const h = boot();
+    await h.invoke("start");
+    await h.expectState("failed");
+    const original = sdk.createPrivateChat.mock.calls[0]![0].groupRequestId;
+    expect(original).toBeTruthy();
+    await h.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1), {
+      interval: 5,
+    });
+    expect(sdk.registerAgentBot).toHaveBeenCalledTimes(1);
+    expect(sdk.createPrivateChat.mock.calls[1]![0].groupRequestId).toBe(original);
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    await h.expectState("connected");
+  });
+});

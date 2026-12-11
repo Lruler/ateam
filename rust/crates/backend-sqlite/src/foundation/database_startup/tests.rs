@@ -1,0 +1,1075 @@
+use super::*;
+
+fn copy_database_backup(src: &Path, dest: &Path) -> std::io::Result<()> {
+    fs::create_dir(dest)?;
+    fs::copy(src.join("database.sqlite"), dest.join("database.sqlite"))?;
+    Ok(())
+}
+
+fn isolated() -> tempfile::TempDir {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.cache/task2352-startup");
+    fs::create_dir_all(&root).unwrap();
+    tempfile::tempdir_in(root.canonicalize().unwrap()).unwrap()
+}
+
+fn planned_steps_after(previous: i64) -> Vec<i64> {
+    plan()
+        .steps
+        .into_iter()
+        .filter(|step| step.version > previous)
+        .map(|step| step.version)
+        .collect()
+}
+
+async fn connect(path: &Path) -> SqliteConnection {
+    SqliteConnection::connect_with(
+        &SqliteConnectOptions::new()
+            .filename(path)
+            .create_if_missing(true)
+            .foreign_keys(true)
+            .journal_mode(SqliteJournalMode::Wal)
+            .synchronous(SqliteSynchronous::Full),
+    )
+    .await
+    .unwrap()
+}
+
+async fn snapshot(
+    db: &mut SqliteConnection,
+    omit_retired_preferences: bool,
+) -> Vec<(String, Vec<String>)> {
+    let tables: Vec<String> = sqlx::query_scalar("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('_migrations','avatar_designs','password_recovery_state','message_options','agent_env_vars') ORDER BY name").fetch_all(&mut *db).await.unwrap();
+    let mut result = vec![];
+    for table in tables {
+        let columns: Vec<String> =
+            sqlx::query_scalar("SELECT name FROM pragma_table_info(?) ORDER BY name")
+                .bind(&table)
+                .fetch_all(&mut *db)
+                .await
+                .unwrap();
+        let quoted = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
+        let projection = columns
+            .iter()
+            // Compare pre-existing columns, not new fields introduced by later
+            // migrations. Step92's correlation values are checked separately;
+            // step99's pending default belongs to profile setup migration tests;
+            // step100's avatar design is empty on upgrade.
+            .filter(|c| {
+                (table != "messages"
+                    || !matches!(c.as_str(), "client_message_id" | "client_request_json"))
+                    && (table != "users"
+                        || !matches!(c.as_str(), "embedded_profile_pending" | "unified_name"))
+                    && (table != "conversation_events" || c.as_str() != "task_message_id")
+                    && (table != "agents" || c.as_str() != "template_choice")
+                    && c.as_str() != "avatar_design_id"
+            })
+            .map(|c| format!("quote({})", quoted(c)))
+            .collect::<Vec<_>>()
+            .join(",");
+        let predicate = if omit_retired_preferences
+            && matches!(table.as_str(), "user_list_sort_mode" | "user_sort_entry")
+        {
+            // Step98 retires all old top-level workspace ordering, not just the
+            // earlier pinned/starred modes. Other lists remain byte-for-byte.
+            " WHERE list_key!='workspaces'"
+        } else {
+            ""
+        };
+        let sql = format!(
+            "SELECT json_array({projection}) FROM {}{predicate}",
+            quoted(&table)
+        );
+        let mut rows: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
+            .fetch_all(&mut *db)
+            .await
+            .unwrap();
+        rows.sort();
+        result.push((table, rows));
+    }
+    result
+}
+
+/// Step 104 detaches the six historical M1 tables from live product entities.
+fn assert_upgrade_preserves_existing_tables(
+    expected: &[(String, Vec<String>)],
+    actual: &[(String, Vec<String>)],
+) {
+    for entry in expected {
+        assert_eq!(
+            actual.iter().find(|(name, _)| name == &entry.0),
+            Some(entry),
+            "all non-retired business rows and fields preserved: {}",
+            entry.0
+        );
+    }
+    let additions = actual
+        .iter()
+        .filter(|(name, _)| !expected.iter().any(|(old, _)| old == name))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        additions
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .collect::<Vec<_>>(),
+        vec![
+            "archive_purge_files",
+            "message_task_delegations",
+            "retired_development_evidence",
+            "retired_development_participants",
+            "retired_development_repository_bindings",
+            "retired_development_requirements",
+            "retired_development_resources",
+            "retired_development_role_revisions",
+            "task_dm_evidence_links",
+            "task_message_requests",
+            "workspace_project_briefs",
+            "workspace_project_stages",
+        ],
+        "step 104 preserves the six historical M1 tables"
+    );
+    for (name, rows) in additions {
+        assert!(
+            rows.is_empty(),
+            "new table {name} contains no invented business data"
+        );
+    }
+}
+
+#[tokio::test]
+async fn upgrading_legacy_local_profiles_preserves_names_avatars_and_completion() {
+    for previous in [98, 99] {
+        let root = isolated();
+        let path = root.path().join("data/database.sqlite");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut old_plan = plan();
+        old_plan.steps.retain(|step| step.version <= previous);
+        let mut db = connect(&path).await;
+        prepare_connected(&mut db, &path, true, &old_plan)
+            .await
+            .unwrap();
+        db.execute("INSERT INTO users(id,name,display_name,avatar_storage_key,avatar_content_type,created_at,updated_at) VALUES ('viewer','local','Local User','k','image/png',100,100)")
+            .await.unwrap();
+        db.close().await.unwrap();
+
+        assert!(
+            matches!(prepare_database(&path, false).await, Err(DatabaseStartupError::UpgradeDisabled { from, .. }) if from == previous)
+        );
+        let upgraded = prepare_database(&path, true).await.unwrap();
+        let expected = planned_steps_after(previous);
+        assert_eq!(upgraded.applied_steps, expected);
+        assert!(
+            prepare_database(&path, false)
+                .await
+                .unwrap()
+                .applied_steps
+                .is_empty()
+        );
+
+        let mut db = connect(&path).await;
+        let row: (String, String, String, Option<String>, bool, bool) = sqlx::query_as("SELECT name, display_name, avatar_storage_key, avatar_design_id, embedded_profile_pending, unified_name FROM users WHERE id = 'viewer'")
+            .fetch_one(&mut db).await.unwrap();
+        assert_eq!(
+            row,
+            (
+                "local".to_owned(),
+                "Local User".to_owned(),
+                "k".to_owned(),
+                None,
+                false,
+                false
+            )
+        );
+        db.close().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn empty_store_runs_shared_history_without_ts_then_current_is_noop() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    let first = prepare_database(&path, false).await.unwrap();
+    assert_eq!(first.before_step, 0);
+    let expected_steps = planned_steps_after(0);
+    let current_step = *expected_steps.last().unwrap();
+    assert_eq!(first.after_step, current_step);
+    assert_eq!(first.after_epoch, plan().epoch(current_step));
+    assert_eq!(first.applied_steps, expected_steps);
+    assert!(first.backup_path.is_none());
+    let second = prepare_database(&path, false).await.unwrap();
+    assert!(second.applied_steps.is_empty());
+    assert!(second.backup_path.is_none());
+    let mut db = connect(&path).await;
+    let ledger: Vec<(i64, String)> =
+        sqlx::query_as("SELECT version,name FROM _migrations ORDER BY version")
+            .fetch_all(&mut db)
+            .await
+            .unwrap();
+    assert_eq!(
+        ledger,
+        plan()
+            .steps
+            .into_iter()
+            .map(|s| (s.version, s.name))
+            .collect::<Vec<_>>()
+    );
+    db.close().await.unwrap();
+
+    // Historical ledger rows before the supported baseline remain admissible;
+    // they are not gaps in the active migration prefix and must not be erased.
+    let mut db = connect(&path).await;
+    for version in 1..44 {
+        sqlx::query("INSERT INTO _migrations(version,name,applied_at) VALUES(?,'history',1)")
+            .bind(version)
+            .execute(&mut db)
+            .await
+            .unwrap();
+    }
+    db.close().await.unwrap();
+    assert!(
+        prepare_database(&path, false)
+            .await
+            .unwrap()
+            .applied_steps
+            .is_empty()
+    );
+    let mut db = connect(&path).await;
+    let history: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM _migrations WHERE version<44")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(history, 43);
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn retiring_m1_preserves_history_without_blocking_removal_of_live_entities() {
+    let mut db = SqliteConnection::connect("sqlite::memory:").await.unwrap();
+    db.execute("PRAGMA foreign_keys=ON").await.unwrap();
+    for table in ["users", "workspaces", "conversations", "agents", "hosts"] {
+        let sql = format!(
+            "CREATE TABLE {table}(id TEXT PRIMARY KEY); INSERT INTO {table} VALUES('live');"
+        );
+        db.execute(sqlx::raw_sql(sqlx::AssertSqlSafe(sql.as_str())))
+            .await
+            .unwrap();
+    }
+    let plan = plan();
+    let sql = |version| {
+        plan.steps
+            .iter()
+            .find(|s| s.version == version)
+            .unwrap()
+            .up
+            .as_str()
+    };
+    db.execute(sqlx::raw_sql(sqlx::AssertSqlSafe(sql(103))))
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(r#"
+        INSERT INTO development_requirements VALUES('req','live','live','live',1,1,NULL,'{"title":"旧需求"}');
+        INSERT INTO development_role_revisions VALUES('role','live','template',1,'{}');
+        INSERT INTO development_repository_bindings VALUES('repo','live','live','main','{}');
+        INSERT INTO development_participants VALUES('p','req','live','live','role','ready',1,1,'{}');
+        INSERT INTO development_resources VALUES('res','req','{}');
+        INSERT INTO development_evidence VALUES('e','req','{}');
+    "#)).await.unwrap();
+    assert!(db.execute("DELETE FROM agents").await.is_err());
+    db.execute(sqlx::raw_sql(sqlx::AssertSqlSafe(sql(104))))
+        .await
+        .unwrap();
+    for table in ["users", "workspaces", "conversations", "agents", "hosts"] {
+        let sql = format!("DELETE FROM {table}");
+        db.execute(sqlx::raw_sql(sqlx::AssertSqlSafe(sql.as_str())))
+            .await
+            .unwrap();
+    }
+    for table in [
+        "requirements",
+        "role_revisions",
+        "repository_bindings",
+        "participants",
+        "resources",
+        "evidence",
+    ] {
+        let sql = format!("SELECT count(*) FROM retired_development_{table}");
+        let count: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+        assert_eq!(count, 1);
+    }
+    let value: String =
+        sqlx::query_scalar("SELECT data_json FROM retired_development_requirements")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    assert_eq!(value, r#"{"title":"旧需求"}"#);
+}
+
+#[tokio::test]
+async fn step102_allows_trae_transitions_and_preserves_pair_and_vocabulary_guards() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut old_plan = plan();
+    old_plan.steps.retain(|step| step.version <= 101);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &old_plan)
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(
+        "INSERT INTO users(id,name,display_name,created_at,updated_at)
+             VALUES('owner','owner','Owner',0,0);
+         INSERT INTO hosts(id,name,kind,created_at,user_id)
+             VALUES('host','Host','remote',0,'owner');
+         INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id)
+             VALUES('agent','agent','codex','host',0,0,'owner');",
+    ))
+    .await
+    .unwrap();
+    let transition = "UPDATE agents SET runtime_transition_target='trae',
+        runtime_transition_started_at=100 WHERE id='agent'";
+    assert!(db.execute(transition).await.is_err());
+    db.close().await.unwrap();
+
+    let upgraded = prepare_database(&path, true).await.unwrap();
+    assert_eq!(upgraded.applied_steps, planned_steps_after(101));
+    let mut db = connect(&path).await;
+    db.execute(transition).await.unwrap();
+    let state: (String, String, i64) = sqlx::query_as(
+        "SELECT runtime,runtime_transition_target,runtime_transition_started_at
+         FROM agents WHERE id='agent'",
+    )
+    .fetch_one(&mut db)
+    .await
+    .unwrap();
+    assert_eq!(state, ("codex".into(), "trae".into(), 100));
+    for invalid in [
+        "UPDATE agents SET runtime_transition_started_at=NULL WHERE id='agent'",
+        "UPDATE agents SET runtime_transition_target='unknown' WHERE id='agent'",
+    ] {
+        assert!(db.execute(invalid).await.is_err());
+    }
+    db.execute(
+        "INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id,
+            runtime_transition_target,runtime_transition_started_at)
+         VALUES('new-agent','new-agent','claude','host',0,0,'owner','trae',100)",
+    )
+    .await
+    .unwrap();
+    for (target, started) in [("trae", None), ("unknown", Some(100))] {
+        assert!(
+            sqlx::query(
+                "INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id,
+                    runtime_transition_target,runtime_transition_started_at)
+                 VALUES('invalid','invalid','claude','host',0,0,'owner',?,?)",
+            )
+            .bind(target)
+            .bind(started)
+            .execute(&mut db)
+            .await
+            .is_err()
+        );
+    }
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn upgrading_step107_keeps_existing_agents_on_the_default_template() {
+    let root = isolated();
+    let path = root.path().join("database.sqlite");
+    let mut old_plan = plan();
+    old_plan.steps.retain(|step| step.version <= 107);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &old_plan)
+        .await
+        .unwrap();
+    db.execute(
+        "INSERT INTO users(id,name,display_name,created_at,updated_at) VALUES('owner','owner','Owner',0,0);
+         INSERT INTO hosts(id,name,kind,created_at) VALUES('host','host','local',0);
+         INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id)
+         VALUES('existing','existing','claude','host',0,0,'owner');",
+    )
+    .await
+    .unwrap();
+    db.close().await.unwrap();
+
+    let upgraded = prepare_database(&path, true).await.unwrap();
+    assert_eq!(upgraded.applied_steps, planned_steps_after(107));
+    assert!(upgraded.backup_path.is_some());
+
+    let mut db = connect(&path).await;
+    let existing: String =
+        sqlx::query_scalar("SELECT template_choice FROM agents WHERE id='existing'")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    assert_eq!(existing, "default");
+    db.execute(
+        "INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id,template_choice)
+         VALUES('qa','qa','claude','host',0,0,'owner','qa')",
+    )
+    .await
+    .unwrap();
+    assert!(
+        db.execute("UPDATE agents SET template_choice='untrusted' WHERE id='qa'")
+            .await
+            .is_err()
+    );
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn step87_upgrade_requires_permission_and_restorable_database_backup() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut old_plan = plan();
+    old_plan.steps.retain(|s| s.version <= 87);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &old_plan)
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../rust/test-fixtures/fixtures/workspace-cold-read/seed.sql"
+    ))))
+    .await
+    .unwrap();
+    db.execute("INSERT INTO messages(id,conversation_id,from_kind,from_user_id,content,seq,created_at,author_id,author_name,author_display_name) VALUES ('message-1','conv-open','human','user-1','Preserved 世界',1,100,'user-1','viewer','Viewer'); INSERT INTO auth_sessions(id,user_id,token_hash,created_at,last_used_at) VALUES ('session-1','user-1','synthetic-not-a-real-token',100,100); INSERT INTO user_list_sort_mode(user_id,list_key,scope,mode,updated_at) VALUES ('user-1','workspaces','','manual',1),('user-1','workspaces','pinned','manual',1),('user-1','channels','','manual',1)").await.unwrap();
+    let before = snapshot(&mut db, false).await;
+    let expected = snapshot(&mut db, true).await;
+    assert_ne!(
+        before, expected,
+        "fixture contains the two intentionally retired preferences"
+    );
+    db.close().await.unwrap();
+    fs::write(
+        path.parent().unwrap().join("blob"),
+        b"preserve file contents",
+    )
+    .unwrap();
+    assert!(matches!(
+        prepare_database(&path, false).await,
+        Err(DatabaseStartupError::UpgradeDisabled { from: 87, to }) if to == *planned_steps_after(87).last().unwrap()
+    ));
+    let upgraded = prepare_database(&path, true).await.unwrap();
+    assert_eq!(upgraded.applied_steps, planned_steps_after(87));
+    let backup = upgraded.backup_path.unwrap();
+    let mut live = connect(&path).await;
+    assert_upgrade_preserves_existing_tables(&expected, &snapshot(&mut live, false).await);
+    let correlation: (Option<String>, Option<String>) = sqlx::query_as(
+        "SELECT client_message_id,client_request_json FROM messages WHERE id='message-1'",
+    )
+    .fetch_one(&mut live)
+    .await
+    .unwrap();
+    assert_eq!(
+        correlation,
+        (None, None),
+        "legacy rows gain no invented retry identity"
+    );
+    live.close().await.unwrap();
+    assert!(!backup.join("blob").exists());
+    assert_eq!(
+        fs::read(path.parent().unwrap().join("blob")).unwrap(),
+        b"preserve file contents"
+    );
+    let restored = root.path().join("restored");
+    copy_database_backup(&backup, &restored).unwrap();
+    let restored_path = restored.join("database.sqlite");
+    let mut db = connect(&restored_path).await;
+    let version: i64 = sqlx::query_scalar("SELECT MAX(version) FROM _migrations")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(version, 87);
+    assert_eq!(
+        snapshot(&mut db, false).await,
+        before,
+        "restored backup recovers every old business row, including retired preferences"
+    );
+    db.close().await.unwrap();
+    assert_eq!(
+        prepare_database(&restored_path, true)
+            .await
+            .unwrap()
+            .after_step,
+        *planned_steps_after(87).last().unwrap()
+    );
+    // Optional export for the real-process smoke; fixture generation remains a
+    // test-only activity, never a production startup fallback.
+    if let Some(output) = std::env::var_os("SILVERHAND_STARTUP_FIXTURE_EXPORT") {
+        let output = PathBuf::from(output);
+        let workspace = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()
+            .unwrap();
+        assert!(
+            output
+                .parent()
+                .unwrap()
+                .canonicalize()
+                .unwrap()
+                .starts_with(workspace.join(".cache"))
+        );
+        copy_database_backup(&backup, &output).unwrap();
+    }
+}
+
+#[tokio::test]
+async fn failed_step_rolls_back_sql_and_ledger_before_restart() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut broken = plan();
+    broken.steps[1]
+        .up
+        .push_str("; SELECT * FROM deliberate_missing_table;");
+    let mut db = connect(&path).await;
+    assert!(
+        prepare_connected(&mut db, &path, true, &broken)
+            .await
+            .is_err()
+    );
+    db.close().await.unwrap();
+    let mut db = connect(&path).await;
+    let version: i64 = sqlx::query_scalar("SELECT MAX(version) FROM _migrations")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(version, 44);
+    db.close().await.unwrap();
+    let restarted = prepare_database(&path, true).await.unwrap();
+    assert_eq!(restarted.applied_steps, planned_steps_after(44));
+    assert!(restarted.backup_path.is_some());
+}
+
+#[tokio::test]
+async fn retired_workspace_starred_mode_upgrades_from_87_and_88_without_losing_other_data() {
+    for previous in [87, 88] {
+        let root = isolated();
+        let path = root.path().join("data/database.sqlite");
+        fs::create_dir(path.parent().unwrap()).unwrap();
+        let mut old_plan = plan();
+        old_plan.steps.retain(|step| step.version <= previous);
+        let mut db = connect(&path).await;
+        prepare_connected(&mut db, &path, true, &old_plan)
+            .await
+            .unwrap();
+        db.execute(sqlx::raw_sql(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../rust/test-fixtures/fixtures/workspace-cold-read/seed.sql"
+        ))))
+        .await
+        .unwrap();
+        db.execute("INSERT INTO user_list_sort_mode(user_id,list_key,scope,mode,updated_at) VALUES ('user-1','workspaces','starred','manual',1),('user-2','workspaces','starred','recent',2),('user-1','favorites','','manual',3),('user-1','channels:ws-regular','starred','manual',4)").await.unwrap();
+        let before = snapshot(&mut db, false).await;
+        let expected = snapshot(&mut db, true).await;
+        assert_ne!(before, expected);
+        db.close().await.unwrap();
+        assert!(matches!(prepare_database(&path, false).await,
+            Err(DatabaseStartupError::UpgradeDisabled { from, to }) if from == previous && to == *planned_steps_after(previous).last().unwrap()));
+        let outcome = prepare_database(&path, true).await.unwrap();
+        assert_eq!(outcome.applied_steps, planned_steps_after(previous));
+        let mut db = connect(&path).await;
+        assert_upgrade_preserves_existing_tables(&expected, &snapshot(&mut db, false).await);
+        db.close().await.unwrap();
+        let mut backup = connect(&outcome.backup_path.unwrap().join("database.sqlite")).await;
+        assert_eq!(snapshot(&mut backup, false).await, before);
+        backup.close().await.unwrap();
+        assert!(
+            prepare_database(&path, false)
+                .await
+                .unwrap()
+                .applied_steps
+                .is_empty()
+        );
+
+        use silverhand_backend_core::{
+            foundation::identity::UserId,
+            identity_access::workspace_cold_read::WorkspaceColdReadUnitOfWork,
+        };
+        let reader =
+            crate::identity_access::workspace_cold_read::SqliteWorkspaceColdRead::open(&path)
+                .await
+                .unwrap();
+        let result = reader
+            .load_workspace_cold_read(&UserId::parse("user-1").unwrap())
+            .await
+            .unwrap();
+        assert_eq!(result.workspaces.len(), 3);
+    }
+}
+
+#[tokio::test]
+async fn migration_lock_refuses_second_owner_then_releases() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let options = SqliteConnectOptions::new()
+        .filename(&path)
+        .create_if_missing(true)
+        .locking_mode(SqliteLockingMode::Exclusive)
+        .journal_mode(SqliteJournalMode::Wal);
+    let mut held = SqliteConnection::connect_with(&options).await.unwrap();
+    held.execute("BEGIN EXCLUSIVE; COMMIT;").await.unwrap();
+    assert!(prepare_database(&path, true).await.is_err());
+    held.close().await.unwrap();
+    prepare_database(&path, true).await.unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn backup_directory_failure_leaves_data_and_migration_ledger_unchanged() {
+    let root = isolated();
+    // This directory fits NAME_MAX, but the timestamped backup sibling does not.
+    // A real filesystem failure works even when the test runs as root.
+    let path = root.path().join("d".repeat(240)).join("database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut old_plan = plan();
+    old_plan.steps.retain(|s| s.version <= 87);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &old_plan)
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../rust/test-fixtures/fixtures/workspace-cold-read/seed.sql"
+    ))))
+    .await
+    .unwrap();
+    let before = snapshot(&mut db, false).await;
+    db.close().await.unwrap();
+    assert!(matches!(
+        prepare_database(&path, true).await,
+        Err(DatabaseStartupError::Backup(_))
+    ));
+    let mut db = connect(&path).await;
+    assert_eq!(snapshot(&mut db, false).await, before);
+    let step: i64 = sqlx::query_scalar("SELECT MAX(version) FROM _migrations")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(step, 87);
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn unsupported_gapped_and_malformed_ledgers_fail_without_recreating_data() {
+    for (sql, expected) in [
+        (
+            "CREATE TABLE legacy(value TEXT); INSERT INTO legacy VALUES('retain')",
+            "schema_too_old",
+        ),
+        (
+            "CREATE TABLE _migrations(version INTEGER); INSERT INTO _migrations VALUES(9999)",
+            "schema_too_new",
+        ),
+        (
+            "CREATE TABLE _migrations(version INTEGER); INSERT INTO _migrations VALUES(44),(46)",
+            "schema_ledger_inconsistent",
+        ),
+        (
+            "CREATE TABLE _migrations(wrong_column INTEGER)",
+            "database startup SQL failed",
+        ),
+    ] {
+        let root = isolated();
+        let path = root.path().join("data/db.sqlite");
+        fs::create_dir(path.parent().unwrap()).unwrap();
+        let mut db = connect(&path).await;
+        db.execute(sql).await.unwrap();
+        db.execute("CREATE TABLE preserved(value TEXT); INSERT INTO preserved VALUES('keep me')")
+            .await
+            .unwrap();
+        let before = snapshot(&mut db, false).await;
+        let schema: Vec<(String, Option<String>)> =
+            sqlx::query_as("SELECT name,sql FROM sqlite_schema ORDER BY name")
+                .fetch_all(&mut db)
+                .await
+                .unwrap();
+        db.close().await.unwrap();
+        let error = prepare_database(&path, true).await.unwrap_err();
+        assert!(error.to_string().contains(expected), "{error}");
+        let mut db = connect(&path).await;
+        assert_eq!(snapshot(&mut db, false).await, before);
+        let after_schema: Vec<(String, Option<String>)> =
+            sqlx::query_as("SELECT name,sql FROM sqlite_schema ORDER BY name")
+                .fetch_all(&mut db)
+                .await
+                .unwrap();
+        assert_eq!(after_schema, schema);
+        db.close().await.unwrap();
+        assert_eq!(
+            fs::read_dir(root.path()).unwrap().count(),
+            1,
+            "no backup or replacement on admission refusal"
+        );
+    }
+}
+
+#[tokio::test]
+async fn fk_escape_failure_rolls_back_and_restores_connection_pragmas() {
+    let root = isolated();
+    let path = root.path().join("db.sqlite");
+    let mut db = connect(&path).await;
+    let mut broken = plan();
+    broken.steps[1].foreign_key_escape = true;
+    broken.steps[1].up.push_str("; CREATE TABLE injected_parent(id INTEGER PRIMARY KEY); CREATE TABLE injected_child(id INTEGER REFERENCES injected_parent(id)); INSERT INTO injected_child VALUES(7);");
+    assert!(matches!(
+        prepare_connected(&mut db, &path, true, &broken).await,
+        Err(DatabaseStartupError::Integrity(_))
+    ));
+    let fk: i64 = sqlx::query_scalar("PRAGMA foreign_keys")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    let legacy: i64 = sqlx::query_scalar("PRAGMA legacy_alter_table")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!((fk, legacy), (1, 0));
+    let partial: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM sqlite_schema WHERE name LIKE 'injected_%'")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    assert_eq!(partial, 0);
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn current_store_still_probes_write_lock_and_releases_ownership_on_failure() {
+    let root = isolated();
+    let path = root.path().join("data/db.sqlite");
+    prepare_database(&path, true).await.unwrap();
+    let mut db = connect(&path).await;
+    let tx = db.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    assert!(prepare_database(&path, true).await.is_err());
+    assert!(!root.path().join("data.migration.lock").exists());
+    tx.rollback().await.unwrap();
+    db.close().await.unwrap();
+    assert!(
+        prepare_database(&path, true)
+            .await
+            .unwrap()
+            .applied_steps
+            .is_empty()
+    );
+}
+
+#[tokio::test]
+async fn current_store_rejects_bad_persisted_address_keys() {
+    let root = isolated();
+    let path = root.path().join("data/db.sqlite");
+    prepare_database(&path, true).await.unwrap();
+    let mut db = connect(&path).await;
+    db.execute("INSERT INTO workspaces(id,name,name_key,created_at,updated_at) VALUES('w','Correct','wrong',1,1)").await.unwrap();
+    db.close().await.unwrap();
+    assert!(matches!(
+        prepare_database(&path, true).await,
+        Err(DatabaseStartupError::Integrity(_))
+    ));
+    assert!(!root.path().join("data.migration.lock").exists());
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn migration_backup_only_contains_database_and_preserves_permissions() {
+    use std::os::unix::{
+        fs::{PermissionsExt, symlink},
+        net::UnixListener,
+    };
+    // A repository path can exceed sockaddr_un's byte limit (notably a Unicode
+    // checkout path on macOS). This filesystem-only fixture needs a short root.
+    let root = tempfile::tempdir().unwrap();
+    let data = root.path().join("data");
+    fs::create_dir(&data).unwrap();
+    fs::set_permissions(&data, fs::Permissions::from_mode(0o700)).unwrap();
+    let path = data.join("database.sqlite");
+    let mut old_plan = plan();
+    old_plan.steps.retain(|s| s.version <= 102);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &old_plan)
+        .await
+        .unwrap();
+    db.close().await.unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    for dir in ["blobs", "logs", "backups"] {
+        fs::create_dir(data.join(dir)).unwrap();
+        fs::write(data.join(dir).join("payload"), b"unchanged").unwrap();
+    }
+    symlink("blobs", data.join("link")).unwrap();
+    symlink("missing", data.join("dangling-link")).unwrap();
+    fs::hard_link(&path, data.join("database-alias")).unwrap();
+    let _listener = UnixListener::bind(data.join("s")).unwrap();
+
+    let outcome = prepare_database(&path, true).await.unwrap();
+    let backup = outcome.backup_path.unwrap();
+    let names: Vec<_> = fs::read_dir(&backup)
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(names, vec![std::ffi::OsString::from("database.sqlite")]);
+    assert_eq!(
+        fs::metadata(&backup).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(backup.join("database.sqlite"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    for dir in ["blobs", "logs", "backups"] {
+        assert_eq!(
+            fs::read(data.join(dir).join("payload")).unwrap(),
+            b"unchanged"
+        );
+    }
+    assert_eq!(
+        fs::read_link(data.join("link")).unwrap(),
+        Path::new("blobs")
+    );
+    let mut db = connect(&backup.join("database.sqlite")).await;
+    let check: String = sqlx::query_scalar("PRAGMA quick_check")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(check, "ok");
+    let step: i64 = sqlx::query_scalar("SELECT MAX(version) FROM _migrations")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(step, 102);
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn agent_stream_upgrade_preserves_history_without_guessing_generation() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut previous = plan();
+    previous.steps.retain(|s| s.version <= 89);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &previous)
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../rust/test-fixtures/fixtures/workspace-cold-read/seed.sql"
+    ))))
+    .await
+    .unwrap();
+    db.execute("INSERT INTO conversation_events(id,conversation_id,kind,payload,created_at) VALUES(101,'conv-open','thinking','{\"text\":\"original historical content\"}',12)").await.unwrap();
+    db.close().await.unwrap();
+    assert_eq!(
+        prepare_database(&path, true).await.unwrap().applied_steps,
+        planned_steps_after(89)
+    );
+    let mut db = connect(&path).await;
+    let row:(String,String,i64,Option<i64>)=sqlx::query_as("SELECT conversation_id,payload,created_at,runtime_generation FROM conversation_events WHERE id=101").fetch_one(&mut db).await.unwrap();
+    assert_eq!(
+        row,
+        (
+            "conv-open".into(),
+            "{\"text\":\"original historical content\"}".into(),
+            12,
+            None
+        )
+    );
+    let columns: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM pragma_index_info('idx_conversation_events_stream') ORDER BY seqno",
+    )
+    .fetch_all(&mut db)
+    .await
+    .unwrap();
+    assert_eq!(columns, ["agent_id", "id"]);
+    let retention_columns: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM pragma_index_info('idx_conversation_events_created_at') ORDER BY seqno",
+    )
+    .fetch_all(&mut db)
+    .await
+    .unwrap();
+    assert_eq!(retention_columns, ["created_at"]);
+    db.execute("DELETE FROM conversation_events").await.unwrap();
+    db.execute("INSERT INTO conversation_events(conversation_id,kind,created_at) VALUES('conv-open','turn_end',13)").await.unwrap();
+    let next_id: i64 = sqlx::query_scalar("SELECT id FROM conversation_events")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert!(
+        next_id > 101,
+        "migration must preserve the previous identity high-water mark"
+    );
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn task_title_migration_rejects_unrepairable_values_transactionally() {
+    let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../rust/test-fixtures/fixtures/task-title-migration/cases.json"
+    )))
+    .unwrap();
+    for case in cases.iter().filter(|c| c["canonical"].is_null()) {
+        let mut db = SqliteConnection::connect("sqlite::memory:").await.unwrap();
+        db.execute("CREATE TABLE tasks(id TEXT PRIMARY KEY,title TEXT NOT NULL)")
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO tasks VALUES ('repairable','a  b'),('invalid',?)")
+            .bind(case["raw"].as_str().unwrap())
+            .execute(&mut db)
+            .await
+            .unwrap();
+        db.execute("CREATE TABLE _migrations(version INTEGER PRIMARY KEY,name TEXT NOT NULL,applied_at INTEGER NOT NULL)")
+            .await
+            .unwrap();
+        let step = plan().steps.into_iter().find(|s| s.version == 96).unwrap();
+        let error = apply_step(&mut db, &step).await.unwrap_err();
+        assert!(
+            error.to_string().contains("tasks.title"),
+            "{}",
+            case["name"]
+        );
+        let title: String = sqlx::query_scalar("SELECT title FROM tasks WHERE id='repairable'")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+        assert_eq!(title, "a  b");
+        let temp: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM sqlite_temp_master WHERE name='task_title_backfill'",
+        )
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+        assert_eq!(temp, 0);
+        let ledger: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM _migrations")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+        assert_eq!(ledger, 0);
+    }
+}
+#[tokio::test]
+async fn message_options_upgrade_adds_the_answer_table_with_answer_invariants() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut previous = plan();
+    previous.steps.retain(|s| s.version <= 108);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &previous)
+        .await
+        .unwrap();
+    db.close().await.unwrap();
+
+    prepare_database(&path, true).await.unwrap();
+    let mut db = connect(&path).await;
+    db.execute(sqlx::raw_sql(
+        "PRAGMA foreign_keys=OFF;
+         INSERT INTO messages(id,conversation_id,from_kind,from_user_id,content,seq,created_at) VALUES('m','c','user','u','q',1,1);
+         INSERT INTO message_options(message_id,mode,items) VALUES('m','single','[]');
+         PRAGMA foreign_keys=ON;",
+    ))
+    .await
+    .unwrap();
+    // A partial answer is unrepresentable.
+    assert!(
+        db.execute("UPDATE message_options SET answered_at=2 WHERE message_id='m'")
+            .await
+            .is_err()
+    );
+    assert!(
+        db.execute("UPDATE message_options SET answer_other='x' WHERE message_id='m'")
+            .await
+            .is_err()
+    );
+    db.execute(
+        "UPDATE message_options SET answer_by_kind='user',answer_by_id='u',answer_by_name='u',\
+         answer_by_display='U',answer_option_ids='[]',answer_other='x',answered_at=2",
+    )
+    .await
+    .unwrap();
+    db.execute("DELETE FROM messages WHERE id='m'")
+        .await
+        .unwrap();
+    let left: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM message_options")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(left, 0);
+    db.close().await.unwrap();
+}
+
+#[tokio::test]
+async fn agent_env_and_antigravity_upgrade_preserves_existing_agents_and_private_settings() {
+    let root = isolated();
+    let path = root.path().join("data/database.sqlite");
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    let mut previous = plan();
+    previous.steps.retain(|s| s.version <= 109);
+    let mut db = connect(&path).await;
+    prepare_connected(&mut db, &path, true, &previous)
+        .await
+        .unwrap();
+    db.execute(sqlx::raw_sql(
+        "INSERT INTO users(id,name,display_name,created_at,updated_at) VALUES('u1','u1','Owner',1,1);
+         INSERT INTO hosts(id,name,kind,created_at,user_id) VALUES('h1','h1','remote',1,'u1');
+         INSERT INTO agents(id,name,display_name,runtime,host_id,created_by_user_id,materialization_status,created_at,updated_at)
+         VALUES('a-env','a-env','A Env','codex','h1','u1','active',1,1);",
+    ))
+    .await
+    .unwrap();
+    let transition = "UPDATE agents SET runtime_transition_target='antigravity',
+        runtime_transition_started_at=100 WHERE id='a-env'";
+    assert!(db.execute(transition).await.is_err());
+    db.close().await.unwrap();
+
+    prepare_database(&path, true).await.unwrap();
+    let mut db = connect(&path).await;
+    db.execute(transition).await.unwrap();
+    db.execute("UPDATE agents SET runtime_transition_target='trae' WHERE id='a-env'")
+        .await
+        .unwrap();
+    assert!(
+        db.execute("UPDATE agents SET runtime_transition_target='other' WHERE id='a-env'")
+            .await
+            .is_err()
+    );
+    db.execute(
+        "INSERT INTO agent_env_vars(agent_id,position,name,value) VALUES('a-env',0,'ATEAM_ACP_AUTO_COMPACT','200000')",
+    )
+    .await
+    .unwrap();
+    assert!(
+        db.execute(
+            "INSERT INTO agent_env_vars(agent_id,position,name,value) VALUES('a-env',1,'ATEAM_ACP_AUTO_COMPACT','300000')"
+        )
+        .await
+        .is_err()
+    );
+    db.close().await.unwrap();
+    prepare_database(&path, true).await.unwrap();
+    let mut db = connect(&path).await;
+    let recovered: String = sqlx::query_scalar(
+        "SELECT value FROM agent_env_vars WHERE agent_id='a-env' AND name='ATEAM_ACP_AUTO_COMPACT'",
+    )
+    .fetch_one(&mut db)
+    .await
+    .unwrap();
+    assert_eq!(recovered, "200000");
+    db.execute("DELETE FROM agents WHERE id='a-env'")
+        .await
+        .unwrap();
+    let left: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM agent_env_vars")
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(left, 0);
+    db.close().await.unwrap();
+}

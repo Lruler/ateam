@@ -1,0 +1,45 @@
+:where(.task-workspace, [data-task-detail-pane], [data-task-status-picker="accent"]) {
+  --task-status-done-bg: var(--accent-soft);
+  --task-status-done-border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  --task-status-done-solid: var(--accent);
+  --task-status-done-text: var(--accent);
+}
+
+[data-theme="poster"] :where(.task-workspace, [data-task-detail-pane], [data-task-status-picker="accent"]) {
+  --task-status-in-progress-bg: var(--warning-soft);
+  --task-status-in-progress-border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+  --task-status-in-progress-solid: var(--warning);
+  --task-status-in-progress-text: var(--warning);
+}
+
+/* Use the same theme status colors as task cards and the status picker. */
+[data-task-cube] {
+  display: block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: min(2px, var(--control-radius));
+  background-color: var(--task-cube-color);
+}
+
+[data-task-cube][data-task-ref-tone="todo"] {
+  --task-cube-color: var(--task-status-todo-solid);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--task-cube-color);
+}
+
+[data-task-cube][data-task-ref-tone="in_progress"] {
+  --task-cube-color: var(--task-status-in-progress-solid);
+}
+
+[data-task-cube][data-task-ref-tone="in_review"] {
+  --task-cube-color: var(--task-status-in-review-solid);
+}
+
+[data-task-cube][data-task-ref-tone="done"] {
+  --task-cube-color: var(--task-status-done-solid);
+}
+
+[data-task-cube][data-task-ref-tone="closed"] {
+  --task-cube-color: var(--task-status-closed-solid);
+}

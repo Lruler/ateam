@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Ateam",
+  "version": "1.0.0",
+  "description": "Connect Ateam's Browser Use tools to this Chrome profile.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1pPsWWtevRI6J7qtEuzqBLCICos67d4IIR5kQoWN1SxHFWi667XwJ89uDr5CoODpMGMmlOtxGwhHLLgJ2tGHmhmz/vBN4pulZ4qXo30A6xZJFBcuk2FZbva5sBwlzYl1P3VoeNRvllOp6Y3P1nV1MXNjKkFFdNXnz7fJcBbXDs7odSc6Twtus6GLAGLaB0IIFb/5SgOB6vda2HKE6XD9lMibLqxRDDSpfyR9FF+RgCSE5JUN5LwJ5GFKRBF9mBOObAFotgwKls3EzO64ZVo03WbDL3UNExxdYb3lw92sLwRrIMiltaD6RKj8Ddn7d8lKc5YfOmYaFbwqfqGAUBbo7QIDAQAB",
+  "minimum_chrome_version": "125",
+  "permissions": ["debugger", "nativeMessaging"],
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Connect Ateam to Chrome",
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png" }
+  }
+}

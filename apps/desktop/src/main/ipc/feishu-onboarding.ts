@@ -1,0 +1,345 @@
+import { safeStorage } from "electron";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import type { FeishuOnboardingSnapshot, FeishuOnboardingTarget } from "@silverhand/client";
+import {
+  inspectAgentBot,
+  registerAgentBot,
+  type FeishuBotInfo,
+  type FeishuCredentials,
+} from "../../../../../integrations/feishu/onboarding.mjs";
+import {
+  createPrivateChat,
+  startRegisteredRuntime,
+} from "../../../../../integrations/feishu/registered-runtime.mjs";
+import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
+
+type Target = FeishuOnboardingTarget;
+type Snapshot = FeishuOnboardingSnapshot;
+type Session = { userId: string; scope: string; origin: string; token: string };
+type Stored = Target &
+  FeishuCredentials & {
+    name: string;
+    groupRequestId: string;
+    avatarData?: string;
+    info?: FeishuBotInfo;
+    chatId?: string;
+  };
+type Operation = {
+  controller: AbortController;
+  state: Snapshot;
+  record?: Stored;
+  runtime?: { close(): Promise<void> };
+  task?: Promise<void>;
+};
+const validId = /^[a-zA-Z0-9_-]{1,128}$/;
+const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+function coordinates(input: Target): Target {
+  if (
+    !input ||
+    ![input.workspaceId, input.channelId, input.agentId].every(
+      (x) => typeof x === "string" && validId.test(x),
+    )
+  )
+    throw new Error("请选择有效的项目群聊和 Agent");
+  return { workspaceId: input.workspaceId, channelId: input.channelId, agentId: input.agentId };
+}
+
+function validateAvatar(img: unknown): asserts img is Uint8Array | undefined {
+  if (img === undefined) return;
+  if (
+    !(img instanceof Uint8Array) ||
+    img.length < 24 ||
+    img.length > 512 * 1024 ||
+    !Buffer.from(img.subarray(0, 8)).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ||
+    Buffer.from(img.subarray(16, 20)).readUInt32BE(0) !== 256 ||
+    Buffer.from(img.subarray(20, 24)).readUInt32BE(0) !== 256
+  )
+    throw new Error("请选择有效的 Ateam 头像");
+}
+
+export function registerFeishuOnboarding(
+  ipc: GuardedIpcRegistrar,
+  directory: string,
+  session: () => Session | null,
+  backendRequest: (input: string | URL, init?: RequestInit) => Promise<Response>,
+) {
+  const live = new Map<string, Operation>();
+  let active: Session | null = null;
+  let stopping: Promise<void> = Promise.resolve();
+  const accountDir = (s: Session) => join(directory, hash(JSON.stringify([s.scope, s.userId])));
+  const keyFor = (target: Target) => hash(JSON.stringify(coordinates(target)));
+  function requireSession() {
+    const current = session();
+    if (
+      !current ||
+      current.token !== active?.token ||
+      current.scope !== active.scope ||
+      current.userId !== active.userId
+    )
+      throw new Error("请在 Ateam 登录后接入飞书");
+    return current;
+  }
+  function ensureCurrent(s: Session, op?: Operation) {
+    const current = requireSession();
+    if (
+      op?.controller.signal.aborted ||
+      s.token !== current.token ||
+      s.origin !== current.origin ||
+      s.scope !== current.scope
+    )
+      throw new Error("本次接入会话已结束");
+  }
+  function requireKeychain() {
+    if (
+      !safeStorage.isEncryptionAvailable() ||
+      (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")
+    )
+      throw new Error("请解锁系统钥匙串，再接入飞书");
+  }
+  function load(s: Session, key: string): Stored | undefined {
+    const file = join(accountDir(s), key + ".enc");
+    if (!existsSync(file)) return;
+    requireKeychain();
+    return JSON.parse(safeStorage.decryptString(readFileSync(file))) as Stored;
+  }
+  function save(s: Session, op: Operation, record: Stored) {
+    ensureCurrent(s, op);
+    requireKeychain();
+    const dir = accountDir(s);
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const file = join(dir, keyFor(record) + ".enc");
+    const temp = file + "." + randomUUID();
+    writeFileSync(temp, safeStorage.encryptString(JSON.stringify(record)), {
+      mode: 0o600,
+      flag: "wx",
+    });
+    renameSync(temp, file);
+    op.record = record;
+  }
+  async function verify(s: Session, target: Target, op: Operation) {
+    const get = async (path: string) => {
+      ensureCurrent(s, op);
+      const r = await backendRequest(s.origin + path, {
+        headers: { authorization: "Bearer " + s.token },
+        redirect: "error",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) throw new Error("无法访问所选 Ateam 群聊或 Agent");
+      return r.json();
+    };
+    const [agentInfo, roster, project] = await Promise.all([
+      get("/api/agents/" + target.agentId),
+      get("/api/conversations/" + target.channelId + "/members"),
+      get("/api/workspaces/" + target.workspaceId + "/channels"),
+    ]);
+    const agent = agentInfo?.agent;
+    if (
+      agent?.id !== target.agentId ||
+      agent.created_by_user_id !== s.userId ||
+      !project?.channels?.some(
+        (c: { id: string; is_member: boolean; closed_at?: number; archived_at?: number }) =>
+          c.id === target.channelId && c.is_member && c.closed_at == null && c.archived_at == null,
+      ) ||
+      !roster?.members?.some(
+        (m: { kind: string; agent_id: string }) =>
+          m.kind === "agent" && m.agent_id === target.agentId,
+      )
+    )
+      throw new Error("请选择自己拥有、且已加入该群聊的 Agent");
+    ensureCurrent(s, op);
+    return String(agent.display_name || agent.name);
+  }
+  function profile(record: Stored) {
+    return {
+      name: record.name,
+      avatarPng: record.avatarData ? Buffer.from(record.avatarData, "base64") : undefined,
+    };
+  }
+  async function activate(s: Session, op: Operation, record: Stored) {
+    ensureCurrent(s, op);
+    op.state = { status: "connecting", sessionId: op.state.sessionId, hasBinding: true };
+    if (!record.info) {
+      record.info = await inspectAgentBot(record, profile(record), {
+        signal: op.controller.signal,
+      });
+      save(s, op, record);
+    }
+    ensureCurrent(s, op);
+    const identity = { ...record, ...record.info };
+    if (!record.chatId) {
+      record.chatId = await createPrivateChat(identity, record.name);
+      record.avatarData = undefined;
+      save(s, op, record);
+    }
+    const { chatId } = record;
+    if (!chatId || !/^oc_[a-zA-Z0-9_-]+$/.test(chatId)) throw new Error("飞书未返回有效群聊");
+    ensureCurrent(s, op);
+    const runtime = await startRegisteredRuntime(
+      { ...identity, chatId },
+      { ...s, assertCurrent: () => ensureCurrent(s, op), request: backendRequest },
+      join(accountDir(s), hash(keyFor(record) + record.appId) + ".sqlite"),
+      (state, message?: string) => {
+        if (op.controller.signal.aborted) return;
+        op.state = {
+          sessionId: op.state.sessionId,
+          hasBinding: true,
+          status: state,
+          groupUrl:
+            "https://applink.feishu.cn/client/chat/open?openChatId=" + encodeURIComponent(chatId),
+          ...(state === "failed" && { message: "飞书消息连接中断，请重试。" }),
+          ...(message && { message }),
+        };
+      },
+    );
+    if (op.controller.signal.aborted) await runtime.close();
+    else op.runtime = runtime;
+  }
+  function run(s: Session, target: Target, resume: Stored | undefined, avatar?: Uint8Array) {
+    const op: Operation = {
+      controller: new AbortController(),
+      state: { status: "connecting", sessionId: randomUUID() },
+      record: resume,
+    };
+    live.set(keyFor(target), op);
+    op.task = (async () => {
+      await stopping;
+      const name = await verify(s, target, op);
+      if (resume) return activate(s, op, resume);
+      requireKeychain();
+      await registerAgentBot({
+        name,
+        avatarPng: avatar,
+        signal: op.controller.signal,
+        onQRCode: ({ url, expiresAt }) => {
+          ensureCurrent(s, op);
+          op.state = {
+            status: "waiting",
+            verificationUrl: url,
+            expiresAt,
+            sessionId: op.state.sessionId,
+          };
+        },
+        onCredentials: (credentials) => {
+          save(s, op, {
+            ...coordinates(target),
+            ...credentials,
+            name,
+            groupRequestId: randomUUID(),
+            avatarData: avatar && Buffer.from(avatar).toString("base64"),
+          });
+          op.state = { status: "connecting", sessionId: op.state.sessionId };
+        },
+        onAuthorized: async (identity) => {
+          if (!op.record) throw new Error("授权资料未保存");
+          const { appSecret: _secret, ...info } = identity;
+          save(s, op, { ...op.record, info });
+          await activate(s, op, op.record);
+        },
+      });
+    })().catch((error: unknown) => {
+      if (op.controller.signal.aborted) return;
+      // SDK errors may contain HTTP request metadata; return only application-owned messages.
+      const expired = error instanceof Error && error.message.includes("二维码已过期");
+      const message = expired
+        ? "二维码已过期，请重新获取。"
+        : op.record
+          ? "飞书授权已保存。请确认应用已发布并具备建群与消息权限，然后重试。"
+          : "接入未完成。请确认网络、系统钥匙串及 Agent 的群聊权限，然后重试。";
+      op.state = {
+        status: expired ? "expired" : "failed",
+        message,
+        sessionId: op.state.sessionId,
+        hasBinding: !!op.record,
+      };
+    });
+    return op;
+  }
+  function stopAll() {
+    const previous = [...live.values()];
+    live.clear();
+    active = null;
+    for (const op of previous) op.controller.abort();
+    stopping = Promise.allSettled([
+      stopping,
+      ...previous.map(async (op) => {
+        await op.runtime?.close();
+        await op.task;
+      }),
+    ]).then(() => {});
+    return stopping;
+  }
+  function attach() {
+    const s = session();
+    if (
+      s &&
+      s.scope === active?.scope &&
+      s.token === active.token &&
+      s.origin === active.origin &&
+      s.userId === active.userId
+    )
+      return;
+    void stopAll();
+    if (!s) return;
+    active = s;
+    const dir = accountDir(s);
+    if (!existsSync(dir)) return;
+    for (const file of readdirSync(dir).filter((n) => /^[\da-f]{64}\.enc$/.test(n))) {
+      try {
+        const r = load(s, file.slice(0, -4));
+        if (r && keyFor(r) + ".enc" === file) run(s, coordinates(r), r);
+      } catch {
+        /* Locked keychain or an unavailable record can be retried from the channel. */
+      }
+    }
+  }
+  ipc.handle("feishu-onboarding:status", (_e, input: Target & { sessionId?: string }) => {
+    const s = requireSession(),
+      key = keyFor(input);
+    const op = live.get(key);
+    if (!op && existsSync(join(accountDir(s), key + ".enc")))
+      return { status: "failed", hasBinding: true, message: "已有飞书授权，请重试以恢复连接。" };
+    return op ? { ...op.state, hasBinding: !!op.record } : { status: "idle" };
+  });
+  ipc.handle("feishu-onboarding:start", async (_e, input: Target & { avatarPng?: Uint8Array }) => {
+    const s = requireSession(),
+      target = coordinates(input),
+      key = keyFor(target);
+    const previous = live.get(key);
+    if (previous && !["expired", "failed"].includes(previous.state.status)) return previous.state;
+    validateAvatar(input.avatarPng);
+    if (previous) {
+      previous.controller.abort();
+      await previous.runtime?.close();
+    }
+    ensureCurrent(s);
+    const concurrent = live.get(key);
+    if (concurrent && concurrent !== previous) return concurrent.state;
+    return run(s, target, load(s, key), input.avatarPng).state;
+  });
+  ipc.handle("feishu-onboarding:cancel", (_e, input: Target & { sessionId?: string }) => {
+    requireSession();
+    const key = keyFor(input),
+      op = live.get(key);
+    if (
+      op &&
+      input.sessionId === op.state.sessionId &&
+      !op.record &&
+      op.state.status !== "connected"
+    ) {
+      op.controller.abort();
+      live.delete(key);
+      return { status: "idle" };
+    }
+    return op?.state ?? { status: "idle" };
+  });
+  return { attach, stop: stopAll };
+}

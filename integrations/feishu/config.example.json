@@ -1,0 +1,26 @@
+{
+  "ateamOrigin": "https://ateam-api.example.com",
+  "stateFile": "/var/lib/ateam-feishu/bridge.sqlite3",
+  "tenantKey": "tenant_example",
+  "botOpenId": "ou_example_bot",
+  "groups": [
+    {
+      "chatId": "oc_example_group",
+      "workspaceId": "example_project",
+      "channelId": "example_channel",
+      "coordinatorId": "example_frontend_agent"
+    }
+  ],
+  "users": [
+    {
+      "openId": "ou_example_alice",
+      "userId": "example_alice",
+      "tokenEnv": "ATEAM_FEISHU_ALICE_TOKEN"
+    },
+    {
+      "openId": "ou_example_bob",
+      "userId": "example_bob",
+      "tokenEnv": "ATEAM_FEISHU_BOB_TOKEN"
+    }
+  ]
+}

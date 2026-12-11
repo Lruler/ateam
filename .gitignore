@@ -1,0 +1,40 @@
+node_modules
+# Staged from the root license by the daemon prepack hook.
+packages/silverhand-daemon/LICENSE
+dist
+out
+.DS_Store
+*.tsbuildinfo
+*.log
+.vite
+.cache
+coverage
+# `scripts/unicode_pin.py` is imported by the table generators, so CPython
+# byte-compiles it next to the sources (#task:2016).
+__pycache__/
+/.playwright-cli/
+/output/playwright/
+
+# Electron
+release/
+release-remote-server/
+apps/desktop/release-*/
+# #task:1530 — remote-only manifest generated at build time from the version SoT
+apps/desktop/package.remote-only.generated.json
+
+# Local data
+.claude/worktrees/*
+docs/cli-log-reports/*
+docs/changelogs/*
+.codex
+.silverhand
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE
+.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

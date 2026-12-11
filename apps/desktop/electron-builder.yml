@@ -1,0 +1,160 @@
+# electron-builder config for the silverhand desktop app.
+#
+# macOS-only (per CLAUDE.md). Produces a universal dmg + zip under
+# `apps/desktop/release/`. Run via `pnpm package` from the repo root —
+# that wrapper builds Desktop resources and the self-contained Rust sidecar.
+
+appId: internal.maestro.desktop
+productName: Ateam
+copyright: See Contents/Resources/NOTICE and LICENSE.
+
+directories:
+  # Where electron-builder looks for icons / entitlements / dmg
+  # background. Default is `build/`; spell it out for clarity.
+  buildResources: build
+  # Output dir for the packaged .dmg / .app / .zip artifacts.
+  output: release
+
+# Builds are owned by scripts/package.sh; Desktop has no native DB dependency.
+npmRebuild: false
+nodeGypRebuild: false
+
+asarUnpack:
+  - "**/node_modules/node-pty/prebuilds/**"
+
+# Ad-hoc code signing unless package.sh supplies a Developer ID (see
+# docs/build-release.md). `mac.identity: null` (below) tells electron-builder's builtin signer to cleanly skip — it does NOT
+# ad-hoc sign, despite older lore; see app-builder-lib macPackager.js. The
+# actual ad-hoc signature is applied by this `afterPack` hook, which runs after
+# the .app is assembled but before the dmg/zip are built, so the artifacts ship
+# a valid bundle signature. Without it the app carries only Electron's stub
+# signature (Identifier=Electron) and macOS refuses to open it. See
+# scripts/afterPack.cjs.
+afterPack: scripts/afterPack.cjs
+
+# What gets included in the asar.
+# - out/**: electron-vite output (main + preload + renderer)
+# - package.json: electron uses "main" to find the entrypoint
+# - node_modules: remaining production deps.
+#   Workspace deps (@silverhand/*) are bundled by electron-vite into
+#   out/main/index.js, so the symlinks in node_modules don't need to
+#   resolve at runtime — and they MUST be excluded, otherwise
+#   electron-builder follows them out of apps/desktop/ and bails on
+#   "must be under <project>" when it hits packages/*/dist/.
+files:
+  - out/**/*
+  - package.json
+  - "!node_modules/@silverhand"
+  - "!node_modules/@silverhand/**"
+  - "!**/{tsconfig*.json,*.tsbuildinfo}"
+  - "!**/node_modules/*/{README.md,readme.md,*.d.ts}"
+  - "!**/node_modules/**/test/**"
+  - "!node_modules/better-sqlite3/**"
+  - "!node_modules/@node-rs/**"
+
+# Ship the esbuild-bundled Silverhand CLI outside the asar so the per-spawn
+# `bin/silverhand` PATH shim can forward to it through Electron's Node runtime
+# (ELECTRON_RUN_AS_NODE=1). Renamed to `.mjs` so Node treats it as ESM without
+# needing a sibling `package.json` type=module — the esbuild bundle is emitted
+# as ESM. We used to ship a bun-compiled single-file binary here; the reusable
+# Electron runtime is already in the package, so bundling a second (~60MB)
+# runtime was pure overhead. See docs/build-release.md.
+extraResources:
+  - from: node_modules/electron/dist/LICENSE
+    to: third-party/electron-LICENSE.txt
+  - from: node_modules/electron/dist/LICENSES.chromium.html
+    to: third-party/LICENSES.chromium.html
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../NOTICE
+    to: NOTICE
+  - from: ../../COMMUNITY.md
+    to: COMMUNITY.md
+  - from: ../../website/assets/portraits/credits.json
+    to: portrait-credits.json
+  - from: ../../packages/silverhand-daemon/THIRD-PARTY-NOTICES.txt
+    to: third-party/daemon.txt
+  - from: out/main/THIRD-PARTY-NOTICES.txt
+    to: third-party/main.txt
+  - from: out/preload/THIRD-PARTY-NOTICES.txt
+    to: third-party/preload.txt
+  - from: out/renderer/THIRD-PARTY-NOTICES.txt
+    to: third-party/renderer.txt
+  - from: ../../packages/silverhand-daemon/artifacts/maestro-daemon.tgz
+    to: maestro-daemon.tgz
+  - from: ../../packages/silverhand-daemon/dist/agent-capabilities
+    to: agent-capabilities
+  - from: ../../packages/cli/dist/cli.js
+    to: silverhand-cli/cli.mjs
+  - from: ../../packages/cli/dist/chrome-extension
+    to: silverhand-cli/chrome-extension
+  # PR-1 silverhand-daemon: Electron main spawns this bundle as a
+  # child process at startup. Same `.mjs` rename trick as the CLI so
+  # Node loads it as ESM without a sibling package.json. See
+  # `apps/desktop/src/main/index.ts:resolveDaemonLauncher`.
+  - from: ../../packages/host/dist/daemon.js
+    to: done-daemon/daemon.mjs
+  # #task:2343 — the PREBUILT Rust backend sidecar + its manifest, built by
+  # scripts/package.sh (`cargo build --release`) at PACKAGE time (never at runtime). The
+  # launcher (`resolveBackendSidecarManifestPath`) reads the manifest from
+  # `resources/done-backend/` and `verifySidecar` checks arch + SHA-256 before
+  # spawn. The embedded arm has no TS-backend fallback, so a missing/mismatched sidecar
+  # fails startup loudly. (electron-builder.remote-only.yml does NOT ship these.)
+  - from: ${env.SILVERHAND_BACKEND_STAGE}/rust-notices.txt
+    to: third-party/rust.txt
+  - from: ${env.SILVERHAND_BACKEND_STAGE}/done-backend
+    to: done-backend/done-backend
+  - from: ${env.SILVERHAND_BACKEND_STAGE}/done-backend.manifest.json
+    to: done-backend/done-backend.manifest.json
+
+mac:
+  # Chromium ships ~55 UI locales (~13MB compressed); keep English and
+  # Simplified Chinese. Names match the `.lproj` folders exactly, so the
+  # grammatical-gender variants Chromium also loads are listed too.
+  electronLanguages:
+    - en
+    - en_FEMININE
+    - en_MASCULINE
+    - en_NEUTER
+    - zh_CN
+    - zh_CN_FEMININE
+    - zh_CN_MASCULINE
+    - zh_CN_NEUTER
+  extendInfo:
+    NSLocalNetworkUsageDescription: Ateam connects to computers and servers on your local network to run and manage agents.
+  category: public.app-category.developer-tools
+  # arm64-only for now. Universal (arm64+x64) was attempted but the
+  # x64 Electron zip download fails over our network — switch back
+  # by adding `- universal` once that's fixed, or build x64 on a
+  # machine with reliable github.com access.
+  target:
+    - target: dmg
+      arch:
+        - arm64
+    - target: zip
+      arch:
+        - arm64
+  # null = SKIP electron-builder's builtin signing (it does NOT ad-hoc sign on
+  # null — it logs "skipped macOS code signing" and returns). The ad-hoc
+  # signature is applied instead by the afterPack hook (see top of file). For
+  # distribution, set this to a Developer ID identity and add notarization.
+  # Ad-hoc by default (afterPack signs). scripts/package.sh overrides identity
+  # and hardenedRuntime when SILVERHAND_MAC_SIGN_IDENTITY names a Developer ID.
+  identity: null
+  hardenedRuntime: false
+  entitlementsInherit: build/entitlements.mac.plist
+  # package.sh signs the sidecar before its manifest digest is sealed.
+  signIgnore:
+    - "/done-backend/done-backend$"
+  gatekeeperAssess: false
+  icon: build/icon.icns
+
+# An explicit null prevents electron-builder from inferring an update feed
+# from the source checkout's Git remote, including in Developer ID builds.
+publish: null
+
+dmg:
+  # Default window layout — fine for now; tweak when there's a custom
+  # background. `sign: false` skips dmg signing (we're ad-hoc only).
+  sign: false
+  writeUpdateInfo: false

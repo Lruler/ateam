@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@source "../";
+
+/* Studio Light also supplies first paint before data-theme is set. */
+@import "./themes/studio-light.css";
+@import "./themes/poster.css";
+@import "./themes/slack-dark.css";
+@import "./themes/iris.css";
+@import "./themes/glass.css";
+
+/* Component layers. `soft.css` paints the studio-light, slack-dark, iris and glass
+   family; `poster-components.css` paints poster only. Both read the tokens
+   declared above. */
+@import "./themes/soft.css";
+@import "./themes/poster-components.css";
+@import "./mobile.css";
+@import "./vertical-bar.css";
+
+/* Shared layers, in cascade order after every theme. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./chrome.css";
+@import "./markdown.css";
+@import "./surfaces.css";
+@import "./workspace.css";

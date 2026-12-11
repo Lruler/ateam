@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ateam Console</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', sans-serif;
+        --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+        --app: #eef0f3;
+        --surface: #ffffff;
+        --sunken: #f6f7f9;
+        --hover: #eff1f4;
+        --line: rgba(17, 23, 37, 0.08);
+        --line-strong: rgba(17, 23, 37, 0.14);
+        --text: #111725;
+        --text-2: #3a4152;
+        --muted: #616a7f;
+        --faint: #8a91a1;
+        --accent: #2f5ad0;
+        --accent-hover: #2549b4;
+        --accent-soft: rgba(47, 90, 208, 0.09);
+        --series-human: #2f5ad0;
+        --series-agent: #b9c7ef;
+        --error: #c0362c;
+        --error-soft: rgba(192, 54, 44, 0.08);
+        --ok: #0a7256;
+        --radius: 10px;
+        --control-radius: 8px;
+        --shadow: 0 1px 2px rgba(17, 23, 37, 0.04);
+        --tooltip: #1b2030;
+        font: 13px/1.5 var(--font);
+        color: var(--text);
+        background: var(--app);
+        -webkit-font-smoothing: antialiased;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --app: #111316;
+          --surface: #1a1d21;
+          --sunken: #16181c;
+          --hover: #24272c;
+          --line: rgba(255, 255, 255, 0.08);
+          --line-strong: rgba(255, 255, 255, 0.14);
+          --text: #e2e3e3;
+          --text-2: #c2c4c8;
+          --muted: #949497;
+          --faint: #6f7276;
+          --accent: #4a9eff;
+          --accent-hover: #6aafff;
+          --accent-soft: rgba(74, 158, 255, 0.12);
+          --series-human: #4a9eff;
+          --series-agent: #2c4466;
+          --error: #f07167;
+          --error-soft: rgba(240, 113, 103, 0.1);
+          --ok: #3fb68b;
+          --shadow: none;
+          --tooltip: #2c3036;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      :focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--text) 40%, transparent);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+        z-index: 20;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: var(--control-radius);
+      }
+      .skip:focus {
+        left: 12px;
+        top: 12px;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .mono {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Controls */
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        color: var(--text-2);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .button:hover:not(:disabled) {
+        background: var(--hover);
+      }
+      .button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+      .button.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted);
+      }
+      .button.ghost:hover:not(:disabled) {
+        color: var(--text);
+      }
+      .button svg {
+        width: 14px;
+        height: 14px;
+      }
+      input {
+        width: 100%;
+        height: 34px;
+        padding: 0 11px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        outline: none;
+      }
+      input:focus {
+        border-color: color-mix(in srgb, var(--text) 40%, transparent);
+      }
+      input::placeholder {
+        color: var(--faint);
+      }
+      .segmented {
+        display: inline-flex;
+        padding: 2px;
+        gap: 2px;
+        border-radius: var(--control-radius);
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+      }
+      .segmented button {
+        border: 0;
+        height: 26px;
+        padding: 0 12px;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .segmented button[aria-pressed='true'] {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(17, 23, 37, 0.1);
+      }
+
+      /* Frame */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 56px;
+        padding: 0 28px;
+        background: color-mix(in srgb, var(--app) 86%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: -0.1px;
+      }
+      .mark {
+        width: 22px;
+        height: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .mark { filter: invert(1); }
+      }
+      .brand span {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .topbar-end {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .stamp {
+        color: var(--muted);
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .status-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+        margin-right: 6px;
+        vertical-align: 1px;
+      }
+      main {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px 28px 48px;
+      }
+      main:focus {
+        outline: none;
+      }
+      .notice {
+        margin-bottom: 20px;
+        padding: 10px 14px;
+        border-radius: var(--control-radius);
+        background: var(--error-soft);
+        color: var(--error);
+        font-size: 12px;
+      }
+
+      /* Sign-in */
+      .gate {
+        min-height: calc(100vh - 56px - 76px);
+        display: grid;
+        place-items: center;
+      }
+      .gate-card {
+        width: min(380px, 100%);
+        padding: 32px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .gate-card .mark {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 18px;
+      }
+      .gate-card h1 {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+      }
+      .gate-card p {
+        color: var(--muted);
+        margin: 6px 0 22px;
+      }
+      .gate-card label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-2);
+        margin-bottom: 6px;
+      }
+      .gate-card .button {
+        width: 100%;
+        justify-content: center;
+        height: 34px;
+        margin-top: 14px;
+      }
+      #auth-error {
+        color: var(--error);
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      #auth-error:empty {
+        display: none;
+      }
+
+      /* Sections */
+      .section + .section {
+        margin-top: 36px;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .section-head h2 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.1px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 52px;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .panel-head h3 {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .panel-head .sub {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .grid + .grid,
+      .stats + .grid {
+        margin-top: 16px;
+      }
+      .grid.chart-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+      .grid.chart-row > .panel:first-child {
+        display: flex;
+        flex-direction: column;
+      }
+      .grid.chart-row .chart-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .grid.chart-row .plot {
+        flex: 1;
+        min-height: 180px;
+      }
+      .grid.users-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: start;
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .stat {
+        padding: 18px 20px;
+      }
+      .stat + .stat {
+        border-left: 1px solid var(--line);
+      }
+      .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .stat-value {
+        margin-top: 4px;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+        padding: 11px 20px;
+        border-top: 1px solid var(--line);
+        background: var(--sunken);
+        border-radius: 0 0 var(--radius) var(--radius);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .facts strong {
+        margin-left: 6px;
+        color: var(--text);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Charts */
+      .chart-body {
+        padding: 16px 18px 14px;
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .swatch {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        margin-right: 6px;
+        background: var(--series-human);
+      }
+      .swatch.agent {
+        background: var(--series-agent);
+      }
+      .chart-total {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .chart-total strong {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .plot {
+        display: flex;
+        gap: 10px;
+        height: 180px;
+      }
+      .axis {
+        width: 36px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: -6px 0;
+        color: var(--faint);
+        font-size: 11px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .bars {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: end;
+        gap: 4px;
+        border-bottom: 1px solid var(--line-strong);
+        background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+          linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+      }
+      .bar {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        border-radius: 3px 3px 0 0;
+      }
+      .bar:hover,
+      .bar:focus-visible {
+        background: var(--hover);
+        outline: none;
+      }
+      .bar i {
+        display: block;
+        background: var(--series-human);
+      }
+      .bar i:first-child {
+        border-radius: 2px 2px 0 0;
+      }
+      .bar i.agent {
+        background: var(--series-agent);
+      }
+      .tip {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        display: none;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: var(--tooltip);
+        color: #f2f5f9;
+        font-size: 11px;
+        line-height: 1.5;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .tip b {
+        display: block;
+        font-weight: 600;
+      }
+      .bar:nth-child(-n + 4) .tip {
+        left: 0;
+        transform: none;
+      }
+      .bar:nth-last-child(-n + 4) .tip {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+      .bar:hover .tip,
+      .bar:focus-visible .tip {
+        display: block;
+      }
+      .dates {
+        display: flex;
+        justify-content: space-between;
+        margin: 8px 0 0 46px;
+        color: var(--faint);
+        font-size: 11px;
+      }
+      .chart-empty {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      /* Runtimes */
+      .runtime-list {
+        list-style: none;
+        margin: 0;
+        padding: 8px 18px 14px;
+      }
+      .runtime-list li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        padding: 8px 0;
+      }
+      .runtime-list .track {
+        grid-column: 1 / -1;
+        height: 4px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--text) 7%, transparent);
+        overflow: hidden;
+      }
+      .runtime-list .track i {
+        display: block;
+        height: 100%;
+        background: color-mix(in srgb, var(--text) 45%, transparent);
+        border-radius: 4px;
+      }
+      .runtime-count {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .runtime-count strong {
+        color: var(--text);
+        font-weight: 600;
+        margin-right: 8px;
+      }
+
+      /* People */
+      .person {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        border: 0;
+        padding: 0;
+        background: none;
+        text-align: left;
+      }
+      .person-name {
+        font-weight: 500;
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+      .person:hover .person-name {
+        color: var(--accent);
+      }
+      .person-handle {
+        color: var(--muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--text) 7%, transparent);
+        color: var(--text-2);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .top-list {
+        list-style: none;
+        margin: 0;
+        padding: 6px 8px 8px;
+      }
+      .top-list li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 8px;
+      }
+      .top-list li:hover {
+        background: var(--hover);
+      }
+      .rank {
+        width: 16px;
+        color: var(--faint);
+        font-size: 12px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .top-list .person {
+        flex: 1;
+      }
+      .top-count {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .list-empty {
+        padding: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .search {
+        position: relative;
+        width: min(280px, 100%);
+      }
+      .search svg {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        transform: translateY(-50%);
+        color: var(--faint);
+        pointer-events: none;
+      }
+      .search input {
+        height: 30px;
+        padding-left: 30px;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+      }
+      th {
+        height: 34px;
+        padding: 0 18px;
+        text-align: left;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        border-bottom: 1px solid var(--line);
+        background: var(--sunken);
+      }
+      td {
+        padding: 9px 18px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover td {
+        background: var(--sunken);
+      }
+      .right {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .cell-person {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      [aria-busy='true'] > .table-scroll,
+      [aria-busy='true'] > .top-list {
+        opacity: 0.5;
+        transition: opacity 0.15s 0.2s;
+      }
+      .table-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        padding: 8px 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .pager {
+        display: flex;
+        gap: 6px;
+      }
+      .users-state {
+        padding: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .users-state.error {
+        color: var(--error);
+      }
+      .users-state .button {
+        margin-left: 10px;
+      }
+
+      /* User sheet */
+      dialog.sheet {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(460px, 100vw);
+        max-width: none;
+        height: 100vh;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: var(--surface);
+        color: inherit;
+        box-shadow: -12px 0 40px rgba(17, 23, 37, 0.12);
+      }
+      dialog.sheet::backdrop {
+        background: rgba(17, 23, 37, 0.24);
+      }
+      .sheet-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 22px 22px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .sheet-head .avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+      }
+      .sheet-head h2 {
+        font-size: 16px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .sheet-head h2:focus {
+        outline: none;
+      }
+      .sheet-head .person-handle {
+        margin-top: 1px;
+      }
+      .sheet-head .button {
+        margin-left: auto;
+        width: 30px;
+        padding: 0;
+        justify-content: center;
+      }
+      .sheet-body {
+        padding: 18px 22px 24px;
+      }
+      .sheet .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .sheet .stat {
+        padding: 14px 16px;
+      }
+      .sheet .stat-value {
+        font-size: 20px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 18px;
+        margin: 18px 0 24px;
+        font-size: 12px;
+      }
+      .meta dt {
+        color: var(--muted);
+      }
+      .meta dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .sheet h3 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .sheet .plot {
+        height: 140px;
+      }
+      .sheet-state {
+        padding: 24px 22px;
+        color: var(--muted);
+      }
+      .sheet-state.error {
+        color: var(--error);
+      }
+
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 24px;
+        margin-top: 36px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--faint);
+        font-size: 12px;
+      }
+      .contract {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+      }
+      .contract strong {
+        margin-left: 6px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-weight: 500;
+      }
+
+      @media (max-width: 1080px) {
+        .grid.chart-row,
+        .grid.users-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 720px) {
+        .topbar {
+          padding: 0 16px;
+        }
+        .stamp,
+        .brand span {
+          display: none;
+        }
+        main {
+          padding: 20px 16px 40px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stat:nth-child(3) {
+          border-left: 0;
+        }
+        .stat:nth-child(n + 3) {
+          border-top: 1px solid var(--line);
+        }
+        .sheet .stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .sheet .stat:nth-child(3) {
+          border-left: 1px solid var(--line);
+        }
+        .sheet .stat:nth-child(n + 3) {
+          border-top: 0;
+        }
+        .bars {
+          gap: 2px;
+        }
+        .panel-head {
+          flex-wrap: wrap;
+        }
+        .search {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="mark" aria-hidden="true">
+          <!-- Begin generated Ateam mark -->
+          <symbol id="ateam-mark" viewBox="0 0 96 96">
+            <image width="96" height="96" href="data:image/png;base64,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" />
+          </symbol>
+          <!-- End generated Ateam mark -->
+          <use href="#ateam-mark" />
+        </svg>
+        Ateam <span>Console</span>
+      </div>
+      <div class="topbar-end" id="session" hidden>
+        <span class="stamp" id="stamp" role="status"></span>
+        <button class="button" id="refresh" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg><span id="refresh-label">Refresh</span>
+        </button>
+        <button class="button ghost" id="disconnect"><span class="status-dot" aria-hidden="true"></span>Disconnect</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="error" class="notice" role="alert" hidden></div>
+      <section id="welcome" class="gate">
+        <form class="gate-card" id="auth">
+          <svg class="mark" aria-hidden="true"><use href="#ateam-mark" /></svg>
+          <h1>Ateam Console</h1>
+          <p>Product activity, resource counts and the server contract. Read only.</p>
+          <label for="token">Access token</label>
+          <input id="token" type="password" autocomplete="off" required />
+          <div id="auth-error" role="alert"></div>
+          <button class="button primary" id="submit">Connect</button>
+        </form>
+      </section>
+
+      <div id="content" hidden>
+        <section class="section" aria-labelledby="totals-title">
+          <div class="section-head"><h2 id="totals-title">Overview</h2></div>
+          <div class="panel">
+            <div class="stats" id="totals"></div>
+            <div class="facts" id="resources"></div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="activity-title">
+          <div class="section-head">
+            <h2 id="activity-title">Activity</h2>
+            <div class="segmented" role="group" aria-label="Activity window">
+              <button type="button" data-days="7" aria-pressed="true">7 days</button
+              ><button type="button" data-days="30" aria-pressed="false">30 days</button>
+            </div>
+          </div>
+          <div class="panel stats" id="windows"></div>
+
+          <div class="grid chart-row">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Message volume</h3>
+                  <div class="sub">Original messages, last 30 days</div>
+                </div>
+                <div class="legend">
+                  <span><i class="swatch"></i>Human</span><span><i class="swatch agent"></i>Agent</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <div class="chart-total"><strong id="message-total">0</strong><span class="muted">messages</span></div>
+                <div class="plot">
+                  <div class="axis" id="axis"></div>
+                  <div class="bars" id="chart" aria-label="Daily message volume"></div>
+                </div>
+                <div class="dates" id="dates"></div>
+                <p class="chart-empty" id="chart-empty" hidden>No messages in this period.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Agent runtimes</h3>
+                <span class="sub" id="runtime-count"></span>
+              </div>
+              <ul class="runtime-list" id="runtimes"></ul>
+            </div>
+          </div>
+
+          <div class="grid users-row">
+            <div class="panel" id="top-panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Most active</h3>
+                  <div class="sub" id="top-users-period">Human messages</div>
+                </div>
+              </div>
+              <ol class="top-list" id="top-users"></ol>
+            </div>
+            <div class="panel" id="users-panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Users</h3>
+                  <div class="sub" id="users-total"></div>
+                </div>
+                <form class="search" id="user-search" role="search">
+                  <label for="user-query" class="visually-hidden">Find a user</label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                  <input id="user-query" type="search" placeholder="Name, handle or user ID" maxlength="128" />
+                </form>
+              </div>
+              <div class="users-state" id="users-state" role="status" hidden></div>
+              <div class="table-scroll" id="users-table" hidden>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">User</th>
+                      <th scope="col" class="right">Messages</th>
+                      <th scope="col" class="right">Active days</th>
+                      <th scope="col" class="right">Conversations</th>
+                      <th scope="col">Last message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="user-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-foot" id="users-foot" hidden>
+                <span id="users-page"></span>
+                <div class="pager">
+                  <button class="button" id="users-prev">Previous</button><button class="button" id="users-next">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <div class="contract" id="contract"></div>
+          <span>Snapshots may be cached for 30 seconds. Agent messages are not attributed to users.</span>
+        </footer>
+      </div>
+    </main>
+
+    <dialog class="sheet" id="user-sheet" aria-labelledby="user-detail-title">
+      <div class="sheet-head">
+        <span class="avatar" id="user-detail-avatar" aria-hidden="true"></span>
+        <div>
+          <h2 id="user-detail-title" tabindex="-1"></h2>
+          <div class="person-handle" id="user-detail-handle"></div>
+        </div>
+        <button class="button ghost" id="user-clear" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="sheet-state" id="user-detail-state" role="status"></div>
+      <div class="sheet-body" id="user-detail-body" hidden>
+        <div class="stats" id="user-detail-metrics"></div>
+        <dl class="meta" id="user-detail-meta"></dl>
+        <h3 id="user-trend-title">Daily messages</h3>
+        <div class="plot">
+          <div class="axis" id="user-axis"></div>
+          <div class="bars" id="user-chart" aria-label="Daily messages for this user"></div>
+        </div>
+        <div class="dates" id="user-dates"></div>
+        <p class="chart-empty" id="user-chart-empty" hidden>No messages in this period.</p>
+      </div>
+    </dialog>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const fmt = new Intl.NumberFormat('en-US');
+      let snapshot = null;
+      let activeDays = 7;
+      let currentToken = '';
+      let request = null;
+      let usersRequest = null;
+      let usersGeneration = 0;
+      let detailRequest = null;
+      let detailGeneration = 0;
+      let usersPage = 1;
+      let usersSearch = '';
+      let selectedUserId = '';
+      let usersTimeZone = 'Asia/Shanghai';
+      const escapeHtml = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (character) =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character],
+        );
+
+      // Remove credentials left by older Console versions; never read or save them.
+      try {
+        sessionStorage.removeItem('silverhand-console-token');
+      } catch {
+        /* Storage may be disabled; this page uses memory only. */
+      }
+
+      const stat = (label, value) =>
+        `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${fmt.format(value)}</div></div>`;
+
+      const initial = (name) => escapeHtml((Array.from(String(name).trim())[0] || '?').toUpperCase());
+
+      function shortDate(date) {
+        return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+          new Date(`${date}T00:00:00Z`),
+        );
+      }
+
+      function ceilingOf(maximum) {
+        const step = Math.max(2, 10 ** Math.floor(Math.log10(Math.max(1, maximum))));
+        return Math.ceil(Math.max(1, maximum) / step) * step;
+      }
+
+      // Draws stacked daily bars; `series` lists [key, label, className] bottom-up.
+      function drawChart(prefix, days, series) {
+        const totalOf = (day) => series.reduce((sum, [key]) => sum + day[key], 0);
+        const ceiling = ceilingOf(Math.max(0, ...days.map(totalOf)));
+        $(`${prefix}axis`).innerHTML = [ceiling, ceiling / 2, 0]
+          .map((value) => `<span>${fmt.format(value)}</span>`)
+          .join('');
+        $(`${prefix}chart`).innerHTML = days
+          .map((day) => {
+            const lines = series.map(([key, label]) => `${label} ${fmt.format(day[key])}`);
+            const label = `${shortDate(day.date)}: ${lines.join(', ')}`;
+            const fills = [...series]
+              .reverse()
+              .map(([key, , className]) => `<i class="${className}" style="height:${(day[key] / ceiling) * 100}%"></i>`)
+              .join('');
+            return `<div class="bar" tabindex="0" role="img" aria-label="${escapeHtml(label)}">${fills}<span class="tip" aria-hidden="true"><b>${escapeHtml(shortDate(day.date))}</b>${lines.map(escapeHtml).join('<br>')}</span></div>`;
+          })
+          .join('');
+        $(`${prefix}dates`).innerHTML = days.length
+          ? [days[0], days[Math.floor((days.length - 1) / 2)], days[days.length - 1]]
+              .map((day) => `<span>${escapeHtml(shortDate(day.date))}</span>`)
+              .join('')
+          : '';
+        return days.reduce((sum, day) => sum + totalOf(day), 0);
+      }
+
+      function renderWindow() {
+        const window = snapshot.activity_windows.find((item) => item.days === activeDays);
+        $('windows').innerHTML = window
+          ? stat('Authenticated users', window.authenticated_users) +
+            stat('Speaking users', window.speaking_users) +
+            stat('Human messages', window.human_messages) +
+            stat('Agent messages', window.agent_messages)
+          : '<div class="list-empty">No activity window available.</div>';
+        document
+          .querySelectorAll('[data-days]')
+          .forEach((button) =>
+            button.setAttribute('aria-pressed', String(Number(button.dataset.days) === activeDays)),
+          );
+      }
+
+      function render(data) {
+        snapshot = data;
+        const totals = data.totals;
+        $('totals').innerHTML =
+          stat('Users', totals.users) +
+          stat('Agents', totals.agents) +
+          stat('Workspaces', totals.regular_workspaces) +
+          stat('Messages', totals.messages);
+        $('resources').innerHTML = [
+          ['active_channels', 'Active channels'],
+          ['archived_channels', 'Archived channels'],
+          ['active_computers', 'Active computers'],
+        ]
+          .map(([key, label]) => `<span>${label}<strong>${fmt.format(totals[key])}</strong></span>`)
+          .join('');
+        renderWindow();
+
+        const total = drawChart('', data.daily_activity, [
+          ['human_messages', 'Human', ''],
+          ['agent_messages', 'Agent', 'agent'],
+        ]);
+        $('message-total').textContent = fmt.format(total);
+        $('chart-empty').hidden = total !== 0;
+
+        const runtimeTotal = data.agent_runtimes.reduce((sum, row) => sum + row.count, 0);
+        const runtimeMax = Math.max(1, ...data.agent_runtimes.map((row) => row.count));
+        $('runtime-count').textContent = `${fmt.format(runtimeTotal)} agents`;
+        $('runtimes').innerHTML = data.agent_runtimes.length
+          ? data.agent_runtimes
+              .map((row) => {
+                const share = runtimeTotal ? (row.count / runtimeTotal) * 100 : 0;
+                return `<li><span class="mono">${escapeHtml(row.runtime)}</span><span class="runtime-count"><strong>${fmt.format(row.count)}</strong>${share.toFixed(1)}%</span><span class="track" aria-hidden="true"><i style="width:${(row.count / runtimeMax) * 100}%"></i></span></li>`;
+              })
+              .join('')
+          : '<li class="muted">No registered agents yet.</li>';
+
+        const contractLabels = {
+          current_desktop_api_epoch: 'Desktop API epoch',
+          minimum_client_api_epoch: 'Minimum client epoch',
+          outbound_protocol_version: 'Outbound protocol',
+        };
+        $('contract').innerHTML = Object.entries(data.server_contract)
+          .map(
+            ([key, value]) =>
+              `<span>${escapeHtml(contractLabels[key] || key.replaceAll('_', ' '))}<strong>${escapeHtml(value)}</strong></span>`,
+          )
+          .join('');
+
+        const time = new Intl.DateTimeFormat('en-GB', {
+          dateStyle: 'medium',
+          timeStyle: 'medium',
+          timeZone: data.time_zone,
+        }).format(new Date(data.generated_at));
+        $('stamp').textContent = `Updated ${time} (${data.time_zone})`;
+        $('content').hidden = false;
+        $('welcome').hidden = true;
+      }
+
+      function setConnection(connected) {
+        $('session').hidden = !connected;
+        $('refresh').disabled = !currentToken;
+      }
+
+      function signedOut(message) {
+        currentToken = '';
+        snapshot = null;
+        resetUsers();
+        $('content').hidden = true;
+        $('welcome').hidden = false;
+        setConnection(false);
+        if (message) {
+          $('error').textContent = message;
+          $('error').hidden = false;
+        }
+      }
+
+      async function load(token) {
+        if (request) return;
+
+        const controller = new AbortController();
+        request = controller;
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        $('submit').disabled = true;
+        $('refresh').disabled = true;
+        $('refresh-label').textContent = 'Refreshing';
+        $('auth-error').textContent = '';
+        $('error').hidden = true;
+        $('content').setAttribute('aria-busy', 'true');
+
+        try {
+          const response = await fetch('/console/api/overview', {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+            cache: 'no-store',
+          });
+          if (controller.signal.aborted || request !== controller) return;
+          if (!response.ok) {
+            if (response.status === 401) signedOut();
+            throw new Error(
+              response.status === 401
+                ? 'Invalid access token.'
+                : `Unable to refresh (${response.status}). Try again.`,
+            );
+          }
+
+          const nextSnapshot = await response.json();
+          if (controller.signal.aborted || request !== controller) return;
+          const first = !currentToken;
+          render(nextSnapshot);
+          currentToken = token;
+          setConnection(true);
+          $('token').value = '';
+          if (first) {
+            loadUsers();
+          }
+        } catch (error) {
+          if (request !== controller) return;
+          const message =
+            error.name === 'AbortError' ? 'The request timed out. Try again.' : error.message;
+          if (snapshot) {
+            $('error').textContent = `Showing the last snapshot. ${message}`;
+            $('error').hidden = false;
+          } else {
+            $('auth-error').textContent = message;
+          }
+          setConnection(Boolean(currentToken));
+        } finally {
+          clearTimeout(timeout);
+          if (request === controller) {
+            request = null;
+            $('submit').disabled = false;
+            $('refresh').disabled = !currentToken;
+            $('refresh-label').textContent = 'Refresh';
+            $('content').setAttribute('aria-busy', 'false');
+          }
+        }
+      }
+
+      $('auth').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const token = $('token').value;
+        $('token').value = '';
+        load(token);
+      });
+      $('refresh').addEventListener('click', () => {
+        load(currentToken);
+        loadUsers();
+      });
+
+      function disconnect() {
+        request?.abort();
+        request = null;
+        signedOut();
+        $('token').value = '';
+        $('error').hidden = true;
+        $('submit').disabled = false;
+        $('refresh-label').textContent = 'Refresh';
+        $('content').setAttribute('aria-busy', 'false');
+      }
+
+      $('disconnect').addEventListener('click', disconnect);
+      // Clear credentials and cancel requests before a page can enter back/forward cache.
+      window.addEventListener('pagehide', disconnect);
+      window.addEventListener('pageshow', () => {
+        $('token').value = '';
+      });
+
+      document.querySelectorAll('[data-days]').forEach((button) =>
+        button.addEventListener('click', () => {
+          activeDays = Number(button.dataset.days);
+          if (snapshot) {
+            renderWindow();
+            usersPage = 1;
+            loadUsers();
+            if (selectedUserId) loadUserDetail();
+          }
+        }),
+      );
+
+      function resetUsers() {
+        usersGeneration += 1;
+        detailGeneration += 1;
+        usersRequest?.abort();
+        detailRequest?.abort();
+        usersRequest = null;
+        detailRequest = null;
+        selectedUserId = '';
+        $('user-query').value = '';
+        usersSearch = '';
+        usersPage = 1;
+        $('users-table').hidden = true;
+        $('users-foot').hidden = true;
+        $('users-state').hidden = true;
+        $('top-users').innerHTML = '';
+        if ($('user-sheet').open) $('user-sheet').close();
+      }
+
+      function userDate(value) {
+        return value == null
+          ? '—'
+          : new Intl.DateTimeFormat('en-GB', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+              timeZone: usersTimeZone,
+            }).format(new Date(value));
+      }
+
+      function personButton(user) {
+        const name = user.display_name || user.name;
+        return `<button class="person" data-user="${escapeHtml(user.user_id)}"><span class="person-name">${escapeHtml(name)}</span><span class="person-handle">@${escapeHtml(user.name)}</span></button>`;
+      }
+
+      async function read(path, controller) {
+        const response = await fetch(path, {
+          headers: { Authorization: `Bearer ${currentToken}` },
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          const error = new Error(
+            response.status === 401
+              ? 'Your access token is no longer valid.'
+              : response.status === 404
+                ? 'This user no longer exists.'
+                : `Could not load user activity (${response.status}).`,
+          );
+          error.status = response.status;
+          throw error;
+        }
+        return response.json();
+      }
+
+      function renderUsers(data) {
+        usersTimeZone = data.time_zone;
+        $('top-users-period').textContent = `Human messages, last ${data.days} days`;
+        $('top-users').innerHTML = data.top_users.length
+          ? data.top_users
+              .map(
+                (user, index) =>
+                  `<li><span class="rank">${index + 1}</span><span class="avatar" aria-hidden="true">${initial(user.display_name || user.name)}</span>${personButton(user)}<span class="top-count">${fmt.format(user.message_count)}</span></li>`,
+              )
+              .join('')
+          : '<li class="list-empty">No messages in this period.</li>';
+        $('users-total').textContent = `${fmt.format(data.total_matching)} ${data.total_matching === 1 ? 'user' : 'users'}${usersSearch ? ' matching' : ''}, last ${data.days} days`;
+        $('user-rows').innerHTML = data.users.length
+          ? data.users
+              .map(
+                (user) =>
+                  `<tr><td><div class="cell-person"><span class="avatar" aria-hidden="true">${initial(user.display_name || user.name)}</span>${personButton(user)}</div></td><td class="right">${fmt.format(user.message_count)}</td><td class="right">${fmt.format(user.active_days)}</td><td class="right">${fmt.format(user.conversation_count)}</td><td class="muted">${escapeHtml(userDate(user.last_message_at))}</td></tr>`,
+              )
+              .join('')
+          : '<tr><td colspan="5" class="muted">No matching users.</td></tr>';
+        const pages = Math.max(1, Math.ceil(data.total_matching / data.page_size));
+        $('users-page').textContent = `Page ${data.page} of ${fmt.format(pages)}`;
+        $('users-prev').disabled = data.page <= 1;
+        $('users-next').disabled = data.page >= pages || data.page >= 10000;
+        $('users-table').hidden = false;
+        $('users-foot').hidden = false;
+      }
+
+      function usersFailed(message) {
+        $('users-state').className = 'users-state error';
+        $('users-state').innerHTML = `${escapeHtml(message)}<button class="button" id="users-retry">Retry</button>`;
+        $('users-state').hidden = false;
+        $('users-table').hidden = true;
+        $('users-foot').hidden = true;
+        $('users-retry').addEventListener('click', () => loadUsers());
+      }
+
+      async function loadUsers() {
+        if (!currentToken) return;
+        usersRequest?.abort();
+        const controller = new AbortController();
+        usersRequest = controller;
+        const generation = ++usersGeneration;
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        // Keep the previous page on screen, dimmed, so the layout holds still.
+        $('users-panel').setAttribute('aria-busy', 'true');
+        $('top-panel').setAttribute('aria-busy', 'true');
+        if ($('users-table').hidden) {
+          $('users-state').className = 'users-state';
+          $('users-state').textContent = 'Loading users…';
+          $('users-state').hidden = false;
+        }
+
+        try {
+          const query = new URLSearchParams({
+            days: String(activeDays),
+            page: String(usersPage),
+            q: usersSearch,
+          });
+          const list = await read(`/console/api/users?${query}`, controller);
+          if (generation !== usersGeneration) return;
+          $('users-state').hidden = true;
+          renderUsers(list);
+        } catch (error) {
+          if (generation !== usersGeneration) return;
+          if (error.status === 401) {
+            signedOut(error.message);
+            return;
+          }
+          usersFailed(error.name === 'AbortError' ? 'The request timed out.' : error.message);
+        } finally {
+          clearTimeout(timeout);
+          if (generation === usersGeneration) {
+            usersRequest = null;
+            $('users-panel').setAttribute('aria-busy', 'false');
+            $('top-panel').setAttribute('aria-busy', 'false');
+          }
+        }
+      }
+
+      function renderUserDetail(data) {
+        const user = data.user;
+        $('user-detail-title').textContent = user.display_name || user.name;
+        $('user-detail-avatar').textContent = (Array.from((user.display_name || user.name).trim())[0] || '?').toUpperCase();
+        $('user-detail-handle').textContent = `@${user.name}`;
+        $('user-detail-metrics').innerHTML =
+          stat('Messages', user.message_count) +
+          stat('Active days', user.active_days) +
+          stat('Conversations', user.conversation_count);
+        $('user-detail-meta').innerHTML =
+          `<dt>Last message</dt><dd>${escapeHtml(userDate(user.last_message_at))}</dd>` +
+          `<dt>Last signed in</dt><dd>${escapeHtml(userDate(user.last_authenticated_at))}</dd>` +
+          `<dt>User ID</dt><dd class="mono">${escapeHtml(user.user_id)}</dd>`;
+        $('user-trend-title').textContent = `Daily human messages, last ${data.days} days`;
+        drawChart('user-', data.daily_activity, [['message_count', 'Messages', '']]);
+        $('user-chart-empty').hidden = user.message_count !== 0;
+        $('user-detail-state').hidden = true;
+        $('user-detail-body').hidden = false;
+      }
+
+      async function loadUserDetail() {
+        if (!currentToken || !selectedUserId) return;
+        detailRequest?.abort();
+        const controller = new AbortController();
+        detailRequest = controller;
+        const generation = ++detailGeneration;
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        $('user-detail-state').className = 'sheet-state';
+        $('user-detail-state').textContent = 'Loading…';
+        $('user-detail-state').hidden = false;
+        $('user-detail-body').hidden = true;
+
+        try {
+          const detail = await read(
+            `/console/api/users/${encodeURIComponent(selectedUserId)}?days=${activeDays}`,
+            controller,
+          );
+          if (generation !== detailGeneration) return;
+          renderUserDetail(detail);
+        } catch (error) {
+          if (generation !== detailGeneration) return;
+          if (error.status === 401) {
+            signedOut(error.message);
+            return;
+          }
+          $('user-detail-state').className = 'sheet-state error';
+          $('user-detail-state').textContent =
+            error.name === 'AbortError' ? 'The request timed out.' : error.message;
+        } finally {
+          clearTimeout(timeout);
+          if (generation === detailGeneration) detailRequest = null;
+        }
+      }
+
+      function openUser(button) {
+        selectedUserId = button.dataset.user;
+        $('user-detail-title').textContent = button.querySelector('.person-name').textContent;
+        $('user-detail-handle').textContent = button.querySelector('.person-handle').textContent;
+        $('user-detail-avatar').textContent = button.closest('li, tr')?.querySelector('.avatar')?.textContent || '';
+        if (!$('user-sheet').open) $('user-sheet').showModal();
+        $('user-detail-title').focus();
+        loadUserDetail();
+      }
+
+      let searchTimer = 0;
+      $('user-search').addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearTimeout(searchTimer);
+        usersSearch = $('user-query').value.trim();
+        usersPage = 1;
+        loadUsers();
+      });
+      $('user-query').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          const next = $('user-query').value.trim();
+          if (next === usersSearch) return;
+          usersSearch = next;
+          usersPage = 1;
+          loadUsers();
+        }, 300);
+      });
+      $('users-prev').addEventListener('click', () => {
+        usersPage -= 1;
+        loadUsers();
+      });
+      $('users-next').addEventListener('click', () => {
+        usersPage += 1;
+        loadUsers();
+      });
+      $('content').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-user]');
+        if (button) openUser(button);
+      });
+      $('user-clear').addEventListener('click', () => $('user-sheet').close());
+      $('user-sheet').addEventListener('click', (event) => {
+        if (event.target === $('user-sheet')) $('user-sheet').close();
+      });
+      $('user-sheet').addEventListener('close', () => {
+        detailGeneration += 1;
+        detailRequest?.abort();
+        detailRequest = null;
+        selectedUserId = '';
+      });
+
+      document.querySelector('.skip').addEventListener('click', (event) => {
+        event.preventDefault();
+        $('main').focus();
+      });
+    </script>
+  </body>
+</html>

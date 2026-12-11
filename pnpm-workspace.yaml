@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - integrations/feishu
+
+overrides:
+  'express>proxy-addr': '2.0.8'
+  '@modelcontextprotocol/sdk>cross-spawn': '7.1.1'
+  'ws@>=8.0.0 <8.23.0': '8.23.0'

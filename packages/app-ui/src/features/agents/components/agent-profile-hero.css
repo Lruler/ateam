@@ -1,0 +1,110 @@
+.agent-profile-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.agent-profile-hero-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agent-profile-hero-name {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.agent-profile-hero[data-compact="true"] {
+  gap: 12px;
+}
+
+.agent-profile-hero[data-compact="true"] .agent-profile-hero-fields {
+  gap: 8px;
+}
+
+.agent-profile-hero[data-compact="true"] .agent-profile-hero-name {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.agent-profile-hero[data-compact="true"] .agent-profile-hero-description > div:not(.flex) {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Keep the portrait, its uploader and its focus ring above the printed cover. */
+[data-client="desktop"][data-theme="studio-light"] .agent-profile-hero {
+  --cover-ink: var(--accent);
+  position: relative;
+  isolation: isolate;
+  padding: 24px;
+  gap: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--bg-base);
+}
+
+[data-client="desktop"][data-theme="studio-light"] .agent-profile-hero::after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 0 68%;
+  border-radius: inherit;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--cover-ink) 24%, transparent) 0.7px,
+    transparent 0.9px
+  );
+  background-size: 10px 10px;
+  mask-image: linear-gradient(100deg, transparent, black);
+}
+
+[data-client="desktop"][data-theme="studio-light"]
+  .agent-profile-hero
+  :is([data-avatar-ground], button:has(> [data-avatar-ground])):not(:focus-visible) {
+  outline: 3px solid var(--bg-base);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--cover-ink) 30%, var(--border)),
+    0 2px 4px rgb(57 39 76 / 6%);
+}
+
+[data-client="desktop"][data-theme="studio-light"] .agent-profile-hero-name {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+[data-client="desktop"][data-theme="studio-light"] .agent-profile-hero[data-compact="true"] {
+  gap: 14px;
+  padding: 16px;
+}
+
+[data-client="desktop"][data-theme="studio-light"]
+  .agent-profile-hero[data-compact="true"]
+  .agent-profile-hero-name {
+  font-size: 18px;
+}
+
+[data-agent-profile] .agent-profile-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+[data-client="desktop"][data-theme="studio-light"] [data-agent-profile] [data-fact-band] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.agent-profile-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 12px 4px;
+  border-block-start: 1px solid var(--border-subtle);
+}

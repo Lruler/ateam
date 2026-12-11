@@ -1,0 +1,60 @@
+# Ateam
+
+[English](readme.md) · [官网](https://lruler.github.io/ateam/) · [macOS 发行版](https://github.com/Lruler/ateam/releases)
+
+Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论、派工和审阅围绕同一个项目展开，任务保留来源消息，交付保留文件改动和运行记录。
+
+## 安装
+
+桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.4.9-rc.1` 为例。
+
+```sh
+cd ~/Downloads
+shasum -a 256 -c Ateam-0.4.9-rc.1-arm64.dmg.sha256
+```
+
+社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)
+
+首次启动时创建本地账号。要让 Agent 执行模型任务，请先在运行 Agent 的电脑安装并登录对应 CLI。从「Agent」添加成员，然后把成员加入项目群聊。
+
+新建 Agent 可选 Claude Code、Codex CLI、Qoder、OpenCode、Pi、Grok Build、TRAE CLI 和 Antigravity CLI。角色目录也识别 Cursor 和 Gemini，其中 Cursor 有运行驱动，Gemini 用于识别历史记录与角色展示。
+
+## 一次协作怎么发生
+
+1. 在项目群聊里描述工作，在来源消息上发起派工，选择参与的 Agent 并编辑每项任务。
+2. 需要 Lead 先帮忙拆解时，在当前消息选择 Lead。它在原消息的线程里拟定分工，经人审阅确认后创建任务。
+3. 从「工作台」看负责人、任务状态和运行记录。打开交付条目时可以查看记录的文件差异，也可以沿来源回到原讨论。
+
+## 架构
+
+| 模块 | 负责什么 |
+| --- | --- |
+| `apps/desktop`、`packages/app-ui` | Electron 主进程和共享 React 界面，桌面内嵌本地服务端 |
+| `rust` | 工作区、消息、任务、身份和权限等服务，使用本地 SQLite 持久化 |
+| `packages/host`、`packages/silverhand-daemon` | 管理连接电脑上的 Agent 运行时和本地工作目录 |
+| `packages/cli`、`packages/shared` | Agent 协作命令、消息及任务接口、客户端和服务端共享契约 |
+| `integrations/feishu` | 可选的飞书连接器 |
+
+## 从源码启动
+
+准备 Node.js 22.13+（22.x）、pnpm 10.32.1、Rust 1.99.0 和 Xcode Command Line Tools。
+
+```sh
+pnpm install --frozen-lockfile
+DONE_DATA_DIR="$PWD/.cache/community-dev" pnpm dev
+```
+
+项目数据写入上述本地目录。第一次启动会编译 Rust 服务端。首次构建 Apple Silicon 应用时请留出时间和磁盘空间。
+
+```sh
+pnpm package:dir   # 构建本机验证用的 .app
+pnpm package       # 构建 DMG 和 ZIP
+```
+
+本地打包输出在 `apps/desktop/release/`。默认使用 ad-hoc 签名。正式分发的签名和公证状态以对应 Release 为准。
+
+[测试](docs/testing.md) · [贡献](CONTRIBUTING.md) · [社区发行](docs/community-release.md) · [素材与授权](COMMUNITY.md)
+
+## 许可证
+
+Ateam 基于 [Silverhand](https://github.com/stickmy/silverhand)，代码沿用 [Apache-2.0](LICENSE)，保留 [上游署名](NOTICE)。第三方组件、图片和商标沿用各自的权利与许可。详情见[社区发行范围与素材权利](COMMUNITY.md)。

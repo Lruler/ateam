@@ -1,0 +1,550 @@
+[data-message-continuation-rail] {
+  line-height: calc(var(--appearance-markdown-font-size, var(--md-prose-size, 14px)) + 8px);
+}
+
+.system-message-row {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --system-message-control-height: max(
+    18px,
+    calc(var(--appearance-markdown-font-size, var(--system-message-size, 12px)) * 1.5)
+  );
+  font-family: var(--appearance-prose-font, var(--font-sans));
+  font-size: var(--appearance-markdown-font-size, var(--system-message-size, 12px));
+  line-height: 1.5;
+  margin-inline-start: 54px;
+  margin-inline-end: 16px;
+  max-width: 85%;
+}
+
+.system-message-row[data-system-layout="info"] {
+  margin-inline-start: 10px;
+  margin-inline-end: 10px;
+  max-width: none;
+}
+
+.system-activity-cluster .system-message-row {
+  margin-inline: 0;
+  max-width: none;
+}
+.system-message-row code,
+.system-message-row .font-mono {
+  font-family: var(--appearance-code-font, var(--font-mono));
+}
+.system-message-row [data-task-ref],
+.system-message-row [data-task-event-status] {
+  height: var(--system-message-control-height);
+}
+
+[data-task-status="todo"] {
+  background-color: var(--task-status-todo-bg);
+  color: var(--task-status-todo-text);
+  border: var(--task-status-todo-border);
+}
+[data-task-status="in_progress"] {
+  background-color: var(--task-status-in-progress-bg);
+  color: var(--task-status-in-progress-text);
+  border: var(--task-status-in-progress-border);
+}
+[data-task-status="in_review"] {
+  background-color: var(--task-status-in-review-bg);
+  color: var(--task-status-in-review-text);
+  border: var(--task-status-in-review-border);
+}
+[data-task-status="done"] {
+  background-color: var(--task-status-done-bg);
+  color: var(--task-status-done-text);
+  border: var(--task-status-done-border);
+}
+[data-task-status="closed"] {
+  background-color: var(--task-status-closed-bg);
+  color: var(--task-status-closed-text);
+  border: var(--task-status-closed-border);
+}
+
+[data-radix-menu-content],
+[data-popover-frame] {
+  border: var(--floating-border);
+  border-radius: var(--floating-radius);
+}
+[data-radix-menu-content] [role="menuitem"],
+[data-radix-menu-content] [role="menuitemcheckbox"],
+[data-radix-menu-content] [role="menuitemradio"] {
+  border-radius: var(--floating-item-radius);
+}
+[role="listbox"] {
+  border-radius: var(--select-content-radius);
+}
+[role="listbox"] [role="option"] {
+  border-radius: var(--select-item-radius);
+}
+
+[data-dropdown-frame] {
+  border: var(--floating-border);
+}
+
+html[data-theme] [data-sonner-toaster] {
+  --normal-bg: var(--bg-floating);
+  --normal-text: var(--text-primary);
+  --normal-border: var(--border);
+  --border-radius: var(--floating-radius);
+}
+html[data-theme] [data-sonner-toast][data-styled="true"] {
+  box-shadow: var(--shadow-popover);
+}
+html[data-theme="poster"] [data-sonner-toast][data-styled="true"] {
+  border: var(--floating-border);
+}
+html[data-theme] [data-sonner-toast][data-styled="true"] [data-button] {
+  border-radius: var(--control-radius);
+  border: var(--control-border-width) solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+}
+html[data-theme] [data-sonner-toast][data-styled="true"] [data-button]:hover {
+  background: var(--bg-hover);
+}
+html[data-theme] [data-sonner-toast][data-styled="true"] [data-button]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+html[data-theme] [data-sonner-toast][data-styled="true"] [data-button][data-disabled="true"] {
+  opacity: 0.5;
+}
+
+.sidebar-row-border.navigation-row:not(.text-text-nav-selected):hover {
+  border-color: var(--border-row-hover);
+}
+
+/* Dragging borrows selection geometry, never its background or text state. */
+.sidebar-row-border.navigation-row.text-text-nav-selected,
+[data-sidebar-sort-dragging="true"] .sidebar-row-border.navigation-row,
+[data-sidebar-sort-dragging="true"] .sidebar-row-border.navigation-row:hover,
+.sidebar-row-gutter[data-sidebar-sort-dragging="true"] {
+  border-color: var(--border-selected-card, var(--border-row-selected));
+  box-shadow: var(--shadow-row-selected, none);
+}
+
+/* Rail and sidebar navigation share selected text; their surfaces remain independent. */
+.nav-rail {
+  --bg-nav-hover: color-mix(
+    in srgb,
+    var(--nav-hover-base, var(--bg-nav-rail)),
+    var(--nav-hover-tint) var(--nav-hover-strength)
+  );
+  background: var(--bg-nav-rail, transparent);
+  box-shadow: var(--nav-rail-shadow, none);
+  border-right: var(--nav-rail-border-width, 0px) solid var(--nav-rail-border-color, transparent);
+}
+.nav-rail__item {
+  position: relative;
+  border-width: var(--nav-rail-item-border-width);
+  border-style: solid;
+  border-color: transparent;
+  border-radius: var(--nav-row-radius, var(--row-radius));
+  corner-shape: var(--nav-corner-shape, normal);
+  color: var(--text-nav-rail);
+}
+.nav-rail__item:hover:not([aria-current="page"]) {
+  border-color: var(--border-nav-rail-hover);
+  background: var(--bg-nav-hover);
+  color: var(--text-nav-rail-hover);
+}
+.nav-rail__item[aria-current="page"] {
+  border-color: var(--border-selected-card, var(--border-nav-rail-selected));
+  background: var(--bg-nav-selected);
+  color: var(--text-nav-selected);
+  box-shadow: var(--shadow-row-selected, none);
+}
+.nav-rail__item[aria-current="page"]::before {
+  content: "";
+  display: var(--nav-rail-indicator-display);
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--nav-rail-indicator-color);
+  pointer-events: none;
+}
+
+.chrome-label {
+  font-family: var(--font-chrome-label);
+  letter-spacing: var(--chrome-label-tracking);
+  text-transform: var(--chrome-label-transform);
+}
+
+.task-pane {
+  container-type: inline-size;
+  container-name: task-pane;
+}
+.task-pane-meta {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px 20px;
+}
+@container task-pane (min-width: 460px) {
+  .task-pane-meta {
+    grid-template-columns: 60px 1fr 60px 1fr;
+  }
+}
+
+/* Leading icon square is gated on this list's own width, not the host surface. */
+.search-list {
+  container-type: inline-size;
+  container-name: search-list;
+}
+@container search-list (min-width: 1000px) {
+  [data-search-item-icon] {
+    display: flex;
+  }
+}
+
+.conversation-surface {
+  container-type: inline-size;
+  container-name: conversation-surface;
+}
+
+@container conversation-surface (min-width: 720px) {
+  [data-attachment-row-body] {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+}
+
+/* Narrow rows keep the sender readable: size and the year drop first, and
+   both stay in the row and time tooltips. */
+@container conversation-surface (max-width: 399px) {
+  [data-attachment-row-size],
+  [data-attachment-row-year] {
+    display: none;
+  }
+}
+
+@container conversation-surface (min-width: 620px) {
+  [data-members-groups] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(0, 22rem));
+    align-items: start;
+    column-gap: 24px;
+  }
+}
+
+.system-activity-cluster {
+  container: activity-strip / inline-size;
+  margin-block: 7px;
+  margin-inline-start: 54px;
+  margin-inline-end: 16px;
+  max-width: 85%;
+  padding-inline-start: 10px;
+  border-inline-start: var(--activity-cluster-rule, 1px solid var(--border-subtle));
+}
+
+.system-activity-cluster [data-activity-row] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.system-activity-cluster [data-activity-row] > [data-system-event-row="1"] {
+  min-width: 0;
+}
+.system-activity-cluster [data-activity-fold-toggle] {
+  flex-shrink: 0;
+  font-size: var(--text-badge);
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.system-activity-cluster [data-activity-fold-toggle]:hover {
+  color: var(--text-secondary);
+}
+/* Indented on the row body, not the history box, so the hover times stay in
+   the same column. */
+/* The opened history is a plain list under the line: who did what, in muted
+   text. The line above names the task and carries the status sticker, so the
+   history repeats neither. Its dots keep their width unpainted, so each name
+   starts under the name above. */
+.system-activity-cluster [data-activity-history] {
+  margin-block: 0 4px;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+}
+.system-activity-cluster [data-activity-history] :is([data-task-ref], [data-activity-time]) {
+  display: none;
+}
+.system-activity-cluster [data-activity-history] [data-task-event-dot] {
+  visibility: hidden;
+}
+.system-activity-cluster [data-activity-history] [data-system-event-row="1"] > * {
+  padding-block: 0;
+  font-size: inherit;
+}
+.system-activity-cluster
+  [data-activity-history]
+  :is([data-task-event-actor], [data-task-event-verb], [data-task-event-arrow]) {
+  font-weight: 400;
+  color: inherit;
+}
+.system-activity-cluster [data-activity-history] [data-task-event-status][data-task-event-status] {
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+  opacity: 1;
+}
+
+/* A narrow strip keeps a task line on one line: the line names the task and
+   its state, and who did what moves to the opened history. */
+@container activity-strip (max-width: 419px) {
+  [data-activity-fold]
+    > [data-activity-row]
+    :is([data-task-event-actor], [data-task-event-verb], [data-task-event-arrow]) {
+    display: none;
+  }
+  [data-activity-fold] > [data-activity-row] [data-system-event-row="1"] > * {
+    flex-wrap: nowrap;
+  }
+  [data-activity-fold] > [data-activity-row] [data-task-ref] {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+}
+
+/* The time sits in the avatar column, right-aligned where a continuation
+   row's hover time sits (cluster inset 54px + 10px padding, rail ends 40px in). */
+.system-activity-cluster [data-activity-time] {
+  position: absolute;
+  inset-block: 0;
+  right: calc(100% + 24px);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  user-select: none;
+  font-size: var(--text-badge);
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.system-activity-cluster [data-activity-row]:hover [data-activity-time] {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .system-activity-cluster [data-activity-time] {
+    display: none;
+  }
+}
+
+.system-activity-cluster [data-system-event-row="1"] > * {
+  padding-block: 2px;
+  padding-inline: 0;
+}
+
+.system-activity-cluster .font-medium.text-text-primary {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.system-activity-cluster [data-task-ref] {
+  background: transparent;
+  border: none;
+  color: var(--task-ref-activity-color);
+  font-weight: 400;
+  padding-inline: var(--task-ref-activity-padding);
+  margin-inline: var(--task-ref-activity-margin);
+}
+.system-activity-cluster [data-task-ref]:hover {
+  background: var(--task-ref-activity-hover-bg);
+  color: var(--task-ref-activity-hover-color);
+}
+
+.system-activity-cluster [data-task-event-status] {
+  background: transparent;
+  border: 1px solid currentColor;
+  opacity: var(--activity-status-opacity, 0.85);
+}
+.system-activity-cluster [data-task-event-status="todo"] {
+  color: var(--task-status-todo-solid);
+}
+.system-activity-cluster [data-task-event-status="in_progress"] {
+  color: var(--task-status-in-progress-solid);
+}
+.system-activity-cluster [data-task-event-status="in_review"] {
+  color: var(--task-status-in-review-solid);
+}
+.system-activity-cluster [data-task-event-status="done"] {
+  color: var(--task-status-done-solid);
+}
+.system-activity-cluster [data-task-event-status="closed"] {
+  color: var(--task-status-closed-solid);
+}
+
+.system-activity-cluster [data-task-event-dot] {
+  width: 6px;
+  height: 6px;
+}
+
+/* The Recent avatar takes the row's corner scaled to its own size (32 of the
+   56px row), so it speaks the same shape language as the selected fill: round
+   where rows are round, square where rows are square. A strict concentric
+   inset would square it off in themes whose row corner is smaller than the
+   12px between them. */
+[data-recent-avatar] > * {
+  border-radius: calc(var(--nav-row-radius, var(--row-radius)) * 32 / 56);
+  corner-shape: var(--nav-corner-shape, normal);
+}
+
+/* The agent activity strip is the composer's top part, drawn out of flow so a
+   run starting or ending never resizes the message list. It overlaps the
+   shell's top border and continues its sides, top and shadow (clipped at the
+   seam so it never falls onto the shell), so the two read as one box. */
+[data-composer-frame] > [data-composer-activity] {
+  bottom: calc(100% - var(--composer-border-width, 1px));
+  border: var(--composer-border-width, 1px) solid
+    var(--composer-border-color, var(--color-border-subtle));
+  border-bottom-width: 0;
+  border-radius: var(--control-radius) var(--control-radius) 0 0;
+  box-shadow: var(--composer-shadow, none);
+  /* Clip the shadow at the seam, except in the column beside the frame: the
+     shell's own shadow starts its offset below the seam, and the strip's shadow
+     has to bridge that gap (the focus shadow has the larger offset). */
+  clip-path: polygon(
+    -8px -8px,
+    calc(100% + 8px) -8px,
+    calc(100% + 8px) calc(100% + 8px),
+    100% calc(100% + 8px),
+    100% 100%,
+    -8px 100%
+  );
+}
+/* The seam hairline lives inside the padding box: a bottom border would run
+   across the side borders and break them (and the shadow edge) at the joint. */
+[data-composer-frame] > [data-composer-activity]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-border-subtle);
+  pointer-events: none;
+}
+[data-composer-frame]:has(> [data-composer-shell]:focus-within) > [data-composer-activity] {
+  border-color: var(--color-border-focus);
+  box-shadow: var(--composer-shadow-focus, none);
+}
+[data-composer-frame]:has(> [data-composer-activity]) > [data-composer-shell] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* Compact paints the frame on the editor, not the shell. */
+[data-layout="compact"]
+  [data-composer-frame]:has(> [data-composer-activity])
+  [data-composer-editor] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* The strip rises past the composer's top divider; hide the divider while it
+   shows so it doesn't run through the strip. Color only, no layout change. */
+[data-composer]:has([data-composer-activity]) {
+  border-top-color: transparent;
+}
+/* Pending attachments sit above the frame; lift them clear of the strip. */
+[data-composer]:has([data-composer-activity]) [data-composer-tray] {
+  padding-bottom: calc(0.5rem + 2rem + var(--composer-border-width, 1px));
+}
+[data-panel]:has([data-composer]) [data-composer-activity-room] {
+  height: 2.25rem;
+}
+[data-panel]:has([data-composer-activity]) [data-scroll-bottom] {
+  bottom: 2.75rem;
+}
+
+[data-theme] {
+  --mention-ink: #2f5ad0;
+}
+[data-theme="slack-dark"] {
+  --mention-ink: #78b4ff;
+}
+::highlight(maestro-mention),
+::highlight(maestro-link) {
+  color: var(--mention-ink, #2f5ad0);
+}
+
+/* Task History: a quiet timeline. Status changes get a filled dot in the
+   status colour; every other change a hollow muted one. */
+[data-task-history-list] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+[data-task-history-list]::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  left: 4px;
+  width: 1px;
+  background-color: var(--border-subtle);
+}
+[data-task-history-item] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  padding-block: 4px;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+}
+[data-task-history-dot] {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--bg-base);
+  box-shadow: inset 0 0 0 1.5px var(--task-history-tone, var(--text-muted));
+}
+[data-task-history-item]:not([data-task-history-kind="change"]) [data-task-history-dot] {
+  background-color: var(--task-history-tone);
+}
+[data-task-history-text] {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+}
+[data-task-history-item] [data-task-event-person] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+}
+[data-task-history-status] {
+  color: var(--text-secondary);
+}
+[data-task-history-item] time {
+  font-size: var(--text-badge);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-task-history-kind="todo"] {
+  --task-history-tone: var(--task-status-todo-solid);
+}
+[data-task-history-kind="in_progress"] {
+  --task-history-tone: var(--task-status-in-progress-solid);
+}
+[data-task-history-kind="in_review"] {
+  --task-history-tone: var(--task-status-in-review-solid);
+}
+[data-task-history-kind="done"] {
+  --task-history-tone: var(--task-status-done-solid);
+}
+[data-task-history-kind="closed"] {
+  --task-history-tone: var(--task-status-closed-solid);
+}

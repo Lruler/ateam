@@ -1,0 +1,25 @@
+{
+  "transport": "lark-cli",
+  "appId": "cli_0000000000000000",
+  "ateamOriginFile": "/Users/operator/.done/run/control-plane-server-url",
+  "stateFile": "/Users/operator/.done/integrations/feishu/bridge.sqlite",
+  "tenantKey": "tenant_example",
+  "botOpenId": "ou_example_bot",
+  "groups": [
+    {
+      "chatId": "oc_example_group",
+      "workspaceId": "example_project",
+      "channelId": "example_channel",
+      "coordinatorId": "example_frontend_agent",
+      "relayAgentAnswers": false,
+      "desktopLocation": "飞书接入验收 → Onboarding"
+    }
+  ],
+  "users": [
+    {
+      "openId": "ou_example_alice",
+      "userId": "example_alice",
+      "tokenFile": "/Users/operator/.done/integrations/feishu/alice.token"
+    }
+  ]
+}

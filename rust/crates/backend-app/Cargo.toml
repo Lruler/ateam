@@ -1,0 +1,48 @@
+[package]
+name = "silverhand-backend-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "silverhand-backend"
+path = "src/main.rs"
+
+[dependencies]
+silverhand-backend-observability.workspace = true
+metrics.workspace = true
+metrics-process = "=2.4.3"
+metrics-exporter-prometheus.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+axum.workspace = true
+futures-util.workspace = true
+http-body-util.workspace = true
+http-body = "=1.0.1"
+lettre.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+silverhand-backend-core.workspace = true
+silverhand-backend-filesystem.workspace = true
+silverhand-backend-server.workspace = true
+silverhand-backend-sqlite.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+syn.workspace = true
+proc-macro2 = { version = "1", features = ["span-locations"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+tokio-tungstenite.workspace = true
+tower.workspace = true

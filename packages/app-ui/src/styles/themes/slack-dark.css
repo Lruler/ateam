@@ -1,0 +1,260 @@
+/* Ateam Dark keeps the persisted slack-dark id.
+   Tokens follow the same module order across themes. Keep explicit initial values
+   to prevent inheritance from the default theme. */
+
+[data-theme="slack-dark"] {
+  /* Typography and motion */
+  --chrome-label-tracking: 0.025em;
+  --font-chrome-label: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+
+  /* Application frame and panes */
+  --bg-app: #16151d;
+  --pane-border: 1px solid var(--border);
+  --pane-radius: 15px;
+  --pane-shadow: none;
+  --card-radius: 12px;
+  --card-shadow: 0 1px 2px rgba(var(--shadow-base), 0.4);
+  --frame-padding: 10px;
+  --pane-gap: 6px;
+  --splitter-hover-bg: color-mix(in srgb, var(--accent) 40%, transparent);
+
+  /* Surface, text and border foundations */
+  --bg-base: #211f28;
+  --bg-elevated: #2a2834;
+  --bg-hover: #2d2a38;
+  --bg-primary: #1c1a24;
+  --bg-selected: var(--brand-primary);
+  --bg-structure-dark: #121117;
+  --border: #383543;
+  --border-focus: var(--accent);
+  --border-subtle: #302d39;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --radius-xl: 20px;
+  --text-inverse: #211f28;
+  --text-muted: #aaa5bb;
+  --text-on-dark-pop: var(--accent);
+  --text-on-selected: #ffffff;
+  --text-on-structure: var(--text-primary);
+  --text-primary: #f2eff8;
+  --text-secondary: #cbc6d8;
+
+  /* Brand and semantic colors */
+  --accent: #b9afff;
+  --soft-alpha: 14%;
+  --accent-hover: #ccc4ff;
+  --accent-soft: color-mix(in srgb, var(--accent), transparent calc(100% - var(--soft-alpha)));
+  --brand-primary: #514197;
+  --error: #e01e5a;
+  --error-soft: color-mix(in srgb, var(--error), transparent calc(100% - var(--soft-alpha)));
+  --success: #2ebb85;
+  --success-soft: color-mix(in srgb, var(--success), transparent calc(100% - var(--soft-alpha)));
+  --text-on-accent: #21193c;
+  --text-on-brand: #ffffff;
+  --text-on-error: #ffffff;
+  --text-on-success: #0f1419;
+  --text-on-warning: #0f1419;
+  --warning: #ecb22e;
+  --warning-soft: color-mix(in srgb, var(--warning), transparent calc(100% - var(--soft-alpha)));
+  --warning-surface: rgba(236, 178, 46, 0.15);
+
+  /* Navigation and rows */
+  --bg-nav-rail: var(--bg-app);
+  --nav-hover-tint: white;
+  --nav-hover-strength: 6%;
+  --bg-nav-hover: rgba(255, 255, 255, 0.06);
+  --bg-nav-selected: var(--accent-soft);
+  --bg-row-selected: var(--brand-primary);
+  --border-nav-rail-hover: transparent;
+  --border-nav-rail-selected: transparent;
+  --border-row-hover: transparent;
+  --row-frame-hover-bg: color-mix(in srgb, var(--bg-base), var(--text-primary) 6%);
+  --border-row-selected: transparent;
+  --border-selected-card: color-mix(in srgb, var(--accent) 22%, transparent);
+  --nav-rail-indicator-color: var(--accent);
+  --nav-rail-indicator-display: block;
+  --nav-rail-item-border-width: 1px;
+  --row-radius: 8px;
+  --nav-row-radius: 10px;
+  --sidebar-row-border-width: 1px;
+  --text-nav-rail: var(--text-secondary);
+  --text-nav-rail-hover: var(--text-primary);
+  --text-nav-selected: var(--accent);
+
+  /* Controls and actions */
+  --border-control: var(--border);
+  --border-control-hover: color-mix(in oklab, var(--text-primary) 24%, var(--border));
+  --control-border-width: 1px;
+  --control-radius: 10px;
+  --field-border-color: initial;
+  --field-disabled-border-color: initial;
+  --field-disabled-shadow: initial;
+  --field-shadow: initial;
+  --field-shadow-focus: initial;
+  --field-transition: initial;
+  --select-content-radius: 6px;
+  --select-item-radius: 4px;
+  --tab-segment-radius: 4px;
+
+  /* Range controls */
+  --range-cursor: initial;
+  --range-focus-color: initial;
+  --range-focus-offset: initial;
+  --range-height: initial;
+  --range-radius: initial;
+  --range-thumb-active-bg: initial;
+  --range-thumb-active-cursor: initial;
+  --range-thumb-bg: initial;
+  --range-thumb-border: initial;
+  --range-thumb-cursor: initial;
+  --range-thumb-shadow: initial;
+  --range-track-bg: initial;
+  --range-track-height: initial;
+
+  /* Floating surfaces and shadows */
+  --bg-floating: #292632;
+  --bg-message-context: color-mix(in srgb, var(--chip-bg) 50%, transparent);
+  --floating-border: 1px solid rgba(255, 255, 255, 0.1);
+  --floating-item-radius: var(--radius-sm);
+  --floating-radius: var(--radius-md);
+  --overlay-backdrop: rgba(0, 0, 0, 0.55);
+  --shadow-base: 0, 0, 0;
+  --shadow-lift-alpha: 0.45;
+  --shadow-button: 0 1px 2px 0 rgba(var(--shadow-base), 0.2);
+  --shadow-modal: 0 25px 50px -12px rgba(var(--shadow-base), 0.6);
+  --shadow-popover:
+    0 8px 24px -8px rgba(var(--shadow-base), 0.5), 0 2px 6px -2px rgba(var(--shadow-base), 0.3);
+
+  /* Identity and profile */
+  --border-avatar: rgba(255, 255, 255, 0.12);
+  --border-avatar-width: 1px;
+  --profile-section-radius: var(--card-radius);
+  --message-activity-color: var(--accent);
+  --message-activity-radius: 3px;
+
+  /* Messages and activity */
+  --activity-meta: oklab(1 0 0 / 0.4);
+  --activity-params-bg: var(--bg-elevated);
+  --chip-bg: rgba(255, 255, 255, 0.06);
+  --chip-bg-hover: rgba(255, 255, 255, 0.12);
+  --chip-radius: 4px;
+  --workspace-icon-fg: var(--bg-base);
+  --message-bubble-radius: var(--card-radius);
+  --message-framed-border: rgba(255, 255, 255, 0.26);
+  --message-framed-bg: color-mix(in oklab, var(--accent) 10%, transparent);
+  --pill-radius: 9999px;
+  --thread-preview-bg: var(--chip-bg);
+  --thread-preview-bg-hover: var(--chip-bg-hover);
+  --thread-preview-text: oklab(1 0 0 / 0.5);
+  --unread: #e0294b;
+
+  /* Composer */
+  --composer-border-color: var(--border);
+  --composer-border-width: 1px;
+  --composer-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+  --composer-shadow-focus: 0 0 0 3px var(--accent-soft);
+  --composer-transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  /* Markdown, code and diagrams */
+  --bg-inline-code: rgba(255, 255, 255, 0.06);
+  --bg-island: #1d1b24;
+  --bg-island-deep: #18161f;
+  --border-inline-code: 1px solid rgba(255, 255, 255, 0.1);
+  --border-island: rgba(255, 255, 255, 0.08);
+  --code-block-border-width: 1px;
+  --code-block-header-bg: var(--bg-island-deep);
+  --inline-code-radius: var(--radius-sm);
+  --mermaid-diagram-bg: var(--bg-island);
+  --text-inline-code: var(--text-primary);
+  --text-island: #d1d2d3;
+
+  /* Syntax highlighting */
+  --hljs-addition: #7ee787;
+  --hljs-base: var(--text-island);
+  --hljs-comment: #8b949e;
+  --hljs-deletion: #ffa198;
+  --hljs-keyword: #ff7b72;
+  --hljs-meta: #d2a8ff;
+  --hljs-number: #79c0ff;
+  --hljs-selection-bg: #264f78;
+  --hljs-selection-text: #ffffff;
+  --hljs-string: #a5d6ff;
+
+  /* Task references and search */
+  --search-hit-bg: #d9c158;
+  --search-hit-bg-active: #f0d970;
+  --search-hit-text: #1a1712;
+  --task-ref-activity-color: var(--text-secondary);
+  --task-ref-activity-hover-bg: var(--accent);
+  --task-ref-activity-hover-color: var(--text-on-accent);
+  --task-ref-activity-margin: -0.125rem;
+  --task-ref-activity-marker: transparent;
+  --task-ref-activity-padding: 0.375rem;
+  --task-ref-color: var(--accent);
+  --task-ref-font: initial;
+  --task-ref-hover-decoration: underline;
+  --task-ref-line-height: initial;
+  --task-ref-marker: transparent;
+  --task-ref-marker-hover: transparent;
+  --task-ref-number-font: initial;
+  --task-ref-number-tracking: initial;
+  --task-ref-number-weight: initial;
+  --task-ref-weight: 500;
+
+  /* Task status */
+  --task-status-closed-bg: transparent;
+  --task-status-closed-border: 1px solid var(--border-subtle);
+  --task-status-closed-solid: var(--task-status-closed-text);
+  --task-status-closed-text: var(--text-muted);
+  --task-status-done-bg: rgba(46, 187, 133, 0.18);
+  --task-status-done-border: 1px solid rgba(46, 187, 133, 0.4);
+  --task-status-done-solid: var(--task-status-done-text);
+  --task-status-done-text: #2ebb85;
+  --task-status-in-progress-bg: rgba(236, 178, 46, 0.18);
+  --task-status-in-progress-border: 1px solid rgba(236, 178, 46, 0.4);
+  --task-status-in-progress-solid: var(--task-status-in-progress-text);
+  --task-status-in-progress-text: #ecb22e;
+  --task-status-in-review-bg: color-mix(in srgb, var(--accent) 16%, transparent);
+  --task-status-in-review-border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  --task-status-in-review-solid: var(--task-status-in-review-text);
+  --task-status-in-review-text: var(--accent);
+  --task-status-radius: 9999px;
+  --task-status-todo-bg: rgba(171, 171, 173, 0.16);
+  --task-status-todo-border: 1px solid rgba(255, 255, 255, 0.1);
+  --task-status-todo-solid: var(--task-status-todo-text);
+  --task-status-todo-text: #ababad;
+
+  /* Panel geometry */
+  --panel-border-width: 1px;
+}
+
+/* Hooks: Identity */
+
+[data-theme="slack-dark"] [data-channel-icon] {
+  color: var(--text-muted);
+}
+
+[data-theme="slack-dark"] [data-row-selected] [data-channel-icon] {
+  color: inherit;
+}
+
+[data-theme="slack-dark"] [data-conversation-hash-icon] {
+  color: var(--accent);
+  stroke-width: 2.5;
+}
+
+/* Hooks: Messages and composer */
+
+[data-theme="slack-dark"] [data-message-task-tag] {
+  border: none;
+}
+
+/* Hooks: Agent creation */
+
+[data-theme="slack-dark"] [data-create-agent-dialog] button[aria-pressed="true"] {
+  border-color: var(--bg-row-selected);
+}

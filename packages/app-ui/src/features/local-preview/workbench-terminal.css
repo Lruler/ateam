@@ -1,0 +1,21 @@
+[data-workbench-terminal-surface] {
+  --terminal-background: #1e222b;
+  --terminal-foreground: #dbe2ef;
+  border-color: var(--border-subtle);
+  background-color: var(--bg-base);
+}
+
+[data-workbench-terminal-heading] {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-base);
+}
+
+[data-workbench-terminal] {
+  background-color: var(--terminal-background);
+  color: var(--terminal-foreground);
+  font-family: "Maple Mono NF CN", "Maple Mono NF", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+
+[data-workbench-terminal] .xterm .xterm-viewport {
+  background-color: var(--terminal-background);
+}

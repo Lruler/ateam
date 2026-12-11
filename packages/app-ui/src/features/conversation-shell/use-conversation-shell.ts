@@ -1,0 +1,336 @@
+import { useQueryClient } from "@tanstack/react-query";
+import type { MessageUnreadByConversationDto } from "@silverhand/shared";
+import { hasCollapsibleSidebar } from "@/components/layout/sidebar-slot";
+import { useCompactLayout } from "@/navigation/layout";
+import { getPlatform } from "@/platform";
+import { buildConversationPanes } from "./build-conversation-panes";
+import { senderFilterToParam } from "@/features/search/sender-filter-select";
+import { useAgents } from "@/features/agents/hooks/hooks";
+import { useLayoutKeyboardShortcuts } from "@/features/app-shell/effects";
+import { useMessageUnreadCounts } from "@/features/channels/hooks";
+import { messageUnreadByConversationKey } from "@/features/channels/message-unread";
+import { useChatRouteRecovery } from "@/features/app-shell/use-chat-route-recovery";
+import { findAgentDirectPair } from "@/features/direct-pairs/hooks";
+import { useNotificationToasts } from "@/features/attention/notifications";
+import { useSavedMessages } from "@/features/messages/saved";
+import type { AdvancedSearchSeed } from "@/features/search/advanced-search-seed";
+import { useLayoutSettings } from "@/features/conversation-shell/use-layout-settings";
+import { resolveChannelOpen } from "@/features/conversation-shell/model/channel-open";
+import { getChannelLayout, getCloseWatermark } from "@/features/app-shell/place-memory";
+import {
+  buildChannelLayoutUrl,
+  buildChannelPathPreservingAgent,
+  routes,
+  useNav,
+  useRouteState,
+} from "@/router";
+import { useCallback, useDeferredValue, useMemo } from "react";
+import type { ConversationShellModel, ConversationShellSignals } from "./conversation-shell-models";
+import { useConversationInvalidation } from "./use-conversation-invalidation";
+import { useConversationJump } from "./use-conversation-jump";
+import { useConversationPanes } from "./use-conversation-panes";
+import { useConversationReadModel } from "./use-conversation-read-model";
+import type { WorkspacePresentation } from "./conversation-content";
+
+/** Session-lived assembly: directory reads, pane effects and section-specific entry actions. */
+export function useConversationShell(
+  { attentionBadges, unreadCounts }: ConversationShellSignals,
+  previewOpen = false,
+  workspace?: WorkspacePresentation,
+): ConversationShellModel {
+  const compact = useCompactLayout();
+  const queryClient = useQueryClient();
+  const { layout, toggleWorkspaceSidebar } = useLayoutSettings();
+
+  const route = useRouteState();
+
+  const nav = useNav();
+
+  const handleOpenAdvancedSearch = useCallback(
+    (seed: AdvancedSearchSeed) => {
+      nav.toChatSearch({
+        q: seed.query,
+        reset: true,
+        workspace: seed.workspaceId,
+        sender: seed.sender ? senderFilterToParam(seed.sender) : undefined,
+      });
+    },
+    [nav],
+  );
+
+  const {
+    section: appSection,
+    chatView: view,
+    workspaceId: selectedWorkspaceId,
+    channelId: selectedChannelId,
+    directDraftTarget,
+    threadRootId,
+    fullscreen: routeFullscreen,
+    agentPanelId,
+  } = route;
+
+  const read = useConversationReadModel();
+
+  const workspaceSidebarPane = layout.workspaceSidebar;
+
+  const workspaceSidebarVisible = workspaceSidebarPane.visible;
+
+  const explorer = !compact && !getPlatform().navigation;
+  const sidebarToggle = !compact && hasCollapsibleSidebar(appSection)
+    && appSection !== "members" && !(explorer && appSection === "chat");
+  useLayoutKeyboardShortcuts(toggleWorkspaceSidebar, sidebarToggle);
+
+  const { data: agents = [] } = useAgents();
+
+  const agentsById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
+
+  const { recentlyRemovedPrimaryRef, departPrimaryPane } = useConversationInvalidation({
+    activeChannels: read.activeChannels,
+    archivedChannels: read.archivedChannels,
+    memberActiveChannels: read.memberActiveChannels,
+    activeSettled: read.activeSettled,
+    archivedSettled: read.archivedSettled,
+    visibleWorkspaceIds: read.visibleWorkspaceIds,
+  });
+
+  const { data: savedItems } = useSavedMessages();
+
+  const { data: messageUnreadData } = useMessageUnreadCounts(
+    selectedWorkspaceId,
+    read.workspaceResolved,
+  );
+
+  const openAgentConversation = (conversationId: string, workspaceId: string | null): void => {
+    if (workspaceId === null) {
+      nav.toDirect(conversationId);
+      return;
+    }
+    const wid = read.resolveNavWorkspaceId(workspaceId, conversationId);
+    if (!wid) {
+      return;
+    }
+    nav.toChannel(wid, conversationId);
+  };
+
+  const jump = useConversationJump(read.directPairAuthority, read.resolveNavWorkspaceId);
+  const { jumpTarget, requestJump, handleJumpToMessage, handleJumpToMessageStable, handleJumped } =
+    jump;
+
+  useChatRouteRecovery({
+    workspaces: read.workspaces,
+    channels: read.channels,
+    memberActiveChannels: read.memberActiveChannels,
+    messageUnreadData,
+    directPairAuthority: read.directPairAuthority,
+    jumpTarget,
+    onJump: (target) => handleJumpToMessage(target),
+    recentlyRemovedPrimaryRef,
+    compact,
+  });
+
+  const panes = useConversationPanes(read, jump, { compact, previewOpen, workspace });
+
+  useNotificationToasts(
+    { conversationId: panes.focusedConversation?.id ?? null, threadRootId: threadRootId ?? null },
+    (target) => handleJumpToMessage(target),
+  );
+
+  // Regular width defers a section's teardown past the click (`SectionLayer`).
+  // A compact page mounts fresh and keeps the page it covers, so it renders its
+  // own section at once.
+  const deferred = useDeferredValue(appSection);
+  const deferredSection = compact ? appSection : deferred;
+
+  const handleSelectWorkspace = (id: string): void => {
+    // If the workspace has unread mentions, jump straight to the latest
+    // source message — that is what the user clicked the badge to see.
+    // Falls back to the
+    // remembered/default channel pick when there's no pointer.
+    const pointer = unreadCounts?.latest_by_workspace?.[id];
+    if (pointer) {
+      handleJumpToMessage({
+        channelId: pointer.conversation_id,
+        messageId: pointer.message_id,
+        // Carry the reply cluster's root when the newest unread is a thread
+        // reply — otherwise the jump anchors the reply id against the mainline
+        // stream (404) and never enters the thread observe/mark-read path, so
+        // the badge never clears (#task:1519). `handleSelectChannel` already
+        // threads its `threadRootId` through; the workspace-badge entry must
+        // match — every unread-pointer jump carries `thread_root_id`.
+        threadRootId: pointer.thread_root_id ?? undefined,
+        workspaceId: id,
+      });
+      return;
+    }
+    nav.toWorkspace(id);
+  };
+
+  const handleSelectChannel = (
+    id: string,
+    workspaceId: string | null = selectedWorkspaceId,
+  ): void => {
+    if (!workspaceId) {
+      return;
+    }
+    if (compact) {
+      nav.toChannel(workspaceId, id);
+      return;
+    }
+    const sameWorkspace = workspaceId === selectedWorkspaceId;
+    // A=Activity-follows-channel (#task:1189): while an agent side panel is
+    // docked it owns the right pane, so switching the left channel must keep
+    // `?agent` and just re-point the locked Activity context — not restore that
+    // channel's remembered thread/side (which would drop the panel). Only
+    // same-workspace: a cross-workspace open switches workspace anyway and the
+    // docked agent panel can't follow it.
+    if (sameWorkspace && agentPanelId) {
+      nav.go(buildChannelPathPreservingAgent(workspaceId, id, agentPanelId));
+      return;
+    }
+    // Use the clicked project's already loaded pointer. The current project's
+    // query is also used for route recovery and can represent a different project.
+    // resolveChannelOpen respects an explicitly closed thread, and pane visibility
+    // still owns read cursors.
+    const clickedWorkspaceUnread = queryClient.getQueryData<MessageUnreadByConversationDto>(
+      messageUnreadByConversationKey(workspaceId),
+    );
+    const intent = resolveChannelOpen(
+      clickedWorkspaceUnread?.latest_by_conversation?.[id],
+      getCloseWatermark(id),
+      getChannelLayout(id),
+    );
+    if (intent.kind === "unread-thread") {
+      handleJumpToMessage({
+        channelId: id,
+        messageId: intent.messageId,
+        threadRootId: intent.threadRootId,
+        workspaceId,
+      });
+    } else {
+      nav.go(buildChannelLayoutUrl(workspaceId, id, intent.layout));
+    }
+  };
+
+  const handleOpenChannelByName = useCallback(
+    (workspaceId: string, channelId: string) => {
+      // Preserve the docked agent panel across a `#<channel>` jump too, so A
+      // stays consistent: clicking a channel ref re-points the panel's Activity
+      // context instead of closing it (#task:1189).
+      if (agentPanelId) {
+        nav.go(buildChannelPathPreservingAgent(workspaceId, channelId, agentPanelId));
+        return;
+      }
+      nav.toChannel(workspaceId, channelId);
+    },
+    [agentPanelId, nav.go, nav.toChannel],
+  );
+
+  const handleMessageAgent = useCallback(
+    (agentId: string): void => {
+      const existing = findAgentDirectPair(read.directPairs, agentId);
+      if (existing) {
+        nav.toDirect(existing.conversation_id);
+        return;
+      }
+      nav.toDirectDraft({ kind: "agent", id: agentId });
+    },
+    [read.directPairs, nav.toDirect, nav.toDirectDraft],
+  );
+
+  const handleDraftOpenedPair = useCallback(
+    (conversationId: string): void => {
+      nav.go(routes.chatDirect(conversationId), { replace: true });
+    },
+    [nav.go],
+  );
+
+  return {
+    chat: {
+      route,
+      nav,
+      appSection,
+      view,
+      selectedWorkspaceId,
+
+      directDraftTarget,
+      workspaceSidebarPane,
+
+      workspaces: read.workspaces,
+      workspacesLoading: read.workspacesLoading,
+      workspacesLoadFailed: read.workspacesLoadFailed,
+      retryWorkspaces: read.retryWorkspaces,
+      agentsById,
+
+      savedItems,
+
+      attentionBadges,
+      resolveNavWorkspaceId: read.resolveNavWorkspaceId,
+      deferredSection,
+      handleSelectWorkspace,
+      handleSelectChannel,
+      handleJumpToMessage,
+
+      sidebarSelectedConversationId: panes.sidebarSelectedConversationId,
+    },
+    activity: {
+      appSection,
+      selectedChannelId,
+      agentsById,
+      workspaceRefById: read.workspaceRefById,
+      deferredSection,
+      handleJumpToMessageStable,
+    },
+    panes: buildConversationPanes(
+      route,
+      read,
+      {
+        secondaryDescriptor: panes.secondaryDescriptor,
+        taskPaneId: panes.taskPaneId,
+        paneAttachmentRequest: panes.paneAttachmentRequest,
+        secondaryViewInputs: panes.secondaryViewInputs,
+        secondaryConversationDescriptor: panes.secondaryConversationDescriptor,
+        parentJumpTarget: panes.parentJumpTarget,
+        secondaryJumpTarget: panes.secondaryJumpTarget,
+        secondaryJumpPrimePending: panes.secondaryJumpPrimePending,
+        threadJumpMessageId: panes.threadJumpMessageId,
+        parentJumpPrimePending: panes.parentJumpPrimePending,
+        threadJumpPhase: panes.threadJumpPhase,
+      },
+      {
+        requestJump,
+        departPrimaryPane,
+        handleOpenAdvancedSearch,
+        openTaskInPane: panes.openTaskInPane,
+        setTaskPaneEditing: panes.setTaskPaneEditing,
+        requestCloseTaskPane: panes.requestCloseTaskPane,
+        setPaneAttachmentRequest: panes.setPaneAttachmentRequest,
+        handleOpenChannelByName,
+        handleJumpToMessage,
+        closeSecondary: panes.closeSecondary,
+        handleMessageAgent,
+        handleDraftOpenedPair,
+        handleJumped,
+        handleOpenThreadFromChannel: panes.handleOpenThreadFromChannel,
+        openSide: nav.openSide,
+        closeAgentPanel: nav.closeAgentPanel,
+        closeHumanPanel: nav.closeHumanPanel,
+        closeThread: nav.closeThread,
+      },
+    ),
+    app: {
+      toggleWorkspaceSidebar,
+      sidebarToggle,
+      nav,
+      appSection,
+      workspaceSidebarVisible,
+      selectedWorkspace: read.selectedWorkspace,
+      openAgentConversation,
+      deferredSection,
+      handleJumpToMessage,
+      handleMessageAgent,
+      resolveNavWorkspaceId: read.resolveNavWorkspaceId,
+      secondaryDescriptor: panes.secondaryDescriptor,
+      routeFullscreen,
+    },
+  };
+}

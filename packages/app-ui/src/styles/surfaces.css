@@ -1,0 +1,200 @@
+:root {
+  --sidebar-anim-ms: 220ms;
+  --sidebar-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar-slot {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.sidebar-slot[data-animating="true"] {
+  will-change: flex-basis, margin-right;
+  transition:
+    flex-basis var(--sidebar-anim-ms) var(--sidebar-ease),
+    margin-right var(--sidebar-anim-ms) var(--sidebar-ease);
+}
+.sidebar-slot[data-performance-variant="compositor-isolation"] {
+  overflow: visible;
+  z-index: 1;
+}
+/* Floats over the section sheet's left edge; clipped on the left so the slide
+   never passes over the nav rail, open on the other sides for the shadow. */
+.sidebar-peek {
+  position: absolute;
+  top: 0;
+  bottom: var(--frame-padding, 0px);
+  left: calc(var(--frame-padding, 0px) * 2 + var(--nav-rail-width));
+  z-index: 30;
+  clip-path: inset(-32px -64px -32px 0);
+  pointer-events: none;
+}
+.sidebar-peek[data-state="closed"] {
+  visibility: hidden;
+  transition: visibility 0s var(--sidebar-anim-ms);
+}
+/* Same edge as every floating surface, so it reads as a layer over the page
+   rather than the page being cut. Its corners match the surface it lands on
+   (the pane, or iris's sheet), so the two outlines coincide where they overlap. */
+.sidebar-peek > .sidebar-surface {
+  overflow: hidden;
+  border: var(--floating-border);
+  border-radius: var(--sidebar-peek-radius, var(--pane-radius, var(--card-radius, 0)));
+  corner-shape: var(--pane-corner-shape, normal);
+  box-shadow: var(--shadow-popover);
+}
+/* The floating frame owns edge and corners; the docked pane's own radius and
+   shadow inside it would draw a second, mismatched corner. */
+.sidebar-peek > .sidebar-surface > [data-panel] {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.sidebar-surface {
+  height: 100%;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform var(--sidebar-anim-ms) var(--sidebar-ease);
+  contain: layout paint;
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.sidebar-surface[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+/* The content trails the panel: it recedes and fades while the surface slides. */
+.sidebar-surface > * {
+  transform-origin: top left;
+  transition:
+    opacity var(--sidebar-anim-ms) var(--sidebar-ease),
+    scale var(--sidebar-anim-ms) var(--sidebar-ease),
+    translate var(--sidebar-anim-ms) var(--sidebar-ease);
+}
+.sidebar-surface[data-state="closed"] > * {
+  opacity: 0;
+  scale: 0.95;
+  translate: 24px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-slot,
+  .sidebar-surface,
+  .sidebar-surface > * {
+    transition: none;
+  }
+}
+
+/* `GridLoaderIcon`: each ring cell flares in turn, so the highlight travels
+   clockwise; negative delays start it mid-cycle instead of from blank. */
+.grid-loader-hub {
+  opacity: 0.25;
+}
+.grid-loader-cell {
+  opacity: 0.25;
+  animation: grid-loader-cell 800ms linear infinite;
+}
+@keyframes grid-loader-cell {
+  0% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-loader-cell {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+[data-activity-block-clamped] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5lh), transparent);
+}
+
+/* Shared surface geometry; theme corner overrides still adapt to the app frame. */
+.nav-rail,
+[data-panel],
+[data-pane-clip] {
+  border-radius: var(--pane-radius, var(--card-radius, 0));
+  corner-shape: var(--pane-corner-shape, normal);
+}
+
+[data-panel] {
+  border: var(--pane-border, none);
+}
+
+[data-panel-card="row"],
+[data-panel-card="placeholder"],
+[data-panel-card="schedule"] {
+  border-radius: var(--row-radius);
+}
+[data-panel-card="profile-section"] {
+  border-radius: var(--profile-section-radius, var(--card-radius));
+}
+[data-panel-pill] {
+  border-radius: var(--chip-radius);
+}
+[data-panel-tabs] {
+  border-radius: var(--control-radius);
+}
+[data-panel-tabs] button {
+  border-radius: var(--tab-segment-radius);
+}
+[data-panel-tabs] button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+[data-panel-control] {
+  border-radius: var(--control-radius);
+}
+[data-channel-actions] button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.focus-outline:focus-visible,
+.focus-outline-within:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Avatars take the theme's control corner, capped at a quarter of their own
+   side so a 14px chip stays a rounded square instead of turning into a circle. */
+:root {
+  --avatar-radius: min(var(--control-radius), 25%);
+}
+
+[data-avatar-ground] {
+  background-color: var(--bg-avatar-ground);
+}
+
+/* Liquid glass: one material across themes, mixed from the theme's own base
+   so light and dark both read as frosted rather than as a flat card. */
+.glass-surface {
+  border: 0;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-base) 90%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 12%, transparent),
+    0 8px 24px rgb(0 0 0 / 0.06);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.glass-surface:active {
+  transform: scale(0.97);
+  transition-duration: 90ms;
+}
+
+.glass-round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  margin-right: -4px;
+  border-radius: 999px;
+}

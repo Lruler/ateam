@@ -1,0 +1,17 @@
+{
+  "name": "ateam-feishu-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node main.mjs",
+    "test": "node --test answers.test.mjs bridge.test.mjs cli-transport.test.mjs desktop-wake.test.mjs onboarding.test.mjs registered-runtime.test.mjs",
+    "test:integration": "node --test bridge.integration.test.mjs"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "1.77.0"
+  }
+}

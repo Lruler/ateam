@@ -1,0 +1,151 @@
+import type { JSX, ReactNode } from "react";
+import {
+  ArrowDownToLineIcon,
+  BellIcon,
+  MembersIcon,
+  SearchIcon,
+  SettingsIcon,
+  TaskIcon,
+} from "@/icons";
+import { t } from "@/lib/i18n";
+import { Brandmark } from "@/components/brand/brandmark";
+import type { ProjectStudio } from "@/navigation/project-studio";
+import "./workspace-sidebar.css";
+
+export type AppSection =
+  | "work"
+  | "projects"
+  | "chat"
+  | "activity"
+  | "tasks"
+  | "members"
+  | "computers"
+  | "settings"
+  | "me";
+
+export function deriveNavRailDots(input: {
+  workspaceUnread: Record<string, number> | undefined;
+  activityItemCount: number | undefined;
+  directUnread?: boolean;
+}): { chat: boolean; activity: boolean } {
+  return {
+    chat:
+      Boolean(input.directUnread) ||
+      (input.activityItemCount ?? 0) > 0 ||
+      Object.values(input.workspaceUnread ?? {}).some((count) => count > 0),
+    activity: (input.activityItemCount ?? 0) > 0,
+  };
+}
+
+export function NavRail({
+  current,
+  reminderCount,
+  update,
+  studio,
+  conversations,
+  onOpenAgents,
+  onOpenTasks,
+  agentDirectoryActive,
+  search,
+  onSearch,
+}: {
+  current: AppSection;
+  studio: ProjectStudio;
+  conversations: (navigationActions: ReactNode) => ReactNode;
+  onOpenAgents: () => void;
+  onOpenTasks: () => void;
+  agentDirectoryActive: boolean;
+  reminderCount: number;
+  search?: ReactNode;
+  onSearch?: () => void;
+  update?: { label: string; onClick: () => void } | null;
+}): JSX.Element {
+  return (
+    <aside
+      aria-label={t("ui.studio.explorer")}
+      className="nav-rail project-studio-sidebar"
+      data-explorer
+    >
+      <header className="ateam-conversation-brand">
+        <Brandmark className="h-7 w-9 shrink-0" />
+        <strong>Ateam</strong>
+        <div className="ateam-rail-search flex shrink-0 items-center gap-1" data-explorer-search>
+          {reminderCount > 0 && (
+            <button
+              type="button"
+              className="ateam-sidebar-icon focus-outline relative"
+              data-chat-reminders
+              aria-label={t("ui.chatRemindersCount", { count: reminderCount })}
+              aria-current={current === "activity" ? "page" : undefined}
+              title={t("ui.chatReminders")}
+              onClick={() => studio.open("activity")}
+            >
+              <BellIcon className="size-4" aria-hidden />
+              <i aria-hidden />
+            </button>
+          )}
+          {search ?? (
+            <button
+              type="button"
+              className="ateam-sidebar-icon focus-outline"
+              onClick={onSearch}
+              aria-label={t("common.search")}
+              title={t("common.search")}
+            >
+              <SearchIcon className="size-4" />
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="ateam-explorer-conversations">
+        {conversations(
+          <>
+            <button
+              type="button"
+              className="studio-action focus-outline"
+              data-nav-destination="tasks"
+              aria-current={current === "work" || current === "tasks" ? "page" : undefined}
+              onClick={onOpenTasks}
+            >
+              <TaskIcon className="size-4" aria-hidden />
+              <span>{t("ui.tasks")}</span>
+            </button>
+            <button
+              type="button"
+              className="studio-action focus-outline"
+              data-nav-destination="members"
+              aria-current={agentDirectoryActive ? "page" : undefined}
+              onClick={onOpenAgents}
+            >
+              <MembersIcon className="size-4" aria-hidden />
+              <span>{t("ui.agents")}</span>
+            </button>
+          </>,
+        )}
+      </div>
+      <div className="explorer-footer">
+        <button
+          type="button"
+          className="studio-action focus-outline"
+          data-nav-destination="settings"
+          aria-current={current === "settings" ? "page" : undefined}
+          onClick={() => studio.open("settings")}
+        >
+          <SettingsIcon className="size-4" />
+          <span>{t("ui.settings")}</span>
+        </button>
+        {update && (
+          <button
+            type="button"
+            className="ateam-sidebar-icon focus-outline"
+            aria-label={update.label}
+            title={update.label}
+            onClick={update.onClick}
+          >
+            <ArrowDownToLineIcon className="size-4" />
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}

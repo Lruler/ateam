@@ -1,0 +1,102 @@
+[data-client="desktop"][data-theme="studio-light"]
+  :is([data-panel="chat"], [data-pane="thread"], [data-screenshot-root]) {
+  /* The number identifies the object; the title can still flow across lines in
+     a sentence, even at large prose sizes or in a split pane. */
+  & .markdown-body [data-task-ref] {
+    display: inline;
+    padding: 0.08em 0.34em;
+    margin-inline: 0.1em;
+    border: 0;
+    border-radius: 0.4em;
+    background: var(--bg-row-selected);
+    color: var(--text-on-selected);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 15%, transparent);
+    font-size: 0.96em;
+    font-weight: 550;
+    line-height: inherit;
+  }
+  & .markdown-body [data-task-ref] > span {
+    overflow: visible;
+    white-space: normal;
+    background-image: none;
+    text-decoration: none;
+  }
+  & .markdown-body [data-task-ref-num] {
+    padding-inline-end: 0.32em;
+    border-inline-end: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+    font: 650 0.88em var(--font-mono);
+    white-space: nowrap;
+  }
+  & .markdown-body [data-task-ref-state="resolved-no-handler"] {
+    background: var(--bg-island);
+    color: var(--text-secondary);
+  }
+  & .markdown-body [data-task-ref][role="button"]:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-base));
+    color: var(--accent-hover);
+  }
+  & .markdown-body [data-task-ref][role="button"]:is(:hover, :focus-visible) [data-task-ref-title] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+
+  /* A folded event reads as one short line. Keep the expanded history's
+     type-only list, including its original indent and truncation behavior. */
+  & .system-activity-cluster {
+    --task-ref-activity-color: var(--text-on-selected);
+    --task-ref-activity-hover-bg: var(--bg-row-selected);
+    --task-ref-activity-hover-color: var(--accent-hover);
+    --task-ref-activity-padding: 0.2em;
+    --task-ref-activity-margin: 0;
+  }
+  & .system-activity-cluster [data-task-ref-state="resolved-no-handler"] {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  & [data-activity-fold] > [data-activity-row] [data-system-event-row] > div {
+    column-gap: 0.45em;
+  }
+  & [data-activity-fold] > [data-activity-row] [data-task-event-status] {
+    height: auto;
+    padding: 0.22em 0.5em;
+    border: 0;
+    border-radius: 0.45em;
+    background: color-mix(in srgb, currentColor 10%, var(--bg-base));
+    opacity: 1;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  & [data-activity-fold] > [data-activity-row] [data-task-ref-num] {
+    color: var(--text-muted);
+    font: 550 0.94em var(--font-mono);
+  }
+  & [data-activity-fold-toggle] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 24px;
+    padding-inline: 0.4em;
+    border-radius: 0.4em;
+  }
+  & [data-activity-fold-toggle]::after {
+    content: "";
+    width: 0.46em;
+    height: 0.46em;
+    border-inline-end: 1.4px solid;
+    border-block-end: 1.4px solid;
+    transform: translateY(-0.1em) rotate(45deg);
+  }
+  & [data-activity-fold-toggle][aria-expanded="true"]::after {
+    transform: translateY(0.1em) rotate(225deg);
+  }
+  & [data-activity-fold-toggle]:is(:hover, :focus-visible) {
+    background: var(--bg-hover);
+    color: var(--text-on-selected);
+  }
+  & [data-activity-fold-toggle]:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+  }
+}

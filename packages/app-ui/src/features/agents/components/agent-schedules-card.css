@@ -1,0 +1,124 @@
+.agent-schedules {
+  container: agent-schedules / inline-size;
+}
+
+.schedule-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
+}
+
+.schedule-filters button,
+.schedule-action {
+  min-height: 32px;
+  border-radius: var(--control-radius);
+  color: var(--text-secondary);
+  transition: color 150ms, background-color 150ms;
+}
+
+.schedule-filters button {
+  padding: 4px 10px;
+  font-size: max(12px, var(--text-meta));
+  white-space: nowrap;
+}
+
+.schedule-filters button:hover,
+.schedule-filters button[aria-pressed="true"],
+.schedule-action:hover:enabled {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.schedule-filters button[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.schedule-action {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+}
+
+.schedule-action:disabled {
+  opacity: 0.45;
+}
+
+.schedule-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 20px;
+  font-size: max(12px, var(--text-meta));
+}
+
+.schedule-message[role="status"] {
+  color: var(--text-muted);
+}
+
+.schedule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding-block: 10px 12px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.schedule-title {
+  grid-area: 1 / 1;
+  overflow-wrap: anywhere;
+}
+
+.schedule-cancel {
+  grid-area: 1 / 2;
+}
+
+.schedule-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  grid-column: 1 / -1;
+  gap: 6px 16px;
+  min-width: 0;
+  min-height: 18px;
+  color: var(--text-secondary);
+  font-size: max(12px, var(--text-meta));
+}
+
+.schedule-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.schedule-status-dot:is([data-status="pending"], [data-status="firing"]) {
+  background: var(--accent);
+}
+
+.schedule-status-dot[data-status="failed"] {
+  background: var(--error);
+}
+
+@container agent-schedules (max-width: 360px) {
+  .schedule-filters button {
+    padding-inline: 8px;
+  }
+}

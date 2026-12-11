@@ -1,0 +1,13 @@
+{
+  "license": "Apache-2.0",
+  "name": "@silverhand/desktop",
+  "productName": "Ateam-remote-server",
+  "private": true,
+  "description": "Ateam — remote-only Electron desktop client",
+  "author": "shiki",
+  "main": "./out/main/index.js",
+  "dependencies": {
+    "node-pty": "1.2.0-beta.18",
+    "zod": "^3.23.8"
+  }
+}

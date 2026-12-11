@@ -1,0 +1,403 @@
+import { taskStatusLabel } from "@/features/tasks/components/task-status-badge";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  apiPaths,
+  MessageDelegationResultSchema,
+  type AgentDto,
+  type MessageDto,
+  type MessageDelegationResult,
+} from "@silverhand/shared";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { AVATAR_PX } from "@/components/avatar-scale";
+import { AgentAvatar } from "@/components/agent-avatar";
+import { api, ApiError } from "@/lib/api";
+import { localeTag, t } from "@/lib/i18n";
+import { canDispatch, draftLines, MAX_DELEGATES } from "./draft";
+import { LeadProposalControl } from "./lead-proposal-control";
+import { LeadCollaborationPanel } from "./lead-collaboration-panel";
+import { readLeadAgentId } from "./lead-proposal";
+import { leadCollaborationKey } from "./use-lead-collaboration";
+import { MagicMoment } from "./magic-moment";
+import { CheckIcon, ChevronDownIcon, WarningIcon } from "@/icons";
+
+function sourceByline(message: MessageDto) {
+  const author =
+    message.author?.display_name ||
+    message.author?.name ||
+    (message.from_kind === "user" ? t("conversationShell.humanActor") : "Agent");
+  const time = new Intl.DateTimeFormat(localeTag, {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(message.created_at);
+  return author + " · " + time;
+}
+
+function assignmentState(a: MessageDelegationResult["assignments"][number]) {
+  const owner =
+    a.assignee_agent_id === a.agent_id
+      ? ""
+      : (a.assignee_agent_id || a.assignee_user_id
+          ? t("conversationShell.reassignedWork")
+          : t("conversationShell.unassignedWork")) + " · ";
+  const receipt = t(
+    a.delivery === "failed"
+      ? "conversationShell.dispatchUndelivered"
+      : a.delivery === "consumed"
+        ? "conversationShell.dispatchConsumed"
+        : "conversationShell.dispatchQueued",
+  );
+  return owner + taskStatusLabel(a.status) + " · " + receipt;
+}
+
+type DelegationDialogProps = {
+  channel: string;
+  project: string;
+  messages: MessageDto[];
+  initial: MessageDto;
+  canManage?: boolean;
+  keepCollaborationOpen?: boolean;
+  membersState: "ready" | "loading" | "error";
+  retryMembers: () => void;
+  agents: AgentDto[];
+  avatars: ReadonlyMap<string, string | null>;
+  close: () => void;
+  openTask: (id: string) => void;
+  openThread?: (message: MessageDto, jumpToMessageId?: string) => void;
+};
+
+export function DelegationDialog(props: DelegationDialogProps) {
+  const [manual, setManual] = useState(false);
+  const leadId = readLeadAgentId(props.initial);
+  return leadId && !manual ? (
+    <LeadCollaborationPanel
+      source={props.initial}
+      leadId={leadId}
+      canManage={props.canManage ?? true}
+      keepOpenOnNavigate={props.keepCollaborationOpen}
+      project={props.project}
+      agents={props.agents}
+      avatars={props.avatars}
+      close={props.close}
+      openTask={props.openTask}
+      openThread={props.openThread}
+      openManual={() => setManual(true)}
+    />
+  ) : <ManualDelegationDialog {...props} />;
+}
+
+function ManualDelegationDialog({
+  channel,
+  project,
+  messages,
+  initial,
+  membersState,
+  retryMembers,
+  agents,
+  avatars,
+  close,
+  openTask,
+}: DelegationDialogProps) {
+  const qc = useQueryClient();
+  const [source, setSource] = useState(initial.id);
+  const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
+  const draft = drafts[source] ?? {};
+  const setDraft = (next: Record<string, string>) =>
+    setDrafts((all) => ({ ...all, [source]: next }));
+  const offered = new Map(
+    [initial, ...messages]
+      .filter((m) => m.conversation_id === channel && m.from_kind !== "system")
+      .map((m) => [m.id, m]),
+  );
+  const current = offered.get(source);
+  const key = leadCollaborationKey(channel, source);
+  const prior = useQuery({
+    queryKey: key,
+    queryFn: async ({ signal }) =>
+      MessageDelegationResultSchema.parse(
+        await api(apiPaths.messageDelegations(channel, source), { signal }),
+      ),
+    retry: false,
+  });
+  const assigned = new Map(prior.data?.assignments.map((a) => [a.agent_id, a]));
+  const eligible = new Set(
+    agents.filter((agent) => !assigned.has(agent.id)).map((agent) => agent.id),
+  );
+  const lines = draftLines(draft, eligible);
+  const missing = lines.filter((line) => !line.title).length;
+  const committable =
+    !!current && prior.isSuccess && membersState === "ready" && canDispatch(lines, eligible);
+  const send = useMutation({
+    mutationFn: async () => {
+      if (!committable) throw Error("invalid");
+      return MessageDelegationResultSchema.parse(
+        await api(apiPaths.messageDelegations(channel, source), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ assignments: lines }),
+        }),
+      );
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: key, exact: true });
+      void qc.invalidateQueries({ queryKey: ["tasks", "board"] });
+      void qc.invalidateQueries({ queryKey: ["workspaces", project, "team-activity"] });
+    },
+  });
+  const issue = send.error instanceof ApiError ? send.error : null;
+  const detail =
+    issue?.status === 409 && issue.body.includes("assignee_cannot_claim")
+      ? "dispatchCannotClaim"
+      : issue?.status === 409 && issue.body.includes("delegation_conflict")
+        ? "dispatchConflict"
+        : issue?.status === 403 || issue?.status === 404 || issue?.status === 409
+          ? "dispatchNotAvailable"
+          : "dispatchFailed";
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !send.isPending) close();
+      }}
+    >
+      <DialogContent className="cw-delegation" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>
+            {t(
+              send.data ? "conversationShell.dispatched" : "conversationShell.dispatchFromMessage",
+            )}
+          </DialogTitle>
+        </DialogHeader>
+        {send.data ? (
+          <>
+            <ul className="cw-confirm">
+              {send.data.assignments.map((a) => (
+                <li key={a.task_id}>
+                  <button
+                    type="button"
+                    className="cw-result relative focus-outline"
+                    onClick={() => {
+                      close();
+                      openTask(a.task_id);
+                    }}
+                  >
+                    {a.created && a.delivery !== "failed" && <MagicMoment kind="meteor" />}
+                    {a.delivery === "failed" ? (
+                      <WarningIcon aria-hidden className="cw-result-warning" />
+                    ) : (
+                      <CheckIcon aria-hidden />
+                    )}
+                    <span>
+                      <b dir="auto">{a.title}</b>
+                      <small>
+                        {agents.find((x) => x.id === a.agent_id)?.display_name ||
+                          agents.find((x) => x.id === a.agent_id)?.name ||
+                          a.agent_id}{" "}
+                        · {assignmentState(a)}
+                      </small>
+                    </span>
+                    <em>#{a.task_number} ↗</em>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <footer>
+              <Button variant="outline" onClick={close}>
+                {t("common.close")}
+              </Button>
+            </footer>
+          </>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (committable && !send.isPending) send.mutate();
+            }}
+          >
+            <section className="cw-source">
+              <header>
+                <span>{t("conversationShell.dispatchSource")}</span>
+                {offered.size > 1 && (
+                  <label className="cw-source-picker">
+                    <span aria-hidden>{t("conversationShell.changeSource")}</span>
+                    <ChevronDownIcon aria-hidden />
+                    <select
+                      value={source}
+                      disabled={send.isPending}
+                      aria-label={t("conversationShell.dispatchSource")}
+                      onChange={(e) => {
+                        setSource(e.target.value);
+                        send.reset();
+                      }}
+                    >
+                      {[...offered.values()].map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {sourceByline(m)} ·{" "}
+                          {m.content.trim().slice(0, 44) || t("conversationShell.attachments")}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </header>
+              <blockquote>
+                {current && <cite dir="auto">{sourceByline(current)}</cite>}
+                <span dir="auto">{current?.content || t("conversationShell.attachments")}</span>
+              </blockquote>
+            </section>
+            {current && !readLeadAgentId(current) && prior.isSuccess && membersState === "ready" && agents.length > 0 && (
+              <fieldset disabled={send.isPending} className="cw-lead-field">
+                <LeadProposalControl
+                  key={current.id}
+                  source={current}
+                  agents={agents}
+                  eligible={eligible}
+                  apply={(rows) => {
+                    setDraft(Object.fromEntries(rows.map((r) => [r.agent_id, r.title])));
+                    send.reset();
+                  }}
+                />
+              </fieldset>
+            )}
+            <fieldset disabled={send.isPending}>
+              <legend>{t("conversationShell.dispatchRecipients")}</legend>
+              {prior.isPending && <p role="status">{t("common.loading")}</p>}
+              {prior.isError && (
+                <p role="alert">
+                  {t("conversationShell.dispatchReadFailed")}{" "}
+                  <button type="button" onClick={() => void prior.refetch()}>
+                    {t("common.retry")}
+                  </button>
+                </p>
+              )}
+              {Array.from(assigned.values())
+                .filter((r) => !agents.some((a) => a.id === r.agent_id))
+                .map((r) => (
+                  <div key={r.task_id} className="cw-recipient cw-existing">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        openTask(r.task_id);
+                      }}
+                    >
+                      <span dir="auto">
+                        #{r.task_number} {r.title}
+                      </span>
+                      <small>{assignmentState(r)}</small>
+                    </button>
+                  </div>
+                ))}
+              {membersState === "loading" && <p role="status">{t("common.loading")}</p>}
+              {membersState === "error" && (
+                <p role="alert">
+                  {t("teamWork.readFailure")}{" "}
+                  <button type="button" onClick={retryMembers}>
+                    {t("common.retry")}
+                  </button>
+                </p>
+              )}
+              {membersState === "ready" && agents.length === 0 && (
+                <p>{t("conversationShell.noDelegates")}</p>
+              )}
+              {agents.map((a) => {
+                const added = Object.hasOwn(draft, a.id);
+                const name = a.display_name || a.name;
+                const was = assigned.get(a.id);
+                if (was)
+                  return (
+                    <div className="cw-recipient cw-existing" key={a.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openTask(was.task_id);
+                        }}
+                      >
+                        <CheckIcon aria-hidden />
+                        <span dir="auto">
+                          <b>{name}</b> · #{was.task_number} {was.title}
+                        </span>
+                        <small>{assignmentState(was)}</small>
+                      </button>
+                    </div>
+                  );
+                return (
+                  <div className="cw-recipient" key={a.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={added}
+                        disabled={
+                          !prior.isSuccess ||
+                          membersState !== "ready" ||
+                          (!added && lines.length >= MAX_DELEGATES)
+                        }
+                        onChange={(e) => {
+                          const next = { ...draft };
+                          if (e.target.checked) next[a.id] = "";
+                          else delete next[a.id];
+                          setDraft(next);
+                          send.reset();
+                        }}
+                      />
+                      <AgentAvatar
+                        runtime={a.runtime}
+                        size={AVATAR_PX.lg}
+                        avatarObjectUrl={avatars.get(a.id)}
+                        alt=""
+                      />
+                      <b dir="auto">{name}</b>
+                      <small>{a.runtime}</small>
+                    </label>
+                    <input
+                      type="text"
+                      value={draft[a.id] ?? ""}
+                      disabled={
+                        !prior.isSuccess ||
+                        membersState !== "ready" ||
+                        (!added && lines.length >= MAX_DELEGATES)
+                      }
+                      required={added}
+                      maxLength={200}
+                      aria-label={t("conversationShell.taskFor", { name })}
+                      placeholder={t("tasks.taskTitle")}
+                      onChange={(e) => {
+                        setDraft({ ...draft, [a.id]: e.target.value });
+                        send.reset();
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </fieldset>
+            {send.isError && (
+              <p className="cw-error" role="alert">
+                {t(`conversationShell.${detail}`)}
+              </p>
+            )}
+            <footer>
+              {eligible.size > 0 && !send.isPending && missing > 0 && (
+                <small className="cw-guidance" role="status">
+                  {t("conversationShell.missingTitles", { n: missing })}
+                </small>
+              )}
+              <Button variant="outline" type="button" disabled={send.isPending} onClick={close}>
+                {t("common.cancel")}
+              </Button>
+              <Button variant="primary" type="submit" disabled={send.isPending || !committable}>
+                {send.isPending
+                  ? t("conversationShell.sendingAssignments")
+                  : t("conversationShell.dispatchCount", { n: lines.length })}
+              </Button>
+            </footer>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

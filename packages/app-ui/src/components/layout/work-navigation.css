@@ -1,0 +1,44 @@
+.work-navigation {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  gap: clamp(10px, 2vw, 28px);
+  padding-inline: clamp(12px, 2.4vw, 32px);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-base);
+}
+.work-navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.work-navigation button:hover { color: var(--text-primary); }
+.work-navigation button[aria-current="page"] { color: var(--accent); border-color: currentColor; }
+.work-navigation button:focus-visible { outline-offset: -3px; }
+.work-navigation i { width: 6px; height: 6px; border-radius: 50%; background: var(--unread); }
+/* UIKit floats its header over the web view. The shared work navigation
+   clears it once, before any of the nested pages. */
+[data-native-work-navigation] > .work-navigation,
+[data-vertical-bar][data-layout="regular"] .work-navigation {
+  padding-top: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+}
+[data-native-work-navigation] > .work-navigation + div,
+[data-vertical-bar][data-layout="regular"] .work-navigation + div {
+  --native-bar-bottom: 0px;
+}
+
+.work-navigation .compact-project-scope {
+  align-self: center; flex: 0 1 auto; min-width: 0; max-width: min(40vw,200px); height: 30px;
+  margin-inline-end: auto; padding-inline: 5px; border: 1px solid var(--border);
+  border-radius: 4px; font-size: 12px; color: var(--text-primary); background: var(--bg-primary);
+}

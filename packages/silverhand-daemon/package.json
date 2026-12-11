@@ -1,0 +1,29 @@
+{
+  "license": "Apache-2.0",
+  "name": "maestro-daemon",
+  "version": "0.3.5",
+  "private": true,
+  "type": "module",
+  "description": "Ateam developer machine agent runner",
+  "bin": {
+    "ateam": "dist/cli.js",
+    "maestro": "dist/cli.js",
+    "silverhand": "dist/cli.js",
+    "maestro-daemon": "dist/daemon.js",
+    "silverhand-daemon": "dist/daemon.js"
+  },
+  "files": [
+    "dist/daemon.js",
+    "dist/cli.js",
+    "dist/chrome-extension",
+    "dist/agent-capabilities",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "pnpm --filter @silverhand/host exec esbuild src/daemon/entry.ts --bundle --platform=node --format=esm --target=node20 --outfile=../silverhand-daemon/dist/daemon.js --metafile=../silverhand-daemon/dist/daemon.meta.json --minify=${SILVERHAND_MINIFY:-false} --define:__SILVERHAND_DAEMON_VERSION__=\\\"${npm_package_version:-0.0.0-dev}\\\" --banner:js='import{createRequire}from\"node:module\";const require=createRequire(import.meta.url);' && pnpm --filter @silverhand/cli exec esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=../silverhand-daemon/dist/cli.js --metafile=../silverhand-daemon/dist/cli.meta.json --minify=${SILVERHAND_MINIFY:-false} --define:__SILVERHAND_DAEMON_VERSION__=\\\"${npm_package_version:-0.0.0-dev}\\\" --banner:js='import{createRequire}from\"node:module\";const require=createRequire(import.meta.url);' && node ../../scripts/stage-chrome-extension.mjs silverhand-daemon",
+    "verify:package": "pnpm --filter @silverhand/host exec tsx tests/verify-daemon-package.ts",
+    "pack:community": "../../scripts/build-community.sh daemon"
+  }
+}

@@ -1,0 +1,414 @@
+.project-agent-swimlanes {
+  --swimlane-border: var(--border-subtle);
+  --swimlane-paper: var(--bg-floating);
+  --swimlane-wash: color-mix(in srgb, var(--accent) 3.5%, var(--swimlane-paper));
+  --swimlane-commit: var(--success);
+  --swimlane-output: color-mix(in srgb, var(--accent) 63%, var(--text-secondary));
+  min-width: 0;
+  border-top: 1px solid var(--swimlane-border);
+  color: var(--text-primary);
+  background: var(--swimlane-paper);
+}
+
+.project-agent-swimlanes .project-agent-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.95rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.project-agent-swimlanes .project-agent-legend span {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.project-agent-swimlanes .project-agent-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.project-agent-swimlanes .project-agent-legend [data-symbol="commit"] {
+  border-radius: 1px;
+  background: var(--swimlane-commit);
+  transform: rotate(45deg);
+}
+
+.project-agent-swimlanes .project-agent-legend [data-symbol="output"] {
+  border-radius: 1px;
+  background: var(--swimlane-output);
+}
+
+.project-agent-swimlanes .project-agent-legend [data-symbol="handoff"] {
+  width: 14px;
+  height: 0;
+  border-top: 1.5px dashed var(--accent);
+  border-radius: 0;
+  background: none;
+}
+
+.project-agent-swimlanes .project-agent-viewport {
+  max-width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--swimlane-border);
+}
+
+.project-agent-swimlanes .project-agent-grid {
+  display: grid;
+  min-width: 0;
+  grid-auto-flow: row;
+}
+
+.project-agent-swimlanes :is(.project-agent-roster-label, .project-agent-time-axis) {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--swimlane-border);
+  background: var(--swimlane-wash);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.project-agent-swimlanes .project-agent-roster-label {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  border-inline-end: 1px solid var(--swimlane-border);
+  font-weight: 610;
+}
+
+.project-agent-swimlanes .project-agent-time-axis {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.project-agent-swimlanes .project-agent-time-axis time {
+  position: absolute;
+  top: 50%;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.project-agent-swimlanes .project-agent-time-axis [data-align="start"] {
+  transform: translateY(-50%);
+}
+
+.project-agent-swimlanes .project-agent-time-axis [data-align="end"] {
+  transform: translate(-100%, -50%);
+}
+
+.project-agent-swimlanes .project-agent-lane {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 10px 0.75rem;
+  border-inline-end: 1px solid var(--swimlane-border);
+  border-bottom: 1px solid var(--swimlane-border);
+  background: var(--swimlane-wash);
+}
+
+.project-agent-swimlanes [data-swimlane-content] {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.project-agent-swimlanes .project-agent-plot {
+  position: relative;
+  min-width: 0;
+  background: var(--swimlane-paper);
+  isolation: isolate;
+}
+
+.project-agent-swimlanes .project-agent-lane-shading {
+  position: absolute;
+  inset-inline: 0;
+  border-bottom: 1px solid var(--swimlane-border);
+  pointer-events: none;
+}
+
+.project-agent-swimlanes .project-agent-lane-shading[data-shaded="true"] {
+  background: var(--swimlane-wash);
+}
+
+.project-agent-swimlanes .project-agent-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.project-agent-swimlanes :is(.project-agent-guide, .project-agent-baseline) {
+  stroke: var(--swimlane-border);
+  stroke-width: 1;
+}
+
+.project-agent-swimlanes .project-agent-guide {
+  stroke-dasharray: 2 3;
+}
+
+.project-agent-swimlanes .project-agent-baseline {
+  stroke: color-mix(in srgb, var(--text-muted) 39%, var(--swimlane-border));
+}
+
+.project-agent-swimlanes .project-agent-stem {
+  stroke: color-mix(in srgb, var(--accent) 32%, var(--swimlane-border));
+  stroke-width: 1;
+}
+
+.project-agent-swimlanes .project-agent-handoff {
+  opacity: 0.65;
+}
+
+.project-agent-swimlanes .project-agent-handoff path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+
+.project-agent-swimlanes .project-agent-handoff circle {
+  fill: var(--swimlane-paper);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.project-agent-swimlanes .project-agent-handoff-label {
+  position: absolute;
+  z-index: 2;
+  max-width: 112px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border: 1px solid var(--swimlane-border);
+  border-radius: 5px;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  background: var(--swimlane-paper);
+  font-size: 0.67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.project-agent-swimlanes .project-agent-point {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 14px 16px 14px;
+  align-content: center;
+  min-width: 0;
+  padding: 4px 7px;
+  gap: 1px;
+  border: 1px solid var(--swimlane-border);
+  border-radius: 0.46rem;
+  background: var(--swimlane-paper);
+  color: var(--text-primary);
+  text-align: start;
+  line-height: 1.18;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.project-agent-swimlanes .project-agent-point:hover {
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--swimlane-border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--swimlane-paper));
+}
+
+.project-agent-swimlanes .project-agent-point:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.project-agent-swimlanes .project-agent-anchor {
+  --anchor-ink: var(--accent);
+  position: absolute;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  /* The marker is positioned relative to the card's outer border. */
+  transform: translate(calc(-50% - 1px), calc(-50% - 1px));
+}
+
+.project-agent-swimlanes .project-agent-anchor::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--swimlane-paper);
+  border-radius: 1px;
+  background: var(--anchor-ink);
+}
+
+.project-agent-swimlanes [data-kind="task"] .project-agent-anchor::before {
+  border-radius: 50%;
+}
+
+.project-agent-swimlanes [data-kind="commit"] .project-agent-anchor {
+  --anchor-ink: var(--swimlane-commit);
+}
+
+.project-agent-swimlanes [data-kind="commit"] .project-agent-anchor::before {
+  transform: rotate(45deg);
+}
+
+.project-agent-swimlanes :is([data-kind="artifact"], [data-kind="change"]) .project-agent-anchor {
+  --anchor-ink: var(--swimlane-output);
+}
+
+.project-agent-swimlanes
+  .project-agent-point:is(:hover, :focus-visible)
+  .project-agent-anchor::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--anchor-ink) 20%, transparent);
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-anchor {
+  width: 16px;
+}
+
+.project-agent-swimlanes .project-agent-point-meta {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.project-agent-swimlanes .project-agent-point-arrow {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+}
+
+.project-agent-swimlanes
+  .project-agent-point:is(:hover, :focus-visible)
+  .project-agent-point-arrow {
+  color: var(--accent);
+}
+
+.project-agent-swimlanes .project-agent-point-meta time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-agent-swimlanes .project-agent-point-meta,
+.project-agent-swimlanes .project-agent-point small {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.project-agent-swimlanes .project-agent-point :is(strong, small, .project-agent-point-meta > span) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-agent-swimlanes .project-agent-point strong {
+  font-size: 0.76rem;
+  font-weight: 630;
+}
+
+.project-agent-swimlanes .project-agent-point[data-kind="turn"] {
+  grid-template-rows: 14px 30px 13px 13px;
+  gap: 2px;
+}
+
+.project-agent-swimlanes .project-agent-point[data-kind="turn"] strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.project-agent-swimlanes .project-agent-point-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 570;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-lane {
+  align-content: start;
+  padding: 0.5rem 0.4rem;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-lane-shading {
+  inset-block: 0;
+  inset-inline-end: auto;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--swimlane-border);
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-work-member {
+  gap: 0.3rem;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-work-member > span:first-child {
+  display: none;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-work-member strong {
+  font-size: 0.75rem;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-point {
+  padding-inline: 5px;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-point[data-kind="turn"] {
+  grid-template-rows: 14px 30px 26px 13px;
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-point-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.project-agent-swimlanes .project-agent-time-gutter {
+  position: sticky;
+  z-index: 4;
+  left: 0;
+  height: 100%;
+  border-inline-end: 1px solid var(--swimlane-border);
+  background: var(--swimlane-wash);
+}
+
+.project-agent-swimlanes[data-compact="true"] .project-agent-roster-label {
+  position: sticky;
+  z-index: 4;
+  left: 0;
+  padding-inline: 0;
+}
+
+.project-agent-swimlanes .project-agent-vertical-time {
+  position: absolute;
+  left: 4px;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-agent-swimlanes .project-agent-point {
+    transition: none;
+  }
+}

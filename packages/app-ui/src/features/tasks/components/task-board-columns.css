@@ -1,0 +1,353 @@
+/* Row columns. The title is the only flexible column; the others are fixed
+   and start-aligned so each lines up down the group and sits a constant gap
+   from its neighbour. Widths fit their usual content (a relative time, an
+   uppercase status chip), so a short value leaves little dead space. */
+[data-tasks-board] {
+  container: tasks-board / inline-size;
+}
+
+[data-task-row] > [data-task-row-number] {
+  width: 3rem;
+  flex-shrink: 0;
+  font-family: var(--appearance-code-font, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+}
+
+[data-task-row] > [data-task-row-assignee] {
+  display: flex;
+  width: 7.5rem;
+  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+[data-task-row-assignee] [data-task-event-person] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-task-row-assignee] [data-task-event-actor],
+[data-task-row-assignee] [data-task-row-unassigned] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+  padding-block: 1px;
+}
+
+[data-task-row] > [data-task-row-channel] {
+  display: flex;
+  width: 7.5rem;
+  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-task-row] > [data-task-row-time] {
+  width: 5.75rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sized for the cube plus the longest label ("in progress") so every row's
+   button is the same width and the column stays straight. */
+[data-task-row] > [data-task-row-status] {
+  width: 7.5rem;
+  flex-shrink: 0;
+}
+
+/* Narrower boards give way from the least scanned column: the channel goes
+   first, then the assignee keeps only its avatar, then the time goes. */
+@container tasks-board (max-width: 760px) {
+  [data-task-row] > [data-task-row-channel] {
+    display: none;
+  }
+}
+
+@container tasks-board (max-width: 600px) {
+  [data-task-row] > [data-task-row-assignee] {
+    width: auto;
+  }
+  [data-task-row-assignee] [data-task-event-actor],
+  [data-task-row-assignee] [data-task-row-unassigned] {
+    display: none;
+  }
+}
+
+@container tasks-board (max-width: 460px) {
+  [data-task-row] > [data-task-row-time] {
+    display: none;
+  }
+}
+
+/* On a phone a long group scrolls the header out of reach, so it pins to the
+   top of the board while its rows pass under it. The board's top padding
+   already clears the floating pane chrome, and the header fill is opaque. */
+[data-layout="compact"] [data-tasks-column-header] {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+/* The task page gives the title and its conversation one reading column.
+   The dedicated conversation surfaces keep their existing compact row rhythm. */
+.task-workspace [data-task-row] {
+  display: grid;
+  grid-template-columns: 2.85rem minmax(0, 1fr) clamp(5.5rem, 11cqi, 9rem) clamp(4.5rem, 8cqi, 6.75rem) 7.25rem;
+  grid-template-areas:
+    "number title assignee time status"
+    "number source assignee time status";
+  align-content: center;
+  min-height: 56px;
+  height: auto;
+  gap: 2px 13px;
+  padding: 7px 12px;
+}
+
+.task-workspace [data-task-row] > [data-task-row-number] {
+  grid-area: number;
+  width: auto;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.task-workspace [data-task-row] > [data-task-row-title] {
+  grid-area: title;
+  font-size: 14px;
+  font-weight: 570;
+  line-height: 1.35;
+}
+
+.task-workspace [data-task-row] > [data-task-row-channel] {
+  grid-area: source;
+  display: flex;
+  width: auto;
+  min-width: 0;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.task-workspace [data-task-row] > [data-task-row-channel]:empty {
+  display: none;
+}
+
+.task-workspace [data-task-row-project] {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-workspace [data-task-row-project]:not(:last-child) {
+  max-width: 56%;
+}
+
+.task-workspace [data-task-row] > [data-task-row-assignee] {
+  grid-area: assignee;
+  width: auto;
+  font-size: 12px;
+}
+
+.task-workspace [data-task-row-assignee] [data-task-event-actor],
+.task-workspace [data-task-row-assignee] [data-task-row-unassigned] {
+  display: block;
+}
+
+.task-workspace [data-task-row-unassigned] {
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+.task-workspace [data-task-row] > [data-task-row-time] {
+  grid-area: time;
+  width: auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-workspace [data-task-row] > [data-task-row-status] {
+  grid-area: status;
+  justify-content: flex-end;
+  width: auto;
+  font-size: 11.5px;
+}
+
+.task-workspace [data-task-row-status] > button {
+  height: 28px;
+  border-color: transparent;
+  border-radius: calc(var(--control-radius) + 1px);
+  background: var(--bg-primary);
+}
+
+.task-workspace [data-task-row-status] > button:hover,
+.task-workspace [data-task-row-status] > button[data-state="open"] {
+  border-color: var(--border-subtle);
+  background: var(--bg-base);
+}
+
+@container tasks-board (max-width: 700px) {
+  .task-workspace [data-task-row] {
+    grid-template-columns: minmax(1.9rem, max-content) minmax(0, 1fr) 6rem;
+    grid-template-areas:
+      "number title status"
+      ". source assignee";
+    min-height: 60px;
+    column-gap: 8px;
+    padding-inline: 9px;
+  }
+
+  .task-workspace [data-task-row] > [data-task-row-title] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .task-workspace [data-task-row] > [data-task-row-assignee] {
+    justify-self: end;
+    max-width: 100%;
+  }
+
+  .task-workspace [data-task-row] > [data-task-row-time] {
+    display: none;
+  }
+}
+
+/* Cards use their own reading order while the list keeps its aligned columns. */
+.task-workspace [data-task-view="board"] [data-tasks-column-body] > ul {
+  display: grid;
+  gap: 8px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "number status"
+    "title title"
+    "source source"
+    "assignee time";
+  grid-template-rows: auto auto auto 1fr;
+  min-height: 96px;
+  gap: 3px 8px;
+  padding: 6px 9px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  background: var(--bg-base);
+  box-shadow: var(--card-shadow);
+}
+
+.task-workspace [data-task-view="board"] [data-task-row]:is(:hover, :focus-within) {
+  border-color: var(--border);
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > button {
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-number] {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-title] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.37;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-channel] {
+  gap: 5px;
+  font-size: 11px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-assignee] {
+  justify-self: start;
+  align-self: end;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 3px;
+  font-size: 11.5px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-time] {
+  align-self: end;
+  display: block;
+  max-width: 9ch;
+  margin-top: 3px;
+  text-align: end;
+  font-size: 11px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-status] {
+  justify-self: end;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-status] > button {
+  width: auto;
+  min-width: 32px;
+  height: 25px;
+  justify-content: center;
+  gap: 3px;
+  padding-inline: 4px;
+  background: transparent;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-status] > button:is(:hover, [data-state="open"]) {
+  border-color: transparent;
+  background: var(--bg-primary);
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-status] > button > span:not([data-task-cube]) {
+  display: none;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-status] > [data-task-status] {
+  border: 0;
+  background: transparent;
+  text-transform: none;
+  font-size: 10px;
+}
+
+.task-workspace [data-task-view="board"] [data-task-row-spark] {
+  inset-inline-start: -18px;
+}
+
+.task-workspace [data-task-row][data-task-selected] {
+  border-color: var(--border-row-selected, var(--border));
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-base);
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+[data-theme="poster"] .task-workspace [data-task-view="board"] .task-stage-icon {
+  border: 1px solid currentColor;
+  border-radius: var(--control-radius);
+  background: var(--bg-base);
+  transform: rotate(-7deg);
+}
+
+[data-theme="poster"] .task-workspace [data-task-view="board"] .task-stage-icon > svg {
+  width: 11px;
+  height: 11px;
+}
+
+[data-theme="poster"] .task-workspace [data-task-view="board"] [data-task-row][data-task-selected] {
+  background: var(--bg-base);
+  box-shadow: var(--poster-shadow);
+}

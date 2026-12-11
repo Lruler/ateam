@@ -1,0 +1,254 @@
+.studio-rail-art,
+.studio-rail-label {
+  display: none;
+}
+
+/* Keep the rail, titlebar and floating sidebar aligned using the same width. */
+:root[data-client="desktop"][data-theme="studio-light"][data-layout="regular"] {
+  --nav-rail-width: 74px;
+
+  & .nav-rail {
+    padding-block: 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    background: var(--bg-nav-rail);
+    border: 0;
+    border-inline-end: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  & .nav-rail__item {
+    inline-size: calc(var(--nav-rail-width) - 12px);
+    block-size: 53px;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 9px;
+  }
+
+  & .nav-rail__item[aria-current="page"]::before {
+    inset-inline-start: -7px;
+    top: 15px;
+    bottom: 15px;
+  }
+
+  & .nav-rail__item:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+  }
+
+  & .nav-rail__item[aria-current="page"] {
+    border-color: transparent;
+    color: var(--text-on-selected);
+    background: var(--bg-row-selected);
+  }
+
+  & .nav-rail__item:has(.studio-rail-art) > svg:not(.studio-rail-art) {
+    display: none;
+  }
+
+  & .studio-rail-label {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  & .studio-rail-art {
+    display: block;
+    inline-size: 23px;
+    block-size: 23px;
+    flex: none;
+    stroke: var(--art-ink);
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    --art-ink: #594481;
+    --art-front: #bea6ee;
+    --art-soft: #f4eaff;
+    --art-back: #a693d8;
+  }
+
+  & .studio-rail-art[data-section="members"] {
+    --art-ink: #854c59;
+    --art-front: #f0a6b8;
+    --art-soft: #ffe1c4;
+    --art-back: #da8e9e;
+  }
+
+  & .studio-rail-art[data-section="tasks"] {
+    --art-ink: #35685d;
+    --art-front: #b4dfd1;
+    --art-soft: #e9fae2;
+    --art-back: #83b5a9;
+  }
+
+  & .studio-rail-art[data-section="computers"] {
+    --art-ink: #425e83;
+    --art-front: #aac9f2;
+    --art-soft: #e2efff;
+    --art-back: #88acd6;
+  }
+
+  & .studio-rail-art[data-section="activity"] {
+    --art-ink: #885a33;
+    --art-front: #f8c583;
+    --art-soft: #ffefd2;
+    --art-back: #f3d99a;
+  }
+
+  & .studio-rail-art .front {
+    fill: var(--art-front);
+  }
+  & .studio-rail-art .soft {
+    fill: var(--art-soft);
+  }
+  & .studio-rail-art .back {
+    fill: var(--art-back);
+  }
+  & .studio-rail-art .foil {
+    fill: #ffe197;
+    stroke: #966e44;
+    stroke-width: 0.8;
+  }
+  & .studio-rail-art .shine {
+    fill: none;
+    stroke: #fff;
+  }
+  & .studio-rail-art .ink-line {
+    fill: none;
+    stroke-width: 1.4;
+  }
+  & .studio-rail-art .ink-fill {
+    fill: var(--art-ink);
+    stroke: none;
+  }
+
+  /* Colour belongs to the existing identity mark. The private lock, open
+     project folder and owner avatar retain their distinct silhouettes. */
+  & [data-sidebar] [data-sidebar-group-heading] :is(.icon-folder, .icon-folder-open),
+  & [data-sidebar] [data-workspace-icon] .icon-folder {
+    fill: none;
+    color: var(--text-secondary);
+  }
+
+  & [data-sidebar] [data-workspace-icon] {
+    background-color: transparent;
+  }
+
+  & [data-sidebar="workspaces"] {
+    --bg-nav-selected: var(--bg-row-selected);
+    --bg-nav-hover: var(--bg-hover);
+    --border-row-hover: transparent;
+    --nav-row-radius: 8px;
+  }
+
+  & [data-sidebar="workspaces"] [data-sidebar-branch] {
+    row-gap: 2px;
+    margin-block-end: 10px;
+  }
+
+  & [data-sidebar="workspaces"] [data-sidebar-group-heading] {
+    color: var(--text-secondary);
+    letter-spacing: 0.025em;
+  }
+
+  & [data-sidebar="workspaces"] .sidebar-row-gutter:is(:hover, :focus-within) {
+    background: var(--bg-hover);
+  }
+
+  & [data-sidebar="workspaces"] [data-sidebar-empty] {
+    block-size: 21px;
+    padding-inline-start: 1.7rem;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  & [data-sidebar="workspaces"] .navigation-row:is([data-row-selected], [aria-current="page"]) {
+    border-color: transparent;
+    color: var(--text-on-selected);
+    background: var(--bg-nav-selected);
+  }
+
+  & [data-sidebar="workspaces"] :is(.navigation-row, .sidebar-row-gutter):focus-visible,
+  & [data-sidebar="workspaces"] .navigation-row:has(> button:focus-visible) {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+  }
+
+  & [data-sidebar="workspaces"] .navigation-row > button:focus-visible {
+    outline: none;
+  }
+
+  /* Every channel aligns on the same ink grid. At this size the lock body
+     carries the colour; another tile around it obscures its silhouette. */
+  & [data-sidebar] [data-channel-icon] {
+    inline-size: 16px;
+    block-size: 16px;
+    color: #777085;
+  }
+
+  & [data-sidebar] [data-row-selected] [data-channel-icon] {
+    color: var(--accent);
+  }
+
+  &
+    :is([data-channel-icon], [data-conversation-hash-icon])
+    [data-chat-bubble] {
+    fill: color-mix(in srgb, currentColor 10%, var(--bg-base));
+  }
+
+  & [data-conversation-header] [data-conversation-kind] {
+    background: transparent;
+    margin-inline-start: 0.4rem;
+    padding-inline: 0;
+    font-weight: 400;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    & .studio-rail-art {
+      transition: transform 150ms ease-out;
+    }
+    & .nav-rail__item:hover .studio-rail-art {
+      transform: translateY(-1px) rotate(-3deg);
+    }
+  }
+
+  @media (max-height: 510px) {
+    & .nav-rail {
+      gap: 2px;
+      padding-block: 2px;
+    }
+    & .nav-rail__item {
+      block-size: 36px;
+    }
+    & .studio-rail-label {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    & .studio-rail-art[data-section] {
+      --art-ink: ButtonText;
+      --art-front: Canvas;
+      --art-soft: Canvas;
+      --art-back: Canvas;
+    }
+    & .studio-rail-art .foil {
+      fill: Canvas;
+      stroke: ButtonText;
+    }
+    & .studio-rail-art .shine {
+      stroke: none;
+    }
+    & [data-sidebar="workspaces"] [data-row-selected],
+    & .nav-rail__item[aria-current="page"] {
+      outline: 1px solid Highlight;
+    }
+  }
+}

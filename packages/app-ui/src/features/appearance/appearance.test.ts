@@ -1,0 +1,231 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { applyAppearanceOverrides, APPEARANCE_TOKENS } from "./apply";
+import { parseAppearance, parseAppearanceJson } from "./parse";
+import { DEFAULT_APPEARANCE, LEGACY_THEME_IDS, THEME_IDS } from "./types";
+
+class StyleStub {
+  values = new Map<string, string>();
+  removed: string[] = [];
+
+  setProperty(property: string, value: string | null): void {
+    if (value !== null) this.values.set(property, value);
+  }
+
+  removeProperty(property: string): string {
+    this.removed.push(property);
+    const prev = this.values.get(property) ?? "";
+    this.values.delete(property);
+    return prev;
+  }
+}
+
+describe("parseAppearance", () => {
+  it("keeps the legacy theme-only shape", () => {
+    expect(parseAppearance({ theme: "poster" })).toEqual({
+      theme: "poster",
+    });
+  });
+
+  it("falls back to the current default theme when input is missing or bad", () => {
+    expect(parseAppearance(null)).toEqual({ theme: "studio-light" });
+    expect(parseAppearanceJson("{bad json")).toEqual({ theme: "studio-light" });
+    expect(parseAppearance({ theme: "unknown" })).toEqual({
+      theme: "studio-light",
+    });
+  });
+
+  it("normalizes shared font size and trims font families", () => {
+    expect(
+      parseAppearance({
+        theme: "poster",
+        fontSize: 100,
+        prose: { fontFamily: "  Georgia, serif  " },
+        code: { fontFamily: "   " },
+      }),
+    ).toEqual({
+      theme: "poster",
+      // Clamped to FONT_SIZE_MAX.
+      fontSize: 22,
+      prose: { fontFamily: "Georgia, serif" },
+      // code's fontFamily was empty after trim, so the slot drops.
+    });
+  });
+
+  it("drops non-number sizes instead of coercing strings", () => {
+    expect(
+      parseAppearance({
+        theme: "studio-light",
+        fontSize: "16",
+      }),
+    ).toEqual({ theme: "studio-light" });
+  });
+
+  // Renamed-theme compatibility (#task:1656). A user who had picked the
+  // old id still carries it in localStorage; without the alias step the
+  // unknown id would fail the enum and reset them to the default theme —
+  // a silently lost preference, which no type check can catch. Every
+  // entry in LEGACY_THEME_IDS must land on a live id, and the rest of
+  // the settings blob must survive the rewrite.
+  it("maps every legacy theme id onto a current one", () => {
+    for (const [legacy, current] of Object.entries(LEGACY_THEME_IDS)) {
+      expect(THEME_IDS).toContain(current);
+      expect(parseAppearance({ theme: legacy, fontSize: 16 })).toEqual({
+        theme: current,
+        fontSize: 16,
+      });
+      expect(parseAppearanceJson(JSON.stringify({ theme: legacy }))).toEqual({
+        theme: current,
+      });
+    }
+  });
+});
+
+describe("applyAppearanceOverrides", () => {
+  it("writes the shared font size into a single appearance token", () => {
+    const style = new StyleStub();
+    applyAppearanceOverrides(style, {
+      theme: "studio-light",
+      fontSize: 16,
+      prose: { fontFamily: "Georgia, serif" },
+      code: { fontFamily: "Menlo, monospace" },
+    });
+
+    expect(style.values).toEqual(
+      new Map([
+        [APPEARANCE_TOKENS.PROSE_FONT, "Georgia, serif"],
+        [APPEARANCE_TOKENS.CODE_FONT, "Menlo, monospace"],
+        [APPEARANCE_TOKENS.MARKDOWN_FONT_SIZE, "16px"],
+      ]),
+    );
+  });
+
+  it("removes markdown override tokens when settings reset", () => {
+    const style = new StyleStub();
+    applyAppearanceOverrides(style, { theme: "poster" });
+
+    expect(style.removed).toEqual([
+      APPEARANCE_TOKENS.PROSE_FONT,
+      APPEARANCE_TOKENS.CODE_FONT,
+      APPEARANCE_TOKENS.MARKDOWN_FONT_SIZE,
+    ]);
+  });
+});
+
+describe("theme markdown token cascade contract", () => {
+  const globalCss = readFileSync(new URL("../../styles/global.css", import.meta.url), "utf8");
+  const studioLightCss = readFileSync(
+    new URL("../../styles/themes/studio-light.css", import.meta.url),
+    "utf8",
+  );
+  const posterCss = readFileSync(
+    new URL("../../styles/themes/poster.css", import.meta.url),
+    "utf8",
+  );
+  const posterComponentsCss = readFileSync(
+    new URL("../../styles/themes/poster-components.css", import.meta.url),
+    "utf8",
+  );
+  const slackDarkCss = readFileSync(
+    new URL("../../styles/themes/slack-dark.css", import.meta.url),
+    "utf8",
+  );
+  const irisCss = readFileSync(new URL("../../styles/themes/iris.css", import.meta.url), "utf8");
+  const glassCss = readFileSync(new URL("../../styles/themes/glass.css", import.meta.url), "utf8");
+
+  it("imports the first-paint theme before the other palettes", () => {
+    const order = [...globalCss.matchAll(/@import ['"]\.\/themes\/([^'"]+)['"];/g)].map(
+      (m) => m[1],
+    );
+    expect(order[0]).toBe(`${DEFAULT_APPEARANCE.theme}.css`);
+  });
+
+  it("uses the default palette on first paint and scopes alternatives to a selected theme", () => {
+    expect(studioLightCss).toMatch(
+      /:root:not\(\[data-theme\]\)\s*,\s*\[data-theme=['"]studio-light['"]\]/,
+    );
+    for (const css of [posterCss, slackDarkCss, irisCss, glassCss]) {
+      expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toContain(":root");
+    }
+  });
+
+  // Component-layer root-ownership guard (restored, #task:788 failure path).
+  // `poster-components.css` may add element-/state-scoped overrides and may
+  // redefine tokens INSIDE those scoped bundles, but must NOT reintroduce a
+  // bare `[data-theme='poster'] { --token: … }` block or a `:root` block —
+  // root-level token reassignment has a single source in `poster.css`. A bare
+  // theme block here would silently fork the token SSOT (values drift between
+  // the two files, invisible to TS). This is a stable layering boundary
+  // (guideline 5), not a CSS re-lock: it names the concrete corruption path.
+  it("forbids root-level token reassignment in the poster component layer", () => {
+    // Strip CSS comments first — the file's own header prose mentions the
+    // removed `[data-theme='poster'] {}` block, which must not trip the guard.
+    const code = posterComponentsCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    // A bare theme selector = the attribute selector directly followed by `{`
+    // (only whitespace between). Qualified selectors like
+    // `[data-theme='poster'] header[...] {` have another selector before `{`,
+    // so they don't match.
+    expect(code).not.toMatch(/\[data-theme=['"]poster['"]\]\s*\{/);
+    expect(code).not.toContain(":root");
+  });
+
+  // Poster supplies the reference set for tokens consumed by shared surfaces.
+  it("every theme declares the full shared token set", () => {
+    const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+    // A declaration is `--name:`; `var(--name)` usages end in `)`, not `:`, so
+    // this matches definitions only.
+    const declaredTokens = (css: string) =>
+      new Set([...stripComments(css).matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]!));
+
+    // Excluded from the per-theme contract:
+    //  --poster-*  private palette (namespaced; each theme owns its own palette)
+    //  --color-*   Tailwind bridge (lives in global.css @theme inline, not here)
+    //  --task-num  intentionally poster-only (#task:1914). The `#nnn` number hue
+    //              (`[data-tasks-num]`) is painted ONLY in poster-components.css
+    //              `[data-theme='poster']` rules; other themes render the number
+    //              as `text-text-muted` and never read the token, so it can't leak.
+    //  --bg-nav-rail / --nav-rail-border-color / --nav-rail-border-width
+    //              poster-only nav-rail chrome, declared in its `[data-theme]`
+    //              block (NOT `:root`). Other themes leave the rail bg/border
+    //              unset; the `.nav-rail` rule resolves them off via CSS-level
+    //              fallbacks (transparent / 0 / none), so nothing leaks.
+    //  --bg-control-primary / -hover / --bg-primary-action-hover /
+    //  --text-on-control-primary
+    //              poster-only CTA color (its accent is pink, but the primary
+    //              CTA is avocado green), declared in its `[data-theme]` block
+    //              (NOT `:root`). Other themes omit them and the consumers fall
+    //              back to `--accent` / `--accent-hover` / `--text-on-accent`.
+    //  --pane-bg   poster paper pane ground, declared in its `[data-theme]` block
+    //              (NOT `:root`). Every consumer reads `var(--pane-bg, var(--bg-base))`,
+    //              so other themes paint panes with their own `--bg-base`.
+    const POSTER_ONLY = new Set([
+      "--pane-bg",
+      "--task-num",
+      "--bg-nav-rail",
+      "--nav-rail-border-color",
+      "--nav-rail-border-width",
+      "--bg-control-primary",
+      "--bg-control-primary-hover",
+      "--bg-primary-action-hover",
+      "--text-on-control-primary",
+    ]);
+    const isPromoted = (t: string) =>
+      !t.startsWith("--poster-") && !t.startsWith("--color-") && !POSTER_ONLY.has(t);
+
+    const required = [...declaredTokens(posterCss)].filter(isPromoted);
+    // Sanity: if the regex ever breaks, the set collapses and the test would
+    // pass vacuously. The real set is ~130 tokens.
+    expect(required.length).toBeGreaterThan(100);
+
+    for (const [name, css] of [
+      ["studio-light", studioLightCss],
+      ["slack-dark", slackDarkCss],
+      ["iris", irisCss],
+      ["glass", glassCss],
+    ] as const) {
+      const declared = declaredTokens(css);
+      const missing = required.filter((t) => !declared.has(t));
+      expect(missing, `${name} is missing promoted token(s)`).toEqual([]);
+    }
+  });
+});

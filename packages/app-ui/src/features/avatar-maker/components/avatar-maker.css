@@ -1,0 +1,156 @@
+/* Keep the preview and footer anchored across selections. */
+.avatar-maker-body {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  max-height: max(210px, calc(85vh - 144px));
+  padding: 0 20px;
+  gap: 16px;
+}
+
+.avatar-maker-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.avatar-maker-preview {
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+  position: relative;
+  border-radius: var(--control-radius);
+}
+
+/* A pale portrait background still reads as a framed square. */
+.avatar-maker-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--control-border-width) var(--border-subtle);
+  pointer-events: none;
+}
+
+.avatar-maker-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 200px;
+}
+
+.avatar-maker-portrait-options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 4px;
+  scrollbar-width: thin;
+}
+
+.avatar-maker-portrait-options fieldset {
+  min-width: 0;
+}
+
+.avatar-maker-portrait-options fieldset:disabled {
+  opacity: 0.65;
+}
+
+.avatar-maker-option-legend {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.avatar-maker-character-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.avatar-maker-character-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px;
+  border: var(--control-border-width, 1px) solid var(--border-subtle);
+  border-radius: var(--control-radius);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.avatar-maker-character-option:hover {
+  background: var(--bg-hover);
+}
+
+.avatar-maker-character-option[data-selected] {
+  border-color: var(--text-primary);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.avatar-maker-character-option:focus-within {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.avatar-maker-portrait-options fieldset:disabled .avatar-maker-character-option {
+  cursor: default;
+}
+
+.avatar-maker-character-option img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--avatar-radius);
+}
+
+.avatar-maker-character-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Compact: the preview and the scrollable controls have their own rows. */
+:where([data-layout="compact"]) [data-dialog-content][data-avatar-maker] {
+  padding: 0 env(safe-area-inset-right, 0px) max(12px, env(safe-area-inset-bottom, 0px))
+    env(safe-area-inset-left, 0px);
+}
+
+:where([data-layout="compact"]) .avatar-maker-body {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 16px;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: max(210px, calc(var(--dialog-viewport-height, 100vh) - 144px));
+  gap: 4px;
+}
+
+:where([data-layout="compact"]) .avatar-maker-stage {
+  flex-direction: row;
+  justify-content: center;
+  padding: 0 0 12px;
+}
+
+:where([data-layout="compact"]) .avatar-maker-actions {
+  width: 132px;
+}
+
+:where([data-layout="compact"]) .avatar-maker-preview {
+  width: 128px;
+  height: 128px;
+}
+
+:where([data-layout="compact"]) .avatar-maker-character-option {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 3px;
+  text-align: center;
+}

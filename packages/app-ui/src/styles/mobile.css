@@ -1,0 +1,838 @@
+/* Compact presentation shares the theme and panel vocabulary with desktop. */
+/* Side safe areas carry the iPhone Duo's vertical status bar and tab bar and a
+   landscape notch. The shell owns them once; nested rows must not add them again. */
+.app-shell {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+[data-app-frame] {
+  background: var(--bg-app, transparent);
+}
+/* On touch devices the frame takes the page paper in every theme, iris's
+   gradient included, so the chrome around the panes meets the system bars
+   instead of a desktop window frame. Outranks the theme blocks' own values. */
+@media (pointer: coarse) {
+  :root[data-theme] {
+    --bg-app: var(--bg-base);
+    --app-paper: none;
+  }
+  /* Poster's wide layout keeps the desktop's dark wall behind its paper panes;
+     the native titlebar is told so (`NativeTitlebar`). */
+  :root[data-theme="poster"][data-layout="regular"] {
+    --bg-app: var(--poster-wall);
+  }
+  :root[data-theme="poster"][data-layout="regular"] .app-shell {
+    background-color: var(--bg-app);
+  }
+  /* Iris draws its sheet with a shadow, which the gradient paper sets off.
+     On the plain frame it needs an edge, and a border: the frame clips the
+     shadow above the sheet. */
+  :root[data-theme="iris"] [data-section-sheet] {
+    border: 1px solid var(--border-subtle);
+  }
+  /* Glass separates its panes by shadow and tint over the wallpaper; on the
+     plain frame they keep a hairline edge instead. */
+  :root[data-theme="glass"] {
+    --pane-border: 1px solid var(--border-subtle);
+  }
+}
+/* iOS navigation bar: back, centered title, page action. Equal side columns
+   keep the title centered whatever the sides hold. */
+.mobile-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  background: var(--pane-bg, var(--bg-base));
+}
+.mobile-header-leading {
+  display: flex;
+  justify-self: start;
+}
+.mobile-header-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+}
+.mobile-header-trailing {
+  display: flex;
+  justify-self: end;
+}
+.mobile-header-action {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-back {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+/* iOS 26 bar buttons sit on a glass capsule. */
+.mobile-back-icon,
+.mobile-header-action > svg {
+  box-sizing: content-box;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-floating) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 0.08),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+.mobile-tabbar {
+  display: flex;
+  flex-shrink: 0;
+  padding: 4px 8px max(4px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+.mobile-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 48px;
+  color: var(--text-nav-rail);
+  border: var(--nav-rail-item-border-width) solid transparent;
+  border-radius: var(--nav-row-radius, var(--row-radius));
+  corner-shape: var(--nav-corner-shape, normal);
+  font-size: var(--text-meta);
+}
+.mobile-tab[aria-current="page"] {
+  color: var(--text-nav-selected);
+  background: var(--bg-nav-selected);
+  border-color: var(--border-selected-card, var(--border-nav-rail-selected));
+  box-shadow: var(--shadow-row-selected, none);
+}
+.mobile-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mobile-tab:active {
+  background: var(--bg-hover);
+}
+/* Navigation chrome and the conversation lists are not content: no text selection,
+   no long-press callout (a long press opens the row menu). */
+.mobile-header,
+.mobile-tabbar,
+[data-layout="compact"] :is([data-pane-header], [data-side-panel-header]) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The sidebar refuses selection on any touch screen, wide layouts included:
+   there a long press opens the row menu, never a text selection. */
+@media (pointer: coarse) {
+  [data-sidebar] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* WebKit will not type into a field whose ancestor refuses selection. */
+  [data-sidebar] :is(input, textarea, [contenteditable="true"]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+/* Glass answers a press by swelling and brightening, never by dimming. */
+.mobile-back-icon,
+.mobile-header-action > svg {
+  transition:
+    transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 220ms ease-out;
+}
+/* A chevron's mass sits at its point; nudge it toward the open side so it
+   reads centered in the round capsule. */
+.mobile-back-icon > svg {
+  transform: translateX(-1px);
+}
+.mobile-back:active .mobile-back-icon,
+.mobile-header-action:active > svg {
+  transform: scale(1.12);
+  background-color: color-mix(in srgb, var(--bg-floating) 92%, transparent);
+  transition-duration: 90ms;
+}
+@media (hover: hover) {
+  .mobile-tab:hover {
+    background: var(--bg-hover);
+  }
+}
+.mobile-attention {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--unread);
+}
+.mobile-chat-list {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.mobile-chat-list > .sidebar-surface {
+  position: relative;
+  flex: 1;
+}
+:where([data-layout="compact"]) .mobile-chat-list .chat-sidebar-brand {
+  display: flex;
+}
+/* iOS zooms into any focused field under 16px, in every layout: an unfolded
+   foldable or an iPad is regular + coarse. Keep this document-wide: portaled
+   popovers are outside the app shell and dialog subtrees. */
+:root:where([data-layout="compact"]) :is(input, textarea, select) {
+  font-size: max(16px, 1em);
+}
+@media (pointer: coarse) {
+  :root :is(input, textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}
+/* Bar buttons are 44px hit areas around a 36px capsule; a 12px gutter puts
+   the capsule 16px from the screen edge, as iOS does. */
+:where([data-layout="compact"]) header:has(> [data-mobile-navigation-slot] > .mobile-back) {
+  padding-left: 12px;
+}
+
+/* Section panes. A tab root gets the large title, matching the Chats brand
+   header so every tab opens the same way; a pushed page gets the centered
+   navigation bar. The back button in the slot tells them apart. */
+[data-layout="compact"] header[data-pane-header] {
+  height: auto;
+  min-height: 56px;
+  align-items: baseline;
+  padding: 12px 16px 8px;
+  border-bottom-width: 0;
+}
+/* A 40px glass action is taller than the title line: centre the row and even
+   the padding, keeping the 56px height. */
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-pane-header-trailing] > .glass-round):not(
+    :has(> [data-mobile-navigation-slot] > .mobile-back)
+  ) {
+  align-items: center;
+  padding-block: 8px;
+}
+[data-layout="compact"] header[data-pane-header] > [data-pane-header-icon] {
+  display: none;
+}
+[data-layout="compact"] header[data-pane-header] > [data-pane-header-title] {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back)
+  > * {
+  grid-row: 1;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back)
+  > [data-mobile-navigation-slot] {
+  grid-column: 1;
+  justify-self: start;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back)
+  > [data-pane-header-title] {
+  grid-column: 2;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: normal;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back)
+  > [data-pane-header-count] {
+  display: none;
+}
+[data-layout="compact"]
+  header[data-pane-header]:has(> [data-mobile-navigation-slot] > .mobile-back)
+  > [data-pane-header-trailing] {
+  display: flex;
+  grid-column: 3;
+  justify-self: end;
+}
+:where([data-layout="compact"]) .app-shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  --frame-padding: 0px;
+  --pane-radius: 0px;
+  --pane-border: 0;
+  --frame-corner-radius: 0px;
+  /* One content canvas; nested controls keep their own surfaces. */
+  --app-paper: none;
+  background-color: var(--bg-base);
+}
+/* Scroll edge effect: with a transparent bar, content dissolves into the
+   top edge once it scrolls under the header. */
+@property --scroll-edge-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-edge-top {
+  to {
+    --scroll-edge-top: 20px;
+  }
+}
+[data-layout="compact"] [data-scroll-root] {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--scroll-edge-top));
+  animation: scroll-edge-top linear both;
+  animation-timeline: scroll(self);
+  animation-range: 0 20px;
+}
+/* The native tab bar is glass: content runs beneath it, and each tab root's
+   scroller pads its end so the last row can scroll clear. The inset is 0
+   whenever the bar is hidden. */
+/* A page under the native tab bar scrolls clear of it. Each page reads only
+   its own presence, so a page kept beneath one without the bar never reflows. */
+[data-layout="compact"] [data-page][data-tab-bar] [data-scroll-root] {
+  padding-bottom: calc(
+    var(--native-tab-bar-height, 0px) + min(12px, var(--native-tab-bar-height, 0px))
+  );
+}
+:root[data-layout="compact"] [data-panel] {
+  --pane-bg: var(--bg-base);
+}
+/* Compact page headers sit flush with their content, like an iOS bar. */
+[data-layout="compact"] :is([data-conversation-header], [data-side-panel-header]) {
+  border-bottom-width: 0;
+}
+[data-layout="compact"] [data-app-frame],
+:root[data-layout="compact"] [data-section-sheet],
+[data-layout="compact"] .mobile-header {
+  background: var(--bg-base);
+}
+:where([data-layout="compact"]) .app-shell,
+:where([data-layout="compact"]) .auth-layout {
+  height: 100dvh;
+}
+:where([data-layout="compact"]) .auth-layout > .auth-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: calc(env(safe-area-inset-top) + 28px) max(24px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left, 0px));
+}
+:where([data-layout="compact"]) .auth-mobile-brand {
+  display: block;
+}
+:root:where([data-layout="compact"]) .auth-layout [data-auth-form] {
+  max-width: none;
+}
+[data-layout="compact"] [data-section-sheet] {
+  position: relative;
+  min-height: 0;
+}
+
+/* Floating pane chrome: the header and the controls under it float over the
+   pane's scroller, which runs beneath them. In place of a bar, a blurred fade
+   at the top edge. It matches the page at rest and only shows once content
+   passes under it. */
+/* `clip`, not `hidden`: WebKit scrolls a hidden pane to bring a focused field
+   into view (Search autofocuses), which carries the floating chrome with it. */
+[data-layout="compact"] [data-panel]:has(> [data-pane-chrome]) {
+  position: relative;
+  overflow: clip !important;
+}
+[data-layout="compact"] [data-pane-chrome] {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+[data-layout="compact"] [data-pane-chrome] > * {
+  position: relative;
+  pointer-events: auto;
+}
+[data-layout="compact"] [data-pane-chrome]::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--pane-chrome-height, 0px) + 12px);
+  background: linear-gradient(
+    var(--pane-bg) 0%,
+    color-mix(in srgb, var(--pane-bg) 82%, transparent) calc(100% - 44px),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+  content: "";
+}
+[data-layout="compact"] [data-pane-chrome] > * {
+  border-bottom-width: 0;
+  background: transparent;
+}
+:root[data-layout="compact"] [data-panel] > [data-pane-chrome="sibling"] + * {
+  /* Clears the whole fade, so nothing sits blurred at rest. */
+  padding-top: calc(var(--pane-chrome-height, 0px) + 12px);
+}
+:where([data-layout="compact"]) [data-pane-chrome] [data-task-board-toolbar] {
+  padding: 4px 16px 10px;
+}
+/* View tabs are glass pills, each with its own ground, so message text never
+   shows through a label. The strip itself stays clear and the header fade
+   runs under the whole chrome. */
+:root[data-layout="compact"] [data-pane-chrome] > [data-conversation-tabs] {
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  border-bottom-width: 0;
+}
+:root[data-layout="compact"] [data-conversation-tab] {
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-base) 90%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+:root[data-layout="compact"] [data-conversation-tab] > button[role="tab"] {
+  height: 100%;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+:root[data-layout="compact"] [data-conversation-tab][data-active] {
+  background: color-mix(in srgb, var(--bg-base) 92%, transparent);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 18%, transparent),
+    0 4px 14px rgb(0 0 0 / 0.08);
+}
+/* Menus on touch read as iOS menus: glass with a large radius. */
+:root[data-layout="compact"] [data-app-menu] {
+  /* A context menu always opens beside the press point; pressed mid-screen
+     neither side holds the full width, so the menu narrows to the side it
+     takes rather than running off the screen. */
+  min-width: min(200px, var(--radix-context-menu-content-available-width, 200px));
+  max-width: var(--radix-context-menu-content-available-width, none);
+  padding: 6px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 15px;
+  background: color-mix(in srgb, var(--bg-floating) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-base) 90%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 12%, transparent),
+    0 18px 48px rgb(0 0 0 / 0.16);
+}
+:root[data-layout="compact"] [data-app-menu] [role="menuitem"] {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 14px;
+}
+:root[data-layout="compact"] [data-app-menu] [data-app-menu-reactions] [role="menuitem"] {
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+}
+/* The title alone names the conversation; the `#` would break the bar into
+   pieces. */
+:root[data-layout="compact"] [data-conversation-header] [data-conversation-hash-icon] {
+  display: none !important;
+}
+/* Conversation: the message list reserves the header inside its scroller
+   (`[data-pane-chrome-spacer]`), and anything pinned under the header starts
+   below it. */
+[data-layout="compact"] [data-pane-chrome-spacer] {
+  height: calc(var(--pane-chrome-height, 0px) + 12px);
+}
+[data-layout="compact"] :is([data-find-overlay], [data-conversation-overlay]) {
+  top: var(--pane-chrome-height, 0px);
+}
+[data-layout="compact"] [data-pane-chrome] > header[data-conversation-header] {
+  height: 56px;
+  padding-block: 6px;
+  padding-right: 16px;
+}
+[data-layout="compact"]
+  [data-conversation-header]
+  > :is([data-conversation-title], [data-conversation-title-button]) {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+/* One glass capsule for the conversation's actions, as iOS groups related
+   bar buttons; Back stays its own capsule. */
+[data-layout="compact"] [data-channel-actions] {
+  height: 44px;
+  gap: 0;
+  padding: 0 3px;
+  border-radius: 999px;
+}
+/* Several buttons share this capsule, so the press tint alone answers a tap;
+   scaling the whole capsule would move the neighbours too. */
+[data-layout="compact"] [data-channel-actions]:active {
+  transform: none;
+}
+[data-layout="compact"] [data-channel-actions]:empty {
+  display: none;
+}
+:root[data-layout="compact"] [data-channel-actions] > button[data-sticker] {
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  transform: none !important;
+  transition: background-color 120ms ease;
+  border-radius: 999px;
+  color: var(--text-primary);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-layout="compact"] [data-channel-actions] > button[data-sticker][aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+[data-layout="compact"] [data-channel-actions] > button > svg {
+  width: 18px;
+  height: 18px;
+}
+/* The filter toggle's open state: a denser capsule. */
+.mobile-header-action[aria-expanded="true"] > svg {
+  background: color-mix(in srgb, var(--text-primary) 12%, var(--bg-floating));
+}
+/* Touch-sized pills. An unset filter is glass; a set one keeps its fill. */
+[data-layout="compact"] [data-pane-chrome] [data-filter-trigger] {
+  height: 34px;
+  max-width: none;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+[data-layout="compact"] [data-pane-chrome] [data-filter-trigger]:not([data-active]) {
+  border-color: transparent;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-base) 90%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+/* A mask would make the strip a backdrop root and leave the pills nothing to
+   blur, so the strip runs to the screen edge unmasked instead. */
+:where([data-layout="compact"]) [data-pane-chrome] [data-task-board-toolbar] {
+  padding-inline: 0;
+}
+:where([data-layout="compact"]) [data-pane-chrome] [data-task-filter-bar] {
+  gap: 8px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+  mask-image: none;
+}
+
+/* One swipeable filter strip followed by an icon-only New task. */
+:where([data-layout="compact"]) [data-task-board-toolbar] {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-inline: 12px;
+}
+:where([data-layout="compact"]) [data-task-board-toolbar] [data-task-filter-bar] {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  /* The strip scrolls under the New task button; fade the trailing edge so a
+     cut-off chip reads as "more to swipe" instead of a clipping bug. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+:where([data-layout="compact"])
+  [data-task-board-toolbar]
+  [data-task-filter-bar]::-webkit-scrollbar {
+  display: none;
+}
+:where([data-layout="compact"]) [data-task-board-toolbar] [data-task-filter-bar] > * {
+  flex-shrink: 0;
+}
+:where([data-layout="compact"]) [data-task-board-toolbar] > [data-task-create] {
+  width: 32px;
+  padding-inline: 0;
+  justify-content: center;
+  font-size: 0;
+  gap: 0;
+}
+
+/* Keep the shared primary button, but let it follow the compact list content. */
+[data-layout="compact"] [data-sidebar-cta-slot] {
+  position: static;
+  margin-top: 0;
+  background: none;
+}
+
+/* Computer detail actions stack full-width, like the destructive actions
+   below them. */
+[data-layout="compact"] [data-host-actions] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Touch-sized sidebar rows. */
+[data-layout="compact"] [data-sidebar] .sidebar-row-border {
+  min-height: 40px;
+}
+
+/* Dialogs */
+:where([data-layout="compact"]) [data-dialog-content] {
+  top: auto;
+  bottom: var(--dialog-viewport-bottom, 0px);
+  width: 100%;
+  max-width: none;
+  max-height: calc(var(--dialog-viewport-height, 100dvh) - env(safe-area-inset-top, 0px) - 12px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A docked keyboard covers the home-indicator area, and iOS reports that inset
+     intermittently while typing; the docked override keeps the sheet height fixed. */
+  padding-bottom: max(24px, var(--input-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* A bottom sheet runs to both screen edges, where side bars cover any border. */
+:root[data-layout="compact"] [data-dialog-content] {
+  border-left-width: 0;
+  border-right-width: 0;
+}
+/* The corner cluster keeps its 12px gutter inside the side safe area. */
+:where([data-layout="compact"]) [data-dialog-content] > [data-dialog-corner] {
+  right: max(12px, env(safe-area-inset-right, 0px));
+}
+/* A half-open horizontal fold divides the display; a bottom sheet stays below
+   it. Centred dialogs ignore a vertical fold: the keyboard spans both panes,
+   so a dialog moved to one side detaches from it. */
+:root[data-layout="compact"][data-fold="horizontal"] [data-dialog-content] {
+  max-height: max(240px, calc(100dvh - var(--fold-end) - var(--dialog-viewport-bottom, 0px)));
+}
+
+/* Project settings: the section list runs across the top and the sections take
+   the sheet's whole width. The body keeps one height across sections, so
+   switching never resizes the sheet; a section scrolls inside it. */
+:where([data-layout="compact"]) [data-project-settings-body] {
+  flex-direction: column;
+  gap: 16px;
+  height: min(36rem, 70dvh);
+}
+:where([data-layout="compact"]) [data-project-settings-nav] {
+  width: auto;
+}
+:where([data-layout="compact"]) [data-project-settings-nav] > ul {
+  flex-direction: row;
+  gap: 4px;
+}
+:where([data-layout="compact"]) [data-project-settings-nav] > ul > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+:where([data-layout="compact"]) [data-project-settings-nav] > ul > li > button {
+  justify-content: center;
+}
+:where([data-layout="compact"]) [data-project-settings-nav] > ul > li > button > span:nth-child(2) {
+  flex: 0 1 auto;
+}
+:where([data-layout="compact"]) [data-project-settings-body] > :last-child {
+  padding-right: 0;
+}
+/* A side-by-side panel would squeeze its caption into a column of single words. */
+:where([data-layout="compact"]) [data-project-settings-panel] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+:where([data-layout="compact"]) [data-project-settings-panel] > button {
+  align-self: flex-end;
+}
+
+/* One editor and toolbar in both layouts; only the painted frame moves. */
+[data-composer-editor] {
+  display: contents;
+}
+:where([data-layout="compact"]) [data-composer] {
+  padding-bottom: max(8px, var(--input-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+:where([data-layout="compact"]) [data-channel-join-bar] {
+  border-top-width: 0;
+  padding: 8px 16px max(8px, env(safe-area-inset-bottom, 0px));
+}
+:where([data-layout="compact"]) [data-composer-toolbar] {
+  padding-bottom: 4px;
+}
+:where([data-layout="compact"]) [data-composer-shell] {
+  overflow: visible;
+  border-width: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:where([data-layout="compact"]) [data-composer-shell]:focus-within {
+  box-shadow: none;
+}
+:where([data-layout="compact"]) [data-composer-editor] {
+  display: block;
+  overflow: hidden;
+  border: var(--composer-border-width, 1px) solid;
+  border-color: inherit;
+  border-radius: var(--control-radius);
+  background: var(--bg-floating);
+  box-shadow: var(--composer-shadow, none);
+  transition: var(--composer-transition, none);
+}
+:where([data-layout="compact"]) [data-composer-shell]:focus-within > [data-composer-editor] {
+  box-shadow: var(--composer-shadow-focus, none);
+}
+
+/* A narrow pane spends the time column on the block too. */
+:where([data-layout="compact"]) [data-activity-block] {
+  grid-column: 1 / -1;
+}
+
+/* A page drawing its header in the native bar (iOS) clears the bar itself:
+   the page runs under the bar and its view tabs, which blur it themselves,
+   and the pane chrome keeps only the clearance that places the first message
+   below them. The bar's extent is fixed per layout, so a page lays out for it
+   before it shows and never moves when another page takes the bar. A page
+   that declares no bar gets the shell's and clears it the same way. */
+[data-layout="compact"] .app-shell:not(:has(> .mobile-header)) {
+  padding-top: 0;
+}
+[data-layout="compact"]
+  .app-shell:not(:has(> .mobile-header))
+  [data-page]:not(:has([data-native-bar-clearance])) {
+  padding-top: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+}
+[data-native-bar-clearance] {
+  flex-shrink: 0;
+  height: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+}
+[data-native-bar-clearance="tabs"] {
+  height: calc(
+    var(--native-bar-bottom, env(safe-area-inset-top, 0px)) + var(--native-bar-tabs, 0px)
+  );
+}
+[data-native-bar-clearance="none"] {
+  height: env(safe-area-inset-top, 0px);
+}
+/* Under a native bar the page stays visible: a wash behind the status bar and
+   the bar keeps them and the bar's capsules legible, so only the capsules
+   read as chrome. A page without a bar washes the status bar alone. */
+/* Pane chrome under the bar (view tabs, filters) keeps its own fade below. */
+[data-pane-chrome]:has(> [data-native-bar-clearance])::before {
+  top: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+  height: calc(
+    var(--pane-chrome-height, 0px) - var(--native-bar-bottom, env(safe-area-inset-top, 0px)) + 12px
+  );
+}
+[data-pane-chrome]:has(> [data-native-bar-clearance="tabs"])::before {
+  content: none;
+}
+[data-layout="compact"] .app-shell:not(:has(> .mobile-header))::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+  /* The page colour, which compact panes take (`[data-panel]` above): a theme's
+     desktop pane paper here tints the top of a white page. */
+  background: linear-gradient(
+    var(--bg-base) 0%,
+    color-mix(in srgb, var(--bg-base) 85%, transparent) 50%,
+    transparent
+  );
+  pointer-events: none;
+  content: "";
+}
+[data-layout="compact"]
+  .app-shell:not(:has(> .mobile-header)):has(
+    [data-page]:not([aria-hidden]) [data-native-bar-clearance="none"]
+  )::before {
+  height: env(safe-area-inset-top, 0px);
+}
+/* A view in front of Chat (Tasks, a preview, a panel) covers the whole pane,
+   under the bar too, so the stream below never shows through the bar's glass. */
+[data-panel]:has(> [data-pane-chrome] > [data-native-bar-clearance]) [data-conversation-overlay] {
+  top: 0;
+  padding-top: var(--pane-chrome-height, 0px);
+}
+/* The Recent filter row is chrome, not content: held clear of the native bar's
+   edge fade, which would otherwise dissolve the chips pinned under it. */
+[data-layout="compact"] [data-recent-filter] {
+  padding-top: 12px;
+}
+/* A side panel's find bar sits under the native bar. */
+[data-native-bar-clearance] ~ [data-thread-find] {
+  top: var(--native-bar-bottom, env(safe-area-inset-top, 0px));
+}
+/* WebKit gives a hidden scroller the base.css scrollbar gutter, which the page
+   on screen draws as an overlay. A kept page would reflow 6px narrower and
+   return shifted. */
+[data-page][aria-hidden] ::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* The native composer (iOS) floats over the page. The message scroller ends
+   in room for it at the height its text gives it; the controls that float
+   above it (activity, attachments) sit on its drawn top, above any picker
+   native lists there. Native reports them per composer; the page sets them on
+   the composer's pane, measured from the pane's bottom. */
+[data-native-composer-room] {
+  flex-shrink: 0;
+  height: var(--native-composer-reserve, 0px);
+}
+[data-native-composer] {
+  position: relative;
+  height: 0;
+}
+[data-native-composer-accessory] {
+  /* A selection would take the keyboard from the native composer. */
+  -webkit-user-select: none;
+  user-select: none;
+  position: absolute;
+  inset-inline: 12px;
+  bottom: calc(var(--native-composer-overlay, 0px) + var(--native-composer-picker, 0px) + 8px);
+  z-index: var(--z-sticky);
+}
+[data-layout="compact"] [data-scroll-bottom],
+[data-panel]:has([data-native-composer]) [data-scroll-bottom] {
+  bottom: max(
+    16px,
+    calc(var(--native-composer-overlay, 0px) + var(--native-composer-picker, 0px) + 12px)
+  );
+}

@@ -1,0 +1,66 @@
+.workbench-sidebar-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.workbench-sidebar-toggle:is(:hover, [aria-expanded="true"]) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.workbench-sidebar-toggle svg {
+  width: 16px;
+  height: 16px;
+  transform: scaleX(-1);
+}
+.studio-address svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.studio-address {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.studio-address form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+}
+.studio-address input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  font-size: 12px;
+  background: transparent;
+  color: var(--text-primary);
+}
+.studio-address form:focus-within {
+  outline: 2px solid var(--border-focus);
+}
+.studio-address button {
+  min-width: 25px;
+  min-height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.studio-address button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.studio-address p {
+  font-size: 12px;
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}

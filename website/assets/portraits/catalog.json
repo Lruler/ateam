@@ -1,0 +1,370 @@
+[
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "runtimes": [],
+    "credit": {
+      "artist": "上善无形（角色原案「溟月」）、ZipZipPipe（立绘）",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/deepseek202610170005.html",
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "gpt",
+    "name": "GPT",
+    "runtimes": [
+      "Codex CLI"
+    ],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/gpt202610170006.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "runtimes": [
+      "Claude Code"
+    ],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/claude202610030001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "runtimes": [
+      "Gemini"
+    ],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/gemini202610170002.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "runtimes": [
+      "Grok Build"
+    ],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/grok202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/kimi202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/qwen202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "glm",
+    "name": "GLM",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/glm202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "hunyuan",
+    "name": "Tencent Hunyuan",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/hunyuan202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "seed",
+    "name": "Doubao Seed",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/doubao202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "mimo",
+    "name": "MiMo",
+    "runtimes": [],
+    "credit": {
+      "artist": "@甶丶",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/mimo202609230001.html",
+      "license": "CC BY-NC",
+      "licenseUrl": "https://xn--pssy23gqgbz2d718b.com/about.html#license-cc-by-nc",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "llama",
+    "name": "Llama",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/llama202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "mistral",
+    "name": "Mistral AI",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/mistral202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/minimax202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/perplexity202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/git202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "gitlab",
+    "name": "GitLab",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/git202610170002.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "gitee",
+    "name": "Gitee",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/git202610170003.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/huggingface202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "rwkv",
+    "name": "RWKV",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/rwkv202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "runtimes": [
+      "OpenCode"
+    ],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/opencode202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "zcode",
+    "name": "ZCode",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/zcode202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "novelai",
+    "name": "NovelAI",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://xn--pssy23gqgbz2d718b.com/works/novelai202610170001.html",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "comfyui",
+    "name": "ComfyUI",
+    "runtimes": [],
+    "credit": {
+      "artist": "ZipZipPipe",
+      "source": "https://www.pixiv.net/artworks/150718881",
+      "license": "原作者声明允许署名、非商业的再创作",
+      "licenseUrl": "https://github.com/saya-ch/model-muses/blob/a895a141e1c29f8533082a723196ac0d685daa10/docs/%E6%9D%A5%E6%BA%90%E4%B8%8E%E7%89%88%E6%9D%83.md",
+      "modifications": "Q 版重绘、表情调整及 WebP 缩放，另制作头像裁切。"
+    }
+  },
+  {
+    "id": "trae",
+    "name": "TRAE",
+    "runtimes": [
+      "TRAE CLI"
+    ],
+    "credit": {
+      "artist": "Ateam（使用 ImageGen 制作）",
+      "source": "https://docs.trae.cn/cli_get-started-with-trae-cli-2",
+      "license": "Ateam 原创角色素材",
+      "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
+      "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+    }
+  },
+  {
+    "id": "qoder",
+    "name": "Qoder",
+    "runtimes": [
+      "Qoder"
+    ],
+    "credit": {
+      "artist": "Ateam（使用 ImageGen 制作）",
+      "source": "https://qoder.com/cli",
+      "license": "Ateam 原创角色素材",
+      "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
+      "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+    }
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "runtimes": [
+      "Cursor"
+    ],
+    "credit": {
+      "artist": "Ateam（使用 ImageGen 制作）",
+      "source": "https://cursor.com/cli",
+      "license": "Ateam 原创角色素材",
+      "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
+      "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+    }
+  },
+  {
+    "id": "pi",
+    "name": "Pi",
+    "runtimes": [
+      "Pi"
+    ],
+    "credit": {
+      "artist": "Ateam（使用 ImageGen 制作）",
+      "source": "https://pi.dev/",
+      "license": "Ateam 原创角色素材",
+      "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
+      "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+    }
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity",
+    "runtimes": [
+      "Antigravity CLI"
+    ],
+    "credit": {
+      "artist": "Ateam（使用 ImageGen 制作）",
+      "source": "https://antigravity.google/docs/getting-started/?tab=sdk",
+      "license": "Ateam 原创角色素材",
+      "licenseUrl": "https://github.com/Lruler/ateam/blob/main/COMMUNITY.md",
+      "modifications": "以 CLI 的用途为灵感独立设计。产品链接用于识别所对应的 CLI。"
+    }
+  }
+]

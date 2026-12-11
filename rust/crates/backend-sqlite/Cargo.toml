@@ -1,0 +1,35 @@
+[package]
+name = "silverhand-backend-sqlite"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+silverhand-backend-observability.workspace = true
+metrics.workspace = true
+either = "=1.18.0"
+futures-util.workspace = true
+base64.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+croner.workspace = true
+getrandom.workspace = true
+regex = "=1.13.1"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+silverhand-backend-core.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+metrics-exporter-prometheus.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+sha2.workspace = true

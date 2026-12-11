@@ -1,0 +1,118 @@
+# Remote-only package variant. Keep this intentionally close to
+# electron-builder.yml, but exclude embedded backend/native packages
+# and native unpack rules. Both profiles use the shared Node logger;
+# only this profile aliases the embedded launcher to a refusing stub.
+
+appId: internal.maestro.desktop
+productName: Ateam-remote-server
+artifactName: ${productName}-${version}-${arch}.${ext}
+copyright: See Contents/Resources/NOTICE and LICENSE.
+
+directories:
+  buildResources: build
+  output: release-remote-server
+
+npmRebuild: false
+nodeGypRebuild: false
+
+asarUnpack:
+  - "**/node_modules/node-pty/prebuilds/**"
+
+afterPack: scripts/afterPack.cjs
+
+files:
+  - out/**/*
+  # #task:1530 — the shipped manifest is generated at build time from the single
+  # release-version SoT (apps/desktop/package.json) by scripts/package.sh; the
+  # tracked package.remote-only.json intentionally carries NO version so there is
+  # no second hand-maintained release version. extraMetadata does NOT rewrite this
+  # rename-copy (it only touches the main package.json), so injection is why the
+  # remote-only runtime app.getVersion() stays == canonical.
+  - from: package.remote-only.generated.json
+    to: package.json
+  - "!node_modules/@silverhand"
+  - "!node_modules/@silverhand/**"
+  - "!node_modules/@hono"
+  - "!node_modules/@hono/**"
+  - "!node_modules/hono"
+  - "!node_modules/hono/**"
+  - "!node_modules/better-sqlite3"
+  - "!node_modules/better-sqlite3/**"
+  - "!node_modules/@node-rs/argon2"
+  - "!node_modules/@node-rs/argon2/**"
+  - "!node_modules/@node-rs/argon2-darwin-arm64"
+  - "!node_modules/@node-rs/argon2-darwin-arm64/**"
+  - "!**/{tsconfig*.json,*.tsbuildinfo}"
+  - "!**/node_modules/*/{README.md,readme.md,*.d.ts}"
+  - "!**/node_modules/**/test/**"
+
+extraResources:
+  - from: node_modules/electron/dist/LICENSE
+    to: third-party/electron-LICENSE.txt
+  - from: node_modules/electron/dist/LICENSES.chromium.html
+    to: third-party/LICENSES.chromium.html
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../NOTICE
+    to: NOTICE
+  - from: ../../COMMUNITY.md
+    to: COMMUNITY.md
+  - from: ../../website/assets/portraits/credits.json
+    to: portrait-credits.json
+  - from: ../../packages/silverhand-daemon/THIRD-PARTY-NOTICES.txt
+    to: third-party/daemon.txt
+  - from: out/main/THIRD-PARTY-NOTICES.txt
+    to: third-party/main.txt
+  - from: out/preload/THIRD-PARTY-NOTICES.txt
+    to: third-party/preload.txt
+  - from: out/renderer/THIRD-PARTY-NOTICES.txt
+    to: third-party/renderer.txt
+  - from: ../../packages/silverhand-daemon/artifacts/maestro-daemon.tgz
+    to: maestro-daemon.tgz
+  - from: ../../packages/silverhand-daemon/dist/agent-capabilities
+    to: agent-capabilities
+  - from: ../../packages/cli/dist/cli.js
+    to: silverhand-cli/cli.mjs
+  - from: ../../packages/cli/dist/chrome-extension
+    to: silverhand-cli/chrome-extension
+  - from: ../../packages/silverhand-daemon/dist/daemon.js
+    to: done-daemon/daemon.mjs
+
+mac:
+  # Chromium ships ~55 UI locales (~13MB compressed); keep English and
+  # Simplified Chinese. Names match the `.lproj` folders exactly, so the
+  # grammatical-gender variants Chromium also loads are listed too.
+  electronLanguages:
+    - en
+    - en_FEMININE
+    - en_MASCULINE
+    - en_NEUTER
+    - zh_CN
+    - zh_CN_FEMININE
+    - zh_CN_MASCULINE
+    - zh_CN_NEUTER
+  extendInfo:
+    NSLocalNetworkUsageDescription: Ateam connects to computers and servers on your local network to run and manage agents.
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch:
+        - arm64
+    - target: zip
+      arch:
+        - arm64
+  # Ad-hoc by default (afterPack signs). scripts/package.sh overrides identity
+  # and hardenedRuntime when SILVERHAND_MAC_SIGN_IDENTITY names a Developer ID.
+  identity: null
+  hardenedRuntime: false
+  entitlementsInherit: build/entitlements.mac.plist
+  gatekeeperAssess: false
+  icon: build/icon.icns
+
+# An explicit null prevents electron-builder from inferring an update feed
+# from the source checkout's Git remote, including in Developer ID builds.
+publish: null
+
+dmg:
+  sign: false
+  writeUpdateInfo: false
