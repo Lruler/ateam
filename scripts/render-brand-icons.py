@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 from xml.etree import ElementTree
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "packages/app-ui/src/components/brand"
@@ -19,6 +19,7 @@ CHROME = ROOT / "packages/host/src/browser-use/chrome-extension"
 CONSOLE = ROOT / "rust/crates/backend-app/src/foundation/operator-console.html"
 SIZE = 1024
 PAPER = "#FFFFFF"
+SVG = "http://www.w3.org/2000/svg"
 
 
 def place_mark(mark: Image.Image, canvas: Image.Image, width: int) -> Image.Image:
@@ -29,16 +30,9 @@ def place_mark(mark: Image.Image, canvas: Image.Image, width: int) -> Image.Imag
     return canvas
 
 
-def app_icon(mark: Image.Image, *, radius: int) -> Image.Image:
-    tile = Image.new("RGBA", (SIZE, SIZE))
-    ImageDraw.Draw(tile).rounded_rectangle((0, 0, SIZE - 1, SIZE - 1), radius, fill=PAPER)
-    return place_mark(mark, tile, 880)
-
-
-def write_console_mark(mark: Image.Image) -> None:
-    mark_image = place_mark(mark, Image.new("RGBA", (96, 96)), 96)
+def write_console_mark(icon: Image.Image) -> None:
     png = BytesIO()
-    mark_image.save(png, format="PNG", optimize=True)
+    icon.resize((96, 96), Image.Resampling.LANCZOS).save(png, format="PNG", optimize=True)
     data_url = f"data:image/png;base64,{b64encode(png.getvalue()).decode('ascii')}"
     markup = (
         '          <symbol id="ateam-mark" viewBox="0 0 96 96">\n'
@@ -54,10 +48,21 @@ def write_console_mark(mark: Image.Image) -> None:
     CONSOLE.write_text(before + start + markup + end + after, encoding="utf-8")
 
 
-def render_mark() -> Image.Image:
-    ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
+def render_icon(*, full_bleed: bool = False) -> Image.Image:
+    ElementTree.register_namespace("", SVG)
     svg = ElementTree.parse(SOURCE)
-    svg.getroot().attrib.update(width=str(SIZE), height=str(SIZE))
+    root = svg.getroot()
+    root.attrib.update(width=str(SIZE), height=str(SIZE))
+    if full_bleed:
+        # The system applies the iOS icon mask. Use the same fill out to all edges.
+        plate = root.find(f"./{{{SVG}}}path[@fill='url(#plate)']")
+        if plate is None:
+            raise ValueError("The Ateam source icon is missing its background plate.")
+        x, y, width, height = root.attrib["viewBox"].split()
+        fill = plate.attrib["fill"]
+        plate.clear()
+        plate.tag = f"{{{SVG}}}rect"
+        plate.attrib.update(x=x, y=y, width=width, height=height, fill=fill)
     with tempfile.TemporaryDirectory(prefix="ateam-mark-") as directory:
         vector = Path(directory) / "mark.svg"
         bitmap = Path(directory) / "mark.png"
@@ -75,24 +80,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--desktop-only", action="store_true")
     args = parser.parse_args()
-    mark = render_mark()
-    # Negligible alpha pixels outside the drawing skew the visual center.
-    visible = mark.getchannel("A").point(lambda value: 255 if value >= 8 else 0)
-    left, top, right, bottom = visible.getbbox()
-    mark = mark.crop((left - 2, top - 2, right + 2, bottom + 2))
+    icon = render_icon()
+    for name, pixels in (("ateam-mark.png", 256), ("ateam-icon.png", 128)):
+        icon.resize((pixels, pixels), Image.Resampling.LANCZOS).save(BRAND / name, optimize=True)
+    write_console_mark(icon)
 
-    mark.resize((256, round(256 * mark.height / mark.width)), Image.Resampling.LANCZOS).save(
-        BRAND / "ateam-mark.png", optimize=True,
-    )
-    rounded_icon = app_icon(mark, radius=232)
-    rounded_icon.resize((128, 128), Image.Resampling.LANCZOS).save(
-        BRAND / "ateam-icon.png", optimize=True,
-    )
-    write_console_mark(mark)
-
-    # macOS expects a safe margin outside the visible plate. iOS applies its own
-    # mask and requires a full-bleed, opaque icon.
-    mac_icon = place_mark(rounded_icon, Image.new("RGBA", (SIZE, SIZE)), 832)
+    # The source includes its plate and a small gutter. Add the macOS Dock margin.
+    mac_icon = place_mark(icon, Image.new("RGBA", (SIZE, SIZE)), 880)
     mac_icon.save(MACOS / "icon.png", optimize=True)
     with tempfile.TemporaryDirectory(prefix="ateam-icons-") as directory:
         iconset = Path(directory) / "Ateam.iconset"
@@ -109,15 +103,15 @@ def main() -> None:
         )
 
     if IOS.is_dir() and not args.desktop_only:
-        app_icon(mark, radius=0).convert("RGB").save(
+        render_icon(full_bleed=True).convert("RGB").save(
             IOS / "AppIcon.appiconset/AppIcon-512@2x.png", optimize=True,
         )
-        splash = place_mark(mark, Image.new("RGBA", (2732, 2732), PAPER), 338).convert("RGB")
+        splash = place_mark(icon, Image.new("RGBA", (2732, 2732), PAPER), 338).convert("RGB")
         for name in ("splash-2732x2732-2.png", "splash-2732x2732-1.png", "splash-2732x2732.png"):
             splash.save(IOS / "Splash.imageset" / name, optimize=True)
 
     for pixels in (16, 32, 48, 128):
-        rounded_icon.resize((pixels, pixels), Image.Resampling.LANCZOS).save(
+        icon.resize((pixels, pixels), Image.Resampling.LANCZOS).save(
             CHROME / f"icon-{pixels}.png", optimize=True,
         )
 
