@@ -2,7 +2,7 @@
   "license": "Apache-2.0",
   "name": "@silverhand/desktop",
   "productName": "Ateam",
-  "version": "0.4.9-rc.3",
+  "version": "0.4.9-rc.4",
   "private": true,
   "description": "Ateam — multi-agent coding hub (Electron desktop client)",
   "author": "shiki",

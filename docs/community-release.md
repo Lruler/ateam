@@ -24,4 +24,4 @@ codesign --verify --deep --strict apps/desktop/release-validation/mac-arm64/Atea
 
 在 GitHub 仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。`Deploy Ateam website` 工作流把 `website/` 作为静态站发布。从 `main` 更新该目录，或在 `main` 手动运行工作流，即可更新页面。
 
-在 `website/release.json` 中填写实际发布的版本、仓库名及 DMG 地址、SHA-256 和字节大小。发布后分别打开官网、发行页面和下载地址，验证站点能从 `/ateam/` 加载静态资源，下载文件的 SHA-256 与 Release 一致。
+可以先只推送发行标签，让安装包工作流创建草稿。安装包公开发布后，从 Release 地址下载 DMG 和校验文件，核对 SHA-256、字节大小及应用的实际签名状态。将对应版本、仓库名和验证结果写入 `website/release.json`，随官网内容推送到 `main`。部署后确认 `/ateam/` 可以加载静态资源，下载文件的 SHA-256 与 Release 一致。

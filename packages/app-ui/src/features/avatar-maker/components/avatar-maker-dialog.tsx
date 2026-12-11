@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { RuntimeKind } from "@silverhand/shared";
 import { RandomizeIcon, UndoIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AVATAR_PORTRAIT_IDS } from "@/lib/agent-portraits";
 import { t } from "@/lib/i18n";
 import {
@@ -101,10 +101,8 @@ function AvatarMakerBody({
   };
 
   return (
-    <div className="flex min-w-0 flex-col">
-      <DialogHeader className="px-5 pt-4 pb-3">
-        <DialogTitle>{t("avatarMaker.chooseAvatar")}</DialogTitle>
-      </DialogHeader>
+    <div className="flex min-w-0 flex-col pt-9">
+      <DialogTitle className="sr-only">{t("avatarMaker.chooseAvatar")}</DialogTitle>
 
       <div className="avatar-maker-body">
         <div className="avatar-maker-stage">

@@ -10,7 +10,7 @@ Download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding 
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.4.9-rc.1-arm64.dmg.sha256
+shasum -a 256 -c Ateam-0.4.9-rc.4-arm64.dmg.sha256
 ```
 
 The community installer is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch, check that the DMG came from the release above and that its SHA-256 matches. Then follow Apple's instructions to use **System Settings → Privacy & Security → Open Anyway** for Ateam. [Apple installation guidance](https://support.apple.com/en-us/102445)
