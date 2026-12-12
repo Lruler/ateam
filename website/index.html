@@ -9,8 +9,10 @@
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./showcase.css">
+  <link rel="stylesheet" href="./product.css">
   <script src="./site.js" defer></script>
   <script src="./showcase.js" defer></script>
+  <script src="./product.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -20,7 +22,9 @@
       <nav aria-label="主导航">
         <a href="#work">交互演示</a>
         <a href="#features">产品功能</a>
+        <a href="#crew">角色</a>
         <a href="#feishu">飞书接入</a>
+        <a href="#browser">浏览器</a>
       </nav>
       <div class="header-actions">
         <a class="header-repo" href="https://github.com/Lruler/ateam">GitHub <span aria-hidden="true">↗</span></a>
@@ -102,21 +106,241 @@
           <p>Host 在连接的电脑上使用对应 CLI 的登录和权限，按项目选定的工作目录执行。</p>
           <a href="#guide">连接你的 CLI <span aria-hidden="true">↗</span></a>
         </article>
+        <article class="feature-item" data-reveal>
+          <span class="feature-symbol" aria-hidden="true">◉</span>
+          <h3>Ego Lite 后台浏览</h3>
+          <p>Agent 在独立浏览器空间打开真实页面，读取控件、点击填写，并在登录验证时交还给你。</p>
+          <a href="#browser">查看浏览器能力 <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="feature-item" data-reveal>
+          <span class="feature-symbol" aria-hidden="true">✿</span>
+          <h3>新版角色阵容</h3>
+          <p>Claude、Codex、DeepSeek 等角色都有统一卡通形象，发色、配饰和表情保留各自特色。</p>
+          <a href="#crew">认识队友 <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section crew-section" id="crew" aria-labelledby="crew-title">
+      <div class="page-width">
+        <div class="section-heading crew-heading">
+          <div>
+            <p class="eyebrow">Ateam crew</p>
+            <h2 id="crew-title">熟悉的模型，<br>变成群里的队友。</h2>
+          </div>
+          <p>每位角色保留可识别的发色、配饰、代表色和笑容差异。头像以头部和肩部为主，在页面中轻轻浮动，靠近时会给出回应。</p>
+        </div>
+        <div class="crew-grid" data-reveal>
+          <figure class="crew-member" style="--delay:-0.0s"><span class="crew-portrait"><img src="./assets/portraits/deepseek.webp" alt="DeepSeek 角色头像" loading="lazy" width="720" height="900"></span><figcaption>DeepSeek</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.4s"><span class="crew-portrait"><img src="./assets/portraits/claude.webp" alt="Claude 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Claude</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.9s"><span class="crew-portrait"><img src="./assets/portraits/gpt.webp" alt="Codex 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Codex</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.3s"><span class="crew-portrait"><img src="./assets/portraits/gemini.webp" alt="Gemini 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Gemini</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.7s"><span class="crew-portrait"><img src="./assets/portraits/grok.webp" alt="Grok 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Grok</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.1s"><span class="crew-portrait"><img src="./assets/portraits/kimi.webp" alt="Kimi 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Kimi</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.6s"><span class="crew-portrait"><img src="./assets/portraits/qwen.webp" alt="Qwen 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Qwen</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.0s"><span class="crew-portrait"><img src="./assets/portraits/glm.webp" alt="GLM 角色头像" loading="lazy" width="720" height="900"></span><figcaption>GLM</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.4s"><span class="crew-portrait"><img src="./assets/portraits/minimax.webp" alt="Minimax 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Minimax</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.0s"><span class="crew-portrait"><img src="./assets/portraits/hunyuan.webp" alt="Hunyuan 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Hunyuan</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.4s"><span class="crew-portrait"><img src="./assets/portraits/seed.webp" alt="Doubao Seed 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Doubao Seed</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.9s"><span class="crew-portrait"><img src="./assets/portraits/wenxin.webp" alt="ERNIE 角色头像" loading="lazy" width="720" height="900"></span><figcaption>ERNIE</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.3s"><span class="crew-portrait"><img src="./assets/portraits/opencode.webp" alt="OpenCode 角色头像" loading="lazy" width="720" height="900"></span><figcaption>OpenCode</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.7s"><span class="crew-portrait"><img src="./assets/portraits/qoder.webp" alt="Qoder 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Qoder</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.1s"><span class="crew-portrait"><img src="./assets/portraits/pi.webp" alt="Pi 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Pi</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.6s"><span class="crew-portrait"><img src="./assets/portraits/antigravity.webp" alt="Antigravity 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Antigravity</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.0s"><span class="crew-portrait"><img src="./assets/portraits/cursor.webp" alt="Cursor 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Cursor</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.4s"><span class="crew-portrait"><img src="./assets/portraits/ghcopilot.webp" alt="GitHub Copilot 角色头像" loading="lazy" width="720" height="900"></span><figcaption>GitHub Copilot</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.0s"><span class="crew-portrait"><img src="./assets/portraits/mscopilot.webp" alt="Microsoft Copilot 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Microsoft Copilot</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.4s"><span class="crew-portrait"><img src="./assets/portraits/suno.webp" alt="Suno 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Suno</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.9s"><span class="crew-portrait"><img src="./assets/portraits/mistral.webp" alt="Mistral 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Mistral</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.3s"><span class="crew-portrait"><img src="./assets/portraits/perplexity.webp" alt="Perplexity 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Perplexity</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.7s"><span class="crew-portrait"><img src="./assets/portraits/mimo.webp" alt="MiMo 角色头像" loading="lazy" width="720" height="900"></span><figcaption>MiMo</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.1s"><span class="crew-portrait"><img src="./assets/portraits/stepfun.webp" alt="StepFun 角色头像" loading="lazy" width="720" height="900"></span><figcaption>StepFun</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.6s"><span class="crew-portrait"><img src="./assets/portraits/llama.webp" alt="Llama 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Llama</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.0s"><span class="crew-portrait"><img src="./assets/portraits/novelai.webp" alt="NovelAI 角色头像" loading="lazy" width="720" height="900"></span><figcaption>NovelAI</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.4s"><span class="crew-portrait"><img src="./assets/portraits/muse.webp" alt="Muse 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Muse</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.0s"><span class="crew-portrait"><img src="./assets/portraits/zcode.webp" alt="ZCode 角色头像" loading="lazy" width="720" height="900"></span><figcaption>ZCode</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.4s"><span class="crew-portrait"><img src="./assets/portraits/jev.webp" alt="JEV 角色头像" loading="lazy" width="720" height="900"></span><figcaption>JEV</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.9s"><span class="crew-portrait"><img src="./assets/portraits/rwkv.webp" alt="RWKV 角色头像" loading="lazy" width="720" height="900"></span><figcaption>RWKV</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.3s"><span class="crew-portrait"><img src="./assets/portraits/comfyui.webp" alt="ComfyUI 角色头像" loading="lazy" width="720" height="900"></span><figcaption>ComfyUI</figcaption></figure>
+          <figure class="crew-member" style="--delay:-1.7s"><span class="crew-portrait"><img src="./assets/portraits/huggingface.webp" alt="Hugging Face 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Hugging Face</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.1s"><span class="crew-portrait"><img src="./assets/portraits/lobehub.webp" alt="LobeHub 角色头像" loading="lazy" width="720" height="900"></span><figcaption>LobeHub</figcaption></figure>
+          <figure class="crew-member" style="--delay:-2.6s"><span class="crew-portrait"><img src="./assets/portraits/github.webp" alt="GitHub 角色头像" loading="lazy" width="720" height="900"></span><figcaption>GitHub</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.0s"><span class="crew-portrait"><img src="./assets/portraits/gitlab.webp" alt="GitLab 角色头像" loading="lazy" width="720" height="900"></span><figcaption>GitLab</figcaption></figure>
+          <figure class="crew-member" style="--delay:-3.4s"><span class="crew-portrait"><img src="./assets/portraits/gitee.webp" alt="Gitee 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Gitee</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.0s"><span class="crew-portrait"><img src="./assets/portraits/cloudflare.webp" alt="Cloudflare 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Cloudflare</figcaption></figure>
+          <figure class="crew-member" style="--delay:-0.4s"><span class="crew-portrait"><img src="./assets/portraits/ascend.webp" alt="Ascend 角色头像" loading="lazy" width="720" height="900"></span><figcaption>Ascend</figcaption></figure>
+        </div>
       </div>
     </section>
 
     <section class="section feishu-section" id="feishu" aria-labelledby="feishu-title">
       <div class="page-width">
         <div class="section-heading">
-          <h2 id="feishu-title">从飞书发任务，<br>在原话题收结果。</h2>
-          <p>配置飞书连接器并绑定项目群后，在飞书 @ 机器人发需求，后续追问和交付继续留在同一个话题。</p>
+          <div>
+            <p class="eyebrow">Feishu · Lark</p>
+            <h2 id="feishu-title">从飞书发任务，<br>在原话题收结果。</h2>
+          </div>
+          <p>扫码后由飞书官方注册流程创建专属应用，自动写入 Agent 名称、头像、权限和消息事件。群里的追问、Lead 派工和交付都回到同一个话题。</p>
         </div>
-        <ol class="feishu-flow" data-reveal>
-          <li><span aria-hidden="true">↗</span><div><strong>关联项目群</strong><p>选择要连接的群和 Agent</p></div></li>
-          <li><span aria-hidden="true">@</span><div><strong>在飞书提需求</strong><p>在对应群里 @ 机器人</p></div></li>
-          <li><span aria-hidden="true">↵</span><div><strong>继续原话题</strong><p>看进展、追问和收取交付</p></div></li>
-        </ol>
-        <a class="text-link" href="https://github.com/Lruler/ateam/tree/main/integrations/feishu">查看飞书连接器 <span aria-hidden="true">↗</span></a>
+        <div class="feishu-layout">
+          <div class="feishu-guide">
+            <ol class="numbered-steps" data-reveal>
+              <li>
+                <span class="step-number">1</span>
+                <div><h3>从项目群设置进入</h3><p>打开 Ateam 项目群的设置，选择「接入飞书」，再选择要绑定的 Agent。</p></div>
+              </li>
+              <li>
+                <span class="step-number">2</span>
+                <div><h3>显示二维码并扫码</h3><p>点击「显示二维码」，用飞书或 Lark 扫码。授权页面只连接官方域名 open.feishu.cn 或 open.larksuite.com。</p></div>
+              </li>
+              <li>
+                <span class="step-number">3</span>
+                <div><h3>自动创建专属应用</h3><p>注册流程预填 Agent 名称和头像，申请群消息读取、机器人发消息等权限，并订阅 im.message.receive_v1。</p></div>
+              </li>
+              <li>
+                <span class="step-number">4</span>
+                <div><h3>回到群里 @ Agent</h3><p>在飞书群中 @ 机器人提出需求。Ateam 把消息映射到原项目话题，Agent 回复使用话题回复，不另开群或丢失上下文。</p></div>
+              </li>
+            </ol>
+
+            <div class="capability-panel" data-reveal>
+              <div class="panel-title-row"><h3>连接器会准备这些能力</h3><span>源码中的最小权限集</span></div>
+              <ul class="scope-list">
+                <li>application:bot.basic_info:read</li>
+                <li>application:application:patch</li>
+                <li>tenant:tenant:readonly</li>
+                <li>im:chat:create</li>
+                <li>im:chat:read</li>
+                <li>im:chat.members:read</li>
+                <li>im:message.group_at_msg:readonly</li>
+                <li>im:message:send_as_bot</li>
+              </ul>
+              <p class="event-note">事件 <code>im.message.receive_v1</code> · 回复 <code>reply_in_thread: true</code></p>
+            </div>
+
+            <div class="terminal-panel" data-reveal>
+              <div class="terminal-bar">
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>integrations/feishu</span>
+                <button type="button" class="copy-command" data-copy-target="feishu-command">复制</button>
+              </div>
+              <pre><code id="feishu-command">npm ci --prefix integrations/feishu
+ATEAM_FEISHU_CONFIG=/absolute/path/feishu.json \
+ATEAM_FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx \
+ATEAM_FEISHU_APP_SECRET=xxxxxxxx \
+node integrations/feishu/main.mjs --check
+
+ATEAM_FEISHU_CONFIG=/absolute/path/feishu.json \
+ATEAM_FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx \
+ATEAM_FEISHU_APP_SECRET=xxxxxxxx \
+node integrations/feishu/main.mjs</code></pre>
+            </div>
+
+            <div class="transport-grid">
+              <article><h3>SDK 长连接</h3><p>默认使用飞书 WebSocket 客户端接收事件，适合常驻 Mac 或主机。</p></article>
+              <article><h3>lark-cli 传输</h3><p>可通过 lark-cli 消费事件并核对群成员，适合已有命令行身份的环境。</p></article>
+            </div>
+            <a class="text-link section-source-link" href="https://github.com/Lruler/ateam/tree/main/integrations/feishu">查看飞书连接器源码 <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <aside class="feishu-showcase">
+            <div class="qr-card" id="feishu-qr" data-state="idle">
+              <div class="qr-stage">
+                <img class="qr-image" src="./assets/feishu-qr.svg" alt="飞书扫码演示二维码" width="240" height="240">
+                <span class="qr-scanline" aria-hidden="true"></span>
+                <span class="qr-check" aria-hidden="true">✓</span>
+              </div>
+              <div class="qr-copy">
+                <p class="eyebrow">扫码交互演示</p>
+                <h3 id="qr-title">先打开二维码</h3>
+                <p id="qr-description">点击按钮查看扫描状态。正式接入时，Ateam 会生成一次性授权二维码。</p>
+              </div>
+              <div class="qr-actions">
+                <button class="button button-primary" id="qr-show" type="button">显示二维码</button>
+                <button class="button button-quiet" id="qr-confirm" type="button" hidden>我已扫码授权</button>
+                <button class="qr-reset" id="qr-reset" type="button" hidden>重新演示</button>
+              </div>
+              <p class="qr-footnote">页面二维码是交互演示码，扫描后打开飞书官网。</p>
+            </div>
+
+            <figure class="product-shot" data-reveal>
+              <img src="./assets/feishu-connect.webp" alt="Ateam 项目群设置中的接入飞书弹窗，包含选择 Agent 和显示二维码按钮" loading="lazy" width="1440" height="900">
+              <figcaption>真实 Ateam 入口：项目群设置 → 接入飞书 → 显示二维码</figcaption>
+            </figure>
+
+            <div class="feishu-thread" data-reveal aria-label="飞书话题回复流程演示">
+              <div class="thread-header">
+                <span class="thread-mark" aria-hidden="true">#</span>
+                <div><strong>发布协作</strong><small>飞书话题同步到 Ateam 原话题</small></div>
+                <span class="thread-live">流程演示</span>
+              </div>
+              <div class="thread-body">
+                <div class="thread-message thread-user">
+                  <span class="thread-avatar user-avatar">林</span>
+                  <div><p>上线前更新 macOS 下载入口，再验收 390px 窄屏。两项结果都发回这个话题。</p><time>10:24</time></div>
+                </div>
+                <div class="thread-message thread-agent" data-thread-step="1">
+                  <img src="./assets/portraits/claude.webp" alt="">
+                  <div><p class="thread-name">Claude Code</p><p>我把下载入口和窄屏验收拆成两项任务，结果会回到这里。</p><time>10:25</time></div>
+                </div>
+                <div class="thread-message thread-agent thread-delivery" data-thread-step="2">
+                  <img src="./assets/portraits/deepseek.webp" alt="">
+                  <div><p class="thread-name">DeepSeek</p><p>下载链接和 390px 布局已验收，差异和页面地址已回传原话题。</p><time>10:38</time></div>
+                </div>
+              </div>
+              <div class="thread-route" aria-hidden="true"><span>来源</span><i></i><span>Lead</span><i></i><span>任务</span><i></i><span>交付</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section browser-section" id="browser" aria-labelledby="browser-title">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ego Lite · Browser Use</p>
+            <h2 id="browser-title">让 Agent 操作真实网页，<br>关键步骤交还给你。</h2>
+          </div>
+          <p>Ego Lite 提供独立后台浏览器空间。Agent 读取真实控件和页面文本，执行点击、填写、导航和截图；遇到登录、验证码或支付时暂停并交给你处理。</p>
+        </div>
+        <div class="browser-layout">
+          <div class="browser-guide">
+            <ol class="browser-steps" data-reveal>
+              <li><span>01</span><div><h3>准备受控浏览器</h3><p>Ateam 校验 Ego Lite 官方签名和 Mac 架构，安装到 Ateam 数据目录。可以选择 Ego Profile，也可以从 Chrome 导入 Profile；macOS 可能请求钥匙串权限，导入时 Chrome 可能短暂关闭。</p></div></li>
+              <li><span>02</span><div><h3>打开任务空间</h3><p>Agent 用 ego_open 打开 HTTP 或 HTTPS 页面并取得 taskId，后续快照、点击和输入都绑定这个空间。</p></div></li>
+              <li><span>03</span><div><h3>先看页面，再操作</h3><p>ego_snapshot 读取控件、引用和可见文本。ego_click、ego_type、导航、滚动和截图之后，工具会再次读取真实页面，而不是只相信动作返回。</p></div></li>
+              <li><span>04</span><div><h3>敏感环节人工接管</h3><p>登录、验证码、支付或身份确认时，ego_hand_off 把 Ego Space 交给用户。用户完成后明确确认，Agent 才用 ego_resume 恢复并重新检查页面。</p></div></li>
+              <li><span>05</span><div><h3>把结果带回原会话</h3><p>ego_finish 收尾任务，页面地址、截图和结构化结果回到 Ateam 会话或任务看板，可继续审阅和交付。</p></div></li>
+            </ol>
+            <div class="tool-chips" aria-label="Ego Lite 工具">
+              <code>ego_open</code><code>ego_snapshot</code><code>ego_click</code><code>ego_type</code>
+              <code>ego_hand_off</code><code>ego_resume</code><code>ego_finish</code>
+            </div>
+            <div class="browser-mode-grid">
+              <article><h3>独立 Ego Lite</h3><p>后台任务空间与日常 Chrome 分开，适合批量操作和反复验收。</p></article>
+              <article><h3>当前 Chrome</h3><p>通过扩展和 native host 复用现有标签页、登录态和 Cookie，也能保留用户正在使用的页面。</p></article>
+            </div>
+            <a class="text-link section-source-link" href="https://github.com/Lruler/ateam/tree/main/packages/host/src/browser-use">查看 Browser Use 实现 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="browser-visual">
+            <div class="shot-tabs" role="tablist" aria-label="浏览器真实截图">
+              <button type="button" role="tab" id="shot-tab-task" aria-selected="true" aria-controls="shot-panel-task" data-shot-tab="task">Ego 任务回报</button>
+              <button type="button" role="tab" id="shot-tab-chrome" aria-selected="false" aria-controls="shot-panel-chrome" data-shot-tab="chrome">当前 Chrome</button>
+            </div>
+            <figure class="browser-shot is-active" id="shot-panel-task" role="tabpanel" aria-labelledby="shot-tab-task">
+              <img src="./assets/ego-task.webp" alt="Ego Lite 验收任务在 Ateam 私聊中回报 GitHub Issues 页面筛选结果" loading="lazy" width="1320" height="880">
+              <figcaption>真实验收：后台打开 GitHub Issues，读取筛选选项并把页面结果发回 Ateam。</figcaption>
+            </figure>
+            <figure class="browser-shot" id="shot-panel-chrome" role="tabpanel" aria-labelledby="shot-tab-chrome" hidden>
+              <img src="./assets/browser-preview.webp" alt="Ateam 当前 Chrome 模式在右侧本地工具面板中打开网页" loading="lazy" width="1600" height="1031">
+              <figcaption>当前 Chrome 模式：保留现有登录态和标签页，浏览器作为本地工具面板运行。</figcaption>
+            </figure>
+            <div class="browser-checklist" data-reveal>
+              <span>页面状态回读</span><span>操作可追溯</span><span>人工接管</span><span>结果回传原话题</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -126,8 +350,9 @@
         <p>在执行电脑上安装并登录 CLI，回到 Ateam 添加 Agent，然后邀请进项目群。</p>
       </div>
       <ul class="cli-list" aria-label="新建 Agent 支持的 CLI">
-        <li>Claude Code</li><li>Codex CLI</li><li>Qoder</li><li>OpenCode</li>
-        <li>Pi</li><li>Grok Build</li><li>TRAE CLI</li><li>Antigravity CLI</li>
+        <li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>Grok Build</li>
+        <li>Qoder</li><li>OpenCode</li><li>Pi</li><li>TRAE CLI</li>
+        <li>Antigravity CLI</li><li>Cursor</li>
       </ul>
       <div class="setup-links">
         <a class="text-link" href="https://github.com/Lruler/ateam/blob/main/readme.zh-CN.md">上手文档 <span aria-hidden="true">↗</span></a>
@@ -152,14 +377,6 @@
       <a href="https://github.com/Lruler/ateam">GitHub</a>
       <a href="https://github.com/Lruler/ateam/releases">发行版</a>
       <a href="https://github.com/Lruler/ateam/blob/main/readme.zh-CN.md">文档</a>
-      <a href="https://github.com/stickmy/silverhand">上游 Silverhand</a>
-      <details class="portrait-credits">
-        <summary>立绘署名</summary>
-        <ul>
-          <li>DeepSeek · 上善无形（角色原案「溟月」）、ZipZipPipe（立绘） · <a href="https://xn--pssy23gqgbz2d718b.com/works/deepseek202610170005.html">原作</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · 卡通重绘与透明背景</li>
-          <li>Claude 与 Codex 头像 · ZipZipPipe · <a href="https://xn--pssy23gqgbz2d718b.com/works/claude202610030001.html">Claude 原作</a> · <a href="https://xn--pssy23gqgbz2d718b.com/works/gpt202610170006.html">GPT 原作</a> · <a href="./assets/portraits/credits.json">逐图署名与授权</a> · 卡通重绘、表情调整及头像裁切</li>
-        </ul>
-      </details>
     </nav>
   </footer>
 </body>

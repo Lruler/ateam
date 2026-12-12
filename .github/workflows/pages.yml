@@ -39,6 +39,7 @@ jobs:
           test -f website/index.html
           node --check website/site.js
           node --check website/showcase.js
+          node --check website/product.js
           node scripts/build-website-catalog.mjs --check
       - name: Check the published installer matches this version
         run: |
