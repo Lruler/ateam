@@ -1,10 +1,10 @@
 {
   "repository": "Lruler/ateam",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "mac": {
-    "url": "https://github.com/Lruler/ateam/releases/download/v0.5.0/Ateam-0.5.0-arm64.dmg",
-    "sha256": "92c5ac115a710985e2e03a33253a685e3d2831448c3fbd9c6a6edc185235c779",
-    "sizeBytes": 142821272,
+    "url": "https://github.com/Lruler/ateam/releases/download/v0.5.1/Ateam-0.5.1-arm64.dmg",
+    "sha256": "2596009dd2a2a2547392a8dbddebb70df2f107972a4cadcc1e50fa633c05a908",
+    "sizeBytes": 142826297,
     "minimumMacOS": "13.0",
     "signing": "adhoc"
   }
