@@ -68,8 +68,8 @@ pub struct WorkspaceTree {
     pub nodes: Vec<WorkspaceTreeNode>,
 }
 
-/// One file read by virtual path: its content (possibly truncated at the
-/// daemon's cap), the stat pair, and whether the daemon truncated it.
+/// One file read by virtual path, with its stat pair and either text content
+/// or the owning host's non-text preview.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WorkspaceFileRead {
     pub path: String,
@@ -77,6 +77,26 @@ pub struct WorkspaceFileRead {
     pub size: JsSafeInteger,
     pub mtime: WorkspaceMtime,
     pub truncated: bool,
+    pub preview: Option<WorkspaceFilePreview>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum WorkspaceFilePreview {
+    Image {
+        mime_type: String,
+        data_base64: String,
+    },
+    Unavailable {
+        reason: WorkspaceFilePreviewUnavailable,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkspaceFilePreviewUnavailable {
+    Size,
+    Format,
 }
 
 /// The closed set of faults a workspace filesystem read may report. Every arm is

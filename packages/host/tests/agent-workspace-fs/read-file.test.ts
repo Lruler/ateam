@@ -7,7 +7,11 @@ import {
   readAgentWorkspaceFile,
 } from '../../src/daemon/agent-workspace-fs/index.js';
 import { agentHomeWorkspaceId } from '@ateam/shared';
-import { AgentWorkspaceFileReadParamsSchema, encodeFrame } from '../../src/protocol.js';
+import {
+  AgentWorkspaceFileReadParamsSchema,
+  AgentWorkspaceFileReadResultSchema,
+  encodeFrame,
+} from '../../src/protocol.js';
 
 /**
  * Integration tests for the new `agent_workspace_file_read` daemon
@@ -84,6 +88,60 @@ describe('readAgentWorkspaceFile', () => {
     expect(r.file.content).toBe('i remember');
     expect(r.file.truncated).toBe(false);
     expect(r.file.size).toBe('i remember'.length);
+  });
+
+  it('sends all image bytes beyond the text cap when previews are negotiated', async () => {
+    const dir = agentDir();
+    mkdirSync(dir, { recursive: true });
+    const path = 'upload.PNG';
+    const bytes = Buffer.alloc(560_538, 0xab);
+    Buffer.from('89504e470d0a1a0a', 'hex').copy(bytes);
+    writeFileSync(join(dir, path), bytes);
+
+    const params = { agent_id: AGENT_ID, path };
+    const legacy = await readAgentWorkspaceFile(params, { agentHomeRootDir });
+    expect(legacy.file.preview).toBeUndefined();
+    expect(legacy.file.truncated).toBe(true);
+
+    const result = await readAgentWorkspaceFile(
+      { ...params, include_preview: true },
+      { agentHomeRootDir },
+    );
+    expect(result.file).toMatchObject({
+      path,
+      size: bytes.length,
+      truncated: false,
+      content: '',
+      preview: { kind: 'image', mime_type: 'image/png', data_base64: bytes.toString('base64') },
+    });
+    const wire = encodeFrame({ id: 'image-read', result }, 'agent_workspace_file_read');
+    expect(AgentWorkspaceFileReadResultSchema.parse(JSON.parse(wire).result)).toEqual(result);
+  });
+
+  it('returns metadata instead of partial image bytes or binary text', async () => {
+    const dir = agentDir();
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'large.jpg'), Buffer.alloc(2 * 1024 * 1024 + 1));
+    writeFileSync(join(dir, 'archive.zip'), Buffer.from([0x50, 0x4b, 3, 4, 0xff]));
+    writeFileSync(join(dir, 'sample'), Buffer.from([0x91, 0x7c, 0x00, 0xbb]));
+    writeFileSync(join(dir, 'README'), '未添加后缀的文本');
+
+    const read = (path: string) =>
+      readAgentWorkspaceFile(
+        { agent_id: AGENT_ID, path, include_preview: true },
+        { agentHomeRootDir },
+      );
+    await expect(read('large.jpg')).resolves.toMatchObject({
+      file: { content: '', truncated: false, preview: { kind: 'unavailable', reason: 'size' } },
+    });
+    for (const path of ['archive.zip', 'sample']) {
+      await expect(read(path)).resolves.toMatchObject({
+        file: { content: '', truncated: false, preview: { kind: 'unavailable', reason: 'format' } },
+      });
+    }
+    await expect(read('README')).resolves.toMatchObject({
+      file: { content: '未添加后缀的文本', truncated: false },
+    });
   });
 
   it('reads from a scoped regular workspace L2 bundle by deterministic coordinate — zero registry', async () => {

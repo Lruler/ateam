@@ -83,7 +83,7 @@ export function extOfFilename(filename: string): string | null {
  *  filename has no extension or the extension isn't in the whitelist. */
 export function mimeFromFilename(filename: string): string | null {
   const ext = extOfFilename(filename);
-  if (!ext) return null;
+  if (!ext || !Object.hasOwn(EXT_TO_MIME, ext)) return null;
   return EXT_TO_MIME[ext] ?? null;
 }
 

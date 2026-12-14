@@ -1552,6 +1552,7 @@ async fn connection(
     let mut next_command = 0_u64;
     let mut compatible: Option<AttachedDaemon> = None;
     let mut profile_files_supported = false;
+    let mut workspace_file_preview_supported = false;
     let mut attached: Option<DaemonInstanceId> = None;
     let mut hydration_task: Option<tokio::task::JoinHandle<()>> = None;
     let mut heartbeat = tokio::time::interval_at(
@@ -1576,12 +1577,16 @@ async fn connection(
                     send_connection_close(&mut socket, requested).await;
                     break;
                 }
-                ConnectionInput::Control(ConnectionControl::Command(command)) if compatible.is_some() => {
+                ConnectionInput::Control(ConnectionControl::Command(mut command)) if compatible.is_some() => {
                     if !profile_files_supported && (command.kind == IssuedDaemonCommandKind::AgentProfileFileWrite ||
                         (command.kind == IssuedDaemonCommandKind::AgentWorkspaceTree && command.params.get("view") == Some(&json!("skills")))) {
                         let _ = command.response.send(Err(CommandDispatchError::DaemonRefused(
                             CommandRefusal::Response(DaemonRefusalCode::UnknownIntent))));
                         continue;
+                    }
+                    // Old hosts reject unknown params, and old servers expect a text result.
+                    if workspace_file_preview_supported && command.kind == IssuedDaemonCommandKind::AgentWorkspaceFileRead {
+                        command.params["include_preview"] = json!(true);
                     }
                     let mut sink = WebSocketCommandSink {
                         socket: &mut socket,
@@ -1810,6 +1815,7 @@ async fn connection(
                             };
                             socket.ready(protocol_version);
                             profile_files_supported = capabilities.iter().any(|c| c == "agent.profile.files.v1");
+                            workspace_file_preview_supported = capabilities.iter().any(|c| c == "agent.workspace.file.preview.v1");
                             compatible = Some(ready.clone());
                             let attachment = AttachedHostDataPlane::new(DaemonAttachment {
                                 host_id: host_id.clone(),

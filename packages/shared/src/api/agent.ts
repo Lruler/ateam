@@ -414,13 +414,24 @@ export const AgentWorkspaceTreeSchema = z
   .strict();
 export type AgentWorkspaceTree = z.infer<typeof AgentWorkspaceTreeSchema>;
 
-/**
- * Single-file read result. `truncated` flips when the file exceeds the
- * daemon's preview cap (`MAX_PREVIEW_BYTES`); the renderer just labels the
- * preview accordingly.
- * `path` is the canonical virtual path the caller asked for, echoed for
- * cache-key stability.
- */
+const AgentWorkspaceFilePreviewSchema = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('image'),
+      mime_type: z.string().regex(/^image\/[a-z0-9+.-]+$/),
+      data_base64: z.string().min(1),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('unavailable'),
+      reason: z.enum(['size', 'format']),
+    })
+    .strict(),
+]);
+
+/** Text reads keep the legacy shape. Non-text previews carry their own
+ * representation, and only a partial text preview sets `truncated`. */
 export const AgentWorkspaceFileReadSchema = z
   .object({
     path: z.string().min(1),
@@ -428,6 +439,7 @@ export const AgentWorkspaceFileReadSchema = z
     size: z.number(),
     mtime: z.number(),
     truncated: z.boolean(),
+    preview: AgentWorkspaceFilePreviewSchema.optional(),
   })
   .strict();
 export type AgentWorkspaceFileRead = z.infer<typeof AgentWorkspaceFileReadSchema>;

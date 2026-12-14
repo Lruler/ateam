@@ -330,9 +330,9 @@ d06779b8bddd4014ea4b0a0bd4d1797069bf384824e40433d61b86c1bdf7f382  packages/app-u
 22eeacb29a8c3e549af9da43570bdcefcd11fa8e7a13c2b79b2dfa52a125e50d  packages/app-ui/src/features/agents/components/agent-schedules-card.test.ts
 3b937f4562efd1a6b744e33b30d9614cd234ed42db7c27d114a43ae4aaa0627d  packages/app-ui/src/features/agents/components/agent-schedules-card.tsx
 c73b86f34f6776f80222726530b79ccd616a65f4e999b42cfbfcacd67c6a9ffc  packages/app-ui/src/features/agents/components/agent-section-tabs.tsx
-e3dcce1553227bdf05189da973f6caab9492b6429f107f7a22b772683f27592d  packages/app-ui/src/features/agents/components/agent-settings-pane.tsx
+e885ec16467d8c70e6ac0edb16999edf604edde49ed27d6511630c121f90dc70  packages/app-ui/src/features/agents/components/agent-settings-pane.tsx
 17443823fb8d8ea4cceb7f308d94f731f6b62768fce014ffcb93b6a8ae7249b6  packages/app-ui/src/features/agents/components/agent-view.tsx
-4af9b90d36e40e0f338081d8c0e6ecce7fab50b3a55b8ce11ff03c90a95ff66c  packages/app-ui/src/features/agents/components/agent-workspace-browser.tsx
+c47a637f80d934e185d051ddd9c3fa46238988916478975644469a1c1b67d8c4  packages/app-ui/src/features/agents/components/agent-workspace-browser.tsx
 cd9ef69aa602366fb7ea452b807c1d546d39772e65627eb6bb919554984e3af9  packages/app-ui/src/features/agents/components/agent-workspace-pane.tsx
 5905f5b16102de13caeb0181f2b44c524dafaf07d82b8fa53128858dc30fa245  packages/app-ui/src/features/agents/components/agent-workspace-source.test.ts
 4f776243e786e65001b97d4cea40b9ed9240af1f3bdcafb51e8961199089152a  packages/app-ui/src/features/agents/components/create-agent-dialog.test.ts
@@ -710,7 +710,7 @@ bf9cd1f58faee3c3cf756bf8c712a749dafe301765b06a94b81e9d0a8a82df35  packages/app-u
 8eb42a0e236e642342494be97907e8c52b0436356297b6a3a133ee4e81d72dd2  packages/app-ui/src/features/messages/components/image-preview-modal.tsx
 b25cee6792a075b42d79b3124270479e6baee11229b8c5aac4b27004d5d11c3c  packages/app-ui/src/features/messages/components/image-preview.css
 3ebe56e600a61dd34a7453e6999515166c1d516e7092696349aace31943f9f89  packages/app-ui/src/features/messages/components/lightbox-export.test.ts
-aa847db07b673721bc6db0b52d74098f7c42d22a883ffb9dfe92deef9e6484cc  packages/app-ui/src/features/messages/components/lightbox.tsx
+d40d65cefe24bdf7032ec4816e8c6780c35694f1d3d25c577e7031eb9ef43bb6  packages/app-ui/src/features/messages/components/lightbox.tsx
 3fc955e35b1dbb39b22d81d8acfa3ac1f851f739869102b504bd65571f9a6371  packages/app-ui/src/features/messages/components/local-preview-button.tsx
 0028d2fb61be604a46abe1f9b9929ff942a8383e48c49667c1f19ec360968c8d  packages/app-ui/src/features/messages/components/locator-ref.tsx
 c18032a9bd9539171b6dd6b0aeff9c7382ca6c4a5d350c7880b0229017377779  packages/app-ui/src/features/messages/components/markdown-blocks.tsx
@@ -1052,7 +1052,7 @@ e09eed6428e95da94a87e0b2aa7a228b1f09f1211bcb5a18d9291e51ef7d104d  packages/app-u
 3d48474ccb9eec6face9838a925b4b69f196999c3c14c32389e518854d2f54eb  packages/app-ui/src/hooks/use-sidebar-pane.ts
 62b629d20bd8b90fda0e535607b2abfc3f48eac38c30c7ce4c429ef6b13e585e  packages/app-ui/src/icons/agents.tsx
 231b7ca1b5531b24599d1b7a550af7bf04e378b8389acdd583c3a4460a590d0a  packages/app-ui/src/icons/drawn.tsx
-054c1366ea41283d0a36c1a3bf2bfb9bb581bb85c832e90daa605467296b691a  packages/app-ui/src/icons/glyphs.ts
+eaf51dabb3b55978edf0fdd6a9752de4e5f8196bcdc654677bd533b14f9cb1f2  packages/app-ui/src/icons/glyphs.ts
 1f9622d7f467685cb7b9a5f9f8af3626c517cad5100d5e5176b9a988f5683078  packages/app-ui/src/icons/icon.test.ts
 cc2587584df69874286e98dea5874a09a2868cd0dfc951ee3159eccc8a9eca84  packages/app-ui/src/icons/icon.tsx
 e82959778b42674376eb69b91950a06bc29ecfcc558ff8b2e3abae90a2228d75  packages/app-ui/src/icons/index.ts
@@ -1071,7 +1071,7 @@ b2d195e182a5f4be50abe9355c09b30e1a8bbeb3b76f409a70ed08e66809a87c  packages/app-u
 ab16296a065965248ec7d8e9b24319f04435ea243d6d2e9feaae9621c1d8df06  packages/app-ui/src/lib/i18n/locale.ts
 6b285e9f8e582ea8b9521ef7a3d05e52b1128b47cd29f615f60407a33fd65894  packages/app-ui/src/lib/i18n/messages/en/activity.ts
 bffc1ecc8b92ad10a4ba6492bbc4ce3df55d8fd231de22bdb5b8af291012bdad  packages/app-ui/src/lib/i18n/messages/en/agent-page.ts
-66d56a312bb7e6fa9aee323d78197ba39d347c39b845bf1a5022840f4a941e9f  packages/app-ui/src/lib/i18n/messages/en/agents.ts
+3b9f5b3b468d78f800a9f14c10849b96e24ee51cb9afacc6890d6e4515b97948  packages/app-ui/src/lib/i18n/messages/en/agents.ts
 e2484e983c82709fa23e32eb976cfd5806685adacac6fb3c83ecbde289159783  packages/app-ui/src/lib/i18n/messages/en/app-shell.ts
 6c1195ad876ea1ec870bf3d5d161c3f3c33b1e451f83517bad551b90109f2917  packages/app-ui/src/lib/i18n/messages/en/app-update.ts
 efa7a69063c2ea3d89425a1f805227774567f4ef00dd183f3e94ede71dd8b79a  packages/app-ui/src/lib/i18n/messages/en/attention.ts
@@ -1098,7 +1098,7 @@ d0f32d04fc7739efc8c183f672da1698bd412efec433779f7ee9b80d4f031e5f  packages/app-u
 7608680ec52f30d2095adb786f014721ec3b0f7d52955df46d963d76340512e3  packages/app-ui/src/lib/i18n/messages/en/workspaces.ts
 62c2b09a92c050a10d9a0774b15fb807e6dc5cba99e4c5729ec7dfc264c0f336  packages/app-ui/src/lib/i18n/messages/zh/activity.ts
 7b5ff909536ea5fbd8e65f3fdbda2838ee35a18bb6efcf9740fdcac2255e4df4  packages/app-ui/src/lib/i18n/messages/zh/agent-page.ts
-9aa0c2740d122086e038471155a9aab7200ef8b1f6a0dadb2e26652f375c3053  packages/app-ui/src/lib/i18n/messages/zh/agents.ts
+381fe81a842cd1f118f8f0316cb944515f0ac87043fceeaa12828fa6f51b5c86  packages/app-ui/src/lib/i18n/messages/zh/agents.ts
 bc1ee1efd3e7337575f91842a05cc85e31e32866598c1c1f1b8d10c7ceb94931  packages/app-ui/src/lib/i18n/messages/zh/app-shell.ts
 1df997233082e5b33401814f8b2449859e3d8c0aca67a0bf5aac25dd4894aa92  packages/app-ui/src/lib/i18n/messages/zh/app-update.ts
 cd1eb980004758513397d96b3a6fe792e5804f85ba1d600d0a7d018db1db5fd5  packages/app-ui/src/lib/i18n/messages/zh/attention.ts
@@ -1414,7 +1414,7 @@ fb3a84caf089b9bd6625d459afc7d5a0d7a6757ebc54394f0c38892c0319e319  packages/host/
 2054aafa55423e8bfb7625d73fe2d9ece8fdc6b09fcba1f811e6a98989b069eb  packages/host/src/daemon/agent-workspace-fs/error.ts
 5d8bb9c1583784862c7c1e77d906be58db52506485d99c70c908898a86c07112  packages/host/src/daemon/agent-workspace-fs/index.ts
 a4aa99de8b2b98a1cce0e1b16f482b739ace26043da3a0f8fd660d1b813004e5  packages/host/src/daemon/agent-workspace-fs/parse-virtual-path.ts
-c2e8a2c7983d9c9d0bb4b7417703c84f83613b5fda862259d25a922e199703c5  packages/host/src/daemon/agent-workspace-fs/read-file.ts
+f484595785b9b231e5cc1303796a8c1876da877081fc86c060272f984fc21706  packages/host/src/daemon/agent-workspace-fs/read-file.ts
 373e501e21e8d63db2c758fb68831cda639cdf0484d55670725d3f828677b47e  packages/host/src/daemon/agent-workspace-fs/source.ts
 1d7dafc80e1f2e551a8e456cbb7dd0381074d8674b09a403b27d28f878da60bb  packages/host/src/daemon/agent-workspace-fs/tree.ts
 14c6b1db14afdd18f666d9d8c37d658d5d6c3fc783812036718987fcfc3af5d3  packages/host/src/daemon/agent-workspace-fs/write-profile-file.ts
@@ -1482,7 +1482,7 @@ eb361efc84dd1c893bc065cd75c65d5f86e8dc0d7d9d31ede26f33684c7a8493  packages/host/
 89357b64efd49866737f64d72e396adaae28d1faeb394e18d9036eaf7cd93b8d  packages/host/src/native-runtime-models.ts
 b7607aafe62cc50a4a656673b15c6f9ee5acdb73b7cb73c05f9d6f617eee7967  packages/host/src/node-system-ca.ts
 7e191cba3be68265986378cef0c2825a7680d66c5465ee773491c54250de802c  packages/host/src/outbound-protocol.ts
-ee1763964eb98874bb5b51e2392706fc7365baacb26e651d9679b98f36a77d25  packages/host/src/protocol.ts
+82cf6f3f83f1a872fa3ec45e53d017fcb708cbeb246f24c8e8679b22e2d68e1e  packages/host/src/protocol.ts
 a7a487053a51b27807ea542f9f586a68ffb006146c481eafab43f1888a0a1531  packages/host/src/runtime-models.ts
 bbfa19d091b28a1a4a00580b91665d84e2238dd64cb89982f9649e107a399114  packages/host/src/runtimes.ts
 d7f712d526e93b22ecfc0c0a746f4b5432a791cb55fd43605fc93a56a0564aa9  packages/host/src/spawn.ts
@@ -1501,7 +1501,7 @@ d48a916f8cefe42ad9d55e73dd537207af0705cbd0788c6880a1df21473f0bc9  packages/host/
 0cd3d3c434768c23a3649d9b27ebf212bc92a8dc9f8af679379ed66df89f2e6b  packages/host/tests/agent-profile-mcp/read-write.test.ts
 5521b7adce62d8021bf97e8173933cf4f59a1b91ac86a3721418b37e639b347f  packages/host/tests/agent-workspace-fs/parse-virtual-path.test.ts
 36d440b6f69e93c81fa9a71e61eaab2f124e6a5da62319fa4ab26fbd6b02c537  packages/host/tests/agent-workspace-fs/profile-files.test.ts
-24d51e430d5651589889b2ec700c53d9dd458ac02852a471b7d07de3bae6d562  packages/host/tests/agent-workspace-fs/read-file.test.ts
+1ed9adcaafd77e1fd89d0a97317942ae55ce1f34f46ca5d50e901af561303ba0  packages/host/tests/agent-workspace-fs/read-file.test.ts
 f2ca14fe65aae205baa0c83bda636684b14c5bc7076d4cccef2e21b01e3eb52d  packages/host/tests/agent-workspace-fs/tree.test.ts
 98d8d77b8fb44fd8d080dbeab6e8ce799c062d033d2cccdc61e82661ea1a330a  packages/host/tests/antigravity-compact-and-env-supervisor.test.ts
 fa37fc1f5c5a9887dc7ea667cb9aa08af1c07f3a1a166c6a2d2f4716f13f2fa5  packages/host/tests/app-data-defaults-matrix.test.ts
@@ -1597,7 +1597,7 @@ ab7ed509d4b3d121bb7b298f4e22398fbd13fe130e1ba527ad19f91ec2164025  packages/share
 dd884e28d57cb6b4d7880352b95375c8e10edababddae5acbe2b2ee57b18a6c9  packages/shared/src/agent-profile-files.ts
 e0cb26ed95de5c7c452e57ff3bd9ea8a60825b08f326e5c0091b6ef3026a80b0  packages/shared/src/api/_zod-helpers.ts
 ed7fdf7b24c3306d66e6a4df289220f314e5684ab67b864c259930210ddab2ce  packages/shared/src/api/agent-audit.ts
-c1682487b84df882f2100533f44f214f31b2f3def0e85915a27673f8934f46e6  packages/shared/src/api/agent.ts
+e4491a8eaf95407c9d905427b8a50b012379dd58ee39409d80f11a5567a8c08d  packages/shared/src/api/agent.ts
 3ea3a8a12dae876f9666dc4d19e962f618c377617690d9c2af710ee72cb79c90  packages/shared/src/api/attachment.ts
 9eea6284f1c2d542d748582dd75300d7981f94ae0a2fb2bb8100f5a2ab6eac96  packages/shared/src/api/attention.ts
 1903edb0f0b935c6aed78ef763638beaa70e6aaff22ee5299eb2997e90c2f453  packages/shared/src/api/avatar.ts
@@ -1665,7 +1665,7 @@ a387a5ee734331a0fdcf9da040f1609a30dc6bd3ef0cfe0aaf7d60542d6d0323  packages/share
 3a19157caae44b2ed99741e6a32f2ea67e3686bb6c4fe8f2b75bdc1831abdfd8  packages/shared/src/logging.ts
 888342872abbcf4ad823beada7575c4e5ea6cfe2799d5bec7faa4c7c29aa8e38  packages/shared/src/markdown-escape.ts
 e91c05d6e0f6bffd800060db0b00a357c91f263762ad8c491f88e7d4961410b1  packages/shared/src/mcp-config.ts
-088450308f96c5857759c82e29415f4ffd91f861579f8dc7df3d5ea12e86786f  packages/shared/src/mime.ts
+54e3f72ba86b4a4c6bb73b68fdbd87d221832378484f36fba96d221d55c161cd  packages/shared/src/mime.ts
 729f5d1dec4d000b60304d7ce3a2546817fa454b8f6f9eee1746b5cf30d788b9  packages/shared/src/node-daily-log-writer.ts
 5f991119d4724c0b7a20a62f58792696394404c2b9430d16c6cbed5d1e2403b6  packages/shared/src/node-file-logger.ts
 818a2d4829d42b60cc44415bcdd2d9474c054d98686d180f0f2272afa75d6db1  packages/shared/src/opencode-config.ts
@@ -1739,7 +1739,7 @@ d04addee4464703e919bee1fb6c85e3d3178791e676163b080ac91984031bcb8  packages/share
 e5e3ca48847165a8b40a1c391895f953083459b970f81d64203f6ef77f0d9109  packages/shared/tests/participant-name.test.ts
 1ced64edf1619356e0bf03c9c769485b0edd6f203b6b26591038255770c2d81c  packages/shared/tests/platform-prompt-delivery-target.test.ts
 3d5c988c3802e04aa349e3136e2c3c00a70f5fb91a9766c38ab4b9b3a4622131  packages/shared/tests/platform-prompt-reach.test.ts
-e02b062473242b9463bb3da39a4f7221d991023f585e4651caf5193627e1c150  packages/shared/tests/preview-file.test.ts
+71ef978041ceb6bbee9ff3a1c5ced77e4df6172f7a140a01fb3e9d4f7065d167  packages/shared/tests/preview-file.test.ts
 1634b63b3b7523fdb1b5ce303c6f53dcf84618b7c3194775e5dde0bc47c3e531  packages/shared/tests/profile-mcp-projection.test.ts
 d8dc540e3f7dc2060f1ee55c6ea0dd8a486525d8a5f8f9e28a954675f98e7c64  packages/shared/tests/protocol-versions.test.ts
 f1febe40ce5d8c8700315544fdaa1282f3ca31fbae27404ffdf3cfa39818ff2d  packages/shared/tests/reaction-rust-emoji-parity.test.ts
@@ -2050,8 +2050,8 @@ ffc6a29817dbb59954b7f6749350eac2a37bd90bde984d9810a3fd7336613f21  rust/crates/ba
 8077f31c66ba3db945fd4617906e3cf3fca988065e030a29e04709275dd2448f  rust/crates/backend-core/src/viewer_read_model/user_presence_cold_read.rs
 016344a452b1fa8c8e71a7236e469ddd4293236bde6141557c32173d91f2d4f6  rust/crates/backend-core/src/viewer_read_model/user_presence_last_seen.rs
 bc7e1e3cb535c184b86951c8de119d910752aa044af7ae8af0cb4292cc4ec94b  rust/crates/backend-core/src/viewer_read_model/viewer_sort_state.rs
-0bac9cf09841bc81ede39fb6aee3cca95fffd3167fbabef5790c30e1137ae215  rust/crates/backend-core/src/workspace_data_plane/fs.rs
-7746b999363cbd29b9e5b490e09b9de1843fa5888ed86692e48f5315ae9d115f  rust/crates/backend-core/src/workspace_data_plane/mod.rs
+c645f6e368729aae9adca2f064e405f2ffa3871c8be3f72c8c7efc717c52017f  rust/crates/backend-core/src/workspace_data_plane/fs.rs
+551518a18d29bab896992c6b825380c32995fe0ef3c43cb22b1277780c296881  rust/crates/backend-core/src/workspace_data_plane/mod.rs
 637784cca69e00868903455dd6be607b93c0280009d960bdf039fa98c357e36f  rust/crates/backend-core/src/workspace_data_plane/scope.rs
 e65227516cc8b001102172b9fde0387136a4820b43986a092a3d53ad8a5b2af5  rust/crates/backend-core/tests/access_agent_enrollment.rs
 f53ce03303085a557e553abc616c73c0dd254d25c6130d8a4f4b00e7d4168643  rust/crates/backend-core/tests/fixtures/node-argon2id-phc.txt
@@ -2200,7 +2200,7 @@ b39c6ce2586fad39ec9b5fefebbad5a741da47ca886fcaf2731f1574df21c496  rust/crates/ba
 56c95bd6b2c932157e1ea09e33396b9bd2d4b0290228bdf001d5ff819ebdaf00  rust/crates/backend-server/src/foundation/daemon_activation_close_tests.rs
 240439f694f1df13bdb23e6d6df85aef6349ad5115bdbf83f61b9733d78613b2  rust/crates/backend-server/src/foundation/daemon_command.rs
 57d88b59093db0a0941509d342bfa2553532d6d828609099b050a59371738a5e  rust/crates/backend-server/src/foundation/daemon_metrics.rs
-a83f28a3d0badd30dcdc93e787c35b8001df08412c9f41bff266b9a512f93d11  rust/crates/backend-server/src/foundation/daemon_transport.rs
+3af704a7989d0b76649f49004d41b90f575521678225541b96454932ee9d7a14  rust/crates/backend-server/src/foundation/daemon_transport.rs
 e60a45dd780e7f8fcb9e2b0216cb86b15ace9a4b30936514f57a9c5c6a112d45  rust/crates/backend-server/src/foundation/daemon_transport_tests.rs
 1b125bfaf5ec651ad09d613e089d08ad89dca4ec1f453dc9077b1c5886da18bb  rust/crates/backend-server/src/foundation/deployment_profile.rs
 b03a07fe8de03985050a1e35ea4490776df58c45bc8004ab68e3d0b930c3aa81  rust/crates/backend-server/src/foundation/error.rs
@@ -2353,10 +2353,10 @@ b7c2802b47e949ac9e7d9687684f01b27f223bc778c36275bb0d21c98952fbb9  rust/crates/ba
 cc26408247c924b0030024723ba0da31edf9d7c088fc0e6c1c2b651c56ad5d3e  rust/crates/backend-server/src/viewer_read_model/viewer_sort/star.rs
 1a9d331ca93f0cfb35031149ba37e87c64bb2e818b56f5a255bf731ae1391c01  rust/crates/backend-server/src/viewer_read_model/viewer_sort/wire.rs
 9ec0b30041ff6a3d4d64aa9b40eff95d35c85642704dc69bf297761111439bee  rust/crates/backend-server/src/workspace_data_plane/adapter.rs
-9cda85c5b8a86fdd1b3f58a2234cca53f9451e941a62f593d4bf27b204e52175  rust/crates/backend-server/src/workspace_data_plane/codec.rs
+3c96ccf05941399839c2ac58234e4a4cdecae25c261ba6bd6e45756049363764  rust/crates/backend-server/src/workspace_data_plane/codec.rs
 d53b18f551ebb035ed522e067fdb0c80e2c5d48d84032085a408924eded69fc5  rust/crates/backend-server/src/workspace_data_plane/fixtures/fractional_mtime.json
 9456b10bd94e064543c16f3fc67c333427ac54c1032f219d31075de206066074  rust/crates/backend-server/src/workspace_data_plane/mod.rs
-7c1b9b80d318cc939e1338f40f9a03fd701098a7eddf5826d526b293fb8d8203  rust/crates/backend-server/src/workspace_data_plane/route.rs
+99e6ab32f592a514c0774cb9b84ebbecaf2de3f942ff59fb02cb8d31dfa21c2b  rust/crates/backend-server/src/workspace_data_plane/route.rs
 e09ea5df16d603460fe49936a1a9e21507c45b0f2ff7b4def81ced7503123acf  rust/crates/backend-server/tests/fixtures/workspace-cold-read-envelope.json
 98a912e5cd17f95d8fd42cf0fa4846a70e820ffc418aea376b628f9f5192d15b  rust/crates/backend-server/tests/it/access_http_contract.rs
 a8dceb6f1924d169addc7e45f13311fba0ae079f3949fe7ca264ddb2c54c2eb9  rust/crates/backend-server/tests/it/agent_detail_contract.rs

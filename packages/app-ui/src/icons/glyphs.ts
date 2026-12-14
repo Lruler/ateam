@@ -44,6 +44,7 @@ import {
   Eye,
   EyeOff,
   FaceSlightlySmilingPlus,
+  FileSpreadsheet,
   Globe,
   GripVertical,
   Hash,
@@ -373,6 +374,7 @@ export const SelectTextIcon = icon("select-text", SquareMousePointer);
 export const ServerIcon = icon("server", Server);
 export const ShareIcon = icon("share", Share);
 export const ShareLinkIcon = icon("share-link", Share2);
+export const SpreadsheetIcon = icon("spreadsheet", FileSpreadsheet);
 export const ShieldCheckIcon = icon("shield-check", ShieldCheck);
 export const ShieldOffIcon = icon("shield-off", ShieldOff);
 export const SortIcon = icon("sort", ArrowDownUp);

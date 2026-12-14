@@ -211,6 +211,7 @@ function StoredFile({
       </p>
     );
   if (file.data?.truncated) return <p role="alert">{t("agents.fileLimit")}</p>;
+  if (file.data?.preview) return <p role="alert">{t("agents.filePreviewUnavailable")}</p>;
   return (
     <ProfileFileEditor
       agentId={agentId}

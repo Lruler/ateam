@@ -17,6 +17,7 @@ describe('right-pane file preview', () => {
     expect(classifyPreviewFile('document.pdf', 'application/pdf')).toBeNull();
     expect(classifyPreviewFile('archive.zip', 'application/zip')).toBeNull();
     expect(classifyPreviewFile('install.dmg')).toBeNull();
+    expect(classifyPreviewFile('sample.constructor')).toBeNull();
   });
 
   it('recognizes absolute paths as picker suggestions', () => {

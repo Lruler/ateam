@@ -8,13 +8,15 @@
 //! adapter converges to `daemon_internal_error` rather than surfacing a half-shaped
 //! answer.
 
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use ateam_backend_core::{
     foundation::identity::{AgentId, WorkspaceId},
     foundation::wire_number::JsSafeInteger,
     workspace_data_plane::{
-        WorkspaceFileRead, WorkspaceMtime, WorkspaceNodeKind, WorkspaceTree, WorkspaceTreeNode,
+        WorkspaceFilePreview, WorkspaceFileRead, WorkspaceMtime, WorkspaceNodeKind, WorkspaceTree,
+        WorkspaceTreeNode,
     },
 };
 
@@ -55,23 +57,53 @@ pub(crate) fn decode_tree(value: &Value) -> Option<WorkspaceTree> {
     Some(WorkspaceTree { nodes })
 }
 
-/// `{ ok: true, file: { path, content, size, mtime, truncated } }`.
+/// `{ ok: true, file: { path, content, size, mtime, truncated, preview? } }`.
 pub(crate) fn decode_file(value: &Value) -> Option<WorkspaceFileRead> {
     let object = exact_object(value, &["ok", "file"])?;
     if object.get("ok")?.as_bool() != Some(true) {
         return None;
     }
-    let file = exact_object(
-        object.get("file")?,
-        &["path", "content", "size", "mtime", "truncated"],
-    )?;
+    let file = object.get("file")?.as_object()?;
+    let preview = file.get("preview");
+    let field_count = 5 + usize::from(preview.is_some());
+    if file.len() != field_count {
+        return None;
+    }
+    let content = file.get("content")?.as_str()?;
+    let truncated = file.get("truncated")?.as_bool()?;
+    let preview = match preview {
+        Some(value) if content.is_empty() && !truncated => Some(decode_preview(value)?),
+        Some(_) => return None,
+        None => None,
+    };
     Some(WorkspaceFileRead {
         path: nonempty_path(file.get("path")?)?,
-        content: file.get("content")?.as_str()?.to_owned(),
+        content: content.to_owned(),
         size: js_safe_stat(file.get("size")?)?,
         mtime: WorkspaceMtime::new(file.get("mtime")?.as_f64()?)?,
-        truncated: file.get("truncated")?.as_bool()?,
+        truncated,
+        preview,
     })
+}
+
+fn decode_preview(value: &Value) -> Option<WorkspaceFilePreview> {
+    let preview = WorkspaceFilePreview::deserialize(value).ok()?;
+    if let WorkspaceFilePreview::Image {
+        mime_type,
+        data_base64,
+    } = &preview
+    {
+        let subtype = mime_type.strip_prefix("image/")?;
+        if data_base64.is_empty()
+            || subtype.is_empty()
+            || !subtype.bytes().all(|b| {
+                b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'+' | b'-' | b'.')
+            })
+        {
+            return None;
+        }
+    }
+    Some(preview)
 }
 
 fn decode_node(value: &Value) -> Option<WorkspaceTreeNode> {
@@ -176,6 +208,36 @@ mod tests {
         .unwrap();
         assert_eq!(decoded.content, "hi");
         assert!(!decoded.truncated);
+        assert!(decoded.preview.is_none());
+    }
+
+    #[test]
+    fn only_well_formed_non_text_previews_cross_the_codec() {
+        let mut message = json!({
+            "ok": true,
+            "file": { "path": "a.png", "content": "", "size": 8, "mtime": 5, "truncated": false }
+        });
+        let image = json!({
+            "kind": "image", "mime_type": "image/png", "data_base64": "iVBORw0KGgo="
+        });
+        message["file"]["preview"] = image.clone();
+        let decoded = decode_file(&message).unwrap();
+        assert_eq!(json!(decoded.preview), image);
+
+        for invalid in [
+            json!(null),
+            json!({"kind": "image", "mime_type": "text/html", "data_base64": "YQo="}),
+            json!({"kind": "image", "mime_type": "image/png", "data_base64": ""}),
+            json!({"kind": "unavailable", "reason": "unknown"}),
+            json!({"kind": "unavailable", "reason": "size", "data_base64": "YQo="}),
+        ] {
+            message["file"]["preview"] = invalid;
+            assert!(decode_file(&message).is_none(), "{message}");
+        }
+        message["file"]["preview"] = json!({"kind": "unavailable", "reason": "size"});
+        assert!(decode_file(&message).is_some());
+        message["file"]["truncated"] = json!(true);
+        assert!(decode_file(&message).is_none());
     }
 
     #[test]

@@ -44,8 +44,9 @@ use ateam_backend_core::{
     },
     workspace_data_plane::{
         AgentWorkspaceScopeRead, AgentWorkspaceScopeRefusal, AgentWorkspaceScopeResolution,
-        CapabilityPackageId, WorkspaceDataPlane, WorkspaceFileRead, WorkspaceFsFault,
-        WorkspaceFsFaultCode, WorkspaceNodeKind, WorkspaceTree, resolve_agent_workspace_scope,
+        CapabilityPackageId, WorkspaceDataPlane, WorkspaceFilePreview, WorkspaceFileRead,
+        WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceNodeKind, WorkspaceTree,
+        resolve_agent_workspace_scope,
     },
 };
 
@@ -625,6 +626,8 @@ struct FileBody {
     size: i64,
     mtime: f64,
     truncated: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preview: Option<WorkspaceFilePreview>,
 }
 
 fn tree_body(tree: WorkspaceTree) -> TreeBody {
@@ -649,6 +652,7 @@ fn file_body(file: WorkspaceFileRead) -> FileBody {
         size: file.size.get(),
         mtime: file.mtime.get(),
         truncated: file.truncated,
+        preview: file.preview,
     }
 }
 
@@ -1025,6 +1029,7 @@ mod tests {
             mtime: ateam_backend_core::workspace_data_plane::WorkspaceMtime::new(20.0)
                 .unwrap(),
             truncated: false,
+            preview: None,
         }
     }
 

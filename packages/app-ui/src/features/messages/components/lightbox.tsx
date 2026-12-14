@@ -13,6 +13,7 @@ import { t } from "@/lib/i18n";
 interface LightboxProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   src: string;
   alt: string;
   /** Read original bytes through the resource owner, independently of its display URL. */
@@ -117,6 +118,7 @@ const clamp = (v: number, min: number, max: number): number => Math.min(max, Mat
 export function Lightbox({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   src,
   alt,
   onDownload,
@@ -419,6 +421,7 @@ export function Lightbox({
           data-modal-shell
           data-image-lightbox
           onKeyDown={onKeyDown}
+          onCloseAutoFocus={onCloseAutoFocus}
           // The shell's size is a function of the IMAGE, never of zoom (see the
           // component docblock): it hugs the fitted image under the caps, and
           // zoom freezes that exact box in px rather than resizing it.

@@ -349,8 +349,11 @@ export const agents = {
   notInChannel: "{name} is not in this group chat.",
   loadingFile: "Loading {file}",
   readFailed: "Couldn't read {file}.",
-  previewTruncated:
-    "Preview truncated at 512 KB. The full file lives on the agent's host — not all of it is shown here.",
+  previewTruncated: "Showing the first 512 KB of text.",
+  filePreviewUnavailable: "This file can't be previewed.",
+  imagePreviewTooLarge: "This image exceeds the preview size limit.",
+  imagePreviewFailed: "Couldn't display this image.",
+  enlargeWorkspaceImage: "Enlarge {file}",
   deleteAgentTitle: "Delete {name}?",
   deleteAgentDetail: "Removes all associated data. This can’t be undone.",
   changeAvatarFor: "Change avatar for @{name}",

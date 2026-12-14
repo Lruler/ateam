@@ -1,4 +1,6 @@
+import { classifyPreviewFile, mimeFromFilename } from '@ateam/shared';
 import { promises as fs } from 'node:fs';
+import type { FileHandle } from 'node:fs/promises';
 import type { AgentWorkspaceFileReadParams, AgentWorkspaceFileReadResult } from '../../protocol.js';
 import { AgentWorkspaceFsError } from './error.js';
 import { parseAndResolveVirtualPath } from './parse-virtual-path.js';
@@ -13,17 +15,6 @@ import { resolveAgentWorkspaceBaseDir, type ResolveAgentWorkspaceBaseDeps } from
  * boundary check, root-symlink rejection); this function only adds the
  * "is it a file?" check and a hard read cap.
  *
- * Resource bound: the read is bounded at the syscall layer — `open` +
- * a loop of `read(buf, offset, MAX+1-offset, offset)` calls that fills
- * the buffer up to MAX_PREVIEW_BYTES + 1 bytes or hits EOF. Truncation
- * (`truncated:true`) is decided by `lstat.size > MAX`, NOT by how many
- * bytes a single syscall returned; POSIX `read(2)` is allowed to
- * return short even on a regular file, so a single-shot `bytesRead >
- * MAX` check would mis-flag and risk slicing uninitialized
- * `allocUnsafe` memory into the preview (Cindy round-1 P1 #1 + round-2
- * P2). `size`/`mtime` come from the helper's leaf `lstat`, not a
- * re-stat.
- *
  * Surface contract:
  *  - `forbidden_path` — bad shape OR symlink in chain OR realpath
  *    escape. The route projects 400/403; the daemon never reveals
@@ -35,20 +26,11 @@ import { resolveAgentWorkspaceBaseDir, type ResolveAgentWorkspaceBaseDeps } from
  */
 export interface ReadAgentWorkspaceFileDeps extends ResolveAgentWorkspaceBaseDeps {}
 
-/** Product preview cap. Transport independently allows a complete successful
- * workspace-file result up to 4MiB: 6 × 512KiB worst JSON escaping plus
- * 1MiB envelope allowance. Ordinary protocol messages remain at 1MiB. */
-const MAX_PREVIEW_BYTES = 512 * 1024;
-/**
- * In-band end-of-content marker. It states the bare fact and nothing else:
- * what the reader can DO about it is the renderer's banner to say (it labels
- * the cap and where the full file lives from its own copy), and this string
- * cannot know which client is reading. The previous wording ("open in Finder
- * for full content") named an action the app no longer has — #task:1813 deleted
- * the last reveal-in-Finder IPC — which is the failure mode a second copy of
- * one fact always has: the duplicate rots while the structured `truncated`
- * flag stays correct.
- */
+// Both representations fit within the existing 4 MiB workspace-file frame.
+// 512 KiB of text can grow to 3 MiB when escaped, and 2 MiB of image bytes
+// grow to about 2.67 MiB as base64.
+const MAX_TEXT_BYTES = 512 * 1024;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const TRUNCATED_SUFFIX = '\n\n… (truncated)';
 
 export async function readAgentWorkspaceFile(
@@ -77,67 +59,89 @@ export async function readAgentWorkspaceFile(
   if (!resolved.lstat.isFile()) {
     throw new AgentWorkspaceFsError('not_found', 'path is not a regular file');
   }
-  // Bounded read: open + a loop of `read(buf, offset, …, offset)` calls
-  // that fills the buffer up to MAX_PREVIEW_BYTES + 1 bytes (or hits
-  // EOF), with `lstat.size` driving the truncation flag.
-  // - The "+1" lets us still distinguish "exactly MAX bytes" from
-  //   "more than MAX" without a follow-up read.
-  // - We never call `fs.readFile` here: that would slurp the entire
-  //   file into memory regardless of size, defeating the cap as a
-  //   resource bound (the old implementation only truncated AFTER
-  //   reading; Cindy round-1 P1 #1).
-  // - POSIX `read(2)` is allowed to return SHORT — fewer bytes than
-  //   requested even on a regular file (signal interrupt, partial
-  //   page-cache, FUSE pacing). A single-shot `read` with a
-  //   `bytesRead > MAX` check would mis-flag a multi-GB file as
-  //   `truncated:false` and slice an under-filled buffer (whose tail
-  //   is `Buffer.allocUnsafe` uninitialized memory). The loop +
-  //   lstat-size truncation flag fixes both concerns (Cindy round-2
-  //   P2): truncation is authoritative from on-disk size; the slice
-  //   is bounded by the bytes we actually read.
-  // - `size`/`mtime` come from the helper's lstat — re-stat'ing here
-  //   would be another syscall for no benefit since the lstat already
-  //   raced any concurrent writer.
-  const buf = Buffer.allocUnsafe(MAX_PREVIEW_BYTES + 1);
-  let handle: import('node:fs/promises').FileHandle;
+  const name = params.path.split('/').pop() ?? '';
+  const type = params.include_preview ? classifyPreviewFile(name) : null;
+  const imageMime = type?.kind === 'image' ? type.mime : null;
+  const metadata = {
+    path: params.path,
+    size: resolved.lstat.size,
+    mtime: resolved.lstat.mtimeMs,
+  };
+  const unavailable = (reason: 'size' | 'format'): AgentWorkspaceFileReadResult => ({
+    ok: true,
+    file: { ...metadata, content: '', truncated: false, preview: { kind: 'unavailable', reason } },
+  });
+
   try {
-    handle = await fs.open(resolved.real, 'r');
-  } catch (err) {
-    throw toFsError(err);
-  }
-  let bytesRead = 0;
-  try {
-    while (bytesRead < MAX_PREVIEW_BYTES + 1) {
-      const remaining = MAX_PREVIEW_BYTES + 1 - bytesRead;
-      const r = await handle.read(buf, bytesRead, remaining, bytesRead);
-      if (r.bytesRead === 0) break; // EOF
-      bytesRead += r.bytesRead;
+    const handle = await fs.open(resolved.real, 'r');
+    try {
+      if (imageMime && metadata.size > MAX_IMAGE_BYTES) return unavailable('size');
+      const limit = imageMime ? MAX_IMAGE_BYTES : MAX_TEXT_BYTES;
+      const bytes = await readBounded(handle, limit);
+      const truncated = metadata.size > limit || bytes.length > limit;
+
+      if (imageMime) {
+        if (truncated) return unavailable('size');
+        if (bytes.length === 0 || bytes.length < metadata.size) return unavailable('format');
+        return {
+          ok: true,
+          file: {
+            ...metadata,
+            content: '',
+            truncated: false,
+            preview: { kind: 'image', mime_type: imageMime, data_base64: bytes.toString('base64') },
+          },
+        };
+      }
+
+      const previewBytes = bytes.subarray(0, limit);
+      if (params.include_preview && !isTextPreview(name, previewBytes, truncated, type !== null)) {
+        return unavailable('format');
+      }
+      return {
+        ok: true,
+        file: {
+          ...metadata,
+          content: previewBytes.toString('utf8') + (truncated ? TRUNCATED_SUFFIX : ''),
+          truncated,
+        },
+      };
+    } finally {
+      await handle.close().catch(() => {});
     }
   } catch (err) {
-    await handle.close().catch(() => {});
     throw toFsError(err);
   }
-  await handle.close().catch(() => {});
-  // Truncation is determined by ON-DISK size, not how many bytes we
-  // managed to read. A short-read run that returned fewer than MAX
-  // bytes on a >MAX file must still flag `truncated:true` and only
-  // slice the bytes we actually read (preventing uninitialized
-  // `allocUnsafe` memory from leaking into the preview).
-  const truncated = resolved.lstat.size > MAX_PREVIEW_BYTES;
-  const previewLen = Math.min(bytesRead, MAX_PREVIEW_BYTES);
-  const content = truncated
-    ? buf.subarray(0, previewLen).toString('utf8') + TRUNCATED_SUFFIX
-    : buf.subarray(0, bytesRead).toString('utf8');
-  return {
-    ok: true,
-    file: {
-      path: params.path,
-      content,
-      size: resolved.lstat.size,
-      mtime: resolved.lstat.mtimeMs,
-      truncated,
-    },
-  };
+}
+
+async function readBounded(handle: FileHandle, limit: number): Promise<Buffer> {
+  // Each read may be short. The extra byte catches growth after lstat, and
+  // only the initialized prefix is returned if the file shrinks.
+  const buffer = Buffer.allocUnsafe(limit + 1);
+  let offset = 0;
+  while (offset < buffer.length) {
+    const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, offset);
+    if (bytesRead === 0) break;
+    offset += bytesRead;
+  }
+  return buffer.subarray(0, offset);
+}
+
+function isTextPreview(
+  name: string,
+  bytes: Buffer,
+  truncated: boolean,
+  knownText: boolean,
+): boolean {
+  if (bytes.includes(0)) return false;
+  if (knownText) return true;
+  if (mimeFromFilename(name)) return false;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes, { stream: truncated });
+    return !/[\x01-\x08\x0e-\x1f]/.test(text);
+  } catch {
+    return false;
+  }
 }
 
 function toFsError(err: unknown): AgentWorkspaceFsError {

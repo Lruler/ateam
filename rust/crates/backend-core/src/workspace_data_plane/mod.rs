@@ -21,8 +21,9 @@ mod scope;
 
 pub use fs::{
     CapabilityMcpState, CapabilityPackage, CapabilityPackageId, CapabilityPackageStatus,
-    WorkspaceDataPlane, WorkspaceFileRead, WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceMtime,
-    WorkspaceNodeKind, WorkspaceTree, WorkspaceTreeNode,
+    WorkspaceDataPlane, WorkspaceFilePreview, WorkspaceFilePreviewUnavailable, WorkspaceFileRead,
+    WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceMtime, WorkspaceNodeKind, WorkspaceTree,
+    WorkspaceTreeNode,
 };
 pub use scope::{
     AgentWorkspaceScopeFacts, AgentWorkspaceScopeRead, AgentWorkspaceScopeRefusal,

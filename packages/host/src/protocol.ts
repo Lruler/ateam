@@ -151,6 +151,7 @@ export const KNOWN_CAPABILITIES_V1 = [
   'transport.unix_socket',
   'fs.local',
   'agent.profile.files.v1',
+  'agent.workspace.file.preview.v1',
   'proxy.env_inherit',
   'agent.freshness_authority',
   // #task:1614 — this daemon serves the `agent_stale_receive` intent
@@ -2145,6 +2146,8 @@ export const AgentWorkspaceFileReadParamsSchema = z
      *  `notes/work-log.md`). The daemon parses + resolves with the
      *  per-segment rules described above. */
     path: z.string().min(1),
+    /** Set only by clients that understand the optional non-text result. */
+    include_preview: z.literal(true).optional(),
   })
   .strict();
 export type AgentWorkspaceFileReadParams = z.infer<typeof AgentWorkspaceFileReadParamsSchema>;
