@@ -124,7 +124,7 @@ async function agent(t, actor, name, fixtureDir, sessionScope) {
   return { id: created.id, hostId: host.host_id };
 }
 
-test('real Ateam CLI stores a quoted Markdown answer for the exact Feishu P2P request', async (t) => {
+test('real Ateam CLI relays progress and a Markdown result to the same Feishu P2P request', async (t) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 9);
   const owner = await user('private-reply-' + suffix);
   const fixtureDir = await mkdtemp(join(tmpdir(), 'ateam-private-reply-'));
@@ -196,26 +196,33 @@ test('real Ateam CLI stores a quoted Markdown answer for the exact Feishu P2P re
   };
   assert.equal(bridge.receive(event), true);
   assert.equal(bridge.receive(event), false);
-  for (let i = 0; i < 40 && !replies.length; i++) {
+  for (let i = 0; i < 40 && replies.length < 2; i++) {
     await bridge.runOnce();
     now += 5000;
-    if (!replies.length) await delay(180);
+    if (replies.length < 2) await delay(180);
   }
-  assert.equal(replies.length, 1, await readFile(log, 'utf8'));
-  assert.equal(replies[0].chatId, 'oc_private_quote');
-  assert.equal(replies[0].rootId, 'om_private_question');
-  assert.equal(replies[0].markdown, true);
-  assert.equal(replies[0].text, '## Answer\n\n**391**');
+  await bridge.runOnce();
+  assert.equal(replies.length, 2, await readFile(log, 'utf8'));
+  assert.notEqual(replies[0].uuid, replies[1].uuid);
+  assert.deepEqual(replies.map((reply) => reply.text), ['Checking the configuration.', '## Answer\n\n**391**']);
+  for (const reply of replies) {
+    assert.equal(reply.chatId, 'oc_private_quote');
+    assert.equal(reply.rootId, 'om_private_question');
+    assert.equal(reply.markdown, true);
+  }
   const history = await expectStatus('/api/channels/' + pair.conversation_id + '/messages', {
     actor: owner,
   });
   const prompt = history.messages.find((message) =>
     message.content.includes('Return the rich answer'),
   );
-  const reply = history.messages.find((message) => message.content === replies[0].text);
-  assert(prompt && reply);
-  assert.equal(reply.metadata.quote.message_id, prompt.id);
-  assert.equal(reply.from_agent_id, bot.id);
+  assert(prompt);
+  for (const delivered of replies) {
+    const reply = history.messages.find((message) => message.content === delivered.text);
+    assert(reply);
+    assert.equal(reply.metadata.quote.message_id, prompt.id);
+    assert.equal(reply.from_agent_id, bot.id);
+  }
 });
 
 test('real Ateam backend deduplicates Feishu tasks and reports a two-member handoff', async (t) => {

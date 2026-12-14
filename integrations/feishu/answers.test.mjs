@@ -12,7 +12,7 @@ const rootId = 'om_root';
 const channelId = 'channel';
 const coordinatorId = 'coordinator';
 
-function setup(t, { enable = true, persistent = false, pageSize = Infinity } = {}) {
+function setup(t, { enable = true, persistent = false, pageSize = Infinity, quoted = false } = {}) {
   const directory = persistent ? mkdtempSync(join(tmpdir(), 'feishu-answer-')) : null;
   const path = directory ? join(directory, 'journal.db') : ':memory:';
   const binding = { workspaceId: 'workspace', channelId, coordinatorId };
@@ -26,6 +26,7 @@ function setup(t, { enable = true, persistent = false, pageSize = Infinity } = {
     tenantKey: 'test-tenant',
     botOpenId: 'ou_bot',
     ateamOrigin: 'https://ateam.invalid',
+    quotedAnswers: quoted,
     groups: new Map([[chatId, binding]]),
     actors,
   };
@@ -74,7 +75,8 @@ function setup(t, { enable = true, persistent = false, pageSize = Infinity } = {
       const marker = input.content.match(
         /\[飞书回复 [0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\]/i,
       )?.[0];
-      assert.ok(marker, 'each dispatch gives the agent an answer marker');
+      if (quoted) assert.match(input.content, /--quote/);
+      else assert.ok(marker, 'each legacy dispatch gives the agent an answer marker');
       assert.equal(input.reply_to_message_id, task.source_message_id);
       prompts.push({ ...dispatch, marker, actor: actor.userId });
       return dispatch;
@@ -125,6 +127,25 @@ function setup(t, { enable = true, persistent = false, pageSize = Infinity } = {
       return JSON.parse(
         journal.db.prepare('SELECT source FROM agent_answers WHERE request_key=?').get(key).source,
       );
+    },
+    restoreSingleReplyState(prompt, selected) {
+      const route = journal.db
+        .prepare('SELECT request_key,stream_key,source FROM quoted_reply_routes WHERE prompt_id=?')
+        .get(prompt.id);
+      journal.db.prepare('DELETE FROM quoted_reply_routes WHERE prompt_id=?').run(prompt.id);
+      journal.db.prepare('DELETE FROM quoted_reply_streams WHERE stream_key=?').run(route.stream_key);
+      journal.expectAnswer(route.request_key, JSON.parse(route.source), prompt.seq, now);
+      if (selected !== null) {
+        journal.selectAnswer(route.request_key, selected);
+        journal.recordAnswerAttempt(route.request_key, now);
+      }
+      return route.request_key;
+    },
+    rewindQuotedStream(prompt) {
+      const route = journal.db
+        .prepare('SELECT stream_key FROM quoted_reply_routes WHERE prompt_id=?')
+        .get(prompt.id);
+      journal.scheduleQuotedReplyStream(route.stream_key, prompt.seq, 0);
     },
     setTaskState(status, assigneeId) {
       task.status = status;
@@ -266,6 +287,78 @@ test('a question posted inside an existing Feishu topic keeps its reply in that 
   assert.equal(h.answers().length, 1);
   assert.equal(h.answers()[0].rootId, rootId);
   assert.equal(h.answers()[0].mainChatReplyTo, undefined);
+});
+
+test('quoted progress and a later result are both sent once, including across a restart', async (t) => {
+  const h = setup(t, { quoted: true, persistent: true });
+  assert(h.ask());
+  await h.tick(0);
+  const quote = (message_id) => ({ quote: { message_id } });
+  const first = quote(h.prompts[0].id);
+  h.addMessage('正在查询。', { metadata: first });
+  await h.tick(5000);
+  assert.deepEqual(h.answers().map((n) => n.text), ['正在查询。']);
+
+  h.reopen();
+  assert(h.ask('om_followup', 'ou_bob'));
+  await h.tick();
+  h.addMessage('没有引用的内部记录。');
+  h.addMessage('错误的话题', { metadata: first, thread_root_id: 'other-thread' });
+  h.addMessage('其他 Agent 的内容', { metadata: first, from_agent_id: 'other-agent' });
+  h.addMessage('另一条提问的答复。', { metadata: quote(h.prompts[1].id) });
+  h.addMessage('## 完整结果\n\n**24 项**', { metadata: first });
+  await h.tick(7 * 60_000);
+  await h.tick(7 * 60_000);
+  assert.deepEqual(
+    h.answers().map((n) => [n.mainChatReplyTo, n.openId, n.text]),
+    [
+      [rootId, 'ou_alice', '正在查询。'],
+      ['om_followup', 'ou_bob', '另一条提问的答复。'],
+      [rootId, 'ou_alice', '## 完整结果\n\n**24 项**'],
+    ],
+  );
+  assert(h.answers().every((n) => n.markdown));
+  assert.equal(new Set(h.answers().map((n) => n.uuid)).size, 3);
+});
+
+test('a quote retry keeps its own UUID while the next quoted reply can be sent', async (t) => {
+  const h = setup(t, { quoted: true, persistent: true });
+  assert(h.ask());
+  await h.tick(0);
+  const metadata = { quote: { message_id: h.prompts[0].id } };
+  h.addMessage('进度', { metadata });
+  h.addMessage('结果', { metadata });
+  h.feishu.loseNextAck = true;
+  await h.tick(5000);
+  h.reopen();
+  await h.tick(10_000);
+  await h.tick(10_000);
+  assert.deepEqual(h.attempts.map((n) => n.text), ['进度', '结果', '进度']);
+  assert.equal(h.attempts[0].uuid, h.attempts[2].uuid);
+  assert.notEqual(h.attempts[0].uuid, h.attempts[1].uuid);
+  assert.deepEqual(h.answers().map((n) => n.text), ['结果', '进度']);
+});
+
+test('older pending quote rows retain a selected reply UUID and collect further replies', async (t) => {
+  for (const selected of [null, '旧版已选进度']) {
+    const h = setup(t, { quoted: true, persistent: true });
+    assert(h.ask());
+    await h.tick(0);
+    const [prompt] = h.prompts;
+    const oldKey = h.restoreSingleReplyState(prompt, selected);
+    const metadata = { quote: { message_id: prompt.id } };
+    const firstReply = selected ?? '旧版待选进度';
+    h.addMessage(firstReply, { metadata });
+    h.addMessage('新版应发送完整结果', { metadata });
+    h.reopen();
+    await h.tick(5000);
+    await h.tick(5000);
+    h.rewindQuotedStream(prompt);
+    await h.tick(5000);
+    assert.deepEqual(h.answers().map((n) => n.text), [firstReply, '新版应发送完整结果']);
+    assert.equal(h.answers()[0].uuid === oldKey, selected !== null);
+    assert.notEqual(h.answers()[1].uuid, oldKey);
+  }
 });
 
 test('a lost Feishu acknowledgement reuses the reply UUID after reopening the journal', async (t) => {

@@ -58,10 +58,9 @@ inputLines.on('line', (line) => {
     write({ type: 'command_lifecycle', command_uuid: frame.uuid, state: 'started' });
     const { workspaceId, frontId, qaId, qaName } = readSettings();
     if (quotedReply && sourceId) {
-      cli(
-        ['message', 'send', '--target', quotedReply[1], '--quote', sourceId, '--anyway'],
-        '## Answer\n\n**391**',
-      );
+      const reply = ['message', 'send', '--target', quotedReply[1], '--quote', sourceId, '--anyway'];
+      cli(reply, 'Checking the configuration.');
+      cli(reply, '## Answer\n\n**391**');
     }
     if (!handledTask && task && target && (id === frontId || id === qaId)) {
       handledTask = true;

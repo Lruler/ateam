@@ -7,10 +7,13 @@ const maxTextLength = 3500;
 // Leave room for the 30-second CLI request timeout within Feishu's one-hour reply deduplication window.
 const answerRetryWindow = 60 * 60_000 - 30_000;
 
+function pollDelay(now, since, ceiling = 300_000) {
+  return Math.min(ceiling, Math.max(5000, Math.floor((now - since) / 12)));
+}
+
 function answerPollDelay(answer, now) {
   const since = answer.firstAttemptAt ?? answer.createdAt;
-  const ceiling = answer.firstAttemptAt === null ? 300_000 : 60_000;
-  return Math.min(ceiling, Math.max(5000, Math.floor((now - since) / 12)));
+  return pollDelay(now, since, answer.firstAttemptAt === null ? 300_000 : 60_000);
 }
 
 function checkAnswerRetryWindow(answer, now) {
@@ -48,6 +51,10 @@ function bindingKey(config, chatId, binding) {
     binding.channelId,
     binding.coordinatorId,
   );
+}
+
+function quotedReplyStreamKey(source, threadRootId) {
+  return keyFor('feishu.answer.stream', source.bindingKey, threadRootId);
 }
 
 function textFromMessage(message, botOpenId, requireMention) {
@@ -291,6 +298,20 @@ export class FeishuBridge {
       }
     }
 
+    for (const stream of this.journal.dueQuotedReplyStreams(this.clock(), 8)) {
+      try {
+        await this.collectQuotedReplies(stream);
+      } catch (error) {
+        const now = this.clock();
+        this.journal.scheduleQuotedReplyStream(
+          stream.key,
+          stream.afterSeq,
+          now + pollDelay(now, stream.lastPromptAt),
+        );
+        this.report('answer', error instanceof BridgeFailure ? error.code : 'unexpected');
+      }
+    }
+
     for (const answer of this.journal.dueAnswers(this.clock(), 8)) {
       try {
         await this.publishAnswer(answer);
@@ -339,7 +360,7 @@ export class FeishuBridge {
       if (!topic) {
         this.journal.saveTopic({ ...topicRecord(event, prompt.id, null), ready: true });
       }
-      this.expectAnswer(event, prompt);
+      this.expectAnswer(event, prompt, null);
       return;
     }
     if (topic && topic.originKey !== event.key) {
@@ -399,7 +420,7 @@ export class FeishuBridge {
 
   async askForAnswer(actor, binding, event, topic, task) {
     const prompt = await this.dispatchAnswer(actor, binding, event, topic, task);
-    this.expectAnswer(event, prompt);
+    this.expectAnswer(event, prompt, binding.workspaceId === null ? null : topic.messageId);
   }
 
   async dispatchAnswer(actor, binding, event, topic, task) {
@@ -439,42 +460,99 @@ export class FeishuBridge {
     });
   }
 
-  expectAnswer(event, prompt) {
+  expectAnswer(event, prompt, threadRootId) {
     const key = requestId('feishu.answer', event.key);
     const { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo } = event;
-    this.journal.expectAnswer(
-      key,
-      {
-        topicKey,
-        bindingKey,
-        chatId,
-        chatType,
-        openId,
-        userId,
-        mainChatReplyTo,
-        ...(event.replyByQuote && { promptId: prompt.id }),
-      },
-      prompt.seq,
-      this.clock(),
-    );
+    const source = { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo };
+    const createdAt = this.clock();
+    if (event.replyByQuote) {
+      source.promptId = prompt.id;
+      this.journal.trackQuotedReply({
+        key,
+        streamKey: quotedReplyStreamKey(source, threadRootId),
+        source,
+        afterSeq: prompt.seq,
+        createdAt,
+      });
+    } else {
+      this.journal.expectAnswer(key, source, prompt.seq, createdAt);
+    }
+  }
+
+  answerContext(source) {
+    const { actor, binding } = currentBinding(this.config, source);
+    const topic = this.journal.getTopic(source.topicKey);
+    if (!binding.relayAgentAnswers || !topic || topic.bindingKey !== source.bindingKey)
+      throw new BridgeFailure('feishu_answer_binding_changed');
+    return {
+      actor,
+      binding,
+      topic,
+      threadRootId: binding.workspaceId === null ? null : topic.messageId,
+    };
+  }
+
+  async collectQuotedReplies(stream) {
+    const { actor, binding, topic, threadRootId } = this.answerContext(stream.source);
+    await this.ateam.authorize(actor, binding);
+    const page = await this.ateam.threadMessages(actor, binding, threadRootId, stream.afterSeq);
+    const replies = [];
+    let cursor = stream.afterSeq;
+    for (const message of page.messages) {
+      cursor = Math.max(cursor, message.seq);
+      const promptId = message.metadata?.quote?.message_id;
+      if (typeof promptId !== 'string') continue;
+      const route = this.journal.quotedReplyRoute(stream.key, promptId);
+      if (!route || message.seq <= route.afterSeq) continue;
+      const text = publicAnswer(message, route.key, binding, topic, promptId);
+      if (!text) continue;
+      replies.push({
+        key: requestId('feishu.answer.quoted-message', route.key, message.seq),
+        source: { ...route.source, replySeq: message.seq },
+        seq: message.seq,
+        text,
+      });
+    }
+    const now = this.clock();
+    const nextAt = now + (page.has_more_after ? 0 : pollDelay(now, stream.lastPromptAt));
+    this.journal.recordQuotedReplies(stream.key, replies, cursor, nextAt, now);
+  }
+
+  async migratePendingQuote(answer, { actor, binding, topic, threadRootId }) {
+    const { key, source, selected, createdAt } = answer;
+    const streamKey = quotedReplyStreamKey(source, threadRootId);
+    let afterSeq = answer.afterSeq;
+    if (selected !== null) {
+      if (this.journal.quotedReplyRoute(streamKey, source.promptId)) return false;
+      await this.ateam.authorize(actor, binding);
+      const page = await this.ateam.threadMessages(actor, binding, threadRootId, afterSeq);
+      const first = page.messages.find((m) => publicAnswer(m, key, binding, topic, source.promptId));
+      // Keep using the former UUID for the already selected body. Start collecting
+      // later quotes only once the prior selection's sequence can be recovered.
+      if (!first || publicAnswer(first, key, binding, topic, source.promptId) !== selected)
+        return false;
+      afterSeq = first.seq;
+    }
+    const replacePending = selected === null;
+    this.journal.trackQuotedReply({ key, streamKey, source, afterSeq, createdAt, replacePending });
+    return replacePending;
   }
 
   async publishAnswer(answer) {
     const { key, source } = answer;
     checkAnswerRetryWindow(answer, this.clock());
-    const { actor, binding } = currentBinding(this.config, source);
-    const topic = this.journal.getTopic(source.topicKey);
-    if (!binding.relayAgentAnswers || !topic || topic.bindingKey !== source.bindingKey)
-      throw new BridgeFailure('feishu_answer_binding_changed');
+    const context = this.answerContext(source);
+    if (
+      source.promptId &&
+      source.replySeq === undefined &&
+      (await this.migratePendingQuote(answer, context))
+    )
+      return;
+    const { actor, binding, topic, threadRootId } = context;
     await this.ateam.authorize(actor, binding);
     let text = answer.selected;
     if (text === null) {
-      const page = await this.ateam.threadMessages(
-        actor,
-        binding,
-        binding.workspaceId === null ? null : topic.messageId,
-        answer.afterSeq,
-      );
+      const page = await this.ateam.threadMessages(actor, binding, threadRootId, answer.afterSeq);
       let cursor = answer.afterSeq;
       for (const message of page.messages) {
         cursor = Math.max(cursor, message.seq);

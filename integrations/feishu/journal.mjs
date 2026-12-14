@@ -19,7 +19,14 @@ export class Journal {
           'request_key TEXT PRIMARY KEY, source TEXT NOT NULL, after_seq INTEGER NOT NULL,' +
           'checked_at INTEGER NOT NULL DEFAULT 0, selected TEXT, outcome TEXT,' +
           'created_at INTEGER NOT NULL DEFAULT 0, first_attempt_at INTEGER);' +
-          'CREATE INDEX IF NOT EXISTS pending_answers ON agent_answers(checked_at) WHERE outcome IS NULL;',
+          'CREATE INDEX IF NOT EXISTS pending_answers ON agent_answers(checked_at) WHERE outcome IS NULL;' +
+          'CREATE TABLE IF NOT EXISTS quoted_reply_streams (' +
+          'stream_key TEXT PRIMARY KEY, source TEXT NOT NULL, after_seq INTEGER NOT NULL,' +
+          'checked_at INTEGER NOT NULL DEFAULT 0, last_prompt_at INTEGER NOT NULL);' +
+          'CREATE INDEX IF NOT EXISTS due_quoted_reply_streams ON quoted_reply_streams(checked_at);' +
+          'CREATE TABLE IF NOT EXISTS quoted_reply_routes (' +
+          'prompt_id TEXT PRIMARY KEY, stream_key TEXT NOT NULL, request_key TEXT NOT NULL,' +
+          'source TEXT NOT NULL, after_seq INTEGER NOT NULL);',
       );
       // Earlier installations did not record the first attempt; selected replies may have reached Feishu.
       const columns = this.db.prepare('PRAGMA table_info(agent_answers)').all();
@@ -123,6 +130,79 @@ export class Journal {
       )
       .all(now, limit)
       .map((row) => ({ ...row, source: JSON.parse(row.source) }));
+  }
+
+  trackQuotedReply({ key, streamKey, source, afterSeq, createdAt, replacePending = false }) {
+    this.transaction(() => {
+      const data = JSON.stringify(source);
+      const inserted = this.db
+        .prepare(
+          'INSERT OR IGNORE INTO quoted_reply_routes(prompt_id,stream_key,request_key,source,after_seq) ' +
+            'VALUES(?,?,?,?,?)',
+        )
+        .run(source.promptId, streamKey, key, data, afterSeq);
+      if (inserted.changes) {
+        // A prompt can be replayed after the stream cursor has passed it. Existing
+        // outbound keys still deduplicate the messages we have already collected.
+        this.db
+          .prepare(
+            'INSERT INTO quoted_reply_streams(stream_key,source,after_seq,last_prompt_at) VALUES(?,?,?,?) ' +
+              'ON CONFLICT(stream_key) DO UPDATE SET after_seq=MIN(after_seq,excluded.after_seq), ' +
+              'checked_at=0,last_prompt_at=MAX(last_prompt_at,excluded.last_prompt_at)',
+          )
+          .run(streamKey, data, afterSeq, createdAt);
+      }
+      if (replacePending) this.finishAnswer(key, 'tracked');
+    });
+  }
+
+  dueQuotedReplyStreams(now, limit) {
+    return this.db
+      .prepare(
+        'SELECT stream_key AS key,source,after_seq AS afterSeq,last_prompt_at AS lastPromptAt ' +
+          'FROM quoted_reply_streams WHERE checked_at<=? ORDER BY checked_at,rowid LIMIT ?',
+      )
+      .all(now, limit)
+      .map((row) => ({ ...row, source: JSON.parse(row.source) }));
+  }
+
+  quotedReplyRoute(streamKey, promptId) {
+    const row = this.db
+      .prepare(
+        'SELECT request_key AS key,source,after_seq AS afterSeq FROM quoted_reply_routes ' +
+          'WHERE prompt_id=? AND stream_key=?',
+      )
+      .get(promptId, streamKey);
+    return row && { ...row, source: JSON.parse(row.source) };
+  }
+
+  recordQuotedReplies(streamKey, replies, afterSeq, nextAt, now) {
+    this.transaction(() => {
+      const insert = this.db.prepare(
+        'INSERT OR IGNORE INTO agent_answers(request_key,source,after_seq,selected,created_at) VALUES(?,?,?,?,?)',
+      );
+      for (const reply of replies) {
+        insert.run(reply.key, JSON.stringify(reply.source), reply.seq, reply.text, now);
+      }
+      this.scheduleQuotedReplyStream(streamKey, afterSeq, nextAt);
+    });
+  }
+
+  scheduleQuotedReplyStream(key, afterSeq, nextAt) {
+    this.db
+      .prepare('UPDATE quoted_reply_streams SET after_seq=?,checked_at=? WHERE stream_key=?')
+      .run(afterSeq, nextAt, key);
+  }
+
+  transaction(write) {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      write();
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   selectAnswer(key, text) {
