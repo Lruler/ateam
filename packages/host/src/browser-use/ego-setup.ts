@@ -16,6 +16,7 @@ import {
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { resolveDesktopAppPaths } from '@ateam/shared/app-data-layout';
 import { z } from 'zod';
 
 const APP_NAME = 'ego lite.app';
@@ -41,6 +42,7 @@ const selectionSchema = z.object({
 });
 type EgoSelection = z.infer<typeof selectionSchema>;
 const setupActionSchema = z.object({ type: z.enum(['status', 'enable', 'use-chrome']) }).strict();
+const installationIdSchema = z.string().uuid();
 class InvalidEgoSelection extends Error {}
 
 export interface EgoBrowserSetupResult {
@@ -104,13 +106,38 @@ export async function readLocalBrowserPreference(
 async function resolveSelection(dataRoot: string, destination: string) {
   let selection = await readSelection(destination);
   if (!selection) {
-    const legacy = await readSelection(legacySelectionPath(dataRoot));
+    const previousRoot = await previousDefaultDesktopRoot(dataRoot);
+    // The old Desktop's host-level selection took precedence over its
+    // in-root file, which may have been copied unchanged during the upgrade.
+    const legacy =
+      (previousRoot ? await readSelection(await preferencePath(previousRoot)) : undefined) ??
+      (await readSelection(legacySelectionPath(dataRoot))) ??
+      (previousRoot ? await readSelection(legacySelectionPath(previousRoot)) : undefined);
     if (legacy) {
       await writeSelection(destination, legacy, 'migrate');
       selection = await readSelection(destination);
     }
   }
   return selection;
+}
+
+async function previousDefaultDesktopRoot(dataRoot: string): Promise<string | undefined> {
+  if (resolve(dataRoot) !== join(homedir(), '.ateam')) return;
+  const previousRoot = join(homedir(), '.done');
+  const readInstallationId = async (root: string) => {
+    const id = await readFile(resolveDesktopAppPaths(root).installationId, 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return '';
+        throw error;
+      },
+    );
+    const parsed = installationIdSchema.safeParse(id.trim());
+    return parsed.success ? parsed.data : undefined;
+  };
+  const currentId = await readInstallationId(dataRoot);
+  // A copied default Desktop installation keeps its ID. A new Desktop or
+  // another Studio has no authority to inherit this Chrome-backed profile.
+  if (currentId && currentId === (await readInstallationId(previousRoot))) return previousRoot;
 }
 
 async function readSelection(path: string): Promise<EgoSelection | undefined> {

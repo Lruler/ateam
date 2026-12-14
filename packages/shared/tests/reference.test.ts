@@ -21,6 +21,16 @@ import { extractMessageReferences, isAutolink } from '../src/reference-markdown.
  */
 
 describe('reference destination grammar', () => {
+  it('reads stored participant links and emits the current format for new links', () => {
+    const reference = { kind: 'human', handle: 'Ruler' } as const;
+    expect(parseReference('silverhand://human/Ruler')).toEqual(reference);
+    expect(formatReferenceToken(reference)).toBe('<ateam://human/Ruler>');
+    expect(extractMessageReferences('<silverhand://human/Ruler>，请看')).toEqual([reference]);
+    expect(extractMessageReferences('[Ruler](silverhand://human/Ruler)')).toEqual([]);
+    expect(parseReference('SILVERHAND://human/Ruler')).toBeNull();
+    expect(parseReference('silverhand://human/Ruler?extra=1')).toBeNull();
+  });
+
   it('accepts each kind with an exact-case handle', () => {
     expect(parseReference('ateam://agent/Alice')).toEqual({
       kind: 'agent',

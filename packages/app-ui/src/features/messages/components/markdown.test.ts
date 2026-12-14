@@ -1209,6 +1209,21 @@ describe("Markdown canonical references (#task:2000)", () => {
       expect(html).not.toContain("<a ");
     });
 
+    it(`renders the migrated QA reply as the same human mention (${branch})`, () => {
+      const human = { ...REF_HUMAN, name: "Ruler", display_name: "Ruler" };
+      const legacy = renderRef(
+        "<silverhand://human/Ruler>，我又重新检测了",
+        interactive,
+        [],
+        [human],
+      );
+      const current = renderRef("<ateam://human/Ruler>，我又重新检测了", interactive, [], [human]);
+      expect(legacy).toBe(current);
+      expect(legacy).toContain('data-mention-kind="human"');
+      expect(legacy).toContain("@Ruler");
+      expect(legacy).not.toContain("silverhand://");
+    });
+
     it(`resolves Unicode aliases and canonical autolinks to the same human chip (${branch})`, () => {
       const human = { ...REF_HUMAN, name: "小满", display_name: "小满" };
       const alias = renderRef("请@小满 看一下", interactive, [], [human]);

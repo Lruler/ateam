@@ -1,4 +1,9 @@
-const REFERENCE_RE = /<ateam:\/\/(?:human|agent)\/([^>\s]+)>/g;
+import { REFERENCE_PREFIXES } from "@ateam/shared";
+
+const REFERENCE_RE = new RegExp(
+  `<(?:${REFERENCE_PREFIXES.join("|")})(?:human|agent)/([^>\\s]+)>`,
+  "g",
+);
 const LOCATOR_RE = /<ateam:\/\/(workspace|dm)\/([^>\s]+)>/g;
 const EMPHASIS_RE = /\*\*|__|`/g;
 

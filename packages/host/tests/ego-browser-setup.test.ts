@@ -129,8 +129,8 @@ async function installed(options?: Parameters<typeof mockEgoCli>[0]) {
   mockEgoCli(options);
 }
 
-async function savedSelection(contents: string) {
-  const file = join(root, 'browser-use/ego/selection.json');
+async function savedSelection(contents: string, dataRoot = root) {
+  const file = join(dataRoot, 'browser-use/ego/selection.json');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, contents);
 }
@@ -142,6 +142,47 @@ const importCommands = () =>
   );
 
 describe('Ego Browser Use setup', () => {
+  it('carries a saved profile over only for the same upgraded Desktop installation', async () => {
+    const oldRoot = join(homeFixture.path, '.done');
+    const newRoot = join(homeFixture.path, '.ateam');
+    await mkdir(oldRoot);
+    await mkdir(newRoot);
+    const previousId = 'd20871ba-8951-4a27-a5bc-be822f6e7288';
+    const newId = 'ecacf39d-0e2a-4483-8cd5-b4ce7b4609ef';
+    await writeFile(join(oldRoot, 'installation_id'), previousId);
+    await writeFile(join(newRoot, 'installation_id'), newId);
+    await savedSelection('{"profileId":"Profile 1"}', oldRoot);
+    const approved = { browser: 'ego', profileId: 'Profile 1' };
+    // The actual upgrade kept the old authorization outside the old data root.
+    await expect(readLocalBrowserPreference(oldRoot)).resolves.toEqual(approved);
+    await rm(join(oldRoot, 'browser-use/ego/selection.json'));
+    await expect(readLocalBrowserPreference(newRoot)).resolves.toEqual({
+      browser: 'ego',
+      profileId: null,
+    });
+    await writeFile(join(newRoot, 'installation_id'), previousId);
+    await expect(readLocalBrowserPreference(newRoot)).resolves.toEqual(approved);
+    expect(execFile).not.toHaveBeenCalled();
+
+    await runEgoBrowserSetup(newRoot, { type: 'use-chrome' });
+    await expect(readLocalBrowserPreference(newRoot)).resolves.toEqual({ browser: 'chrome' });
+    await expect(readLocalBrowserPreference(oldRoot)).resolves.toEqual(approved);
+  });
+
+  it('preserves the previous Desktop’s explicit choice of Chrome when it is upgraded', async () => {
+    const oldRoot = join(homeFixture.path, '.done');
+    const newRoot = join(homeFixture.path, '.ateam');
+    await mkdir(oldRoot);
+    await mkdir(newRoot);
+    const id = 'd20871ba-8951-4a27-a5bc-be822f6e7288';
+    await writeFile(join(oldRoot, 'installation_id'), id);
+    await writeFile(join(newRoot, 'installation_id'), id);
+    await savedSelection('{"profileId":"Profile 3"}', oldRoot);
+    await runEgoBrowserSetup(oldRoot, { type: 'use-chrome' });
+    await savedSelection('{"profileId":"Profile 3"}', newRoot);
+    await expect(readLocalBrowserPreference(newRoot)).resolves.toEqual({ browser: 'chrome' });
+  });
+
   it('keeps an approved profile through a Studio reset and isolates other instances', async () => {
     await installed();
     await runEgoBrowserSetup(root, { type: 'enable' });

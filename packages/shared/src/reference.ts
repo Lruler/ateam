@@ -46,10 +46,10 @@ import {
  * Markdown parser.
  */
 
-/** The mandatory literal prefix of every reference destination. Also the whole
- *  fast path: a body without this substring cannot contain a reference, which
- *  is what lets the addressing consumers skip Markdown parsing entirely. */
+/** The prefix every current producer writes. */
 export const REFERENCE_PREFIX = 'ateam://';
+/** Stored conversations and resumed Agent sessions can contain this spelling. */
+export const REFERENCE_PREFIXES = [REFERENCE_PREFIX, 'silverhand://'] as const;
 
 /** The principal kinds a reference can address. Deliberately the two PRINCIPAL
  *  kinds and nothing else: containers (workspace, channel, thread) and tasks
@@ -79,10 +79,8 @@ export interface Reference {
  * remove: a chip that is drawn, an author who believes they addressed someone,
  * and no delivery, no error, no signal anywhere.
  */
-const REFERENCE_SCHEME = REFERENCE_PREFIX;
-
 const REFERENCE_RE = new RegExp(
-  `^(?:${REFERENCE_SCHEME})(${REFERENCE_KINDS.join('|')})/(${ADDRESSABLE_HANDLE_PATTERN})$`,
+  `^(?:${REFERENCE_PREFIXES.join('|')})(${REFERENCE_KINDS.join('|')})/(${ADDRESSABLE_HANDLE_PATTERN})$`,
   'u',
 );
 
@@ -130,12 +128,12 @@ export function formatReferenceToken(ref: Reference): string {
  * Conservative pre-filter for "is it worth parsing this body at all".
  *
  * DERIVED from {@link REFERENCE_RE}, not written alongside it: the regex is
- * anchored on {@link REFERENCE_PREFIX}, so every href the parser accepts
- * contains this substring, and a body containing no accepted href needs no
+ * anchored on the accepted prefixes, so every href the parser accepts
+ * contains one of these substrings, and a body containing no accepted href needs no
  * Markdown parse. The implication is covered by a property test — the pair
  * "permissive parser, stricter fast path" is exactly the silent-non-delivery
  * bug, so it must not be possible to tighten one without failing a test.
  */
 export function mayContainReference(text: string): boolean {
-  return text.includes(REFERENCE_PREFIX);
+  return REFERENCE_PREFIXES.some((prefix) => text.includes(prefix));
 }

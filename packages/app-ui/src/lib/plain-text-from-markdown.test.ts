@@ -6,6 +6,9 @@ describe("plainTextFromMarkdown", () => {
     expect(plainTextFromMarkdown("<ateam://human/shiki> done, cc <ateam://agent/Alice>")).toBe(
       "@shiki done, cc @Alice",
     );
+    expect(plainTextFromMarkdown("<silverhand://human/Ruler>，我又重新检测了")).toBe(
+      "@Ruler，我又重新检测了",
+    );
     expect(plainTextFromMarkdown("see <ateam://workspace/ateam/ui%20polish>")).toBe(
       "see #ui polish",
     );
