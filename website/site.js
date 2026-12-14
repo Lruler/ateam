@@ -20,7 +20,10 @@ async function linkDownload() {
     '/Ateam-' +
     release.version +
     '-arm64.dmg';
-  if (release.mac?.url === url) document.querySelector('[data-download]').href = url;
+  if (release.mac?.url !== url) return;
+  document.querySelector('[data-download]').href = url;
+  document.querySelector('[data-download-version]').textContent =
+    'Ateam v' + release.version + ' · Apple Silicon Mac';
 }
 
 function animateSections() {
