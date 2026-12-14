@@ -137,6 +137,7 @@ impl ValidatedHumanSend {
 pub(crate) struct ValidatedAgentSend {
     payload: ValidatedSendPayload,
     target: String,
+    quote: Option<MessageId>,
     freshness_bypass: bool,
     stale_resolution_reason: Option<CliStaleResolutionReason>,
 }
@@ -144,6 +145,10 @@ pub(crate) struct ValidatedAgentSend {
 impl ValidatedAgentSend {
     pub(crate) fn target(&self) -> &str {
         &self.target
+    }
+
+    pub(crate) fn quote(&self) -> Option<&MessageId> {
+        self.quote.as_ref()
     }
 
     pub(crate) fn is_task_report(&self) -> bool {
@@ -280,6 +285,9 @@ struct AgentSendBody {
     content: String,
     #[garde(length(min = 1))]
     target: String,
+    #[serde(default)]
+    #[garde(skip)]
+    quote_message_id: RequiredPatchField<String>,
     #[serde(default)]
     #[garde(skip)]
     task_report_id: RequiredPatchField<String>,
@@ -439,6 +447,12 @@ impl TryFrom<AgentSendBody> for ValidatedAgentSend {
 
     fn try_from(raw: AgentSendBody) -> Result<Self, Self::Error> {
         let attachments = build_attachments(raw.attachment_ids)?;
+        let quote = match raw.quote_message_id {
+            RequiredPatchField::Missing => None,
+            RequiredPatchField::Value(id) => {
+                Some(MessageId::parse(id).map_err(|_| PayloadRefusal::Invalid)?)
+            }
+        };
         // Absent means "did not ask", which refuses the bypass exactly as `false` does.
         let freshness_bypass = matches!(raw.freshness_bypass, RequiredPatchField::Value(true));
         let stale_resolution_reason = if matches!(&raw.stale_event_id, RequiredPatchField::Value(_))
@@ -487,6 +501,7 @@ impl TryFrom<AgentSendBody> for ValidatedAgentSend {
         Ok(ValidatedAgentSend {
             payload,
             target: raw.target,
+            quote,
             freshness_bypass,
             stale_resolution_reason,
         })

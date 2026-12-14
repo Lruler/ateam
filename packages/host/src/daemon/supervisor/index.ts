@@ -964,6 +964,7 @@ export class Supervisor implements SupervisorContract {
         ? { ...leadSubmission.plan, planning_delivery_id: leadSubmission.planning_delivery_id }
         : {
             content: params.content,
+            ...(params.quote_message_id ? { quote_message_id: params.quote_message_id } : {}),
             ...(params.attachment_ids ? { attachment_ids: params.attachment_ids } : {}),
             ...(params.options ? { options: params.options } : {}),
             ...(params.task_report_id ? { task_report_id: params.task_report_id } : {}),
@@ -4612,7 +4613,9 @@ export class Supervisor implements SupervisorContract {
       case 'error':
         if (
           parsed.fatal === true &&
-          (handle.initObserved || handle.driver.kind === 'antigravity')
+          (handle.initObserved ||
+            handle.driver.kind === 'antigravity' ||
+            parsed.code === 'thread_fork_failed')
         ) {
           this.reclaimAfterFatal(handle);
         }
@@ -4642,8 +4645,8 @@ export class Supervisor implements SupervisorContract {
    * A fatal error after init means the process can no longer serve input, and
    * a runtime may stay alive after reporting it. Close delivery (draining, not
    * intentional), give it the stop grace to exit on its own, then signal it;
-   * the normal exit path settles deliveries. Pre-init fatals are already
-   * bounded by the init watchdog.
+   * the normal exit path settles deliveries. An explicit rejection of a
+   * recovery fork is also terminal before initialization.
    */
   private reclaimAfterFatal(handle: RuntimeHandle): void {
     if (handle.fatalReclaimTimer || handle.phase === 'exited' || handle.phase === 'draining')

@@ -766,6 +766,7 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
             // A named root must be a message of this conversation that starts a
             // cluster. Unknown, foreign, and "is itself a reply" are one answer.
             SendDestination::Thread(root)
+            | SendDestination::ThreadReply { root, .. }
             | SendDestination::LeadSubmission { root, .. } => {
                 let row = self
                     .message_in_conversation(conversation, root.as_str())
@@ -828,18 +829,22 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         conversation: &ConversationId,
         destination: &SendDestination,
     ) -> Result<Option<MessageQuote>, SendMessageError> {
-        let message_id = match destination {
+        let (message_id, thread_root) = match destination {
             SendDestination::MainLineReply(id)
             | SendDestination::Lead { quote: Some(id), .. }
-            | SendDestination::LeadAlignment { quote: Some(id), .. } => id,
+            | SendDestination::LeadAlignment { quote: Some(id), .. } => (id, None),
+            SendDestination::ThreadReply { root, quote } => (quote, Some(root.as_str())),
             _ => return Ok(None),
         };
         let row = sqlx::query(
             "SELECT content, from_kind, from_agent_id, from_user_id, author_id, author_name, author_display_name
-               FROM messages WHERE conversation_id = ? AND id = ? AND thread_root_id IS NULL AND from_kind <> 'system'",
+               FROM messages WHERE conversation_id = ? AND id = ? AND from_kind <> 'system'
+               AND (thread_root_id IS ? OR (thread_root_id IS NULL AND id = ?))",
         )
         .bind(conversation.as_str())
         .bind(message_id.as_str())
+        .bind(thread_root)
+        .bind(thread_root)
         .fetch_optional(&mut *self.tx)
         .await
         .map_err(driver)?
@@ -2148,6 +2153,7 @@ fn client_request_json(command: &SendMessage) -> String {
         SendDestination::LeadSubmission { root, .. } => serde_json::json!(["lead-submission", root.as_str()]),
         SendDestination::Reply(id) => serde_json::json!(["reply", id.as_str()]),
         SendDestination::Thread(id) => serde_json::json!(["thread", id.as_str()]),
+        SendDestination::ThreadReply { root, quote } => serde_json::json!(["thread_quote", root.as_str(), quote.as_str()]),
     };
     let mut request = serde_json::json!({"conversation": command.target_conversation().as_str(),
         "destination": destination, "content": command.content().as_str(),

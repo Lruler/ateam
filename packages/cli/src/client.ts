@@ -103,6 +103,7 @@ export class BackendClient {
      *  The route in the path below is unrelated to it — that is the credential's
      *  conversation, which says who is sending, never where the words go. */
     target: string;
+    quote_message_id?: string;
     /** Attach this reply as the result of an assigned task in its source topic. */
     task_report_id?: string;
     stale_event_id?: string;

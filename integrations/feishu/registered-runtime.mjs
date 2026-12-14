@@ -153,7 +153,7 @@ async function verifyRoster(record, client, chat) {
 function transport(record, client, guard, clearWarning) {
   return {
     async reply(
-      { chatId, chatType, rootId, mainChatReplyTo, text, uuid, openId },
+      { chatId, chatType, rootId, mainChatReplyTo, text, markdown, uuid, openId },
       authorizeViewer,
       beforeSend,
     ) {
@@ -172,16 +172,23 @@ function transport(record, client, guard, clearWarning) {
       }
       guard();
       beforeSend();
+      const plain = {
+        content: JSON.stringify({ text }),
+        msg_type: 'text',
+        reply_in_thread: !personal && !mainChatReplyTo,
+        uuid,
+      };
+      const rich = markdown && {
+        ...plain,
+        content: JSON.stringify({ zh_cn: { content: [[{ tag: 'md', text }]] } }),
+        msg_type: 'post',
+      };
       const data = await feishuData(client.im.v1.message.reply, {
         // Feishu replies in the chat containing this message. In P2P this is always
         // the verified owner's exact incoming message, even when they quoted a prior one.
         path: { message_id: personal ? rootId : (mainChatReplyTo ?? rootId) },
-        data: {
-          content: JSON.stringify({ text }),
-          msg_type: 'text',
-          reply_in_thread: !personal && !mainChatReplyTo,
-          uuid,
-        },
+        // Retain the content when a formatted body would exceed Feishu's post limit.
+        data: rich && Buffer.byteLength(JSON.stringify(rich)) <= 30_000 ? rich : plain,
       });
       if (!/^om_[a-z0-9_-]+$/i.test(data.message_id ?? ''))
         throw new BridgeFailure('feishu_answer_ack_missing', true);
@@ -209,6 +216,7 @@ export function startRegisteredRuntime(record, session, stateFile, onState, deps
     appId: record.appId,
     tenantKey: record.tenantKey,
     botOpenId: record.botOpenId,
+    quotedAnswers: true,
     ateamOrigin: session.scope ?? session.origin,
     groups: new Map([[record.chatId, binding]]),
     ...(record.workspaceId === null && { personalChat: binding }),

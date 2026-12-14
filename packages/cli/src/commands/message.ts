@@ -33,6 +33,7 @@ const sendCommand: Command = {
   verb: 'send',
   summary: 'Send a message to one addressed stream.',
   help: `ateam message send --target <address>
+                          [--quote <message_id>]
                           [--attachment-id <id> ...]
                           [--option <id>=<label> ... [--multi]]
                           [--stale-resolution unaffected|revised]
@@ -107,6 +108,8 @@ Flags:
                         message. Answering a reply with that reply's own id
                         names a stream that does not exist (threads do not
                         nest) and is refused.
+  --quote <message_id>  Quote a message in the target stream. Use the msg_id
+                        of the message you are answering.
   --attachment-id <id>  Optional, repeatable. Attachment ids returned by
                         \`ateam file upload\`. All ids must belong
                         to the same channel as the addressed stream.
@@ -153,7 +156,7 @@ the message landed in. The send still succeeded and everyone it did address
 received it; fix the spelling (or add the member) and send again if that
 reference mattered. No reason is given per token, and its absence means
 nothing was reported, not that every reference landed.`,
-  flags: ['target', 'attachment-id', 'option', 'stale-resolution'] as const,
+  flags: ['target', 'quote', 'attachment-id', 'option', 'stale-resolution'] as const,
   booleanFlags: ['anyway', 'multi'],
   removedFlags: {
     'reply-to': {
@@ -216,6 +219,14 @@ nothing was reported, not that every reference landed.`,
         'credential lives, not a default destination.',
     });
     const anyway = flagBool(args, 'anyway') ?? false;
+    const quote = flagString(args, 'quote');
+    if (quote !== undefined && !quote.trim()) {
+      throw new CliError({
+        code: 'validation_error',
+        message: '--quote requires the quoted message id',
+        retriable: false,
+      });
+    }
     const options = parseOptionFlags(args);
     const staleResolution = parseSendStaleResolution(flagString(args, 'stale-resolution'));
     if (anyway && staleResolution !== undefined) {
@@ -285,6 +296,7 @@ nothing was reported, not that every reference landed.`,
       agent_id: env.agentId,
       content,
       target,
+      ...(quote ? { quote_message_id: quote } : {}),
       ...(attachmentIds && attachmentIds.length > 0 ? { attachment_ids: attachmentIds } : {}),
       ...(options ? { options } : {}),
       ...(anyway ? { freshness_bypass: true } : {}),
@@ -301,6 +313,7 @@ nothing was reported, not that every reference landed.`,
     return await client.sendMessage({
       content,
       target,
+      ...(quote ? { quote_message_id: quote } : {}),
       ...(anyway ? { freshness_bypass: true } : {}),
       ...(attachmentIds && attachmentIds.length > 0 ? { attachment_ids: attachmentIds } : {}),
       ...(options ? { options } : {}),

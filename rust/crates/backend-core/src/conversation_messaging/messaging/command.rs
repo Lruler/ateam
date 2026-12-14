@@ -163,6 +163,8 @@ pub enum SendDestination {
     /// unit: a resolved address is a coordinate, not a capability, so carrying it
     /// here grants nothing.
     Thread(ThreadRootId),
+    /// An addressed message in an existing thread that quotes a message in that stream.
+    ThreadReply { root: ThreadRootId, quote: MessageId },
     /// A reply to one message. The cluster follows from that message.
     Reply(MessageId),
 }

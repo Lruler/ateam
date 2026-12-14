@@ -464,6 +464,7 @@ export const AgentMessageSendParamsSchema = z
      * destination or a transport route coordinate.
      */
     target: z.string().min(1),
+    quote_message_id: z.string().min(1).optional(),
     attachment_ids: z.array(z.string().min(1)).optional(),
     task_report_id: z.string().min(1).optional(),
     lead_submission: z

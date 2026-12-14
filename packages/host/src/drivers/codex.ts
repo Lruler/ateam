@@ -11,6 +11,13 @@ import {
 } from './index.js';
 import { codexFileChange, codexTool } from './tools.js';
 
+type ThreadRequest =
+  | { method: 'thread/start'; params: Record<string, unknown> }
+  | {
+      method: 'thread/resume' | 'thread/fork';
+      params: { threadId: string } & Record<string, unknown>;
+    };
+
 /**
  * Codex CLI driver.
  *
@@ -65,7 +72,7 @@ export class CodexDriver implements Driver {
   private activeTurnId: string | null = null;
   private lineTurnId: string | undefined;
   private initializeRequestId: number | null = null;
-  private pendingThreadRequestId: number | null = null;
+  private inFlightThreadRequest: { id: number; request: ThreadRequest } | null = null;
   // Notifications, not late RPC replies, own the current turn once observed.
   private turnRevision = 0;
   private pendingTurnRequests = new Map<
@@ -76,7 +83,7 @@ export class CodexDriver implements Driver {
       revision: number;
     }
   >();
-  private pendingThreadRequest: { method: string; params: unknown } | null = null;
+  private pendingThreadRequest: ThreadRequest | null = null;
   private pendingInitialPrompt: string | null = null;
   private initialTurnStarted = false;
   private sessionAnnounced = false;
@@ -235,28 +242,36 @@ export class CodexDriver implements Driver {
 
         this.sendNotification('initialized', {});
         if (this.pendingThreadRequest) {
-          this.pendingThreadRequestId = this.sendRequest(
-            this.pendingThreadRequest.method,
-            this.pendingThreadRequest.params,
-          );
+          this.sendThreadRequest(this.pendingThreadRequest);
           this.pendingThreadRequest = null;
         }
         return events;
       }
 
-      if (this.pendingThreadRequestId !== null && message.id === this.pendingThreadRequestId) {
-        this.pendingThreadRequestId = null;
+      const inFlightThread = this.inFlightThreadRequest;
+      if (inFlightThread && message.id === inFlightThread.id) {
+        this.inFlightThreadRequest = null;
+        const request = inFlightThread.request;
 
         if (message.error) {
-          return [codexRpcError(message.error)];
+          // Resume can be refused while Codex Desktop or another client owns the
+          // writer. Fork stored history only before any Ateam input was admitted.
+          if (request.method === 'thread/resume' && activeWriterConflict(message.error)) {
+            this.sendThreadRequest({ method: 'thread/fork', params: request.params });
+            return events;
+          }
+          const failure = codexRpcError(message.error);
+          return [
+            request.method === 'thread/fork'
+              ? { ...failure, code: 'thread_fork_failed', fatal: true }
+              : failure,
+          ];
         }
 
-        const id = message.result?.thread?.id;
-        const resumeTarget = this.io?.spawnCtx.cliSessionId;
-
-        if (typeof id === 'string' && id.length > 0 && (!resumeTarget || resumeTarget === id)) {
-          this.nameThreadIfUnnamed(id, message.result.thread.name);
-          this.handleThreadReady(id, events);
+        const thread = message.result?.thread;
+        if (matchesThreadRequest(request, thread)) {
+          this.nameThreadIfUnnamed(thread.id, thread.name);
+          this.handleThreadReady(thread.id, events);
         } else {
           events.push({ kind: 'error', message: 'Codex returned an invalid thread identity' });
         }
@@ -406,13 +421,11 @@ export class CodexDriver implements Driver {
       return null;
     }
 
-    const threadId = message.result?.thread?.id;
+    const thread = this.inFlightThreadRequest;
     if (
-      this.pendingThreadRequestId !== null &&
-      message.id === this.pendingThreadRequestId &&
-      typeof threadId === 'string' &&
-      threadId.length > 0 &&
-      (!this.io?.spawnCtx.cliSessionId || threadId === this.io.spawnCtx.cliSessionId)
+      thread &&
+      message.id === thread.id &&
+      matchesThreadRequest(thread.request, message.result?.thread)
     ) {
       return 'session_ready';
     }
@@ -649,11 +662,8 @@ export class CodexDriver implements Driver {
     if (encoded) this.writeControl('turn/start', encoded);
   }
 
-  private buildThreadRequest(
-    ctx: DriverSpawnContext,
-    standingPrompt: string,
-  ): { method: string; params: any } {
-    const params: any = {
+  private buildThreadRequest(ctx: DriverSpawnContext, standingPrompt: string): ThreadRequest {
+    const params: Record<string, unknown> = {
       cwd: ctx.workspacePath,
       approvalPolicy: 'never',
       sandbox: 'danger-full-access',
@@ -671,6 +681,11 @@ export class CodexDriver implements Driver {
       };
     }
     return { method: 'thread/start', params };
+  }
+
+  private sendThreadRequest(request: ThreadRequest): void {
+    const id = this.sendRequest(request.method, request.params);
+    this.inFlightThreadRequest = { id, request };
   }
 
   private nextRequestId(): number {
@@ -704,13 +719,33 @@ export class CodexDriver implements Driver {
   }
 }
 
-function codexRpcError(error: any): ParsedEvent {
+function matchesThreadRequest(
+  request: ThreadRequest,
+  thread: { id?: unknown; name?: unknown; forkedFromId?: unknown } | undefined,
+): thread is { id: string; name?: unknown } {
+  if (!thread || typeof thread.id !== 'string' || !thread.id) return false;
+  if (request.method === 'thread/start') return true;
+  const parent = request.params.threadId;
+  if (request.method === 'thread/resume') return thread.id === parent;
+  return thread.id !== parent && (thread.forkedFromId == null || thread.forkedFromId === parent);
+}
+
+function activeWriterConflict(error: { message?: unknown }): boolean {
+  return (
+    typeof error.message === 'string' && /\balready has an active writer\b/i.test(error.message)
+  );
+}
+
+function codexRpcError(error: any): Extract<ParsedEvent, { kind: 'error' }> {
   const message =
     typeof error?.message === 'string' ? error.message : 'Codex app-server request failed';
   return { kind: 'error', message, ...classifyCodexError(message) };
 }
 
 function classifyCodexError(message: string): { code?: string; fatal?: boolean } {
+  if (activeWriterConflict({ message })) {
+    return { code: 'thread_writer_conflict', fatal: true };
+  }
   if (/thread not found/i.test(message)) {
     return { code: 'thread_not_found', fatal: true };
   }

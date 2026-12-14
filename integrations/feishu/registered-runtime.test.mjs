@@ -20,6 +20,7 @@ const record = {
   channelId: 'c',
   agentId: 'agent',
 };
+const markdownAnswer = '## 结果\n\n**391**\n\n[详情](https://example.test/)';
 
 // Exercise the installed SDK, its token manager, and the authenticated resource clients.
 function mockAdapter(onRequest, onToken = () => {}) {
@@ -85,7 +86,7 @@ function fixture(
   let socket,
     current = true,
     checked = false,
-    marker,
+    promptId,
     source,
     seq = 0,
     chatRead = false;
@@ -180,7 +181,7 @@ function fixture(
       const id = 'm' + ++seq;
       if (direct || input.reply_to_message_id) {
         prompts.push(input.content);
-        marker = input.content.match(/\[飞书回复 [\w-]+\]/)?.[0];
+        promptId = id;
       } else source = id;
       value = {
         message: {
@@ -191,18 +192,34 @@ function fixture(
         },
       };
     } else if (path === '/api/channels/c/messages' && !input) {
+      const result = {
+        id: 'result',
+        seq: seq + 3,
+        from_kind: 'agent',
+        from_agent_id: 'agent',
+        conversation_id: 'c',
+        thread_root_id: direct ? null : source,
+        content: markdownAnswer,
+        metadata: { quote: { message_id: promptId } },
+      };
       value = {
         has_more_after: false,
         messages: [
           {
-            id: 'result',
+            ...result,
+            id: 'ordinary-chat-reply',
             seq: seq + 1,
-            from_kind: 'agent',
-            from_agent_id: 'agent',
-            conversation_id: 'c',
-            thread_root_id: direct ? null : source,
-            content: marker + '\n391\n[/飞书回复]',
+            content: 'Only inside Ateam',
+            metadata: null,
           },
+          {
+            ...result,
+            id: 'answer-for-a-different-request',
+            seq: seq + 2,
+            content: 'Answer to another question',
+            metadata: { quote: { message_id: 'another-prompt' } },
+          },
+          result,
         ],
       };
     } else throw Error('unknown mock endpoint');
@@ -288,10 +305,15 @@ test('owner private messages reach the Agent without an @ and reply to the origi
   for (let i = 0; i < 100 && !h.replies.length; i++) await delay(5);
   assert.equal(h.prompts.length, 1, 'only the private message is dispatched to the Agent');
   assert.match(h.prompts[0], /17 × 23/);
+  assert.match(h.prompts[0], /--quote.*msg_id/);
+  assert.doesNotMatch(h.prompts[0], /3500|纯文本|\[飞书回复/);
   assert.equal(h.replies.length, 1);
   assert.deepEqual(h.replies[0].path, { message_id: 'om_private' });
   assert.equal(h.replies[0].data.reply_in_thread, false);
-  assert.equal(JSON.parse(h.replies[0].data.content).text, '391');
+  assert.equal(h.replies[0].data.msg_type, 'post');
+  assert.deepEqual(JSON.parse(h.replies[0].data.content), {
+    zh_cn: { content: [[{ tag: 'md', text: markdownAnswer }]] },
+  });
   assert.equal(h.readGroup(), false, 'private replies never look up the group');
 });
 
@@ -325,7 +347,8 @@ test('SDK readiness, real event normalization, private audience and inline reply
   assert.equal(h.replies.length, 1);
   assert.deepEqual(h.replies[0].path, { message_id: 'om_question' });
   assert.equal(h.replies[0].data.reply_in_thread, false);
-  assert.equal(JSON.parse(h.replies[0].data.content).text, '391');
+  assert.equal(h.replies[0].data.msg_type, 'post');
+  assert.equal(JSON.parse(h.replies[0].data.content).zh_cn.content[0][0].text, markdownAnswer);
   await h.runtime.close();
   assert(h.socket.closed);
   assert.equal(statSync(h.file).mode & 0o777, 0o600);

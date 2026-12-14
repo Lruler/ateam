@@ -750,6 +750,59 @@ describe('CodexDriver JSON-RPC handshake', () => {
     });
   });
 
+  it('forks a locked resume once and drains queued input only into the fork', async () => {
+    const built = makeSpawnCtx({ cliSessionId: 'thread-resumed', model: 'gpt-5.4' });
+    cleanup = built.cleanup;
+    const io = makeIO(built.ctx);
+    const driver = new CodexDriver();
+    driver.bindIO(io);
+    await tick();
+    const init = JSON.parse(io.lines[0]!);
+    driver.parseLine(JSON.stringify({ jsonrpc: '2.0', id: init.id, result: {} }));
+    const resume = JSON.parse(io.lines[2]!);
+    const conflict = {
+      jsonrpc: '2.0',
+      id: resume.id,
+      error: { code: -32600, message: 'thread thread-resumed already has an active writer' },
+    };
+    expect(driver.parseLine(JSON.stringify(conflict))).toEqual([]);
+    expect(driver.parseLine(JSON.stringify(conflict))).toEqual([]);
+    const fork = JSON.parse(io.lines[3]!);
+    expect(fork).toMatchObject({ method: 'thread/fork', params: resume.params });
+    expect(driver.encodeStdinMessage('waiting', 'thread-resumed')).toBeNull();
+    const response = JSON.stringify({
+      jsonrpc: '2.0',
+      id: fork.id,
+      result: { thread: { id: 'new-fork', forkedFromId: 'thread-resumed' } },
+    });
+    expect(driver.classifyInitProgress(response)).toBe('session_ready');
+    expect(driver.parseLine(response)).toEqual([{ kind: 'session_init', sessionId: 'new-fork' }]);
+    expect(JSON.parse(driver.encodeStdinMessage('waiting', 'thread-resumed')!)).toMatchObject({
+      method: 'turn/start',
+      params: { threadId: 'new-fork' },
+    });
+  });
+
+  it('does not retry a rejected fork or send to the original locked writer', async () => {
+    const built = makeSpawnCtx({ cliSessionId: 'thread-resumed' });
+    cleanup = built.cleanup;
+    const io = makeIO(built.ctx);
+    const driver = new CodexDriver();
+    driver.bindIO(io);
+    await tick();
+    const init = JSON.parse(io.lines[0]!);
+    driver.parseLine(JSON.stringify({ jsonrpc: '2.0', id: init.id, result: {} }));
+    const resume = JSON.parse(io.lines[2]!);
+    const error = { code: -32600, message: 'thread thread-resumed already has an active writer' };
+    driver.parseLine(JSON.stringify({ jsonrpc: '2.0', id: resume.id, error }));
+    const fork = JSON.parse(io.lines[3]!);
+    expect(driver.parseLine(JSON.stringify({ jsonrpc: '2.0', id: fork.id, error }))).toEqual([
+      { kind: 'error', code: 'thread_fork_failed', fatal: true, message: error.message },
+    ]);
+    expect(io.lines).toHaveLength(4);
+    expect(driver.encodeStdinMessage('waiting', 'thread-resumed')).toBeNull();
+  });
+
   it('fires the initial turn/start automatically when initialPrompt is set', async () => {
     const built = makeSpawnCtx({ initialPrompt: 'hello there' });
     cleanup = built.cleanup;

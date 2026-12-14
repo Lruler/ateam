@@ -49,10 +49,20 @@ inputLines.on('line', (line) => {
     if (frame.type !== 'user') return;
     const content = frame.message?.content;
     const body = content?.map((part) => part.text).join('\n') ?? '';
+    const quotedReply = /用 ateam message send --target '(#conv:[\w-]+)' 回复，通过 --quote/.exec(
+      body,
+    );
+    const sourceId = /\[msg_id=([\w-]+) sender=/.exec(body)?.[1];
     const task = /#task:(\d+)/.exec(body)?.[1];
     const target = /target=(#[^\s]+\/thread:[\w-]+)/.exec(body)?.[1];
     write({ type: 'command_lifecycle', command_uuid: frame.uuid, state: 'started' });
     const { workspaceId, frontId, qaId, qaName } = readSettings();
+    if (quotedReply && sourceId) {
+      cli(
+        ['message', 'send', '--target', quotedReply[1], '--quote', sourceId, '--anyway'],
+        '## Answer\n\n**391**',
+      );
+    }
     if (!handledTask && task && target && (id === frontId || id === qaId)) {
       handledTask = true;
       record({ received: true, task, target });

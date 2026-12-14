@@ -61,6 +61,8 @@ export const AgentSendMessageInputSchema = z
      * which is the same answer a bound would have produced with a worse reason.
      */
     target: z.string().min(1),
+    /** Message to quote in the addressed stream. */
+    quote_message_id: z.string().min(1).optional(),
     /** Correlates a retry/bypass send with a prior `message_stale` response.
      *  This is observability-only: missing or malformed stale-resolution
      *  telemetry must not become a send gate. */

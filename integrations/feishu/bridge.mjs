@@ -106,7 +106,7 @@ function topicRecord(event, messageId, taskId) {
   };
 }
 
-function publicAnswer(message, key, binding, topic) {
+function publicAnswer(message, key, binding, topic, promptId) {
   if (
     message.conversation_id !== binding.channelId ||
     message.thread_root_id !== (binding.workspaceId === null ? null : topic.messageId) ||
@@ -115,6 +115,11 @@ function publicAnswer(message, key, binding, topic) {
     typeof message.content !== 'string'
   )
     return null;
+  if (promptId) {
+    // The backend resolves and validates quotes in the addressed stream.
+    return message.metadata?.quote?.message_id === promptId ? message.content.trim() : null;
+  }
+  // Work queued by older connectors still expects its original marker.
   const lines = message.content.trim().split(/\r?\n/);
   if (lines.shift() !== '[飞书回复 ' + key + ']' || lines.pop() !== '[/飞书回复]') return null;
   const text = lines.join('\n').trim();
@@ -204,11 +209,12 @@ export class FeishuBridge {
     const item = this.source(message.chat_id, openId, message.message_id, rootId, chatType);
     const text = textFromMessage(message, config.botOpenId, !personal);
     if (!item || !text) return null;
-    if (personal) return { ...item, text };
+    const source = { ...item, text, ...(config.quotedAnswers && { replyByQuote: true }) };
+    if (personal) return source;
     // A normal quoted reply can have root_id and parent_id without being in a
     // topic. Match the surface where the person asked, quoting that exact question.
     const inThread = Boolean(message.thread_id) && message.message_id !== rootId;
-    return { ...item, text, mainChatReplyTo: inThread ? undefined : message.message_id };
+    return { ...source, mainChatReplyTo: inThread ? undefined : message.message_id };
   }
 
   source(chatId, openId, messageId, rootId, chatType) {
@@ -331,7 +337,7 @@ export class FeishuBridge {
       if (!topic) {
         this.journal.saveTopic({ ...topicRecord(event, prompt.id, null), ready: true });
       }
-      this.expectAnswer(event, prompt.seq);
+      this.expectAnswer(event, prompt);
       return;
     }
     if (topic && topic.originKey !== event.key) {
@@ -391,7 +397,7 @@ export class FeishuBridge {
 
   async askForAnswer(actor, binding, event, topic, task) {
     const prompt = await this.dispatchAnswer(actor, binding, event, topic, task);
-    this.expectAnswer(event, prompt.seq);
+    this.expectAnswer(event, prompt);
   }
 
   async dispatchAnswer(actor, binding, event, topic, task) {
@@ -403,6 +409,19 @@ export class FeishuBridge {
         task.task_number +
         ' 的这条飞书消息，并直接回答提问人。需要交接时，将内部交接留在本话题。'
       : '请回答这条飞书消息。';
+    const content = event.replyByQuote
+      ? "用 ateam message send --target '" +
+        target +
+        "' 回复，通过 --quote 引用消息头里的 msg_id。正文支持 Markdown，答复会回到原飞书对话。"
+      : "用 ateam message send --target '" +
+        target +
+        (topic
+          ? "' 在本话题发一条面向飞书的纯文本答复。"
+          : "' 在这条私聊发一条面向飞书的纯文本答复。") +
+        '第一行和最后一行照抄下列标记，中间只写给提问人的答复，最多 3500 字符。\n' +
+        '[飞书回复 ' +
+        key +
+        ']\n给提问人的答复\n[/飞书回复]';
     return this.ateam.sendAnswerPrompt(actor, binding, {
       client_message_id: requestId('feishu.answer.dispatch', event.key),
       ...(topic ? { reply_to_message_id: topic.messageId } : {}),
@@ -412,26 +431,28 @@ export class FeishuBridge {
         '> ' +
         request +
         '\n' +
-        "用 ateam message send --target '" +
-        target +
-        (topic
-          ? "' 在本话题发一条面向飞书的纯文本答复。"
-          : "' 在这条私聊发一条面向飞书的纯文本答复。") +
-        '第一行和最后一行照抄下列标记，中间只写给提问人的答复，最多 3500 字符。\n' +
-        '[飞书回复 ' +
-        key +
-        ']\n给提问人的答复\n[/飞书回复]\n\n' +
+        content +
+        '\n\n' +
         literalMessage(event.text),
     });
   }
 
-  expectAnswer(event, seq) {
+  expectAnswer(event, prompt) {
     const key = requestId('feishu.answer', event.key);
     const { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo } = event;
     this.journal.expectAnswer(
       key,
-      { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo },
-      seq,
+      {
+        topicKey,
+        bindingKey,
+        chatId,
+        chatType,
+        openId,
+        userId,
+        mainChatReplyTo,
+        ...(event.replyByQuote && { promptId: prompt.id }),
+      },
+      prompt.seq,
       this.clock(),
     );
   }
@@ -455,7 +476,7 @@ export class FeishuBridge {
       let cursor = answer.afterSeq;
       for (const message of page.messages) {
         cursor = Math.max(cursor, message.seq);
-        text = publicAnswer(message, key, binding, topic);
+        text = publicAnswer(message, key, binding, topic, source.promptId);
         if (text) break;
       }
       if (!text) {
@@ -476,6 +497,7 @@ export class FeishuBridge {
         rootId: topic.rootId,
         mainChatReplyTo: source.mainChatReplyTo,
         text,
+        ...(source.promptId && { markdown: true }),
         uuid: key,
         openId: source.openId,
       },

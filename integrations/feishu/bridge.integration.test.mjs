@@ -57,7 +57,7 @@ async function user(name) {
   return { userId: signed.user.id, token: signed.user_token };
 }
 
-async function agent(t, actor, name, fixtureDir) {
+async function agent(t, actor, name, fixtureDir, sessionScope) {
   const host = await expectStatus('/api/hosts', { actor, body: {} });
   const root = await mkdtemp(join(tmpdir(), 'ateam-feishu-host-'));
   const child = spawn(
@@ -108,7 +108,12 @@ async function agent(t, actor, name, fixtureDir) {
   const response = await request('/api/agents', {
     actor,
     headers: { 'idempotency-key': name },
-    body: { name, host_id: host.host_id, runtime: 'claude' },
+    body: {
+      name,
+      host_id: host.host_id,
+      runtime: 'claude',
+      ...(sessionScope && { session_scope: sessionScope }),
+    },
   });
   assert(
     [200, 201].includes(response.status),
@@ -118,6 +123,100 @@ async function agent(t, actor, name, fixtureDir) {
   assert.equal(typeof created.id, 'string');
   return { id: created.id, hostId: host.host_id };
 }
+
+test('real Ateam CLI stores a quoted Markdown answer for the exact Feishu P2P request', async (t) => {
+  const suffix = randomUUID().replaceAll('-', '').slice(0, 9);
+  const owner = await user('private-reply-' + suffix);
+  const fixtureDir = await mkdtemp(join(tmpdir(), 'ateam-private-reply-'));
+  t.after(() => rm(fixtureDir, { recursive: true, force: true }));
+  const executable = join(fixtureDir, 'claude');
+  await copyFile(new URL('./claude.fixture.cjs', import.meta.url), executable);
+  await chmod(executable, 0o700);
+  const log = join(fixtureDir, 'runtime.jsonl');
+  await writeFile(log, '');
+  await writeFile(
+    join(fixtureDir, 'fixture.json'),
+    JSON.stringify({ origin, cli: join(dirname(daemon), 'cli.js'), log }),
+  );
+  const bot = await agent(t, owner, 'personal-' + suffix, fixtureDir, 'agent');
+  await expectStatus(
+    '/api/agents/' + bot.id + '/direct-messages',
+    {
+      actor: owner,
+      body: { client_message_id: randomUUID(), content: 'Open the isolated Ateam direct pair' },
+    },
+    201,
+  );
+  const pairs = await expectStatus('/api/direct-pairs', { actor: owner });
+  const pair = pairs.direct_pairs.find((entry) => entry.counterpart.id === bot.id);
+  assert(pair && !pair.read_only);
+  const config = {
+    appId: 'cli_0123456789abcdef',
+    tenantKey: 'private-fixture',
+    ateamOrigin: origin,
+    botOpenId: 'ou_bot',
+    quotedAnswers: true,
+    groups: new Map(),
+    personalChat: {
+      workspaceId: null,
+      channelId: pair.conversation_id,
+      coordinatorId: bot.id,
+      relayAgentAnswers: true,
+    },
+    actors: new Map([['ou_owner', owner]]),
+  };
+  let now = Date.now();
+  const replies = [];
+  const journal = new Journal(':memory:');
+  t.after(() => journal.close());
+  const bridge = new FeishuBridge({
+    config,
+    journal,
+    ateam: ateamClient(origin),
+    clock: () => now,
+    feishu: {
+      async reply(payload, authorize, beforeSend) {
+        await authorize(payload.openId);
+        beforeSend();
+        replies.push(payload);
+      },
+    },
+  });
+  const event = {
+    app_id: config.appId,
+    tenant_key: config.tenantKey,
+    sender: { sender_type: 'user', sender_id: { open_id: 'ou_owner' } },
+    message: {
+      chat_id: 'oc_private_quote',
+      chat_type: 'p2p',
+      message_id: 'om_private_question',
+      message_type: 'text',
+      content: JSON.stringify({ text: 'Return the rich answer from the fixture' }),
+    },
+  };
+  assert.equal(bridge.receive(event), true);
+  assert.equal(bridge.receive(event), false);
+  for (let i = 0; i < 40 && !replies.length; i++) {
+    await bridge.runOnce();
+    now += 5000;
+    if (!replies.length) await delay(180);
+  }
+  assert.equal(replies.length, 1, await readFile(log, 'utf8'));
+  assert.equal(replies[0].chatId, 'oc_private_quote');
+  assert.equal(replies[0].rootId, 'om_private_question');
+  assert.equal(replies[0].markdown, true);
+  assert.equal(replies[0].text, '## Answer\n\n**391**');
+  const history = await expectStatus('/api/channels/' + pair.conversation_id + '/messages', {
+    actor: owner,
+  });
+  const prompt = history.messages.find((message) =>
+    message.content.includes('Return the rich answer'),
+  );
+  const reply = history.messages.find((message) => message.content === replies[0].text);
+  assert(prompt && reply);
+  assert.equal(reply.metadata.quote.message_id, prompt.id);
+  assert.equal(reply.from_agent_id, bot.id);
+});
 
 test('real Ateam backend deduplicates Feishu tasks and reports a two-member handoff', async (t) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 9);

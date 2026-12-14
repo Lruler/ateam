@@ -421,13 +421,15 @@ where
         audit.set_stale_reason(reason);
     }
 
-    let destination = match (lead, stream.thread_root) {
-        (Some((planning_delivery_id, resolution)), Some(root)) => SendDestination::LeadSubmission {
+    let destination = match (lead, stream.thread_root, request.quote().cloned()) {
+        (Some((planning_delivery_id, resolution)), Some(root), None) => SendDestination::LeadSubmission {
             root, planning_delivery_id, resolution, runtime: credential.clone(),
         },
-        (Some(_), None) => return Err(AgentRefusal::Payload(PayloadRefusal::Invalid)),
-        (None, Some(root)) => SendDestination::Thread(root),
-        (None, None) => SendDestination::MainLine,
+        (Some(_), _, _) => return Err(AgentRefusal::Payload(PayloadRefusal::Invalid)),
+        (None, Some(root), Some(quote)) => SendDestination::ThreadReply { root, quote },
+        (None, Some(root), None) => SendDestination::Thread(root),
+        (None, None, Some(quote)) => SendDestination::MainLineReply(quote),
+        (None, None, None) => SendDestination::MainLine,
     };
     let freshness_bypass = request.freshness_bypass();
 
