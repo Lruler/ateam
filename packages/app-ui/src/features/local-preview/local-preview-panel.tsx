@@ -42,13 +42,7 @@ export function LocalPreviewDock() {
   });
   return (
     <>
-      <VerticalSplitter
-        active={layout.isDragging}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          layout.startResize(event);
-        }}
-      />
+      <VerticalSplitter active={layout.isDragging} onPointerDown={layout.startResize} />
       <div
         className="flex h-full min-w-0 shrink-0"
         style={{ width: `min(${layout.width}px, 55%)` }}

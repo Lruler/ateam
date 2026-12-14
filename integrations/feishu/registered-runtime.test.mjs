@@ -77,6 +77,7 @@ function fixture(
     revokeOnRoster = false,
     missingCount = false,
     incompleteList = false,
+    direct = false,
   } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'ateam-registered-')),
@@ -90,7 +91,8 @@ function fixture(
     chatRead = false;
   const states = [],
     replies = [],
-    warnings = [];
+    warnings = [],
+    prompts = [];
   const chat = {
     chat_type: 'private',
     external: false,
@@ -125,9 +127,9 @@ function fixture(
         has_more: false,
       });
     }
-    assert.equal(path, '/open-apis/im/v1/messages/om_question/reply');
+    assert.match(path, /^\/open-apis\/im\/v1\/messages\/om_\w+\/reply$/);
     assert.equal(req.method, 'post');
-    replies.push({ path: { message_id: 'om_question' }, data: JSON.parse(req.data) });
+    replies.push({ path: { message_id: path.split('/').at(-2) }, data: JSON.parse(req.data) });
     return data({ message_id: 'om_response' });
   });
   class WS {
@@ -158,6 +160,16 @@ function fixture(
     const input = init.body && JSON.parse(init.body);
     let value;
     if (path === '/api/me') value = { id: 'me' };
+    else if (direct && path === '/api/direct-pairs')
+      value = {
+        direct_pairs: [
+          {
+            conversation_id: 'c',
+            read_only: false,
+            counterpart: { kind: 'agent', id: 'agent', status: 'active' },
+          },
+        ],
+      };
     else if (path === '/api/workspaces/w/channels')
       value = { channels: [{ id: 'c', is_member: true }] };
     else if (path === '/api/conversations/c/members')
@@ -166,10 +178,17 @@ function fixture(
     else if (path === '/api/tasks/task') value = { task: task() };
     else if (path === '/api/channels/c/messages' && input) {
       const id = 'm' + ++seq;
-      if (!input.reply_to_message_id) source = id;
-      else marker = input.content.match(/\[飞书回复 [\w-]+\]/)?.[0];
+      if (direct || input.reply_to_message_id) {
+        prompts.push(input.content);
+        marker = input.content.match(/\[飞书回复 [\w-]+\]/)?.[0];
+      } else source = id;
       value = {
-        message: { id, conversation_id: 'c', seq, thread_root_id: input.reply_to_message_id },
+        message: {
+          id,
+          conversation_id: 'c',
+          seq,
+          thread_root_id: input.reply_to_message_id ?? null,
+        },
       };
     } else if (path === '/api/channels/c/messages' && !input) {
       value = {
@@ -181,7 +200,7 @@ function fixture(
             from_kind: 'agent',
             from_agent_id: 'agent',
             conversation_id: 'c',
-            thread_root_id: source,
+            thread_root_id: direct ? null : source,
             content: marker + '\n391\n[/飞书回复]',
           },
         ],
@@ -194,7 +213,7 @@ function fixture(
     checked = true;
   };
   const runtime = startRegisteredRuntime(
-    record,
+    direct ? { ...record, workspaceId: null } : record,
     {
       scope: 'embedded',
       userId: 'me',
@@ -214,31 +233,88 @@ function fixture(
     await runtime.close();
     rmSync(dir, { recursive: true, force: true });
   });
-  async function ask() {
+  async function receive({
+    p2p = false,
+    chatId = p2p ? 'oc_private' : 'oc_group',
+    openId = 'ou_owner',
+    messageId = p2p ? 'om_private' : 'om_question',
+    mentionsBot = !p2p,
+    replyTo,
+  } = {}) {
     await socket.dispatcher.invoke(
       {
         schema: '2.0',
         header: { app_id: record.appId, tenant_key: 'tenant', event_type: 'im.message.receive_v1' },
         event: {
-          sender: { sender_type: 'user', sender_id: { open_id: 'ou_owner' } },
+          sender: { sender_type: 'user', sender_id: { open_id: openId } },
           message: {
-            chat_id: 'oc_group',
-            chat_type: 'group',
-            message_id: 'om_question',
+            chat_id: chatId,
+            chat_type: p2p ? 'p2p' : 'group',
+            message_id: messageId,
+            ...(replyTo && { root_id: replyTo, parent_id: replyTo }),
             message_type: 'text',
-            content: JSON.stringify({ text: '@_user_1 17 × 23' }),
-            mentions: [{ key: '@_user_1', id: { open_id: 'ou_bot' } }],
+            content: JSON.stringify({ text: mentionsBot ? '@_user_1 17 × 23' : '17 × 23' }),
+            mentions: mentionsBot ? [{ key: '@_user_1', id: { open_id: 'ou_bot' } }] : [],
           },
         },
       },
       false,
     );
+  }
+  async function ask() {
+    await receive();
     for (let i = 0; i < 200 && !chatRead; i++) await delay(5);
     assert(chatRead, 'the SDK event reached the answer audience check');
     await delay(10);
   }
-  return { states, warnings, socket, runtime, file, replies, ask };
+  return {
+    states,
+    warnings,
+    socket,
+    runtime,
+    file,
+    replies,
+    prompts,
+    receive,
+    ask,
+    readGroup: () => chatRead,
+  };
 }
+
+test('owner private messages reach the Agent without an @ and reply to the original private message', async (t) => {
+  const h = fixture(t, { direct: true, extraBot: true });
+  h.socket.callbacks.onReady();
+  await h.receive({ p2p: true, replyTo: 'om_parent' });
+  for (let i = 0; i < 100 && !h.replies.length; i++) await delay(5);
+  assert.equal(h.prompts.length, 1, 'only the private message is dispatched to the Agent');
+  assert.match(h.prompts[0], /17 × 23/);
+  assert.equal(h.replies.length, 1);
+  assert.deepEqual(h.replies[0].path, { message_id: 'om_private' });
+  assert.equal(h.replies[0].data.reply_in_thread, false);
+  assert.equal(JSON.parse(h.replies[0].data.content).text, '391');
+  assert.equal(h.readGroup(), false, 'private replies never look up the group');
+});
+
+test('P2P ignores other senders, mismatched destinations and project-bound bots', async (t) => {
+  const personal = fixture(t, { direct: true });
+  const project = fixture(t);
+  personal.socket.callbacks.onReady();
+  project.socket.callbacks.onReady();
+  await personal.receive({ p2p: true, openId: 'ou_other', messageId: 'om_stranger' });
+  await personal.receive({ p2p: true, chatId: 'oc_group', messageId: 'om_forged' });
+  await personal.receive({ p2p: true, chatId: 'not_a_chat', messageId: 'om_malformed' });
+  await personal.receive({ mentionsBot: false, messageId: 'om_no_mention' });
+  await project.receive({ p2p: true });
+  await personal.receive({ p2p: true, messageId: 'om_private_barrier' });
+  for (let i = 0; i < 100 && !personal.replies.length; i++) await delay(5);
+  assert.equal(personal.prompts.length, 1);
+  assert.deepEqual(
+    personal.replies.map((reply) => reply.path.message_id),
+    ['om_private_barrier'],
+  );
+  assert.equal(project.prompts.length, 0);
+  assert.equal(project.replies.length, 0);
+});
 
 test('SDK readiness, real event normalization, private audience and inline reply', async (t) => {
   const h = fixture(t);

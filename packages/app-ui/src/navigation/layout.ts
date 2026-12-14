@@ -31,6 +31,7 @@ function mediaStore(query: string) {
 }
 
 const compactMedia = mediaStore(COMPACT_QUERY);
+const narrowExplorerMedia = mediaStore("(max-width: 1099px)");
 const coarseMedia = mediaStore(COARSE_POINTER_QUERY);
 const anyHoverMedia = mediaStore(ANY_HOVER_QUERY);
 
@@ -40,6 +41,10 @@ export function readLayoutClass(): LayoutClass {
 
 export function useCompactLayout(): boolean {
   return useSyncExternalStore(compactMedia.subscribe, compactMedia.read, () => false);
+}
+
+export function useNarrowExplorer(): boolean {
+  return useSyncExternalStore(narrowExplorerMedia.subscribe, narrowExplorerMedia.read, () => false);
 }
 
 export function useCoarsePointer(): boolean {

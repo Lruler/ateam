@@ -220,7 +220,6 @@ function ConnectionState({
   return (
     <FeishuConnectionStatus
       snapshot={status.data}
-      direct={target.workspaceId === null}
       busy={start.isPending}
       onStart={() => start.mutate()}
       onOpen={(url) => {
@@ -246,7 +245,8 @@ export function trackPendingScan(cancel: (id: string) => void) {
   return {
     observe(snapshot: FeishuOnboardingSnapshot) {
       pendingId =
-        !snapshot.hasBinding && (snapshot.status === "waiting" || snapshot.status === "connecting")
+        (!snapshot.hasBinding || snapshot.needsPrivateChatPermission) &&
+        (snapshot.status === "waiting" || snapshot.status === "connecting")
           ? snapshot.sessionId
           : undefined;
       if (closed) cancelPending();
@@ -261,18 +261,16 @@ export function trackPendingScan(cancel: (id: string) => void) {
 
 export function FeishuConnectionStatus({
   snapshot,
-  direct = false,
   busy,
   onStart,
   onOpen,
 }: {
   snapshot: FeishuOnboardingSnapshot;
-  direct?: boolean;
   busy: boolean;
   onStart: () => void;
   onOpen: (url: string) => void;
 }) {
-  const { verificationUrl, groupUrl } = snapshot;
+  const { verificationUrl, groupUrl, privateChatUrl, needsPrivateChatPermission } = snapshot;
   if (snapshot.status === "waiting" && verificationUrl)
     return (
       <div className="flex flex-col items-center gap-3">
@@ -304,8 +302,23 @@ export function FeishuConnectionStatus({
           <CheckIcon className="size-4 text-accent" />
           {t("conversationShell.feishuConnected")}
         </p>
-        <Button className="w-full" onClick={() => onOpen(groupUrl)}>
-          {t(direct ? "conversationShell.feishuOpenChat" : "conversationShell.feishuOpenGroup")}
+        {needsPrivateChatPermission && (
+          <Button className="w-full" disabled={busy} onClick={onStart}>
+            {t("conversationShell.feishuAuthorizePrivateChat")}
+          </Button>
+        )}
+        {privateChatUrl && (
+          <Button className="w-full" onClick={() => onOpen(privateChatUrl)}>
+            {t("conversationShell.feishuOpenChat")}
+            <OpenExternalIcon className="size-3.5" />
+          </Button>
+        )}
+        <Button
+          className="w-full"
+          variant={privateChatUrl || needsPrivateChatPermission ? "neutral" : undefined}
+          onClick={() => onOpen(groupUrl)}
+        >
+          {t("conversationShell.feishuOpenGroup")}
           <OpenExternalIcon className="size-3.5" />
         </Button>
       </div>
@@ -318,15 +331,29 @@ export function FeishuConnectionStatus({
           {t(
             snapshot.status === "expired"
               ? "conversationShell.feishuExpired"
-              : "conversationShell.feishuFailed",
+              : needsPrivateChatPermission
+                ? "conversationShell.feishuPrivateChatFailed"
+                : "conversationShell.feishuFailed",
           )}
         </p>
       )}
       <Button className="w-full" disabled={busy} onClick={onStart}>
         {busy
           ? t("common.loading") + "…"
-          : t(idle ? "conversationShell.feishuStart" : "common.retry")}
+          : t(
+              idle
+                ? "conversationShell.feishuStart"
+                : needsPrivateChatPermission
+                  ? "conversationShell.feishuAuthorizePrivateChat"
+                  : "common.retry",
+            )}
       </Button>
+      {needsPrivateChatPermission && groupUrl && (
+        <Button className="w-full" variant="neutral" onClick={() => onOpen(groupUrl)}>
+          {t("conversationShell.feishuOpenGroup")}
+          <OpenExternalIcon className="size-3.5" />
+        </Button>
+      )}
     </div>
   );
 }

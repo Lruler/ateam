@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { BridgeFailure } from './ateam-client.mjs';
 
 const messageIdPattern = /^om_[0-9a-z_-]{1,125}$/i;
+const chatIdPattern = /^oc_[0-9a-z_-]{1,125}$/i;
 const maxTextLength = 3500;
 // Leave room for the 30-second CLI request timeout within Feishu's one-hour reply deduplication window.
 const answerRetryWindow = 60 * 60_000 - 30_000;
@@ -49,7 +50,7 @@ function bindingKey(config, chatId, binding) {
   );
 }
 
-function textFromMessage(message, botOpenId) {
+function textFromMessage(message, botOpenId, requireMention) {
   if (typeof message.content !== 'string' || message.content.length > 24_000) return null;
   const mentions = Array.isArray(message.mentions) ? message.mentions : [];
   const byKey = new Map(
@@ -71,7 +72,7 @@ function textFromMessage(message, botOpenId) {
         return typeof mention?.name === 'string' ? '@' + mention.name : key;
       })
       .trim();
-    return mentionsBot && text && text.length <= maxTextLength ? text : null;
+    return (!requireMention || mentionsBot) && text && text.length <= maxTextLength ? text : null;
   } catch {
     return null;
   }
@@ -93,6 +94,7 @@ function topicRecord(event, messageId, taskId) {
     key: event.topicKey,
     bindingKey: event.bindingKey,
     chatId: event.chatId,
+    chatType: event.chatType,
     rootId: event.rootId,
     openId: event.openId,
     userId: event.userId,
@@ -120,8 +122,18 @@ function publicAnswer(message, key, binding, topic) {
   return text;
 }
 
+function bindingFor(config, chatId, chatType) {
+  if (chatType === 'p2p') {
+    // Personal events require their own chat id and can only enter an Agent's direct pair.
+    return chatIdPattern.test(chatId ?? '') && !config.groups.has(chatId)
+      ? config.personalChat
+      : undefined;
+  }
+  if (chatType === undefined || chatType === 'group') return config.groups.get(chatId);
+}
+
 function currentBinding(config, item) {
-  const binding = config.groups.get(item.chatId);
+  const binding = bindingFor(config, item.chatId, item.chatType);
   const actor = config.actors.get(item.openId);
   if (
     !binding ||
@@ -172,6 +184,8 @@ export class FeishuBridge {
   fromEnvelope(event) {
     const { config } = this;
     const message = event?.message;
+    const chatType = message?.chat_type;
+    const personal = chatType === 'p2p';
     const openId = event?.sender?.sender_id?.open_id;
     const senderTenant = event?.sender?.tenant_key;
     if (
@@ -179,24 +193,27 @@ export class FeishuBridge {
       event?.tenant_key !== config.tenantKey ||
       (senderTenant && senderTenant !== config.tenantKey) ||
       event?.sender?.sender_type !== 'user' ||
-      message?.chat_type !== 'group' ||
+      (!personal && chatType !== 'group') ||
       message?.message_type !== 'text' ||
       !messageIdPattern.test(message.message_id ?? '')
     )
       return false;
-    const rootId = message.root_id || (message.parent_id ? null : message.message_id);
-    const item = this.source(message.chat_id, openId, message.message_id, rootId);
-    const text = textFromMessage(message, config.botOpenId);
+    const rootId = personal
+      ? message.message_id
+      : message.root_id || (message.parent_id ? null : message.message_id);
+    const item = this.source(message.chat_id, openId, message.message_id, rootId, chatType);
+    const text = textFromMessage(message, config.botOpenId, !personal);
     if (!item || !text) return null;
+    if (personal) return { ...item, text };
     // A normal quoted reply can have root_id and parent_id without being in a
     // topic. Match the surface where the person asked, quoting that exact question.
     const inThread = Boolean(message.thread_id) && message.message_id !== rootId;
     return { ...item, text, mainChatReplyTo: inThread ? undefined : message.message_id };
   }
 
-  source(chatId, openId, messageId, rootId) {
+  source(chatId, openId, messageId, rootId, chatType) {
     const { config } = this;
-    const binding = config.groups.get(chatId);
+    const binding = bindingFor(config, chatId, chatType);
     const actor = config.actors.get(openId);
     if (
       !binding ||
@@ -210,6 +227,7 @@ export class FeishuBridge {
       topicKey: keyFor(config.tenantKey, config.appId, chatId, rootId),
       bindingKey: bindingKey(config, chatId, binding),
       chatId,
+      chatType,
       rootId,
       openId,
       userId: actor.userId,
@@ -245,7 +263,7 @@ export class FeishuBridge {
     }
 
     for (const topic of this.journal.dueTopics(this.clock(), 8)) {
-      if (this.config.groups.get(topic.chatId)?.relayAgentAnswers) {
+      if (bindingFor(this.config, topic.chatId, topic.chatType)?.relayAgentAnswers) {
         this.journal.scheduleTopic(topic.key, this.clock() + 60_000);
         continue;
       }
@@ -409,10 +427,10 @@ export class FeishuBridge {
 
   expectAnswer(event, seq) {
     const key = requestId('feishu.answer', event.key);
-    const { topicKey, bindingKey, chatId, openId, userId, mainChatReplyTo } = event;
+    const { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo } = event;
     this.journal.expectAnswer(
       key,
-      { topicKey, bindingKey, chatId, openId, userId, mainChatReplyTo },
+      { topicKey, bindingKey, chatId, chatType, openId, userId, mainChatReplyTo },
       seq,
       this.clock(),
     );
@@ -454,6 +472,7 @@ export class FeishuBridge {
     await this.feishu.reply(
       {
         chatId: topic.chatId,
+        chatType: source.chatType,
         rootId: topic.rootId,
         mainChatReplyTo: source.mainChatReplyTo,
         text,

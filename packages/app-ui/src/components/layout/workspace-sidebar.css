@@ -2,7 +2,7 @@
 :root[data-client][data-theme][data-layout="regular"]:not([data-vertical-bar]):has(
     [data-explorer]
   ) {
-  --nav-rail-width: 244px;
+  --nav-rail-width: var(--explorer-width, 244px);
   --explorer-surface: color-mix(in srgb, var(--bg-base) 96%, var(--text-primary));
 
   & .project-studio-sidebar {
@@ -18,7 +18,6 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-inline-end: var(--explorer-divider, 1px solid var(--border-subtle));
     border-radius: 0;
     background: var(--pane-bg);
     color: var(--text-primary);
@@ -91,9 +90,5 @@
   & .explorer-footer .studio-action {
     flex: 1;
     min-width: 0;
-  }
-
-  @media (max-width: 1099px) {
-    --nav-rail-width: 214px;
   }
 }

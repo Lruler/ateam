@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,11 +8,13 @@ import { registerFeishuOnboarding } from "./feishu-onboarding.js";
 import type {
   FeishuBotInfo,
   FeishuCredentials,
+  authorizeAgentBotPrivateChat,
   registerAgentBot,
 } from "../../../../../integrations/feishu/onboarding.mjs";
 
 const sdk = vi.hoisted(() => ({
   registerAgentBot: vi.fn<typeof registerAgentBot>(),
+  authorizeAgentBotPrivateChat: vi.fn<typeof authorizeAgentBotPrivateChat>(),
   inspectAgentBot: vi.fn(),
   createPrivateChat: vi.fn(),
   startRegisteredRuntime: vi.fn(),
@@ -20,6 +22,7 @@ const sdk = vi.hoisted(() => ({
 }));
 vi.mock("../../../../../integrations/feishu/onboarding.mjs", () => ({
   registerAgentBot: sdk.registerAgentBot,
+  authorizeAgentBotPrivateChat: sdk.authorizeAgentBotPrivateChat,
   inspectAgentBot: sdk.inspectAgentBot,
 }));
 vi.mock("../../../../../integrations/feishu/registered-runtime.mjs", () => ({
@@ -250,15 +253,89 @@ describe("Ateam desktop Feishu onboarding", () => {
     });
     const runtime = sdk.startRegisteredRuntime.mock.calls[0]![0];
     expect(runtime).toMatchObject({ workspaceId: null, channelId: "dm-solo", agentId: "a" });
+    expect(sdk.registerAgentBot.mock.calls[0]?.[0].personalChat).toBe(true);
     expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
     sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
     const state = await h.expectState("connected");
     expect(state.groupUrl).toContain("oc_private");
+    expect(state.privateChatUrl).toBe(
+      "https://applink.feishu.cn/client/bot/open?appId=" + credentials.appId,
+    );
     const account = join(directory, readdirSync(directory)[0]!);
     const stored = JSON.parse(
       osStore.decryptString(readFileSync(join(account, readdirSync(account)[0]!))),
     );
     expect(stored).toMatchObject({ workspaceId: null, channelId: null, dmChannelId: "dm-solo" });
+  });
+  it("upgrades a pre-existing Agent app in place and keeps its group connected during the scan", async () => {
+    const solo = { workspaceId: null, channelId: null, agentId: "a" };
+    directPairs = [
+      {
+        conversation_id: "dm-solo",
+        read_only: false,
+        counterpart: { status: "active", kind: "agent", id: "a" },
+      },
+    ];
+    const h = boot(solo);
+    await h.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1));
+    await h.system.stop();
+    const account = join(directory, readdirSync(directory)[0]!);
+    const path = join(account, readdirSync(account)[0]!);
+    const legacy = JSON.parse(osStore.decryptString(readFileSync(path)));
+    delete legacy.privateChatAuthorized;
+    writeFileSync(path, osStore.encryptString(JSON.stringify(legacy)));
+
+    const recovered = boot(solo);
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2));
+    sdk.startRegisteredRuntime.mock.calls[1]![3]("connected");
+    const connected = await recovered.expectState("connected");
+    expect(connected).toMatchObject({ needsPrivateChatPermission: true });
+    expect(connected.privateChatUrl).toBeUndefined();
+    let gate = deferred();
+    sdk.authorizeAgentBotPrivateChat.mockImplementation(async (_existing, options) => {
+      options.onQRCode({
+        url: "https://open.feishu.cn/page/launcher",
+        expiresAt: Date.now() + 30_000,
+      });
+      await gate.promise;
+      options.signal?.throwIfAborted();
+      return credentials;
+    });
+    await recovered.invoke("start");
+    const cancelled = await recovered.expectState("waiting");
+    expect((await recovered.invoke("start")).sessionId).toBe(cancelled.sessionId);
+    expect(sdk.close).toHaveBeenCalledTimes(1);
+    expect((await recovered.invoke("cancel", { sessionId: cancelled.sessionId })).status).toBe(
+      "connected",
+    );
+    gate.resolve();
+    gate = deferred();
+    await recovered.invoke("start");
+    await recovered.expectState("waiting");
+    expect(sdk.authorizeAgentBotPrivateChat.mock.calls.at(-1)?.[0].appId).toBe(legacy.appId);
+    expect(sdk.close).toHaveBeenCalledTimes(1);
+    directPairs = [
+      {
+        conversation_id: "dm-recreated",
+        read_only: false,
+        counterpart: { status: "active", kind: "agent", id: "a" },
+      },
+    ];
+    gate.resolve();
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(3));
+    expect(sdk.startRegisteredRuntime.mock.calls[2]![0].channelId).toBe("dm-recreated");
+    sdk.startRegisteredRuntime.mock.calls[2]![3]("connected");
+    const upgraded = await recovered.expectState("connected");
+    expect(upgraded.groupUrl).toBe(connected.groupUrl);
+    expect(upgraded.privateChatUrl).toContain(credentials.appId);
+    expect(sdk.registerAgentBot).toHaveBeenCalledTimes(1);
+    expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(osStore.decryptString(readFileSync(path)))).toMatchObject({
+      appId: legacy.appId,
+      chatId: legacy.chatId,
+      privateChatAuthorized: true,
+    });
   });
   it("refuses an Agent-level binding when the viewer has no writable direct pair with it", async () => {
     directPairs = [

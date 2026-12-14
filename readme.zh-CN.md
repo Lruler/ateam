@@ -6,11 +6,11 @@ Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论�
 
 ## 安装
 
-桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.5.0` 为例。
+桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.5.1` 为例。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.5.0-arm64.dmg.sha256
+shasum -a 256 -c Ateam-0.5.1-arm64.dmg.sha256
 ```
 
 社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)

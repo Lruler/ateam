@@ -11,6 +11,7 @@ export const ui: Translation<typeof en> = {
     workspaceLabel: "工作区",
 
     explorer: "项目资源栏",
+    resizeExplorer: "调整左侧边栏宽度",
     projectChats: "项目群聊",
     chooseChatProject: "选择项目可查看已加入的群聊。",
     manage: "项目管理",

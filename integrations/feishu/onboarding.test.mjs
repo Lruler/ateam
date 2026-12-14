@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerAgentBot, inspectAgentBot } from './onboarding.mjs';
+import { authorizeAgentBotPrivateChat, registerAgentBot, inspectAgentBot } from './onboarding.mjs';
 
 const appId = 'cli_0123456789abcdef';
 const credentials = {
@@ -98,6 +98,49 @@ test('scanner authorizes a new named bot, stores credentials before OpenAPI and 
   assert.equal(result.brandingStatus, 'accepted');
   assert.equal(result.botName, profile.name);
   assert.equal('appSecret' in result, false);
+});
+
+test('new personal bots request single-chat permission and project bots do not', async () => {
+  for (const personalChat of [true, false]) {
+    await registerAgentBot(
+      { ...profile, personalChat, onQRCode() {}, onAuthorized() {} },
+      {
+        register: async ({ addons }) => {
+          assert.equal(addons.scopes.tenant.includes('im:message.p2p_msg:readonly'), personalChat);
+          assert.deepEqual(addons.events.items.tenant, ['im.message.receive_v1']);
+          return registered;
+        },
+        fetchImpl: mockFetch([]),
+      },
+    );
+  }
+});
+
+test('upgrading a bot only asks the original owner for the single-chat grant on that same app', async () => {
+  const options = { onQRCode: (info) => assert.equal(info.url, qr) };
+  const register = (grant) => async (input) => {
+    assert.equal(input.appId, credentials.appId);
+    assert.equal(input.createOnly, undefined);
+    assert.deepEqual(input.addons, {
+      preset: false,
+      scopes: { tenant: ['im:message.p2p_msg:readonly'] },
+    });
+    input.onQRCodeReady({ url: qr, expireIn: 300 });
+    return grant;
+  };
+  assert.deepEqual(
+    await authorizeAgentBotPrivateChat(credentials, options, { register: register(registered) }),
+    credentials,
+  );
+  for (const grant of [
+    { ...registered, client_id: 'cli_1123456789abcdef' },
+    { ...registered, user_info: { ...registered.user_info, open_id: 'ou_other_account' } },
+  ]) {
+    await assert.rejects(
+      authorizeAgentBotPrivateChat(credentials, options, { register: register(grant) }),
+      /原来接入此 Agent 的飞书账号/,
+    );
+  }
 });
 
 test('local PNG is uploaded only to its dedicated application and a draft is not reported live', async () => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 
 interface Options {
   /** localStorage key the width is persisted under. */
@@ -18,7 +19,8 @@ interface Options {
 export interface ResizableWidth {
   width: number;
   /** Attach to a 4px splitter element on the column's right edge. */
-  startResize: (e: React.PointerEvent) => void;
+  startResize: (e: ReactPointerEvent) => void;
+  resizeWithKeys: (e: KeyboardEvent) => void;
   isDragging: boolean;
 }
 
@@ -28,9 +30,8 @@ export interface ResizableWidth {
  * the width into a CSS custom property so existing `w-[var(--…)]`
  * call sites pick up the change without re-plumbing.
  *
- * Drag handling listens on `document` (rather than the splitter
- * element) so the gesture survives the cursor leaving the 4px hit
- * region — important for thin handles.
+ * Pointer capture keeps the drag attached to the thin splitter when the
+ * cursor crosses another pane, including the embedded browser.
  */
 export function useResizableWidth({
   storageKey,
@@ -51,16 +52,15 @@ export function useResizableWidth({
     return defaultWidth;
   };
   const [width, setWidth] = useState<number>(readStored);
-  // A caller may switch keys (one width per sidebar style); the new key's
-  // stored width replaces the old one in the same render.
-  const [loadedKey, setLoadedKey] = useState(storageKey);
-  if (loadedKey !== storageKey) {
-    setLoadedKey(storageKey);
+  const [loaded, setLoaded] = useState({ storageKey, defaultWidth });
+  if (loaded.storageKey !== storageKey || loaded.defaultWidth !== defaultWidth) {
+    setLoaded({ storageKey, defaultWidth });
     setWidth(readStored());
   }
 
   const widthRef = useRef(width);
   const frameRef = useRef<number | null>(null);
+  const cleanupDrag = useRef<(() => void) | null>(null);
 
   const persistWidth = useCallback(
     (next: number): void => {
@@ -82,6 +82,8 @@ export function useResizableWidth({
   useEffect(() => {
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+      cleanupDrag.current?.();
     };
   }, []);
 
@@ -112,43 +114,88 @@ export function useResizableWidth({
     document.documentElement.style.setProperty(cssVar, `${widthRef.current}px`);
   }, [cssVar]);
 
-  const dragOriginX = useRef(0);
-  const dragOriginWidth = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const direction = edge === "start" ? -1 : 1;
+  const resizeWithKeys = useCallback(
+    (e: KeyboardEvent) => {
+      if (cleanupDrag.current) return;
+      const step = e.shiftKey ? 40 : 10;
+      let next: number;
+      switch (e.key) {
+        case "ArrowLeft":
+          next = widthRef.current - step * direction;
+          break;
+        case "ArrowRight":
+          next = widthRef.current + step * direction;
+          break;
+        case "Home":
+          next = min;
+          break;
+        case "End":
+          next = max;
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      next = Math.max(min, Math.min(max, next));
+      widthRef.current = next;
+      setWidth(next);
+      persistWidth(next);
+    },
+    [direction, max, min, persistWidth],
+  );
 
   const startResize = useCallback(
-    (e: React.PointerEvent) => {
+    (e: ReactPointerEvent) => {
+      if (e.button !== 0 || cleanupDrag.current) return;
       e.preventDefault();
-      dragOriginX.current = e.clientX;
-      dragOriginWidth.current = widthRef.current;
+      const { clientX, currentTarget, pointerId } = e;
+      const origin = widthRef.current;
+      const { style } = document.body;
+      const { cursor, userSelect } = style;
       setDragging(true);
 
       const onMove = (ev: PointerEvent): void => {
-        const dx = (ev.clientX - dragOriginX.current) * (edge === "start" ? -1 : 1);
-        const next = Math.max(min, Math.min(max, dragOriginWidth.current + dx));
-        scheduleCssWidth(next);
+        if (ev.pointerId !== pointerId) return;
+        const dx = (ev.clientX - clientX) * direction;
+        scheduleCssWidth(Math.max(min, Math.min(max, origin + dx)));
       };
-      const onUp = (): void => {
+      const finish = (): void => {
+        cleanupDrag.current?.();
         flushCssWidth();
         const next = widthRef.current;
         setWidth(next);
         persistWidth(next);
         setDragging(false);
+      };
+      const onUp = (ev: PointerEvent): void => {
+        if (ev.pointerId === pointerId) finish();
+      };
+      cleanupDrag.current = () => {
+        cleanupDrag.current = null;
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
         document.removeEventListener("pointercancel", onUp);
-        document.body.style.cursor = "";
-        document.body.style.userSelect = "";
+        currentTarget.removeEventListener("lostpointercapture", onUp);
+        window.removeEventListener("blur", finish);
+        if (currentTarget.hasPointerCapture(pointerId))
+          currentTarget.releasePointerCapture(pointerId);
+        style.cursor = cursor;
+        style.userSelect = userSelect;
       };
 
       document.addEventListener("pointermove", onMove);
       document.addEventListener("pointerup", onUp);
       document.addEventListener("pointercancel", onUp);
-      document.body.style.cursor = "col-resize";
-      document.body.style.userSelect = "none";
+      currentTarget.addEventListener("lostpointercapture", onUp);
+      currentTarget.setPointerCapture(pointerId);
+      window.addEventListener("blur", finish);
+      style.cursor = "col-resize";
+      style.userSelect = "none";
     },
-    [edge, flushCssWidth, max, min, persistWidth, scheduleCssWidth],
+    [direction, flushCssWidth, max, min, persistWidth, scheduleCssWidth],
   );
 
-  return { width, startResize, isDragging: dragging };
+  return { width, startResize, resizeWithKeys, isDragging: dragging };
 }

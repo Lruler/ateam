@@ -10,6 +10,7 @@ const scopes = [
   'im:message.group_at_msg:readonly',
   'im:message:send_as_bot',
 ];
+const personalChatScope = 'im:message.p2p_msg:readonly';
 const officialVerificationHosts = new Set(['open.feishu.cn', 'open.larksuite.com']);
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -184,14 +185,8 @@ function registrationError(error) {
   }
 }
 
-export async function registerAgentBot(
-  options,
-  { register = registerApp, fetchImpl = fetch } = {},
-) {
-  const { name, avatarUrl, avatarPng, signal, onQRCode, onCredentials, onAuthorized } = options;
-  checkProfile(options);
-  if (typeof onQRCode !== 'function' || typeof onAuthorized !== 'function')
-    throw new Error('缺少飞书接入回调');
+async function authorizeBot({ signal, onQRCode }, appOptions, register) {
+  if (typeof onQRCode !== 'function') throw new Error('缺少飞书接入回调');
   signal?.throwIfAborted();
   let grant;
   const startup = new AbortController();
@@ -208,16 +203,8 @@ export async function registerAgentBot(
       canceled,
       register({
         source: 'ateam',
-        createOnly: true,
+        ...appOptions,
         signal: registrationSignal,
-        appPreset: { name: name.trim(), ...(avatarUrl && { avatar: avatarUrl }) },
-        addons: {
-          preset: false,
-          scopes: {
-            tenant: scopes,
-          },
-          events: { items: { tenant: ['im.message.receive_v1'] } },
-        },
         onQRCodeReady({ url, expireIn }) {
           clearTimeout(timer);
           if (registrationSignal.aborted) return;
@@ -250,6 +237,53 @@ export async function registerAgentBot(
     brand: grant.user_info?.tenant_brand ?? 'feishu',
   };
   checkCredentials(credentials);
+  return credentials;
+}
+
+export async function authorizeAgentBotPrivateChat(
+  existing,
+  options,
+  { register = registerApp } = {},
+) {
+  const credentials = await authorizeBot(
+    options,
+    {
+      appId: existing.appId,
+      addons: { preset: false, scopes: { tenant: [personalChatScope] } },
+    },
+    register,
+  );
+  options.signal?.throwIfAborted();
+  if (
+    credentials.appId !== existing.appId ||
+    credentials.ownerOpenId !== existing.ownerOpenId ||
+    credentials.brand !== existing.brand
+  ) {
+    throw new Error('请使用原来接入此 Agent 的飞书账号授权');
+  }
+  return credentials;
+}
+
+export async function registerAgentBot(
+  options,
+  { register = registerApp, fetchImpl = fetch } = {},
+) {
+  const { name, avatarUrl, avatarPng, signal, onCredentials, onAuthorized, personalChat } = options;
+  checkProfile(options);
+  if (typeof onAuthorized !== 'function') throw new Error('缺少飞书接入回调');
+  const credentials = await authorizeBot(
+    options,
+    {
+      createOnly: true,
+      appPreset: { name: name.trim(), ...(avatarUrl && { avatar: avatarUrl }) },
+      addons: {
+        preset: false,
+        scopes: { tenant: personalChat ? [...scopes, personalChatScope] : scopes },
+        events: { items: { tenant: ['im.message.receive_v1'] } },
+      },
+    },
+    register,
+  );
   // Retain a completed grant before any additional network calls. The main process owns its encrypted storage.
   if (onCredentials) await onCredentials(credentials);
   signal?.throwIfAborted();

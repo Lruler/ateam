@@ -8,6 +8,7 @@ export const ui = {
     workspaceLabel: "Workspace",
 
     explorer: "Project explorer",
+    resizeExplorer: "Resize the left sidebar",
     projectChats: "Project chats",
     chooseChatProject: "Select a project to see its group chats.",
     manage: "Manage projects",

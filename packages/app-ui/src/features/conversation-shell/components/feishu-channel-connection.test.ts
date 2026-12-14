@@ -30,9 +30,31 @@ describe("Feishu onboarding", () => {
     expect(buttons(html)).toHaveLength(1);
     expect(html.match(/role="status"/g)).toHaveLength(1);
     expect(html).toContain("Connected to Feishu");
-    expect(html).toContain("Open Feishu chat");
+    expect(html).toContain("Open Feishu group chat");
     expect(html).not.toContain("旧版资料维护提示");
     expect(html).not.toContain("Feishu authorization QR code");
+  });
+
+  it("offers existing Agent connections a permission upgrade and later opens the native private chat", () => {
+    const groupUrl = "https://applink.feishu.cn/client/chat/open";
+    const needsPermission = render({
+      status: "connected",
+      hasBinding: true,
+      groupUrl,
+      needsPrivateChatPermission: true,
+    });
+    expect(buttons(needsPermission)).toHaveLength(2);
+    expect(needsPermission).toContain("Authorize Feishu direct messages");
+    expect(needsPermission).toContain("Open Feishu group chat");
+    const granted = render({
+      status: "connected",
+      hasBinding: true,
+      groupUrl,
+      privateChatUrl: "https://applink.feishu.cn/client/bot/open",
+    });
+    expect(buttons(granted)).toHaveLength(2);
+    expect(granted).toContain("Open Feishu direct chat");
+    expect(granted).toContain("Open Feishu group chat");
   });
 
   it("offers one action to get started or recover from failure", () => {
@@ -83,5 +105,24 @@ describe("Feishu onboarding", () => {
       scan.close();
       expect(cancel).not.toHaveBeenCalled();
     }
+  });
+
+  it("cancels a new permission scan without cancelling the active group binding", () => {
+    const cancel = vi.fn();
+    const scan = trackPendingScan(cancel);
+    scan.observe({
+      status: "connected",
+      sessionId: "binding",
+      hasBinding: true,
+      needsPrivateChatPermission: true,
+    });
+    scan.observe({
+      status: "waiting",
+      sessionId: "approval",
+      hasBinding: true,
+      needsPrivateChatPermission: true,
+    });
+    scan.close();
+    expect(cancel.mock.calls).toEqual([["approval"]]);
   });
 });

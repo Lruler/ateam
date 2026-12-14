@@ -12,6 +12,8 @@ export interface FeishuOnboardingSnapshot {
   /** Milliseconds since the Unix epoch. */
   expiresAt?: number;
   groupUrl?: string;
+  privateChatUrl?: string;
+  needsPrivateChatPermission?: boolean;
   hasBinding?: boolean;
   message?: string;
 }

@@ -153,26 +153,33 @@ async function verifyRoster(record, client, chat) {
 function transport(record, client, guard, clearWarning) {
   return {
     async reply(
-      { chatId, rootId, mainChatReplyTo, text, uuid, openId },
+      { chatId, chatType, rootId, mainChatReplyTo, text, uuid, openId },
       authorizeViewer,
       beforeSend,
     ) {
       guard();
-      if (chatId !== record.chatId || openId !== record.ownerOpenId)
+      const personal = chatType === 'p2p';
+      const sameAudience = personal
+        ? record.workspaceId === null && chatId !== record.chatId
+        : chatId === record.chatId;
+      if (!sameAudience || openId !== record.ownerOpenId)
         throw new BridgeFailure('feishu_answer_audience_changed');
       await authorizeViewer(openId);
-      const path = { chat_id: chatId };
-      const chat = await feishuData(client.im.v1.chat.get, { path });
-      await verifyRoster(record, client, chat);
-      clearWarning();
+      if (!personal) {
+        const chat = await feishuData(client.im.v1.chat.get, { path: { chat_id: chatId } });
+        await verifyRoster(record, client, chat);
+        clearWarning();
+      }
       guard();
       beforeSend();
       const data = await feishuData(client.im.v1.message.reply, {
-        path: { message_id: mainChatReplyTo ?? rootId },
+        // Feishu replies in the chat containing this message. In P2P this is always
+        // the verified owner's exact incoming message, even when they quoted a prior one.
+        path: { message_id: personal ? rootId : (mainChatReplyTo ?? rootId) },
         data: {
           content: JSON.stringify({ text }),
           msg_type: 'text',
-          reply_in_thread: !mainChatReplyTo,
+          reply_in_thread: !personal && !mainChatReplyTo,
           uuid,
         },
       });
@@ -192,22 +199,19 @@ export function startRegisteredRuntime(record, session, stateFile, onState, deps
   const options = clientOptions(record, guard, lifetime.signal, deps.adapter);
   const client = new Client(options);
   const actor = { userId: session.userId, token: session.token };
+  const binding = {
+    workspaceId: record.workspaceId,
+    channelId: record.channelId,
+    coordinatorId: record.agentId,
+    relayAgentAnswers: true,
+  };
   const config = {
     appId: record.appId,
     tenantKey: record.tenantKey,
     botOpenId: record.botOpenId,
     ateamOrigin: session.scope ?? session.origin,
-    groups: new Map([
-      [
-        record.chatId,
-        {
-          workspaceId: record.workspaceId,
-          channelId: record.channelId,
-          coordinatorId: record.agentId,
-          relayAgentAnswers: true,
-        },
-      ],
-    ]),
+    groups: new Map([[record.chatId, binding]]),
+    ...(record.workspaceId === null && { personalChat: binding }),
     actors: new Map([[record.ownerOpenId, actor]]),
   };
   const ateam = ateamClient(session.origin, (url, init) => {

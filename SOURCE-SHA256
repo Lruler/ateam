@@ -18,7 +18,7 @@ cde72aa812afffd4a53b6af0200f6bc77964f6153d79acaffe5a62d4e1ca5b08  apps/desktop/b
 5e0a6ddc1c48f7001dec1d443770e034997b2bf18523d025539d382ec50628d9  apps/desktop/electron-builder.update.yml
 058be23bd2fae5b7ade8a81589537843d2547a461b2cd5b1736fe9c1aad21bb6  apps/desktop/electron-builder.yml
 3c5f323dba36bbed35c35bdd4142f1aa4f4f2a34e6cafda2dd41d468674a3115  apps/desktop/electron.vite.config.ts
-a1f8496e0b5a0f452eece71d659dc34ed0d2cff96be6c2f163d3d305a1f3079f  apps/desktop/package.json
+cd82a1b31b3871f677c3c99f65e6272fcad439be0cca6ce3e22700e10abf0a80  apps/desktop/package.json
 b5c0f081041a6cd83cf72162aa356b6615d3ec57353c4993b998dfb900500264  apps/desktop/package.remote-only.json
 13238559f8d95f185a16c713a2657da9e85addc074de9d887581db1f9e2b7139  apps/desktop/scripts/afterPack.cjs
 2943e7f0370f222593a01e916e248d2d8dab1d11e529679693d3065a67025c1d  apps/desktop/scripts/mac-executable-identity.cjs
@@ -80,8 +80,8 @@ de45e6096f2306ec1ac20cca7e670ae277e8f581136adc21bdf586a32f9a23cd  apps/desktop/s
 69800de45e1b18b7c78447a39041d7176f21b1ef9a54e818c72c69035ccdd2e0  apps/desktop/src/main/ipc/attachment-save.ts
 863829131b75fdf99f64dab8aedd7b6ebe863b7e9ce5cb74d1e8174fce0be54e  apps/desktop/src/main/ipc/ego-browser-setup.ts
 9e1e0e2fc334a6e33740754149ac5ceb031eae7f53d8153b30fb14b8aefe9fdf  apps/desktop/src/main/ipc/event-ws-diagnostics.ts
-4b4f8d8f20df807de9d9704e88ad7d0d043ec3ab1da4078da9f125206433ac1b  apps/desktop/src/main/ipc/feishu-onboarding.test.ts
-a8ee879fe930d888b9023e498e8110b5c14cd471160e60663d15c92ceb1e0e9b  apps/desktop/src/main/ipc/feishu-onboarding.ts
+ffcdbaf96d5d8301c2f636495939b77a87438e439da217ac07e7ba77240d5870  apps/desktop/src/main/ipc/feishu-onboarding.test.ts
+c5a078152fface20496d4ddeb8cf83938a84ac879aa01923e4345fa54d7a857b  apps/desktop/src/main/ipc/feishu-onboarding.ts
 19e8c8f6138db41d8910046cfca4b6e413f7e3f7249a8fcd4aec4d1d04581095  apps/desktop/src/main/ipc/guarded-ipc.test.ts
 838a5f9162ca059ac97235a54b408de52756a80f044597e586e02d0170ff5803  apps/desktop/src/main/ipc/guarded-ipc.ts
 9e6caec3023c2c17efc8f27678f64be217394a620a2c59b2886b637ffbce090e  apps/desktop/src/main/ipc/project-git-branches.ts
@@ -151,7 +151,7 @@ fdee086e1a3ac738ca947f611331f953a9ecde091e53772fe29af73a0505fe64  docs/desktop-s
 a12dd1e8fcb7a906f0bbda236823a0c5eac434aabdbee31f816aba31b6f9363a  integrations/feishu/answers.test.mjs
 412e173ea5e53efbe3776b196135907afa70a1aae28b0b9af663278b65bdbd1f  integrations/feishu/ateam-client.mjs
 b11ea67eece5521953c09ceaa58e42d5bfb18876d1d99682f1ca0e57da851eca  integrations/feishu/bridge.integration.test.mjs
-29e03d973b5e5fdd3a2100c29f23d991a96cc14a191e980f4acec5750c8069e5  integrations/feishu/bridge.mjs
+207ce0591fa17cea25524cf1ee1dc86eb8b41e1f71c9ba3249ea9cd4cc0ba0d3  integrations/feishu/bridge.mjs
 61665094e8630514a6cc7bd3ba1ca12af71b4ceb8f9b13d532559b369ef7a9ec  integrations/feishu/bridge.test.mjs
 d10495a4d2d2ec4e54f2c0935767aa96d54adede079929d68eab1ae7be8e8144  integrations/feishu/claude.fixture.cjs
 2b21c3da036366d2534a5bb284628694f25b37b0ddad6904ff5f8986f5833841  integrations/feishu/cli-transport.mjs
@@ -163,14 +163,14 @@ b779fe61364c058b686e01167847a334ab784f9eeb07bfcae845fb78269d88e6  integrations/f
 1c548d49306fd1f914a4410b102dafae6baaa89f2496982e019fc38e4cb78899  integrations/feishu/desktop-wake.test.mjs
 318532dcd4ddd37a37c8a8fd1a7109da34a4fb96ea03845a90ba2418f3f4dfcf  integrations/feishu/journal.mjs
 fd2fcb8047d1170a881d6381284c3c6be2f14d601685af8c3d787c50689888f7  integrations/feishu/main.mjs
-3ab6a53623ca0d540c9f5b45efa2ecfee657a6c5c3e28ea5d8acf0f0a8661dbb  integrations/feishu/onboarding.d.mts
-7b3913056cc1ca41caafdb2c519c4b51897a971b1cba17a27fc318385d89e8b1  integrations/feishu/onboarding.mjs
-5fa6d51e733008cdfdef65c5d4ea7f6f1ff665e1d0cab5b3c8c0ff95c3e4c123  integrations/feishu/onboarding.test.mjs
+e424f86dd539c548033ecf3dd9c4d241bb384d9607293ce82c6231a3430aa1b6  integrations/feishu/onboarding.d.mts
+afa905e6693eef5d0e58c71f48f547e56f405173d7ce2e6fd3a0fb0fd4e982d3  integrations/feishu/onboarding.mjs
+6fbd9d6000e5861ca95f1e7e3fd975ddf7fd90d9cb3b9a444d89af25a2d61472  integrations/feishu/onboarding.test.mjs
 763d9b3ca7ad22ce31f8c3a340f007190fca69b13cdd3514f9021ae681b6236b  integrations/feishu/package-lock.json
 d07f27dcece3dd524cb60b71c852b25e7a175d781b70c9af6445a20c2c9c9f89  integrations/feishu/package.json
 5554c3ce5940ea0ac64bad0699df3c9754b5b369841d7d5a0fade106cf8532b9  integrations/feishu/registered-runtime.d.mts
-9d00062564008ee76b349daee72f7b54f683be539dd386c3fc880f0cec829852  integrations/feishu/registered-runtime.mjs
-4c83cf6a4d4f896eea3a4038f9552241b1b71c6f14fe7bab66d8686f8fc85fff  integrations/feishu/registered-runtime.test.mjs
+329995c58bb7ee238398d821ad3a48ba67be684f03cd2336e07f415624083e03  integrations/feishu/registered-runtime.mjs
+0900a6c5bee6b0fabbc0218f0db3d57fb6555125876be9bedd6e8976fa921168  integrations/feishu/registered-runtime.test.mjs
 88add444f11fef8ed8172e9f52e6b213f4267f4cb59adb2ef529b901fc8abcf5  package.json
 d0c3fba9084bcaa6915e9bdf141a195cab6ab2fc68cc864f63758bdb8f99c8aa  packages/app-ui/.oxfmtrc.json
 1ace1431690997353b61946a5c80a7b74ccb77410b1bbc8388181c4c8ca3668a  packages/app-ui/package.json
@@ -253,7 +253,7 @@ d24f48bcea4dae57ca7179990e534f3be0f001f2beccf268caf31f3cb5648ae8  packages/app-u
 de50aa7159e8188411626772cc60fc24252a17b4b158813025a78dbe0161f284  packages/app-ui/src/components/layout/mobile-shell.tsx
 41bab2fe3a8545f570522c44f94bafbaeb78aadca16a6b3ae97a412308810cba  packages/app-ui/src/components/layout/native-page-bar.tsx
 012bb39c14cb51db32985bcec0d6ccd3f62d634b1c7018eb13214c64b961aeea  packages/app-ui/src/components/layout/nav-rail.dots.test.ts
-edb5a26cf5e062d5502eaacfa11e3bed7e012fd3a6d8fcc65eff2ca3ffa47b60  packages/app-ui/src/components/layout/nav-rail.tsx
+869339512b1209fa5ae370a625f7be8259489bd2ac7fdd78556421a55ad87ebe  packages/app-ui/src/components/layout/nav-rail.tsx
 ba5db76c25d9a94e17bc55e91854ef8158de6d0c8ed75b657aea5691f9b34030  packages/app-ui/src/components/layout/pane-chrome.ts
 6cab752e67c45aa5b2eea6847c57b76db8396ece96e5c81069cdd886cb0874e0  packages/app-ui/src/components/layout/pane-shell.tsx
 bee43f1bdf352072cdb9c9229214a0b67afaf8acf784de1c5a48c39ae3fc6670  packages/app-ui/src/components/layout/section-layer.tsx
@@ -272,7 +272,7 @@ f973ea84c3569e4aa50c438a21246e1124a6c518eda27d109e9f5026ff67faaa  packages/app-u
 991df50b5072b557f7bb20c5a82a2af5832ab0cf963a68bbe0f99036d90a6b49  packages/app-ui/src/components/layout/split-pane-width.test.ts
 3bb79b206c497ff3c7e5b0688c0f106d18a6449469a2497505bff69bf304c438  packages/app-ui/src/components/layout/split-pane-width.ts
 1b41023304cfb5319820288a916b23d59e01f56fee10f1ce37c63f79711ff925  packages/app-ui/src/components/layout/split-pane.tsx
-afc123f58ea61df23ba8b57c53aeb0664baea4646bac760136ecb421fc13088e  packages/app-ui/src/components/layout/splitter-track.tsx
+f22d139dc0934ba2c75afa7c2b9c9bb2238a1c4e352c80b78664f9932befb094  packages/app-ui/src/components/layout/splitter-track.tsx
 e9e3f1295f5f579f59de93924711bbfa004a7da27da187df70c62538624fd845  packages/app-ui/src/components/layout/studio-nav-art.tsx
 4326b9ce036ec52a21975c0fa8a2a89b49853ef75fa49d32b93c3cd66b8a4373  packages/app-ui/src/components/layout/studio-navigation.css
 a63abcb851c24239bb471fdf5545a6c17139ea4a26789db9e6360f9a963e0177  packages/app-ui/src/components/layout/titlebar-actions.ts
@@ -281,7 +281,7 @@ a63abcb851c24239bb471fdf5545a6c17139ea4a26789db9e6360f9a963e0177  packages/app-u
 f97f3587d981bb798e4a86a92008ecf9ab2c49da5132ef5792173a4376517746  packages/app-ui/src/components/layout/vertical-splitter.tsx
 a94f9b22b35d2c7d8580ff6eae4295acbeee5e4bfc63dc2e12b1f3ccbaa11282  packages/app-ui/src/components/layout/work-navigation.css
 d9beb46223fd1a909031b6b85fd4a5fe93ab82126c80cfa81a2f7eae16a10139  packages/app-ui/src/components/layout/work-navigation.tsx
-b3c2bb0a666b6f0d14c8aaa93fc1b87a9fd1a39f5dbb250f84efd5f14c016d9c  packages/app-ui/src/components/layout/workspace-sidebar.css
+e5cbfab6fbbfdc58541eab796269a439268ae9908e1e6ee9e2cf9bf706c9b4a4  packages/app-ui/src/components/layout/workspace-sidebar.css
 d5316a3148b6ed72265dec905c3b986dbfc340c882e040a00ec12fb66b895364  packages/app-ui/src/components/menus/app-context-menu.tsx
 7c23a628bbbe7ac2c2a08aca5e247c14fc2a711c395efd034e1cbe614ee82127  packages/app-ui/src/components/project-icon.tsx
 3c0653b2327b4ef50ee0b4e42ac7dadff3691a8812189a457fb6b414a73b8df8  packages/app-ui/src/components/run-spinner.test.ts
@@ -582,8 +582,8 @@ d776d2990f2bb3d8d15735dad3bf191665f901add973a32889d0a453d4ff55df  packages/app-u
 4b0040b86345d0a30249584fd715fa2f6a4a598a555986a1144c541ab6a8f787  packages/app-ui/src/features/conversation-shell/components/channel-view/message-scroller.tsx
 7949c7f6502350fc15ed132495c0a3200bf2d9f0032e615cbe3080f1576a277e  packages/app-ui/src/features/conversation-shell/components/conversation-studio.css
 21ff01afff57a43442df22f9af79189c8caed658ed8b84b6abf26d834eea1a7e  packages/app-ui/src/features/conversation-shell/components/conversation-view-skeleton.tsx
-ef86214ed23e80db262603fdfeb1cd6fdbe6388ab6baf9ad68e6fe548e4ebb22  packages/app-ui/src/features/conversation-shell/components/feishu-channel-connection.test.ts
-18ccef898eedf1f6a16a4a46176f67fd91a382a96d5d083da8682dc7c91e4193  packages/app-ui/src/features/conversation-shell/components/feishu-channel-connection.tsx
+5c9e44d5533e5757465051cf2e45800d7f417402d554b30d13d04ce6a0b7ee71  packages/app-ui/src/features/conversation-shell/components/feishu-channel-connection.test.ts
+6903ae95b0302ee099f58538a3485ae37233542b68c936649b66b7ff3b6ac12c  packages/app-ui/src/features/conversation-shell/components/feishu-channel-connection.tsx
 b25d252f81c3f281bd2e3f7d46bdce4bddc0cb548312ce36d7ada52092a7d8f1  packages/app-ui/src/features/conversation-shell/components/group-work.css
 c9aa20d69c8f9cb11d2ca0cd581ee4a8dda5729ddf8cb86f5d17b6e478b5fb39  packages/app-ui/src/features/conversation-shell/components/inline-find-bar.tsx
 dad6aa101a671147857e75abb0138810046111004741083efa3a6d86e3eed8b7  packages/app-ui/src/features/conversation-shell/components/side-unresolved-placeholder.tsx
@@ -682,7 +682,7 @@ a54dcd3498403e9a84f0ca1dd6fb1f13378b8f3826feb18843fd3803f44dbe19  packages/app-u
 a4982c49da5746a2696b4cf11f6837e36cfb9b2e123c48224e8f7c9852e18fd7  packages/app-ui/src/features/local-preview/inspector-popover-position.ts
 58ac177bc13ecb9768823bbf2f2a19992267b089697a8fc7f79eb9e4db5f369b  packages/app-ui/src/features/local-preview/local-preview-context.tsx
 750508ecb1d90088f7386c85ea0335b57740a43eb72680f3efd691a529495db6  packages/app-ui/src/features/local-preview/local-preview-inspector.tsx
-de45ceec54fd90888980ab63bc80b0b88c4a1fab3cff25c3d3d0416a97e54e3f  packages/app-ui/src/features/local-preview/local-preview-panel.tsx
+1847568153bf31540595b0f7c39dc023ea3d7475c7cefbb1fdc40dd4cc348df8  packages/app-ui/src/features/local-preview/local-preview-panel.tsx
 e0667c50cd2f32654b1e5e8c6502cff412d4465acd0f0790fa24f1842e4c93d4  packages/app-ui/src/features/local-preview/preview-file-content.ts
 6c31f17e31944c055c9233e7337a4ed57c4b7551ca80f5ba4998f7356bd6a9a4  packages/app-ui/src/features/local-preview/preview-markdown.test.ts
 73423c1d684ac2dc79044466d136cb045aec3a082aa77506e7e8cc7370068bf5  packages/app-ui/src/features/local-preview/preview-markdown.tsx
@@ -1048,7 +1048,7 @@ eb1ea2104be3d7326c3351248a68cbeecc655c0782155cd45e943c2579f0fc57  packages/app-u
 8124a9fdeeaa442c5cb9197e12f83acb7400d58b66e375575574884af664e2cb  packages/app-ui/src/features/workspaces/workspace-settings-target.test.ts
 a46a0b402e2e310c7baf28cba59c3c8a94c80d58f346626de5379b6761f522be  packages/app-ui/src/features/workspaces/workspace-settings-target.ts
 a73acde633676dc547d84b2820df8819d3af5317d45f8a52d0041ebe081c1203  packages/app-ui/src/hooks/use-event-callback.ts
-e09eed6428e95da94a87e0b2aa7a228b1f09f1211bcb5a18d9291e51ef7d104d  packages/app-ui/src/hooks/use-resizable-width.ts
+f23b29947da915e21893331c81012c1e3cf46a9ab5e7dd5118e24840432083e5  packages/app-ui/src/hooks/use-resizable-width.ts
 3d48474ccb9eec6face9838a925b4b69f196999c3c14c32389e518854d2f54eb  packages/app-ui/src/hooks/use-sidebar-pane.ts
 62b629d20bd8b90fda0e535607b2abfc3f48eac38c30c7ce4c429ef6b13e585e  packages/app-ui/src/icons/agents.tsx
 231b7ca1b5531b24599d1b7a550af7bf04e378b8389acdd583c3a4460a590d0a  packages/app-ui/src/icons/drawn.tsx
@@ -1080,7 +1080,7 @@ e29b22814f665cbed7314116688da7031d9f6b0756de6039a94c8c8fef7696e6  packages/app-u
 bc0a705e870cf900b851eaa7c745e7c4c8cf6a50fc168ebae68b6f4f60afed20  packages/app-ui/src/lib/i18n/messages/en/chat.ts
 6a804cabb746870a53c7e9b5131f917b7cb12e389b70af9d98b2d4b9020901de  packages/app-ui/src/lib/i18n/messages/en/common.ts
 27f034eac60d11b0da7e0d749e3ffea79bb100430cd9580dc343ff8c5a5c96a5  packages/app-ui/src/lib/i18n/messages/en/computers.ts
-c2785257f8b128c40eb499b858a80d153535a4c2b70205b67c84cf1ddecae8a6  packages/app-ui/src/lib/i18n/messages/en/conversation-shell.ts
+d892189935aca3420b5dd657b6b461c3f50fc6a5b3c9acede39d2102a7409698  packages/app-ui/src/lib/i18n/messages/en/conversation-shell.ts
 72fd499dbad447d7d17dfc8fb71659cd17b616f0ebc07520378144b94589cb4c  packages/app-ui/src/lib/i18n/messages/en/conversations.ts
 dd6dbae70e29858c00280bd9ef068bd1dfed5eddd4800496980b29cb7d056274  packages/app-ui/src/lib/i18n/messages/en/direct-pairs.ts
 fe55c7c3aac60288d09e05827310d31b2c6bd68ce71007a49b64b4a3d812637b  packages/app-ui/src/lib/i18n/messages/en/identity.ts
@@ -1094,7 +1094,7 @@ d0f32d04fc7739efc8c183f672da1698bd412efec433779f7ee9b80d4f031e5f  packages/app-u
 9014f876d89474797be8bb62dc3983b49b9accad176d4b0cea9f96532c0e9eb1  packages/app-ui/src/lib/i18n/messages/en/task-page.ts
 9285f22aa3f90c8a7f70c910e96dec75c9ea28567d0374a3b2d40157120d4f85  packages/app-ui/src/lib/i18n/messages/en/tasks.ts
 68b48922c2192705b4aba80c0799de1c54f9dfbefcd592a50c28a7867c4d8e44  packages/app-ui/src/lib/i18n/messages/en/team-work.ts
-397c52015eaa016a1eb4377747ce1c3ee27d171f60fb9214a09d9ea118905ecd  packages/app-ui/src/lib/i18n/messages/en/ui.ts
+254cf2a8bc265a81d821deac9bf3baf4431219c846dd16cbd909f0ca5928e219  packages/app-ui/src/lib/i18n/messages/en/ui.ts
 7608680ec52f30d2095adb786f014721ec3b0f7d52955df46d963d76340512e3  packages/app-ui/src/lib/i18n/messages/en/workspaces.ts
 62c2b09a92c050a10d9a0774b15fb807e6dc5cba99e4c5729ec7dfc264c0f336  packages/app-ui/src/lib/i18n/messages/zh/activity.ts
 7b5ff909536ea5fbd8e65f3fdbda2838ee35a18bb6efcf9740fdcac2255e4df4  packages/app-ui/src/lib/i18n/messages/zh/agent-page.ts
@@ -1107,7 +1107,7 @@ c13ac60d8f1576bffd7d5a7de640bec8a851c8a93b4367a6bea9d2d32bce5017  packages/app-u
 59ed0e430c9df0c19f5c6f04463448bb5ff6f3de34b47ab114ba4b4b2b1220a1  packages/app-ui/src/lib/i18n/messages/zh/chat.ts
 23ac0c40346d8fecc1c0d9a45cb88faa3cc33a76b72e6305cefece92a15466db  packages/app-ui/src/lib/i18n/messages/zh/common.ts
 6d397ff232f9a5bb722613c1c7a386011193d1a1ab77aafa2a319efa960a6b4c  packages/app-ui/src/lib/i18n/messages/zh/computers.ts
-6e04d9a29f602db3a62137541a6bc4452eb63e54ad76ddb5cd8864d41f870025  packages/app-ui/src/lib/i18n/messages/zh/conversation-shell.ts
+3c2b8ba20481c9ef3a424a0938a6162f709569f554d30c9e5aec72a374122f4c  packages/app-ui/src/lib/i18n/messages/zh/conversation-shell.ts
 4e3f874147133b2b8746a38da6cefc10d438ce3f3fc8223431a0cd55161d2b3d  packages/app-ui/src/lib/i18n/messages/zh/conversations.ts
 76c13580dfda93dd34018a97c437aa5c6eeafada9ae2cbfbfee2e0cb22f0b8fc  packages/app-ui/src/lib/i18n/messages/zh/direct-pairs.ts
 06340fe69623d7890731e3124ad3066b7d640d29de2f208e9690c6bda15ae2ae  packages/app-ui/src/lib/i18n/messages/zh/identity.ts
@@ -1121,7 +1121,7 @@ da2ddea506f8baf138c4eb695227e2d8336d8554854814cf2347d95b55c8b9ce  packages/app-u
 332fa4e77e37ea4b1a4394569e51f2a254863a2b7991175d4739b9e8e0132d2c  packages/app-ui/src/lib/i18n/messages/zh/task-page.ts
 0c6b0c41855bbbc4c287c37a9ef119f78042fa53121af2bb391a4eac5be3bae3  packages/app-ui/src/lib/i18n/messages/zh/tasks.ts
 ae03a8a699b32e7a6d8a42351397acbf11f0c25e216f12666e80b962c30a0287  packages/app-ui/src/lib/i18n/messages/zh/team-work.ts
-dafe49c95261064b29f1e7fed0cc24c1ffd013ae68108fad9a0cb7ab30c5e513  packages/app-ui/src/lib/i18n/messages/zh/ui.ts
+aa69c019c18f296ed31b6e545353b352d44af5a0176f3a42245161cb58e6e306  packages/app-ui/src/lib/i18n/messages/zh/ui.ts
 b2243ec690081f7098ac29f3463f4267fa0cdfc656cc8500d33938d9ae8d836a  packages/app-ui/src/lib/i18n/messages/zh/workspaces.ts
 68b36ff01a729e3941e268fb5fae8a086980437b6201febfff8c4568bebda092  packages/app-ui/src/lib/i18n/rich.tsx
 c935d9c6b9d8c074816f1f0f9d6036de486658de2edb29f46739353bec41b33b  packages/app-ui/src/lib/i18n/translate.test.ts
@@ -1148,7 +1148,7 @@ d1be038285d7df6daf97757ab08ff5198d8f580abef7df416afa81c73b60d1dc  packages/app-u
 f45b6e011c5e14a3f9c56e0fa7d164f2d3729a8ab2d8d86520a8ec9a09472745  packages/app-ui/src/navigation/history.test.ts
 a489986b2ec87c9c41eae8c4abd155ca3a9f9bab95a2a157bd258741d317e586  packages/app-ui/src/navigation/history.ts
 03d47f416ee2b7d82f3e9d374a0a356d55e0adfc73b4ca80769e86fc4009c1d3  packages/app-ui/src/navigation/launch.ts
-ff0fc75f6cbcf45771c2d71a9ff2ec32938907e0319abb882a6bce39fc23d102  packages/app-ui/src/navigation/layout.ts
+38c60abdd1fd5f51fbea74509702d9ff7e307b12a99c2bc02233c58272a941de  packages/app-ui/src/navigation/layout.ts
 bf36f9f2c9fded990c67ceeaa8af5ae5d97f05e08055720587977119e92c19c6  packages/app-ui/src/navigation/native.test.ts
 8ff4fab9fd9425af211576c0f714bed7635350b7d33dbe13c834694085ab6840  packages/app-ui/src/navigation/native.ts
 0d24a5b252228177cbf97ebcbadd5af408cd8980e8448aaf1bc39252658bb6ce  packages/app-ui/src/navigation/page-bar.test.ts
@@ -1365,7 +1365,7 @@ d0c3fba9084bcaa6915e9bdf141a195cab6ab2fc68cc864f63758bdb8f99c8aa  packages/clien
 8b3db88360e7a08c176bc985fb0c2498a9fc9e3e26a1244fd69787f54d1b0d00  packages/client/package.json
 cff0c01e09368f880aa92811de74ea2edf0d3e9870b7ddbc3feba26f1e39d217  packages/client/src/connection/types.ts
 60846765442cdba67ab65f35b3ce41a5fee9597c93c0bbd5e646f6aaa8568957  packages/client/src/index.ts
-faa03ba83b3b8e5ff149dace811d9afe54b01eb856ff82d7ec66143ccf208faa  packages/client/src/platform/feishu-onboarding.ts
+0b3d1be8f4a87e01b6d61906cd3b92cf9ae04a479972f66c2d6195670dfe439d  packages/client/src/platform/feishu-onboarding.ts
 66b6131685e94c0dbc113460dc5f40bb17e6a374324298b499cc38ff25bad5ef  packages/client/src/platform/local-host.ts
 9f48c1784984809d32de385e0258fa1b1a0606b8964e13e1eb255b2cf8ab1966  packages/client/src/platform/local-workbench.ts
 7e6fe271804e6e8cab69ba3e1de270302185f5de734d1525316e56370365602b  packages/client/src/platform/project-git.ts
@@ -1769,8 +1769,8 @@ ca7f9d5f0630fc6a93471a3dccdece5c005a6b72ec10031a46b5868c677a9363  packages/share
 cec824533cd0efc363c8540c5206a5d158047afd33939ce7f56839a425f3a11c  packages/shared/vitest.config.ts
 d154a2712e5ff35e05fd9663d080d8c0850bd8c9055f5de1ab1a6faa2ed2b219  pnpm-lock.yaml
 04ebacc390e694fdd720c9ad14926f4c7663eea7bf463cabf89ec0ee8a51588c  pnpm-workspace.yaml
-cbc6b37266c10b082f957c8ece5b948e0431de9f8f07ae5de2a2fece2161f454  readme.md
-f04f5bdb89abec9e96317f4643c450426b514c656cae31735c6a3b987da5c4df  readme.zh-CN.md
+d7a1935718ce2f8b40f20859bd8461425cb0c41803685e0965072baa50080821  readme.md
+c1d466d632a2075fdf217c1be339b235483c00967e9547628ce65e4e3e6c6ee1  readme.zh-CN.md
 48332fb71fe6217beb4aee0ef885e9e231dad1b99b99dee8152756668706a753  resources/community-capabilities/manifest.json
 a723be62426d0119c2f0735c2263000c3fbb7a03d27c6d1fa34857a31a51965f  resources/community-capabilities/skills/acceptance-checks/SKILL.md
 11af29898b49ea2f71ed36eea34da22ecf1e3e6596fb3af59835f57672e8d08c  resources/community-capabilities/skills/service-delivery/SKILL.md
@@ -2808,7 +2808,7 @@ adf60f941caa8021111749e1557bc09fa9c760f2517c182b6f7ca4252278067d  website/assets
 fb21fd297373a03601b7db26d5a9aa848b4e2d470256e8dc3bd2edef4080a5bf  website/assets/portraits/trae.webp
 fb64e8159d05d15d3e9ab2e25d1075f627007009ebdbfba600bb97d32c9b0a9b  website/assets/portraits/wenxin.webp
 bc63921412e93d3ea757b77f406774c710f3ee1548a0b149a31d26430fd823d6  website/assets/portraits/zcode.webp
-721bdb232a4b2e567d27af1bd4a86262e623cad5bcbce3915571ab30722d8f75  website/index.html
+220df04d57f638aa9959bb7944360ca658537f0875cc7946e447628a0c4c89c6  website/index.html
 be3e4e9b32b0055a9f068f3c431203f0655de92637d2ffb66600d14838275c5b  website/product.css
 f72a2809036ef2b34c52ea0e29d12ab4a6584b5e0876df75479ca2fc108d63bc  website/product.js
 f28ef7d9682e2bc686be0547a3713eded5f5698349f193045f6c3fdc82ce9240  website/release.json

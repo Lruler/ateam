@@ -11,6 +11,7 @@ import {
 import { join } from "node:path";
 import type { FeishuOnboardingSnapshot, FeishuOnboardingTarget } from "@ateam/client";
 import {
+  authorizeAgentBotPrivateChat,
   inspectAgentBot,
   registerAgentBot,
   type FeishuBotInfo,
@@ -34,18 +35,29 @@ type Stored = Target &
     chatId?: string;
     /** Ateam direct-pair conversation resolved for an Agent-level binding. */
     dmChannelId?: string;
+    privateChatAuthorized?: boolean;
   };
+type PrivateChatAuthorization = {
+  controller: AbortController;
+  state?: Snapshot;
+  task?: Promise<void>;
+};
 type Operation = {
   controller: AbortController;
   state: Snapshot;
   record?: Stored;
   runtime?: { close(): Promise<void> };
   task?: Promise<void>;
+  privateAuthorization?: PrivateChatAuthorization;
 };
 const validId = /^[a-zA-Z0-9_-]{1,128}$/;
 // Application-owned refusals are safe to show; SDK errors may carry request metadata.
 class Refusal extends Error {}
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+
+function snapshotFor(op: Operation): Snapshot {
+  return op.privateAuthorization?.state ?? { ...op.state, hasBinding: !!op.record };
+}
 function coordinates(input: Target): Target {
   if (!input || typeof input.agentId !== "string" || !validId.test(input.agentId))
     throw new Error("请选择有效的 Agent");
@@ -215,6 +227,15 @@ export function registerFeishuOnboarding(
     if (!chatId || !/^oc_[a-zA-Z0-9_-]+$/.test(chatId)) throw new Error("飞书未返回有效群聊");
     const channelId = record.channelId ?? record.dmChannelId;
     if (!channelId) throw new Refusal("请先在 Ateam 中打开与该 Agent 的私聊");
+    const personal = record.workspaceId === null;
+    const privateChatUrl =
+      personal && record.privateChatAuthorized
+        ? (record.brand === "lark"
+            ? "https://applink.larksuite.com"
+            : "https://applink.feishu.cn") +
+          "/client/bot/open?appId=" +
+          encodeURIComponent(record.appId)
+        : undefined;
     ensureCurrent(s, op);
     const runtime = await startRegisteredRuntime(
       { ...identity, chatId, channelId },
@@ -228,6 +249,8 @@ export function registerFeishuOnboarding(
           status: state,
           groupUrl:
             "https://applink.feishu.cn/client/chat/open?openChatId=" + encodeURIComponent(chatId),
+          privateChatUrl,
+          needsPrivateChatPermission: personal && !record.privateChatAuthorized,
           ...(state === "failed" && { message: "飞书消息连接中断，请重试。" }),
           ...(message && { message }),
         };
@@ -235,6 +258,56 @@ export function registerFeishuOnboarding(
     );
     if (op.controller.signal.aborted) await runtime.close();
     else op.runtime = runtime;
+  }
+  function upgradePrivateChat(s: Session, op: Operation, record: Stored): Snapshot {
+    const pending = op.privateAuthorization?.state;
+    if (pending?.status === "waiting" || pending?.status === "connecting") return pending;
+    const sessionId = randomUUID();
+    const base = {
+      sessionId,
+      hasBinding: true,
+      needsPrivateChatPermission: true,
+      groupUrl: op.state.groupUrl,
+    };
+    const authorization: PrivateChatAuthorization = { controller: new AbortController() };
+    const signal = AbortSignal.any([op.controller.signal, authorization.controller.signal]);
+    const connecting: Snapshot = { ...base, status: "connecting" };
+    authorization.state = connecting;
+    op.privateAuthorization = authorization;
+    authorization.task = (async () => {
+      await verify(s, record, op);
+      const credentials = await authorizeAgentBotPrivateChat(record, {
+        signal,
+        onQRCode: ({ url, expiresAt }) => {
+          ensureCurrent(s, op);
+          signal.throwIfAborted();
+          authorization.state = { ...base, status: "waiting", verificationUrl: url, expiresAt };
+        },
+      });
+      const { dmChannelId } = await verify(s, record, op);
+      ensureCurrent(s, op);
+      signal.throwIfAborted();
+      const updated = { ...record, ...credentials, dmChannelId, privateChatAuthorized: true };
+      save(s, op, updated);
+      authorization.state = undefined;
+      op.state = { status: "connecting", sessionId: op.state.sessionId, hasBinding: true };
+      await op.runtime?.close();
+      await activate(s, op, updated);
+    })()
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        if (op.record?.privateChatAuthorized) {
+          op.state = { status: "failed", sessionId: op.state.sessionId, hasBinding: true };
+        } else {
+          const expired = error instanceof Error && error.message.includes("二维码已过期");
+          authorization.state = { ...base, status: expired ? "expired" : "failed" };
+        }
+      })
+      .finally(() => {
+        if (op.privateAuthorization === authorization && !authorization.state)
+          op.privateAuthorization = undefined;
+      });
+    return connecting;
   }
   function run(s: Session, target: Target, resume: Stored | undefined, avatar?: Uint8Array) {
     const op: Operation = {
@@ -258,6 +331,7 @@ export function registerFeishuOnboarding(
       await registerAgentBot({
         name,
         avatarPng: avatar,
+        personalChat: target.workspaceId === null,
         signal: op.controller.signal,
         onQRCode: ({ url, expiresAt }) => {
           ensureCurrent(s, op);
@@ -273,6 +347,7 @@ export function registerFeishuOnboarding(
             ...coordinates(target),
             ...credentials,
             name,
+            privateChatAuthorized: target.workspaceId === null,
             groupRequestId: randomUUID(),
             avatarData: avatar && Buffer.from(avatar).toString("base64"),
             ...(dmChannelId && { dmChannelId }),
@@ -317,6 +392,7 @@ export function registerFeishuOnboarding(
       ...previous.map(async (op) => {
         await op.runtime?.close();
         await op.task;
+        await op.privateAuthorization?.task;
       }),
     ]).then(() => {});
     return stopping;
@@ -351,14 +427,22 @@ export function registerFeishuOnboarding(
     const op = live.get(key);
     if (!op && existsSync(join(accountDir(s), key + ".enc")))
       return { status: "failed", hasBinding: true, message: "已有飞书授权，请重试以恢复连接。" };
-    return op ? { ...op.state, hasBinding: !!op.record } : { status: "idle" };
+    return op ? snapshotFor(op) : { status: "idle" };
   });
   ipc.handle("feishu-onboarding:start", async (_e, input: Target & { avatarPng?: Uint8Array }) => {
     const s = requireSession(),
       target = coordinates(input),
       key = keyFor(target);
     const previous = live.get(key);
-    if (previous && !["expired", "failed"].includes(previous.state.status)) return previous.state;
+    if (
+      previous?.state.status === "connected" &&
+      previous.record?.workspaceId === null &&
+      !previous.record.privateChatAuthorized
+    ) {
+      return upgradePrivateChat(s, previous, previous.record);
+    }
+    if (previous && !["expired", "failed"].includes(previous.state.status))
+      return snapshotFor(previous);
     validateAvatar(input.avatarPng);
     if (previous) {
       previous.controller.abort();
@@ -366,13 +450,19 @@ export function registerFeishuOnboarding(
     }
     ensureCurrent(s);
     const concurrent = live.get(key);
-    if (concurrent && concurrent !== previous) return concurrent.state;
-    return run(s, target, load(s, key), input.avatarPng).state;
+    if (concurrent && concurrent !== previous) return snapshotFor(concurrent);
+    return snapshotFor(run(s, target, load(s, key), input.avatarPng));
   });
   ipc.handle("feishu-onboarding:cancel", (_e, input: Target & { sessionId?: string }) => {
     requireSession();
     const key = keyFor(input),
       op = live.get(key);
+    const authorization = op?.privateAuthorization;
+    if (op && authorization?.state && input.sessionId === authorization.state.sessionId) {
+      authorization.controller.abort();
+      op.privateAuthorization = undefined;
+      return snapshotFor(op);
+    }
     if (
       op &&
       input.sessionId === op.state.sessionId &&
@@ -383,7 +473,7 @@ export function registerFeishuOnboarding(
       live.delete(key);
       return { status: "idle" };
     }
-    return op?.state ?? { status: "idle" };
+    return op ? snapshotFor(op) : { status: "idle" };
   });
   return { attach, stop: stopAll };
 }

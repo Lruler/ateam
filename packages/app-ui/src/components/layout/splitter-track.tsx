@@ -9,6 +9,8 @@ interface SplitterTrackProps {
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   label?: string;
   controls?: string;
+  gap?: string;
+  value?: { now: number; min: number; max: number };
   /**
    * Active-drag paint, driven declaratively. `VerticalSplitter` passes this
    * from its `active` prop (the resize consumers re-render on drag anyway).
@@ -59,6 +61,8 @@ export const SplitterTrack = forwardRef<HTMLDivElement, SplitterTrackProps>(func
     onKeyDown,
     label,
     controls,
+    gap = "var(--pane-gap)",
+    value,
     active,
   },
   ref,
@@ -70,6 +74,9 @@ export const SplitterTrack = forwardRef<HTMLDivElement, SplitterTrackProps>(func
       aria-orientation="vertical"
       aria-label={label}
       aria-controls={controls}
+      aria-valuenow={value?.now}
+      aria-valuemin={value?.min}
+      aria-valuemax={value?.max}
       tabIndex={onKeyDown ? 0 : undefined}
       data-active={active ? "true" : undefined}
       onPointerDown={onPointerDown}
@@ -79,7 +86,7 @@ export const SplitterTrack = forwardRef<HTMLDivElement, SplitterTrackProps>(func
       onLostPointerCapture={onLostPointerCapture}
       onKeyDown={onKeyDown}
       style={{
-        marginInline: "calc((var(--pane-gap) + 4px) / -2)",
+        marginInline: `calc((${gap} + 4px) / -2)`,
         zIndex: 1,
       }}
       // A touch drag would otherwise scroll the page, or a held press select
