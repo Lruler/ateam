@@ -2,6 +2,7 @@ import { forwardRef, type ComponentProps, type HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { ChannelIcon } from "@/components/channel-icon";
+import { RunSpinner } from "@/components/run-spinner";
 import type { RowBadge } from "@/features/attention/attention-mode";
 import {
   ConversationRowLayout,
@@ -18,10 +19,12 @@ interface ChannelRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "children
   visibility?: ComponentProps<typeof ChannelIcon>["visibility"];
   muted: boolean;
   badge: RowBadge | null;
+  /** An agent is working in this channel right now. */
+  running?: boolean;
 }
 
 export const ChannelRow = forwardRef<HTMLDivElement, ChannelRowProps>(function ChannelRow(
-  { channelTitle, visibility, muted, badge, ...layout },
+  { channelTitle, visibility, muted, badge, running, ...layout },
   ref,
 ): JSX.Element {
   const visibilityLabel = visibility
@@ -39,6 +42,12 @@ export const ChannelRow = forwardRef<HTMLDivElement, ChannelRowProps>(function C
       <span className={cn("min-w-0 truncate", layout.selected && "font-medium")}>
         {channelTitle}
       </span>
+      {running ? (
+        <RunSpinner
+          label={t("conversationShell.agentsRunning")}
+          className="ml-auto size-3 text-text-muted"
+        />
+      ) : null}
       {muted ? (
         <span className="flex shrink-0 items-center">
           <MutedMarker />

@@ -6,11 +6,6 @@ use std::{
     },
 };
 
-use axum::{
-    body::{Body, to_bytes},
-    http::Request,
-};
-use serde_json::{Number, Value, json};
 use ateam_backend_core::{
     conversation_messaging::messaging::{
         collaboration::{
@@ -25,6 +20,11 @@ use ateam_backend_core::{
     identity_access::access::WorkspaceRole,
 };
 use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use axum::{
+    body::{Body, to_bytes},
+    http::Request,
+};
+use serde_json::{Number, Value, json};
 use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
 use tower::ServiceExt;
 
@@ -71,6 +71,10 @@ impl ConversationAgentRunStateSource for FakeSnapshot {
 }
 
 fn admitted(viewer: &str, conversation: &str) -> ChannelDetailFact {
+    detail_fact(viewer, conversation, true)
+}
+
+fn detail_fact(viewer: &str, conversation: &str, is_member: bool) -> ChannelDetailFact {
     ChannelDetailFact::projected(
         UserId::parse(viewer).unwrap(),
         ChannelLifecycleRow::workspace_placed(
@@ -86,14 +90,55 @@ fn admitted(viewer: &str, conversation: &str) -> ChannelDetailFact {
             0,
             1,
             1,
-            ChannelVisibility::Private,
+            ChannelVisibility::Public,
         )
         .unwrap(),
-        true,
+        is_member,
         Some(WorkspaceRole::Member),
         1,
     )
     .unwrap()
+}
+
+#[derive(Clone)]
+struct FakeViewerSnapshot {
+    states: Vec<AgentRunStateProjection>,
+    calls: Arc<AtomicUsize>,
+}
+
+impl ViewerAgentRunStateSource for FakeViewerSnapshot {
+    type Error = Infallible;
+
+    async fn snapshot(&self) -> Result<Vec<AgentRunStateProjection>, Self::Error> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.states.clone())
+    }
+}
+
+/// Admission that answers per conversation, the way the production read does,
+/// so the viewer route's one-call-per-distinct-conversation contract is tested.
+#[derive(Clone)]
+struct PerConversationAdmission {
+    outcomes:
+        std::collections::HashMap<ConversationId, Result<ChannelDetailFact, ChannelDetailRefusal>>,
+    calls: Arc<AtomicUsize>,
+}
+
+impl ChannelDetailReadPort for PerConversationAdmission {
+    type Error = Infallible;
+
+    async fn detail(
+        &self,
+        _: &UserId,
+        conversation: &ConversationId,
+    ) -> Result<Result<ChannelDetailFact, ChannelDetailRefusal>, Self::Error> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self
+            .outcomes
+            .get(conversation)
+            .cloned()
+            .unwrap_or(Err(ChannelDetailRefusal::NotFound)))
+    }
 }
 
 fn projection(conversation: &str) -> AgentRunStateProjection {
@@ -144,6 +189,120 @@ async fn response(
     let status = response.status().as_u16();
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     (status, serde_json::from_slice(&body).unwrap())
+}
+
+async fn viewer_response(
+    principal: bool,
+    admission: PerConversationAdmission,
+    snapshot: FakeViewerSnapshot,
+) -> (u16, Value) {
+    let mut request = Request::builder()
+        .uri(VIEWER_AGENT_RUN_STATES_PATH)
+        .body(Body::empty())
+        .unwrap();
+    if principal {
+        request
+            .extensions_mut()
+            .insert(UserId::parse("viewer").unwrap());
+    }
+    let response = viewer_router(admission, snapshot)
+        .oneshot(request)
+        .await
+        .unwrap();
+    let status = response.status().as_u16();
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&body).unwrap())
+}
+
+fn viewer_admission(
+    outcomes: Vec<(&str, Result<ChannelDetailFact, ChannelDetailRefusal>)>,
+) -> PerConversationAdmission {
+    PerConversationAdmission {
+        outcomes: outcomes
+            .into_iter()
+            .map(|(conversation, outcome)| (ConversationId::parse(conversation).unwrap(), outcome))
+            .collect(),
+        calls: Arc::new(AtomicUsize::new(0)),
+    }
+}
+
+#[tokio::test]
+async fn viewer_missing_principal_fails_closed_without_owner_calls() {
+    let snapshot_calls = Arc::new(AtomicUsize::new(0));
+    let admission = viewer_admission(vec![("c", Ok(admitted("viewer", "c")))]);
+    let (status, body) = viewer_response(
+        false,
+        admission.clone(),
+        FakeViewerSnapshot {
+            states: vec![projection("c")],
+            calls: snapshot_calls.clone(),
+        },
+    )
+    .await;
+
+    assert_eq!(status, 500);
+    assert_eq!(body, json!({"error":"internal error"}));
+    assert_eq!(admission.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(snapshot_calls.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn viewer_keeps_only_admitted_conversations_and_admits_each_once() {
+    let admission = viewer_admission(vec![
+        ("c", Ok(admitted("viewer", "c"))),
+        ("hidden", Err(ChannelDetailRefusal::Forbidden)),
+        ("left", Err(ChannelDetailRefusal::NotFound)),
+        (
+            "public-preview",
+            Ok(detail_fact("viewer", "public-preview", false)),
+        ),
+    ]);
+    let snapshot_calls = Arc::new(AtomicUsize::new(0));
+    let (status, body) = viewer_response(
+        true,
+        admission.clone(),
+        FakeViewerSnapshot {
+            states: vec![
+                projection("c"),
+                projection("hidden"),
+                projection("left"),
+                projection("public-preview"),
+                projection("c"),
+            ],
+            calls: snapshot_calls.clone(),
+        },
+    )
+    .await;
+
+    assert_eq!(status, 200);
+    assert_eq!(
+        body,
+        json!({"states":[
+            {"runId":"run-1","agentId":"agent-1","conversationId":"c","status":"tool_running","startedAt":10,"updatedAt":20,"lastActivityAt":19,"terminalReason":"turn_ended","compacting":true,"compactingSince":18,"compactionStale":false},
+            {"runId":"run-1","agentId":"agent-1","conversationId":"c","status":"tool_running","startedAt":10,"updatedAt":20,"lastActivityAt":19,"terminalReason":"turn_ended","compacting":true,"compactingSince":18,"compactionStale":false}
+        ]})
+    );
+    // One owner read for the whole sidebar, and one admission read per
+    // DISTINCT conversation — the second run in `c` reuses the first verdict.
+    assert_eq!(snapshot_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(admission.calls.load(Ordering::SeqCst), 4);
+}
+
+#[tokio::test]
+async fn viewer_binds_every_run_state_before_wire() {
+    let mut spliced_agent = projection("c");
+    spliced_agent.source_agent = AgentId::parse("outer-agent").unwrap();
+    let (status, body) = viewer_response(
+        true,
+        viewer_admission(vec![("c", Ok(admitted("viewer", "c")))]),
+        FakeViewerSnapshot {
+            states: vec![projection("c"), spliced_agent],
+            calls: Arc::new(AtomicUsize::new(0)),
+        },
+    )
+    .await;
+    assert_eq!(status, 500);
+    assert_eq!(body, json!({"error":"internal error"}));
 }
 
 #[tokio::test]

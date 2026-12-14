@@ -1,6 +1,7 @@
 export interface FeishuOnboardingTarget {
-  workspaceId: string;
-  channelId: string;
+  /** Project-channel binding. Both are null for an Agent's own Feishu chat. */
+  workspaceId: string | null;
+  channelId: string | null;
   agentId: string;
 }
 

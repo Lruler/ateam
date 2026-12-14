@@ -68,6 +68,22 @@ export function ateamClient(origin, request = fetch) {
     },
     async authorize(actor, binding) {
       await assertActor(actor);
+      if (binding.workspaceId === null) {
+        // An Agent-level binding may only talk through the viewer's own direct pair.
+        const pairs = await api(actor, '/api/direct-pairs');
+        const pair = pairs?.direct_pairs?.find(
+          (item) => item.conversation_id === binding.channelId,
+        );
+        if (
+          pair?.counterpart?.status !== 'active' ||
+          pair.counterpart.kind !== 'agent' ||
+          pair.counterpart.id !== binding.coordinatorId ||
+          pair.read_only !== false
+        ) {
+          throw new BridgeFailure('ateam_direct_pair_required');
+        }
+        return;
+      }
       const workspaces = await api(actor, '/api/workspaces/' + binding.workspaceId + '/channels');
       if (
         !workspaces?.channels?.some(
@@ -90,17 +106,17 @@ export function ateamClient(origin, request = fetch) {
         !Number.isSafeInteger(message.seq) ||
         message.seq < 1 ||
         message.conversation_id !== binding.channelId ||
-        message.thread_root_id !== input.reply_to_message_id
+        message.thread_root_id !== (input.reply_to_message_id ?? null)
       )
         throw new BridgeFailure('ateam_answer_dispatch_mismatch');
       return { id: message.id, seq: message.seq };
     },
     async threadMessages(actor, binding, rootId, afterSeq) {
       const query = new URLSearchParams({
-        thread_root_id: rootId,
         after_seq: String(afterSeq),
         limit: '100',
       });
+      if (rootId !== null) query.set('thread_root_id', rootId);
       const page = await api(actor, '/api/channels/' + binding.channelId + '/messages?' + query);
       if (
         !Array.isArray(page?.messages) ||
@@ -133,14 +149,17 @@ export function ateamClient(origin, request = fetch) {
     },
     async coordinator(actor, binding) {
       const roster = await api(actor, '/api/conversations/' + binding.channelId + '/members');
-      const agent = roster?.members?.find(
+      const member = roster?.members?.find(
         (item) => item.kind === 'agent' && item.agent_id === binding.coordinatorId,
       );
-      const handle = agent?.name;
-      if (typeof handle !== 'string' || !handle) {
-        throw new BridgeFailure('ateam_coordinator_not_in_channel');
+      if (typeof member?.name === 'string' && member.name) return member.name;
+      // A direct pair keeps its participants on the conversation row, so the roster is empty.
+      if (binding.workspaceId === null) {
+        const result = await api(actor, '/api/agents/' + encodeURIComponent(binding.coordinatorId));
+        const handle = result?.agent?.id === binding.coordinatorId ? result.agent.name : undefined;
+        if (typeof handle === 'string' && handle) return handle;
       }
-      return handle;
+      throw new BridgeFailure('ateam_coordinator_not_in_channel');
     },
   };
 

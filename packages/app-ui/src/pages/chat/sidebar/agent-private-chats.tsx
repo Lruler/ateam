@@ -4,6 +4,7 @@ import type { AgentDto } from "@ateam/shared";
 import { PlusIcon } from "@/icons";
 import { AppContextMenu, AppContextMenuItem } from "@/components/menus/app-context-menu";
 import { ConversationRowLayout, SidebarUnreadDot } from "@/components/layout/sidebar-shared";
+import { RunSpinner } from "@/components/run-spinner";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { messageUnreadByConversationQuery } from "@/features/channels/message-unread";
 import { useViewerUser } from "@/features/session/hooks";
@@ -113,6 +114,7 @@ export function AgentPrivateChatListRow({
   onCreate,
   agentsById,
   ownerAgentAvatarUrls,
+  running,
 }: {
   row: AgentPrivateChatRow;
   selected: boolean;
@@ -120,6 +122,8 @@ export function AgentPrivateChatListRow({
   onCreate?: () => void;
   agentsById?: ReadonlyMap<string, AgentDto>;
   ownerAgentAvatarUrls?: ReadonlyMap<string, string | null>;
+  /** An agent is working in this conversation right now. */
+  running?: boolean;
 }) {
   const { home, channel } = row;
   const star = useStarChannel(home.id);
@@ -139,6 +143,12 @@ export function AgentPrivateChatListRow({
             <span className="min-w-0 flex-1 truncate" title={row.label}>
               {row.label}
             </span>
+            {running ? (
+              <RunSpinner
+                label={t("conversationShell.agentsRunning")}
+                className="size-3 text-text-muted"
+              />
+            ) : null}
             <SidebarUnreadDot count={row.unread} />
           </ConversationRowLayout>
         }

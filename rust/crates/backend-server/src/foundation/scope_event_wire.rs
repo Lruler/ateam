@@ -18,6 +18,7 @@ pub(crate) enum ProductEvent {
         host_id: String,
     },
     AgentActivity(Value),
+    ViewerRunStatesChanged {},
     AgentStatus(Value),
     AgentInitTimeout(Value),
     CompactionStale(Value),

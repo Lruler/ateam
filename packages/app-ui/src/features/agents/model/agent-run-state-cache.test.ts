@@ -69,6 +69,21 @@ describe("agent run state cache", () => {
 
     expect(reconciled).toEqual([]);
   });
+
+  it("ignores delayed active viewer events and snapshots for a run that already ended", () => {
+    const active = runState({
+      conversationId: "viewer-conversation",
+      agentId: "agent-1",
+      runId: "viewer-run",
+      updatedAt: 100,
+    });
+    const terminal = { ...active, status: "idle" as const, updatedAt: 200 };
+
+    const current = applyAgentRunState(undefined, terminal);
+    expect(applyAgentRunState(current, active)).toEqual([]);
+    expect(reconcileAgentRunStateSnapshot(current, [active], Date.now())).toEqual([]);
+    expect(applyAgentRunState(current, { ...active, runId: "next-run" })).toHaveLength(1);
+  });
 });
 
 function runState(

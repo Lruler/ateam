@@ -317,6 +317,9 @@ export const apiPaths = {
    * presentation target because the runtime is owned by the Agent aggregate. */
   agentClearSession: (agentId: string) => `/api/agents/${agentId}/clear-session`,
   channelAgentRunStates: (id: string) => `/api/channels/${id}/agent-run-states`,
+  /** Every run the viewer may see, across conversations — the sidebar's
+   *  "an agent is working" indicator, so no row needs its own subscription. */
+  agentRunStates: '/api/agent-run-states',
   channelClose: (id: string) => `/api/channels/${id}/close`,
   channelStop: (id: string) => `/api/channels/${id}/stop`,
   channelResume: (id: string) => `/api/channels/${id}/resume`,

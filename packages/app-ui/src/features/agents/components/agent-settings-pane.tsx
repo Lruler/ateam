@@ -6,6 +6,11 @@ import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/api";
 import { parseApiErrorBody } from "@/lib/api-error-message";
 import { t } from "@/lib/i18n";
+import { getPlatform } from "@/platform";
+import { FeishuChannelConnection } from "@/features/conversation-shell/components/feishu-channel-connection";
+import { useAgentAvatarObjectUrls } from "../hooks/avatar-hooks";
+import { canEditAgentProfile } from "../model/permissions";
+import { isBackendUnreachable, isUpdateRequired, useViewerUser } from "@/features/session/hooks";
 import { useAgentWorkspaceFile, useAgentWorkspaceTree } from "../hooks/hooks";
 import { AgentMcpPane } from "./agent-mcp-pane";
 import { ProfileFileEditor } from "./profile-file-editor";
@@ -13,7 +18,7 @@ import { AgentWorkspaceContainer, AgentWorkspacePane } from "./agent-workspace-p
 import { RuntimeConfigEditor } from "./runtime-config-editor";
 import { sideAgentWorkspaceSource } from "../model/workspace-source";
 
-type Section = "runtime" | "prompt" | "skills" | "mcp" | "files";
+type Section = "runtime" | "prompt" | "skills" | "mcp" | "files" | "feishu";
 
 export function AgentSettingsPane({
   agent,
@@ -28,6 +33,15 @@ export function AgentSettingsPane({
 }): JSX.Element {
   const [active, setActive] = useState<Section>(initialSection);
   const [opened, setOpened] = useState<ReadonlySet<Section>>(() => new Set([initialSection]));
+  const viewer = useViewerUser().data;
+  const feishu = getPlatform().feishuOnboarding;
+  const canUseFeishu = Boolean(
+    feishu &&
+    viewer &&
+    !isBackendUnreachable(viewer) &&
+    !isUpdateRequired(viewer) &&
+    canEditAgentProfile(viewer, agent),
+  );
   const selectSection = (next: Section) => {
     setActive(next);
     setOpened((current) => (current.has(next) ? current : new Set([...current, next])));
@@ -38,8 +52,11 @@ export function AgentSettingsPane({
     skills: "Skill",
     mcp: "MCP",
     files: t("agents.memoryAndFiles"),
+    feishu: t("agents.feishu"),
   };
-  const sections = Object.keys(labels) as Section[];
+  const sections = (Object.keys(labels) as Section[]).filter(
+    (id) => id !== "feishu" || canUseFeishu,
+  );
 
   return (
     <section className="agent-settings-content">
@@ -84,6 +101,11 @@ export function AgentSettingsPane({
           <AgentSettingsFiles agent={agent} mode={mode} workspaceId={workspaceId} />
         </div>
       )}
+      {opened.has("feishu") && feishu && (
+        <div hidden={active !== "feishu"}>
+          <FeishuPane agent={agent} capability={feishu} />
+        </div>
+      )}
       {(active === "prompt" || active === "skills") && (
         <p className="text-xs text-text-muted">{t("agents.nextStart")}</p>
       )}
@@ -91,6 +113,30 @@ export function AgentSettingsPane({
   );
 }
 
+function FeishuPane({
+  agent,
+  capability,
+}: {
+  agent: AgentDto;
+  capability: NonNullable<ReturnType<typeof getPlatform>["feishuOnboarding"]>;
+}) {
+  const avatarUrls = useAgentAvatarObjectUrls([agent]);
+  if (agent.session_scope !== "agent")
+    return <p className="text-sm text-text-muted">{t("agents.feishuChannelOnly")}</p>;
+  return (
+    <section className="flex min-w-0 flex-col gap-3">
+      <h2 className="text-sm font-semibold">{t("agents.feishu")}</h2>
+      <p className="text-sm text-text-secondary">{t("agents.feishuHint")}</p>
+      <FeishuChannelConnection
+        capability={capability}
+        workspaceId={null}
+        channelId={null}
+        agents={[agent]}
+        avatarUrls={avatarUrls}
+      />
+    </section>
+  );
+}
 function RuntimeSettings({ agent }: { agent: AgentDto }) {
   const [editing, setEditing] = useState(false);
   return (

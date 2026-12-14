@@ -12,6 +12,7 @@ import { ChannelRow } from "./channel-row";
 import { AppContextMenu } from "@/components/menus/app-context-menu";
 import { ChannelRowMenuItems } from "./channel-row-menu-items";
 import { useFavorites, useUnstarFavorite } from "@/features/workspaces/favorites";
+import { useViewerAgentRunStates } from "@/features/agents/model/use-viewer-agent-run-states";
 import { useAttentionModesAcrossWorkspaces } from "@/features/attention/hooks";
 import { collapsedRevealRows, type FavoritesWatchScope } from "@/features/workspaces/home-grouping";
 import { useArchiveChannel, useChannelDetail, useSetSortMode } from "@/features/workspaces/hooks";
@@ -95,6 +96,7 @@ export function FavoritesGroup(props: {
   const viewerSort = data?.viewer_sort;
   const unstar = useUnstarFavorite();
   const setSortMode = useSetSortMode();
+  const running = useViewerAgentRunStates();
 
   // Tier authority for the rows that HAVE a tier. Only open-roster parents
   // are fanned out: the modes population joins `conversation_users` AND
@@ -148,6 +150,7 @@ export function FavoritesGroup(props: {
         workspaceMuted={mutedByWorkspace.get(row.item.workspace_id)}
         onSelectConversation={props.onSelectConversation}
         onUnstar={() => unstar.mutate(row.item)}
+        running={running.has(row.item.entity_id)}
         draggable={draggable}
       />
     ) : (
@@ -156,6 +159,7 @@ export function FavoritesGroup(props: {
         selectedChannelId={props.selectedChannelId}
         avatars={avatars}
         onSelectDirectPair={props.onSelectDirectPair}
+        running={running.has(row.pair.conversation_id)}
         draggable={draggable}
       />
     );
@@ -220,6 +224,8 @@ interface FavoriteRowProps {
   workspaceMuted: boolean | undefined;
   onSelectConversation: (workspaceId: string, conversationId: string) => void;
   onUnstar: () => void;
+  /** An agent is working in this conversation right now. */
+  running: boolean;
   /** Paint the grab cursor so the row reads as draggable (shiki 2026-08-10 — the
    *  in-tree `ChannelRow` already does). Set by the sortable wrapper ALONE: the
    *  collapsed-reveal row has nothing to reorder. */
@@ -255,12 +261,14 @@ function DirectFavoriteRow({
   selectedChannelId,
   avatars,
   onSelectDirectPair,
+  running,
   draggable,
 }: {
   pair: DirectPairFavoriteRowDto;
   selectedChannelId: string | null;
   avatars: AvatarUrls;
   onSelectDirectPair: (conversationId: string) => void;
+  running: boolean;
   draggable: boolean;
 }): JSX.Element {
   const row = (
@@ -268,6 +276,7 @@ function DirectFavoriteRow({
       counterpart={pair.counterpart}
       unread={pair.unread_count}
       selected={conversationSelectionTier(pair.conversation_id, selectedChannelId) === "primary"}
+      running={running}
       draggable={draggable}
       agentAvatarUrls={avatars.agents}
       humanAvatarUrls={avatars.humans}
@@ -289,6 +298,7 @@ function FavoriteRow({
   workspaceMuted,
   onSelectConversation,
   onUnstar,
+  running,
   draggable,
 }: FavoriteRowProps): JSX.Element {
   const isPrimary = conversationSelectionTier(item.entity_id, selectedChannelId) === "primary";
@@ -308,6 +318,7 @@ function FavoriteRow({
       visibility={item.roster_policy === "open" ? item.visibility : undefined}
       muted={isSilenced}
       badge={badge}
+      running={running}
     />
   );
 

@@ -32,6 +32,8 @@ type Stored = Target &
     avatarData?: string;
     info?: FeishuBotInfo;
     chatId?: string;
+    /** Ateam direct-pair conversation resolved for an Agent-level binding. */
+    dmChannelId?: string;
   };
 type Operation = {
   controller: AbortController;
@@ -41,16 +43,23 @@ type Operation = {
   task?: Promise<void>;
 };
 const validId = /^[a-zA-Z0-9_-]{1,128}$/;
+// Application-owned refusals are safe to show; SDK errors may carry request metadata.
+class Refusal extends Error {}
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 function coordinates(input: Target): Target {
+  if (!input || typeof input.agentId !== "string" || !validId.test(input.agentId))
+    throw new Error("请选择有效的 Agent");
+  const { workspaceId, channelId } = input;
+  if (workspaceId === null && channelId === null)
+    return { workspaceId: null, channelId: null, agentId: input.agentId };
   if (
-    !input ||
-    ![input.workspaceId, input.channelId, input.agentId].every(
-      (x) => typeof x === "string" && validId.test(x),
-    )
+    typeof workspaceId !== "string" ||
+    typeof channelId !== "string" ||
+    !validId.test(workspaceId) ||
+    !validId.test(channelId)
   )
     throw new Error("请选择有效的项目群聊和 Agent");
-  return { workspaceId: input.workspaceId, channelId: input.channelId, agentId: input.agentId };
+  return { workspaceId, channelId, agentId: input.agentId };
 }
 
 function validateAvatar(img: unknown): asserts img is Uint8Array | undefined {
@@ -136,15 +145,37 @@ export function registerFeishuOnboarding(
       if (!r.ok) throw new Error("无法访问所选 Ateam 群聊或 Agent");
       return r.json();
     };
-    const [agentInfo, roster, project] = await Promise.all([
-      get("/api/agents/" + target.agentId),
+    const agentInfo = await get("/api/agents/" + target.agentId);
+    const agent = agentInfo?.agent;
+    if (agent?.id !== target.agentId || agent.created_by_user_id !== s.userId)
+      throw new Refusal("请选择自己拥有的 Agent");
+    if (target.workspaceId === null) {
+      // An Agent-level binding talks to the Agent through its own direct pair.
+      const pairs = await get("/api/direct-pairs");
+      const pair = pairs?.direct_pairs?.find(
+        (item: {
+          conversation_id: string;
+          read_only: boolean;
+          counterpart: { status: string; kind: string; id: string };
+        }) =>
+          item.counterpart?.status === "active" &&
+          item.counterpart.kind === "agent" &&
+          item.counterpart.id === target.agentId &&
+          !item.read_only,
+      );
+      if (typeof pair?.conversation_id !== "string" || !validId.test(pair.conversation_id))
+        throw new Refusal("请先在 Ateam 中打开与该 Agent 的私聊");
+      ensureCurrent(s, op);
+      return {
+        name: String(agent.display_name || agent.name),
+        dmChannelId: pair.conversation_id,
+      };
+    }
+    const [roster, project] = await Promise.all([
       get("/api/conversations/" + target.channelId + "/members"),
       get("/api/workspaces/" + target.workspaceId + "/channels"),
     ]);
-    const agent = agentInfo?.agent;
     if (
-      agent?.id !== target.agentId ||
-      agent.created_by_user_id !== s.userId ||
       !project?.channels?.some(
         (c: { id: string; is_member: boolean; closed_at?: number; archived_at?: number }) =>
           c.id === target.channelId && c.is_member && c.closed_at == null && c.archived_at == null,
@@ -154,9 +185,9 @@ export function registerFeishuOnboarding(
           m.kind === "agent" && m.agent_id === target.agentId,
       )
     )
-      throw new Error("请选择自己拥有、且已加入该群聊的 Agent");
+      throw new Refusal("请选择自己拥有、且已加入该群聊的 Agent");
     ensureCurrent(s, op);
-    return String(agent.display_name || agent.name);
+    return { name: String(agent.display_name || agent.name) };
   }
   function profile(record: Stored) {
     return {
@@ -182,9 +213,11 @@ export function registerFeishuOnboarding(
     }
     const { chatId } = record;
     if (!chatId || !/^oc_[a-zA-Z0-9_-]+$/.test(chatId)) throw new Error("飞书未返回有效群聊");
+    const channelId = record.channelId ?? record.dmChannelId;
+    if (!channelId) throw new Refusal("请先在 Ateam 中打开与该 Agent 的私聊");
     ensureCurrent(s, op);
     const runtime = await startRegisteredRuntime(
-      { ...identity, chatId },
+      { ...identity, chatId, channelId },
       { ...s, assertCurrent: () => ensureCurrent(s, op), request: backendRequest },
       join(accountDir(s), hash(keyFor(record) + record.appId) + ".sqlite"),
       (state, message?: string) => {
@@ -212,8 +245,15 @@ export function registerFeishuOnboarding(
     live.set(keyFor(target), op);
     op.task = (async () => {
       await stopping;
-      const name = await verify(s, target, op);
-      if (resume) return activate(s, op, resume);
+      const { name, dmChannelId } = await verify(s, target, op);
+      if (resume) {
+        // A re-created direct pair gets a new conversation id; follow the current one.
+        if (dmChannelId && resume.dmChannelId !== dmChannelId) {
+          resume.dmChannelId = dmChannelId;
+          save(s, op, resume);
+        }
+        return activate(s, op, resume);
+      }
       requireKeychain();
       await registerAgentBot({
         name,
@@ -235,6 +275,7 @@ export function registerFeishuOnboarding(
             name,
             groupRequestId: randomUUID(),
             avatarData: avatar && Buffer.from(avatar).toString("base64"),
+            ...(dmChannelId && { dmChannelId }),
           });
           op.state = { status: "connecting", sessionId: op.state.sessionId };
         },
@@ -249,11 +290,14 @@ export function registerFeishuOnboarding(
       if (op.controller.signal.aborted) return;
       // SDK errors may contain HTTP request metadata; return only application-owned messages.
       const expired = error instanceof Error && error.message.includes("二维码已过期");
-      const message = expired
-        ? "二维码已过期，请重新获取。"
-        : op.record
-          ? "飞书授权已保存。请确认应用已发布并具备建群与消息权限，然后重试。"
-          : "接入未完成。请确认网络、系统钥匙串及 Agent 的群聊权限，然后重试。";
+      const message =
+        error instanceof Refusal
+          ? error.message
+          : expired
+            ? "二维码已过期，请重新获取。"
+            : op.record
+              ? "飞书授权已保存。请确认应用已发布并具备建群与消息权限，然后重试。"
+              : "接入未完成。请确认网络、系统钥匙串及 Agent 的群聊权限，然后重试。";
       op.state = {
         status: expired ? "expired" : "failed",
         message,

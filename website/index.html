@@ -628,11 +628,11 @@
           <div class="section-heading">
             <div>
               <p class="eyebrow">Feishu · Lark</p>
-              <h2 id="feishu-title">从飞书发任务，<br />在原话题收结果。</h2>
+              <h2 id="feishu-title">从飞书发消息，<br />在同一个对话里收结果。</h2>
             </div>
             <p>
-              扫码后由飞书官方注册流程创建专属应用，自动写入 Agent
-              名称、头像、权限和消息事件。群里的追问、Lead 派工和交付都回到同一个话题。
+              每个 Agent
+              都能单独接入飞书。接入后直接在飞书里找它聊，它的回复会回到同一个对话，不用在两个应用之间来回切换。
             </p>
           </div>
           <div class="feishu-layout">
@@ -641,92 +641,35 @@
                 <li>
                   <span class="step-number">1</span>
                   <div>
-                    <h3>从项目群设置进入</h3>
-                    <p>打开 Ateam 项目群的设置，选择「接入飞书」，再选择要绑定的 Agent。</p>
+                    <h3>打开 Agent 的飞书设置</h3>
+                    <p>在 Ateam 里点进一个 Agent，打开「设置」，再点「飞书」。</p>
                   </div>
                 </li>
                 <li>
                   <span class="step-number">2</span>
                   <div>
-                    <h3>显示二维码并扫码</h3>
-                    <p>
-                      点击「显示二维码」，用飞书或 Lark 扫码。授权页面只连接官方域名 open.feishu.cn
-                      或 open.larksuite.com。
-                    </p>
+                    <h3>点「接入飞书」</h3>
+                    <p>弹窗里会显示这个 Agent 的头像和名字。确认是它，再点「显示二维码」。</p>
                   </div>
                 </li>
                 <li>
                   <span class="step-number">3</span>
                   <div>
-                    <h3>自动创建专属应用</h3>
-                    <p>
-                      注册流程预填 Agent 名称和头像，申请群消息读取、机器人发消息等权限，并订阅
-                      im.message.receive_v1。
-                    </p>
+                    <h3>用手机飞书扫码</h3>
+                    <p>扫一扫，在手机上确认授权。Ateam 会为这个 Agent 创建一个专属的飞书机器人。</p>
                   </div>
                 </li>
                 <li>
                   <span class="step-number">4</span>
                   <div>
-                    <h3>回到群里 @ Agent</h3>
+                    <h3>去飞书里找它聊</h3>
                     <p>
-                      在飞书群中 @ 机器人提出需求。Ateam 把消息映射到原项目话题，Agent
-                      回复使用话题回复，不另开群或丢失上下文。
+                      看到「已接入飞书」后，点「打开飞书对话」。直接发消息，它的回复会留在同一个对话里。
                     </p>
                   </div>
                 </li>
               </ol>
 
-              <div class="capability-panel" data-reveal>
-                <div class="panel-title-row">
-                  <h3>连接器会准备这些能力</h3>
-                  <span>源码中的最小权限集</span>
-                </div>
-                <ul class="scope-list">
-                  <li>application:bot.basic_info:read</li>
-                  <li>application:application:patch</li>
-                  <li>tenant:tenant:readonly</li>
-                  <li>im:chat:create</li>
-                  <li>im:chat:read</li>
-                  <li>im:chat.members:read</li>
-                  <li>im:message.group_at_msg:readonly</li>
-                  <li>im:message:send_as_bot</li>
-                </ul>
-                <p class="event-note">
-                  事件 <code>im.message.receive_v1</code> · 回复 <code>reply_in_thread: true</code>
-                </p>
-              </div>
-
-              <div class="terminal-panel" data-reveal>
-                <div class="terminal-bar">
-                  <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span>integrations/feishu</span>
-                  <button type="button" class="copy-command" data-copy-target="feishu-command">
-                    复制
-                  </button>
-                </div>
-                <pre><code id="feishu-command">npm ci --prefix integrations/feishu
-ATEAM_FEISHU_CONFIG=/absolute/path/feishu.json \
-ATEAM_FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx \
-ATEAM_FEISHU_APP_SECRET=xxxxxxxx \
-node integrations/feishu/main.mjs --check
-
-ATEAM_FEISHU_CONFIG=/absolute/path/feishu.json \
-ATEAM_FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx \
-ATEAM_FEISHU_APP_SECRET=xxxxxxxx \
-node integrations/feishu/main.mjs</code></pre>
-              </div>
-
-              <div class="transport-grid">
-                <article>
-                  <h3>SDK 长连接</h3>
-                  <p>默认使用飞书 WebSocket 客户端接收事件，适合常驻 Mac 或主机。</p>
-                </article>
-                <article>
-                  <h3>lark-cli 传输</h3>
-                  <p>可通过 lark-cli 消费事件并核对群成员，适合已有命令行身份的环境。</p>
-                </article>
-              </div>
               <a
                 class="text-link section-source-link"
                 href="https://github.com/Lruler/ateam/tree/main/integrations/feishu"
@@ -735,83 +678,24 @@ node integrations/feishu/main.mjs</code></pre>
             </div>
 
             <aside class="feishu-showcase">
-              <div class="qr-card" id="feishu-qr" data-state="idle">
-                <div class="qr-stage">
-                  <img
-                    class="qr-image"
-                    src="./assets/feishu-qr.svg"
-                    alt="飞书扫码演示二维码"
-                    width="240"
-                    height="240"
-                  />
-                  <span class="qr-scanline" aria-hidden="true"></span>
-                  <span class="qr-check" aria-hidden="true">✓</span>
-                </div>
-                <div class="qr-copy">
-                  <p class="eyebrow">扫码交互演示</p>
-                  <h3 id="qr-title">先打开二维码</h3>
-                  <p id="qr-description">
-                    点击按钮查看扫描状态。正式接入时，Ateam 会生成一次性授权二维码。
-                  </p>
-                </div>
-                <div class="qr-actions">
-                  <button class="button button-primary" id="qr-show" type="button">
-                    显示二维码
-                  </button>
-                  <button class="button button-quiet" id="qr-confirm" type="button" hidden>
-                    我已扫码授权
-                  </button>
-                  <button class="qr-reset" id="qr-reset" type="button" hidden>重新演示</button>
-                </div>
-                <p class="qr-footnote">页面二维码是交互演示码，扫描后打开飞书官网。</p>
-              </div>
-
               <figure class="product-shot" data-reveal>
                 <img
                   src="./assets/feishu-connect.webp"
-                  alt="Ateam 项目群设置中的接入飞书弹窗，包含选择 Agent 和显示二维码按钮"
+                  alt="Ateam 中单个 Agent 的设置页，「飞书」标签下有「接入飞书」按钮"
                   loading="lazy"
-                  width="1440"
-                  height="900"
+                  width="1750"
+                  height="660"
                 />
-                <figcaption>真实 Ateam 入口：项目群设置 → 接入飞书 → 显示二维码</figcaption>
+                <figcaption>真实入口：Agent → 设置 → 飞书 → 接入飞书</figcaption>
               </figure>
 
-              <div class="feishu-thread" data-reveal aria-label="飞书话题回复流程演示">
-                <div class="thread-header">
-                  <span class="thread-mark" aria-hidden="true">#</span>
-                  <div><strong>发布协作</strong><small>飞书话题同步到 Ateam 原话题</small></div>
-                  <span class="thread-live">流程演示</span>
-                </div>
-                <div class="thread-body">
-                  <div class="thread-message thread-user">
-                    <span class="thread-avatar user-avatar">林</span>
-                    <div>
-                      <p>上线前更新 macOS 下载入口，再验收 390px 窄屏。两项结果都发回这个话题。</p>
-                      <time>10:24</time>
-                    </div>
-                  </div>
-                  <div class="thread-message thread-agent" data-thread-step="1">
-                    <img src="./assets/portraits/claude.webp" alt="" />
-                    <div>
-                      <p class="thread-name">Claude Code</p>
-                      <p>我把下载入口和窄屏验收拆成两项任务，结果会回到这里。</p>
-                      <time>10:25</time>
-                    </div>
-                  </div>
-                  <div class="thread-message thread-agent thread-delivery" data-thread-step="2">
-                    <img src="./assets/portraits/deepseek.webp" alt="" />
-                    <div>
-                      <p class="thread-name">DeepSeek</p>
-                      <p>下载链接和 390px 布局已验收，差异和页面地址已回传原话题。</p>
-                      <time>10:38</time>
-                    </div>
-                  </div>
-                </div>
-                <div class="thread-route" aria-hidden="true">
-                  <span>来源</span><i></i><span>Lead</span><i></i><span>任务</span><i></i
-                  ><span>交付</span>
-                </div>
+              <div class="capability-panel" data-reveal>
+                <h3>接入后你可以</h3>
+                <ul class="benefit-list">
+                  <li>在飞书里直接和这个 Agent 对话，不用打开 Ateam</li>
+                  <li>回复回到同一个飞书对话，追问不用重说背景</li>
+                  <li>每个 Agent 单独接入，想接哪个就接哪个</li>
+                </ul>
               </div>
             </aside>
           </div>

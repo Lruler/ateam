@@ -162,6 +162,11 @@ export const agents = {
   perChannelExecutionTrace: "Execution history by group chat.",
   conversationRecords: "Conversations",
   memoryAndFiles: "Memory and files",
+  feishu: "Feishu",
+  feishuHint:
+    "Once connected, you can talk to this agent directly in Feishu and its replies come back to the same chat.",
+  feishuChannelOnly:
+    "This agent only works inside its project channel. Connect it to Feishu from that channel’s settings.",
   agentSections: "Agent sections",
   agentNotFound: "Agent not found.",
   couldNotLoadAgent: "Couldn't load this agent.",

@@ -27,6 +27,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import type {
+  AgentRunState,
   MessageDto,
   NotificationDto,
   SavedMessageDto,
@@ -35,6 +36,7 @@ import type {
   TaskSummaryDto,
 } from "@ateam/shared";
 import { activityKey } from "../attention/hooks";
+import { viewerAgentRunStatesKey } from "../agents/model/use-viewer-agent-run-states";
 import { messageKey } from "../messages/hooks";
 import { removeChannelFromSaved, savedHeldChannelIds, savedKey } from "../messages/saved";
 import { searchKey } from "../search/hooks";
@@ -219,6 +221,18 @@ function notificationRow(id: string, channelId: string): NotificationDto {
   };
 }
 
+function runState(runId: string, conversationId: string): AgentRunState {
+  return {
+    runId,
+    agentId: "agent-1",
+    conversationId,
+    status: "thinking",
+    startedAt: 1,
+    updatedAt: 2,
+    lastActivityAt: 2,
+  };
+}
+
 // Seed each registered read model with the lost + a surviving channel, keyed by
 // registry id. A lockstep test asserts this set equals the registry, so a new
 // read model with no seed here is caught. The RETAINED roots (notifications,
@@ -302,6 +316,19 @@ const SEEDS: Record<string, (qc: QueryClient) => void> = {
       agent_name: null,
     });
   },
+  "viewer-agent-run-states": (qc) => {
+    // One global key whose payload is a Map keyed by conversation — the sidebar's
+    // running-conversation roll-up. Neither the key nor `Object.entries` exposes
+    // the conversation, so this is the one seed the generic reference walk would
+    // miss without the Map branch in `valueReferences`.
+    qc.setQueryData(
+      viewerAgentRunStatesKey,
+      new Map<string, AgentRunState[]>([
+        [LOST, [runState("run-gone", LOST)]],
+        [KEPT, [runState("run-keep", KEPT)]],
+      ]),
+    );
+  },
 };
 
 /** Channel-KEYED caches that are NOT in the registry — layer 1 covers them by
@@ -336,6 +363,14 @@ function stringReferences(value: string, channelId: string): boolean {
 function valueReferences(value: unknown, channelId: string): boolean {
   if (typeof value === "string") return stringReferences(value, channelId);
   if (Array.isArray(value)) return value.some((v) => valueReferences(v, channelId));
+  // A Map's entries are not own enumerable properties, so `Object.entries`
+  // would walk straight past a conversation-keyed Map and pass vacuously.
+  if (value instanceof Map) {
+    return [...value.entries()].some(
+      ([k, v]) =>
+        (typeof k === "string" && stringReferences(k, channelId)) || valueReferences(v, channelId),
+    );
+  }
   if (value && typeof value === "object") {
     return Object.entries(value).some(
       ([k, v]) => stringReferences(k, channelId) || valueReferences(v, channelId),
@@ -593,6 +628,22 @@ describe("viewer-local channel removal contract (#task:1689)", () => {
       // its payload names no conversation, so this client cannot attribute it.
       expect(VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION["message-reactions"]?.verdicts).toEqual([
         "retained",
+      ]);
+    });
+
+    it("the sidebar run-state map is patched to the admission-gated refetch shape", () => {
+      const qc = new QueryClient();
+      seedAll(qc);
+      handleViewerChannelRemoved(qc, REMOVE_LOST);
+
+      // The snapshot endpoint admits conversations one by one, so a refetch after
+      // the loss returns the map WITHOUT the lost entry — the delete writes that
+      // exact shape, and the survivor's spinner keeps its state.
+      const patched = qc.getQueryData<Map<string, AgentRunState[]>>(viewerAgentRunStatesKey);
+      expect(patched?.has(LOST)).toBe(false);
+      expect(patched?.get(KEPT)).toEqual([runState("run-keep", KEPT)]);
+      expect(VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION["viewer-agent-run-states"]?.verdicts).toEqual([
+        "cleaned",
       ]);
     });
   });

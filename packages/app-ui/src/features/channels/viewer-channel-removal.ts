@@ -54,6 +54,11 @@ import { removeChannelFromSaved, savedHeldChannelIds, savedKey } from "@/feature
 import { removeChannelFromSearch, searchHeldChannelIds, searchKey } from "@/features/search/hooks";
 import { removeChannelFromTasks, tasksHeldChannelIds } from "@/features/tasks/hooks/hooks";
 import { boardColumnKey, boardFilterKey } from "@/features/tasks/model/board-query";
+import {
+  removeConversationFromViewerRunStates,
+  viewerAgentRunStatesKey,
+  viewerRunStatesHeldChannelIds,
+} from "@/features/agents/model/use-viewer-agent-run-states";
 import { DEFAULT_TASK_FILTERS } from "@/features/tasks/model/task-filters";
 import {
   messageUnreadHeldChannelIds,
@@ -239,6 +244,17 @@ export const VIEWER_LOCAL_CHANNEL_READ_MODELS: readonly RegisteredChannelReadMod
     roots: ["message-unread", "workspaces"],
     cleanup: (qc, t) => removeConversationFromMessageUnread(qc, t.workspaceId, t.channelId),
     heldChannelIds: messageUnreadHeldChannelIds,
+  }),
+  recordKeyedMap({
+    id: "viewer-agent-run-states",
+    key: viewerAgentRunStatesKey,
+    roots: ["viewer-agent-run-states"],
+    // The sidebar's running-conversation map. One global key whose payload is
+    // keyed by conversation, so the layer-1 sweep cannot reach it; the server
+    // snapshot is admission-gated per conversation, so the refetch shape is the
+    // map without the lost entry — which is exactly what the delete writes.
+    cleanup: (qc, t) => removeConversationFromViewerRunStates(qc, t.channelId),
+    heldChannelIds: viewerRunStatesHeldChannelIds,
   }),
   attributedRowFamily<SavedMessageDto[]>({
     id: "saved",
@@ -482,6 +498,11 @@ export const VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION: Record<string, ChannelKeyC
   },
   tasks: { verdicts: ["cleaned"], reason: "rows carry channel_id → registry `tasks`" },
   users: { verdicts: ["exempt"], reason: "user directory; no conversation axis" },
+  "viewer-agent-run-states": {
+    verdicts: ["cleaned"],
+    reason:
+      "['viewer-agent-run-states'] — the sidebar's running-conversation map, one global key whose payload is keyed by conversation. The server snapshot is admission-gated per conversation, so a refetch after a loss returns the map without that entry; registry `viewer-agent-run-states` writes exactly that shape",
+  },
   workspaces: {
     verdicts: ["cleaned", "refetch-authoritative", "exempt"],
     reason:

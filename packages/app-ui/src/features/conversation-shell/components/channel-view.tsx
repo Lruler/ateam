@@ -40,7 +40,13 @@ import { TaskRefContextProvider } from "@/features/tasks/components/task-ref-con
 import { routes, useNav, useRouteState } from "@/router";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
-import { useChannelAgents, useConversationUnread } from "@/features/channels/hooks";
+import {
+  useAgentRunStates,
+  useChannelAgents,
+  useConversationUnread,
+} from "@/features/channels/hooks";
+import { selectActiveRunStates } from "@/features/messages/model/composer-activity";
+import { RunSpinner } from "@/components/run-spinner";
 import { useChannelMessageWindow } from "../use-channel-message-window";
 import { useChannelMembership } from "@/features/channels/use-channel-membership";
 import { useJoinChannel, useWorkspaces } from "@/features/workspaces/hooks";
@@ -487,6 +493,12 @@ function ActiveChannelView({
   });
   const { anchor, anchorMessageId, visibleMessages, effectiveJumpMessageId } = messageWindow;
   const showThreadHeader = !!onCloseChild && !!anchor;
+  // Same run-state reader as the composer activity line, so the title bar and
+  // the composer never disagree about whether an agent is working. A thread
+  // header shows the anchor's title, and the stream is channel-scoped, so the
+  // glyph is withheld there rather than attributing main-line work to a thread.
+  const { data: runStates = [] } = useAgentRunStates(conversation.id);
+  const headerRunning = !showThreadHeader && selectActiveRunStates(runStates).length > 0;
 
   // A message jump's destination is the chat stream, so any jump landing in THIS
   // conversation brings Chat to the front. Without it the scroll/highlight
@@ -973,6 +985,14 @@ function ActiveChannelView({
                           ) : null}
                         </>
                       )}
+                      {headerRunning ? (
+                        <span className="flex shrink-0 animate-in fade-in-0 motion-reduce:animate-none">
+                          <RunSpinner
+                            label={t("conversationShell.agentsRunning")}
+                            className="size-3.5 text-text-secondary"
+                          />
+                        </span>
+                      ) : null}
                       {closed ? (
                         <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-(length:--text-badge) uppercase tracking-wider text-text-muted">
                           {t("conversationShell.closed2")}

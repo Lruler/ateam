@@ -8,7 +8,8 @@ export interface PrivateChatRegistration {
 export interface RegisteredBot extends PrivateChatRegistration {
   tenantKey: string;
   botOpenId: string;
-  workspaceId: string;
+  /** null for an Agent-level binding, which talks through a direct pair. */
+  workspaceId: string | null;
   channelId: string;
   chatId: string;
   agentId: string;

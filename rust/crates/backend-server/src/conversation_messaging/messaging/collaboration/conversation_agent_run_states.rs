@@ -7,6 +7,12 @@
 
 use std::{error::Error, fmt, sync::Arc};
 
+use ateam_backend_core::{
+    conversation_messaging::messaging::collaboration::channel_lifecycle::{
+        ChannelDetailReadPort, ChannelDetailRefusal,
+    },
+    foundation::identity::{AgentId, ConversationId, UserId},
+};
 use axum::{
     Json, Router,
     extract::{Extension, Path, State},
@@ -15,12 +21,6 @@ use axum::{
     routing::get,
 };
 use serde_json::json;
-use ateam_backend_core::{
-    conversation_messaging::messaging::collaboration::channel_lifecycle::{
-        ChannelDetailReadPort, ChannelDetailRefusal,
-    },
-    foundation::identity::{AgentId, ConversationId, UserId},
-};
 
 use crate::foundation::http_error::json_error as error;
 use crate::{
@@ -45,9 +45,27 @@ where
     {
         router(admission, self.clone())
     }
+
+    pub fn viewer_agent_run_states_router<A>(&self, admission: A) -> Router
+    where
+        A: ChannelDetailReadPort + Send + Sync + 'static,
+    {
+        viewer_router(admission, self.clone())
+    }
 }
 
 pub const CHANNEL_AGENT_RUN_STATES_PATH: &str = "/api/channels/{id}/agent-run-states";
+pub const VIEWER_AGENT_RUN_STATES_PATH: &str = "/api/agent-run-states";
+
+/// The viewer-scoped snapshot source: every live run in every conversation, before
+/// the route applies the viewer's own admission. One atomic read, not per-agent.
+pub trait ViewerAgentRunStateSource {
+    type Error: Error + Send + Sync + 'static;
+
+    fn snapshot(
+        &self,
+    ) -> impl std::future::Future<Output = Result<Vec<AgentRunStateProjection>, Self::Error>> + Send;
+}
 
 /// A live owner snapshot source. Implementations must return one atomic
 /// snapshot, not independently sampled per-agent reads.
@@ -195,6 +213,24 @@ where
     }
 }
 
+impl<C, D, H> ViewerAgentRunStateSource for DaemonDeliveryRuntime<C, D, H>
+where
+    D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+    C: Sync,
+    H: Sync,
+{
+    type Error = RunStateSnapshotFailure;
+
+    async fn snapshot(&self) -> Result<Vec<AgentRunStateProjection>, Self::Error> {
+        self.viewer_agent_run_states()
+            .await
+            .map_err(RunStateSnapshotFailure::owner)?
+            .into_iter()
+            .map(AgentRunStateProjection::from_daemon)
+            .collect()
+    }
+}
+
 struct RunStatesState<A, S> {
     admission: Arc<A>,
     snapshot: Arc<S>,
@@ -300,6 +336,111 @@ where
         }
     };
     success(&bound)
+}
+
+struct ViewerRunStatesState<A, S> {
+    admission: Arc<A>,
+    snapshot: Arc<S>,
+}
+
+impl<A, S> Clone for ViewerRunStatesState<A, S> {
+    fn clone(&self) -> Self {
+        Self {
+            admission: Arc::clone(&self.admission),
+            snapshot: Arc::clone(&self.snapshot),
+        }
+    }
+}
+
+/// The sidebar's one read: every live run the viewer may see, across every
+/// conversation they are in. Admission is per distinct conversation, so a run in
+/// a conversation the viewer left is never projected.
+pub fn viewer_router<A, S>(admission: A, snapshot: S) -> Router
+where
+    A: ChannelDetailReadPort + Send + Sync + 'static,
+    S: ViewerAgentRunStateSource + Send + Sync + 'static,
+{
+    Router::new()
+        .route(VIEWER_AGENT_RUN_STATES_PATH, get(read_viewer::<A, S>))
+        .with_state(ViewerRunStatesState {
+            admission: Arc::new(admission),
+            snapshot: Arc::new(snapshot),
+        })
+}
+
+async fn read_viewer<A, S>(
+    State(state): State<ViewerRunStatesState<A, S>>,
+    principal: Option<Extension<UserId>>,
+) -> Response
+where
+    A: ChannelDetailReadPort,
+    S: ViewerAgentRunStateSource,
+{
+    let Some(Extension(viewer)) = principal else {
+        tracing::error!("viewer-agent-run-states route reached without human principal");
+        return internal();
+    };
+
+    let states = match state.snapshot.snapshot().await {
+        Ok(states) => states,
+        Err(failure) => {
+            tracing::error!(
+                error_chain = crate::foundation::safe_log_field::safe_display(
+                    &(crate::foundation::error::describe(&failure))
+                ),
+                "viewer-agent-run-states owner snapshot failed"
+            );
+            return internal();
+        }
+    };
+
+    let mut admitted: std::collections::HashMap<ConversationId, bool> =
+        std::collections::HashMap::new();
+    let mut bound = Vec::new();
+    for projection in states {
+        let conversation = projection.conversation().clone();
+        let allowed = match admitted.get(&conversation) {
+            Some(allowed) => *allowed,
+            None => {
+                let allowed = match state.admission.detail(&viewer, &conversation).await {
+                    Ok(Ok(fact)) => fact
+                        .bind(&viewer, &conversation)
+                        .is_ok_and(|bound| bound.is_member()),
+                    Ok(Err(_)) => false,
+                    Err(failure) => {
+                        tracing::error!(
+                            error_chain = crate::foundation::safe_log_field::safe_display(
+                                &(crate::foundation::error::describe(&failure))
+                            ),
+                            "viewer-agent-run-states admission failed"
+                        );
+                        return internal();
+                    }
+                };
+                admitted.insert(conversation.clone(), allowed);
+                allowed
+            }
+        };
+        if !allowed {
+            continue;
+        }
+        match projection.bind(&conversation) {
+            Ok(state) => bound.push(state),
+            Err(failure) => {
+                tracing::error!(
+                    error_chain = crate::foundation::safe_log_field::safe_display(
+                        &(crate::foundation::error::describe(&failure))
+                    ),
+                    "viewer-agent-run-states snapshot identity seal failed"
+                );
+                return internal();
+            }
+        }
+    }
+    Json(json!({
+        "states": bound.iter().map(|state| state.0.wire.sidebar_projection()).collect::<Vec<_>>()
+    }))
+    .into_response()
 }
 
 fn success(states: &[BoundAgentRunState]) -> Response {

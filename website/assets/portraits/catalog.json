@@ -14,7 +14,9 @@
   {
     "id": "gpt",
     "name": "GPT",
-    "runtimes": ["Codex CLI"],
+    "runtimes": [
+      "Codex CLI"
+    ],
     "credit": {
       "artist": "ZipZipPipe",
       "source": "https://xn--pssy23gqgbz2d718b.com/works/gpt202610170006.html",
@@ -26,7 +28,9 @@
   {
     "id": "claude",
     "name": "Claude",
-    "runtimes": ["Claude Code"],
+    "runtimes": [
+      "Claude Code"
+    ],
     "credit": {
       "artist": "ZipZipPipe",
       "source": "https://xn--pssy23gqgbz2d718b.com/works/claude202610030001.html",
@@ -38,7 +42,9 @@
   {
     "id": "gemini",
     "name": "Gemini",
-    "runtimes": ["Gemini"],
+    "runtimes": [
+      "Gemini"
+    ],
     "credit": {
       "artist": "ZipZipPipe",
       "source": "https://xn--pssy23gqgbz2d718b.com/works/gemini202610170002.html",
@@ -50,7 +56,9 @@
   {
     "id": "grok",
     "name": "Grok",
-    "runtimes": ["Grok Build"],
+    "runtimes": [
+      "Grok Build"
+    ],
     "credit": {
       "artist": "ZipZipPipe",
       "source": "https://xn--pssy23gqgbz2d718b.com/works/grok202610170001.html",
@@ -324,7 +332,9 @@
   {
     "id": "opencode",
     "name": "OpenCode",
-    "runtimes": ["OpenCode"],
+    "runtimes": [
+      "OpenCode"
+    ],
     "credit": {
       "artist": "ZipZipPipe",
       "source": "https://xn--pssy23gqgbz2d718b.com/works/opencode202610170001.html",
@@ -392,7 +402,9 @@
   {
     "id": "trae",
     "name": "TRAE",
-    "runtimes": ["TRAE CLI"],
+    "runtimes": [
+      "TRAE CLI"
+    ],
     "credit": {
       "artist": "Ateam（使用 ImageGen 制作）",
       "source": "https://docs.trae.cn/cli_get-started-with-trae-cli-2",
@@ -404,7 +416,9 @@
   {
     "id": "qoder",
     "name": "Qoder",
-    "runtimes": ["Qoder"],
+    "runtimes": [
+      "Qoder"
+    ],
     "credit": {
       "artist": "Ateam（使用 ImageGen 制作）",
       "source": "https://qoder.com/cli",
@@ -416,7 +430,9 @@
   {
     "id": "cursor",
     "name": "Cursor",
-    "runtimes": ["Cursor"],
+    "runtimes": [
+      "Cursor"
+    ],
     "credit": {
       "artist": "Ateam（使用 ImageGen 制作）",
       "source": "https://cursor.com/cli",
@@ -428,7 +444,9 @@
   {
     "id": "pi",
     "name": "Pi",
-    "runtimes": ["Pi"],
+    "runtimes": [
+      "Pi"
+    ],
     "credit": {
       "artist": "Ateam（使用 ImageGen 制作）",
       "source": "https://pi.dev/",
@@ -440,7 +458,9 @@
   {
     "id": "antigravity",
     "name": "Antigravity",
-    "runtimes": ["Antigravity CLI"],
+    "runtimes": [
+      "Antigravity CLI"
+    ],
     "credit": {
       "artist": "Ateam（使用 ImageGen 制作）",
       "source": "https://antigravity.google/docs/getting-started/?tab=sdk",

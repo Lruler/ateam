@@ -76,6 +76,42 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-darwin
           cargo fetch --locked --target aarch64-apple-darwin --manifest-path rust/Cargo.toml
           pnpm install --frozen-lockfile
+      - name: Prepare Developer ID signing and notarization
+        if: steps.source.outputs.tag != '' && vars.ATEAM_MAC_SIGN_IDENTITY != ''
+        shell: bash
+        env:
+          ATEAM_MAC_SIGN_IDENTITY: ${{ vars.ATEAM_MAC_SIGN_IDENTITY }}
+          CERTIFICATE_BASE64: ${{ secrets.ATEAM_MAC_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.ATEAM_MAC_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_BASE64: ${{ secrets.ATEAM_NOTARY_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.ATEAM_NOTARY_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.ATEAM_NOTARY_ISSUER }}
+        run: |
+          : "${CERTIFICATE_BASE64:?missing Developer ID certificate}"
+          : "${CERTIFICATE_PASSWORD:?missing Developer ID certificate password}"
+          : "${NOTARY_KEY_BASE64:?missing App Store Connect private key}"
+          : "${APPLE_API_KEY_ID:?missing notarization key ID}"
+          : "${APPLE_API_ISSUER:?missing notarization issuer}"
+          umask 077
+          keychain="$RUNNER_TEMP/ateam-signing.keychain-db"
+          certificate="$RUNNER_TEMP/ateam-signing.p12"
+          notary_key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          keychain_password=$(openssl rand -hex 24)
+          printf '%s' "$CERTIFICATE_BASE64" | base64 -D > "$certificate"
+          printf '%s' "$NOTARY_KEY_BASE64" | base64 -D > "$notary_key"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -P "$CERTIFICATE_PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain"
+          {
+            printf 'ATEAM_SIGNED_UPDATE=1\n'
+            printf 'ATEAM_MAC_SIGN_IDENTITY=%s\n' "$ATEAM_MAC_SIGN_IDENTITY"
+            printf 'APPLE_API_KEY=%s\n' "$notary_key"
+            printf 'APPLE_API_KEY_ID=%s\n' "$APPLE_API_KEY_ID"
+            printf 'APPLE_API_ISSUER=%s\n' "$APPLE_API_ISSUER"
+          } >> "$GITHUB_ENV"
       - name: Package and verify DMG
         shell: bash
         run: |
@@ -83,7 +119,8 @@ jobs:
           pnpm smoke:embedded-backend "$PWD/apps/desktop/release-distribution/mac-arm64/Ateam.app/Contents/Resources"
           version=$(node -p 'require("./apps/desktop/package.json").version')
           name="Ateam-$version-arm64.dmg"
-          dmg="apps/desktop/release-distribution/$name"
+          build_dir="$PWD/apps/desktop/release-distribution"
+          dmg="$build_dir/$name"
           test -s "$dmg"
           hdiutil verify "$dmg"
           mkdir -p "$RUNNER_TEMP/ateam-installer"
@@ -91,6 +128,18 @@ jobs:
           cd "$RUNNER_TEMP/ateam-installer"
           shasum -a 256 "$name" > "$name.sha256"
           shasum -a 256 -c "$name.sha256"
+          if [[ "${ATEAM_SIGNED_UPDATE:-0}" == 1 ]]; then
+            zip="Ateam-$version-arm64-mac.zip"
+            manifest="$build_dir/latest-mac.yml"
+            test -s "$build_dir/$zip"
+            test -s "$manifest"
+            grep -Fx "version: $version" "$manifest"
+            grep -F -- "$zip" "$manifest"
+            digest=$(openssl dgst -sha512 -binary "$build_dir/$zip" | openssl base64 -A)
+            grep -F -- "sha512: $digest" "$manifest"
+            cp "$build_dir/$zip" "$manifest" .
+            if [[ -s "$build_dir/$zip.blockmap" ]]; then cp "$build_dir/$zip.blockmap" .; fi
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ateam-macos-arm64
@@ -120,6 +169,12 @@ jobs:
           sha256sum --check ./*.sha256
           flags=(--verify-tag --draft --generate-notes)
           if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
+          assets=(./*.dmg ./*.sha256)
+          notes='Apple Silicon macOS DMG, ad-hoc signed. Verify the DMG against its SHA-256 file before installation.'
+          if [[ -f latest-mac.yml ]]; then
+            assets+=(./latest-mac.yml ./*.zip)
+            if compgen -G './*.blockmap' >/dev/null; then assets+=(./*.blockmap); fi
+            notes='Apple Silicon macOS DMG, signed with Developer ID and notarized. Install this DMG once when moving from an older manual-install build. This build supports in-app updates.'
+          fi
           gh release create "$RELEASE_TAG" "${flags[@]}" \
-            --notes 'Apple Silicon macOS DMG. The app is ad-hoc signed and has no Apple notarization. Verify the DMG from this Release against the accompanying SHA-256 file. If macOS blocks the first launch of the verified app, [follow Apple’s Open Anyway instructions for Ateam](https://support.apple.com/en-us/102445).' \
-            ./*.dmg ./*.sha256
+            --notes "$notes" "${assets[@]}"

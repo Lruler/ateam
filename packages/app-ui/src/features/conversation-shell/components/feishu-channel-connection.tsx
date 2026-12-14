@@ -65,8 +65,9 @@ export function FeishuChannelConnection({
   avatarUrls,
 }: {
   capability: FeishuOnboardingCapability;
-  workspaceId: string;
-  channelId: string;
+  /** Both null binds the Agent on its own, through its direct pair. */
+  workspaceId: string | null;
+  channelId: string | null;
   agents: Agent[];
   avatarUrls: Map<string, string | null>;
 }) {
@@ -219,6 +220,7 @@ function ConnectionState({
   return (
     <FeishuConnectionStatus
       snapshot={status.data}
+      direct={target.workspaceId === null}
       busy={start.isPending}
       onStart={() => start.mutate()}
       onOpen={(url) => {
@@ -259,11 +261,13 @@ export function trackPendingScan(cancel: (id: string) => void) {
 
 export function FeishuConnectionStatus({
   snapshot,
+  direct = false,
   busy,
   onStart,
   onOpen,
 }: {
   snapshot: FeishuOnboardingSnapshot;
+  direct?: boolean;
   busy: boolean;
   onStart: () => void;
   onOpen: (url: string) => void;
@@ -301,7 +305,7 @@ export function FeishuConnectionStatus({
           {t("conversationShell.feishuConnected")}
         </p>
         <Button className="w-full" onClick={() => onOpen(groupUrl)}>
-          {t("conversationShell.feishuOpenGroup")}
+          {t(direct ? "conversationShell.feishuOpenChat" : "conversationShell.feishuOpenGroup")}
           <OpenExternalIcon className="size-3.5" />
         </Button>
       </div>

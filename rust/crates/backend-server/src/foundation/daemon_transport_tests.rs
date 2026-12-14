@@ -711,7 +711,7 @@ mod scope_runtime_stop_adapter {
             SqliteRuntimeDeliveryStore::open(&path).await.unwrap(),
             SqliteHostRuntimeStore::open(&path).await.unwrap(),
             DaemonDeliveryConfig::production(),
-            event_hub.runtime_activity_publisher(),
+            event_hub.runtime_activity_publisher(None),
             event_hub.agent_presence_publisher(),
             event_hub.runtime_status_publisher(),
         )
@@ -1250,7 +1250,7 @@ mod run_states_same_owner {
             data,
             hosts,
             DaemonDeliveryConfig::production(),
-            event_hub.runtime_activity_publisher(),
+            event_hub.runtime_activity_publisher(None),
             event_hub.agent_presence_publisher(),
             event_hub.runtime_status_publisher(),
         )

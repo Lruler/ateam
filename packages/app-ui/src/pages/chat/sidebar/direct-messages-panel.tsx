@@ -34,6 +34,8 @@ import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceItem } from "./workspaces-panel";
 import { AgentPrivateChatListRow, useAgentPrivateChatRows } from "./agent-private-chats";
+import { useViewerAgentRunStates } from "@/features/agents/model/use-viewer-agent-run-states";
+import { RunSpinner } from "@/components/run-spinner";
 
 export function DirectMessagesGroup(props: {
   /** The open conversation — the ONLY thing that highlights a row here. */
@@ -56,6 +58,7 @@ export function DirectMessagesGroup(props: {
   const favorites = useFavoritesList();
   const starred = useMemo(() => starredConversationIds(favorites.data), [favorites.data]);
   const homeChats = useAgentPrivateChatRows(props.agentHomes ?? [], props.agentsById);
+  const running = useViewerAgentRunStates();
   // A starred pair moves to STARRED, like a starred channel leaves its parent.
   const pairs = useMemo(
     () => (pairsQuery.data?.direct_pairs ?? []).filter((p) => !starred.has(p.conversation_id)),
@@ -129,6 +132,7 @@ export function DirectMessagesGroup(props: {
         <li key={row.key}>
           <DirectMessageRow
             row={row}
+            running={row.kind === "pair" && running.has(row.conversationId)}
             agentAvatarUrls={agentAvatarUrls}
             humanAvatarUrls={humanAvatarUrls}
             onSelectDirectPair={props.onSelectDirectPair}
@@ -143,6 +147,7 @@ export function DirectMessagesGroup(props: {
           selected={props.selectedChannelId === row.channel.id}
           agentsById={props.agentsById}
           ownerAgentAvatarUrls={props.ownerAgentAvatarUrls}
+          running={running.has(row.channel.id)}
           onSelect={() => props.onSelectChannel?.(row.channel.id, row.home.id)}
           onCreate={
             props.onCreateAgentChat ? () => props.onCreateAgentChat?.(row.home.id) : undefined
@@ -170,12 +175,14 @@ export function DirectMessagesGroup(props: {
  *  painting. */
 function DirectMessageRow({
   row,
+  running,
   agentAvatarUrls,
   humanAvatarUrls,
   onSelectDirectPair,
   onSelectDirectDraft,
 }: {
   row: DirectLineRow;
+  running: boolean;
   agentAvatarUrls: ReadonlyMap<string, string | null>;
   humanAvatarUrls: ReadonlyMap<string, string | null>;
   onSelectDirectPair: (conversationId: string) => void;
@@ -186,6 +193,7 @@ function DirectMessageRow({
       counterpart={row.counterpart}
       unread={row.unread}
       selected={row.selected}
+      running={running}
       agentAvatarUrls={agentAvatarUrls}
       humanAvatarUrls={humanAvatarUrls}
       onSelect={() => {
@@ -253,10 +261,12 @@ export const DirectLineRowView = forwardRef<
     draggable?: boolean;
     agentAvatarUrls: ReadonlyMap<string, string | null>;
     humanAvatarUrls: ReadonlyMap<string, string | null>;
+    /** An agent is working in this conversation right now. */
+    running?: boolean;
     onSelect: () => void;
   }
 >(function DirectLineRowView(
-  { counterpart: raw, unread, agentAvatarUrls, humanAvatarUrls, ...layout },
+  { counterpart: raw, unread, running, agentAvatarUrls, humanAvatarUrls, ...layout },
   ref,
 ): JSX.Element {
   // The label is also the pane's title, and both must come from the same
@@ -279,6 +289,12 @@ export const DirectLineRowView = forwardRef<
       <span className={cn("min-w-0 truncate", layout.selected && "font-medium")}>
         {counterpart.label}
       </span>
+      {running ? (
+        <RunSpinner
+          label={t("conversationShell.agentsRunning")}
+          className="ml-auto size-3 text-text-muted"
+        />
+      ) : null}
       {counterpart.isDeleted ? (
         <span className="flex shrink-0 items-center">
           <DeletedActorMarker />

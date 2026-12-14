@@ -448,6 +448,17 @@ impl<C, D> DaemonRuntimeOwner<C, D> {
         self.events.conversation_run_states(conversation).await
     }
 
+    /// Distinct conversations with at least one live run, for the viewer-scoped
+    /// sidebar snapshot. Forwards to the same settlement that owns run state.
+    pub(crate) async fn running_conversations(
+        &self,
+    ) -> Result<Vec<ConversationId>, DaemonRuntimeEventError>
+    where
+        D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+    {
+        self.events.running_conversations().await
+    }
+
     /// A cloneable handle for the workspace-delete bulk `conversation_closed`
     /// terminalization, sharing the ONE run-state projection authority.
     pub(crate) fn conversation_run_terminalizer(

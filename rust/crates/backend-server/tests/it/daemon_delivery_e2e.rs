@@ -303,7 +303,7 @@ async fn build_fixture_with_recovery(name: &str, seed_inbox: bool, inbox_recover
         RuntimeCredentialAuthority::production(custody),
         data,
         hosts,
-        event_hub.runtime_activity_publisher(),
+        event_hub.runtime_activity_publisher(None),
         event_hub.agent_presence_publisher(),
         event_hub.runtime_status_publisher(),
     )

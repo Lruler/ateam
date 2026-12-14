@@ -25,6 +25,7 @@ import { useWorkspaceAttentionModes } from "@/features/attention/hooks";
 import { channelNodeBadge } from "../model/sidebar-row-badges";
 import { sortModeOf } from "@/lib/viewer-sort";
 import { t } from "@/lib/i18n";
+import { useViewerAgentRunStates } from "@/features/agents/model/use-viewer-agent-run-states";
 
 export function ChannelSortMenu({ workspaceId }: { workspaceId: string }): JSX.Element {
   const { data: viewerSort } = useChannelSortState(workspaceId, true);
@@ -58,6 +59,7 @@ export function WorkspaceChannels({
   const { data: unreadData } = useMessageUnreadCounts(workspaceId, true);
   const starChannel = useStarChannel(workspaceId);
   const archiveChannel = useArchiveChannel(workspaceId);
+  const running = useViewerAgentRunStates();
 
   const attentionByChannel = useMemo(
     () => new Map((attentionModes?.channels ?? []).map((c) => [c.conversation_id, c])),
@@ -90,6 +92,7 @@ export function WorkspaceChannels({
     unreadByChannel,
     attentionByChannel,
     workspaceMuted,
+    running,
   };
 
   return (
@@ -115,6 +118,8 @@ interface RowChildProps {
    *  their own stored tier checked while it is on; only the resolved volume
    *  changes. */
   workspaceMuted: boolean | undefined;
+  /** Conversations with an agent working right now, for the row glyph. */
+  running: ReadonlySet<string>;
 }
 
 function SortableChannelItem({
@@ -127,6 +132,7 @@ function SortableChannelItem({
   unreadByChannel,
   attentionByChannel,
   workspaceMuted,
+  running,
 }: { channel: ChannelListItem } & RowChildProps): JSX.Element {
   const { setNodeRef, transform, transition, isDragging, attributes, listeners } = useSortable({
     id: channel.id,
@@ -151,6 +157,7 @@ function SortableChannelItem({
         unreadCount={unreadByChannel[channel.id] ?? 0}
         attention={attentionByChannel.get(channel.id)}
         workspaceMuted={workspaceMuted}
+        running={running.has(channel.id)}
         draggable
       />
     </li>
@@ -167,6 +174,7 @@ function WorkspaceChannelRow({
   unreadCount,
   attention,
   workspaceMuted,
+  running,
   draggable,
 }: {
   channel: ChannelListItem;
@@ -178,6 +186,7 @@ function WorkspaceChannelRow({
   unreadCount: number;
   attention?: ChannelAttentionModeRowDto;
   workspaceMuted: boolean | undefined;
+  running: boolean;
   draggable?: boolean;
 }): JSX.Element {
   const isArchived = channel.archived_at !== null;
@@ -196,6 +205,7 @@ function WorkspaceChannelRow({
       visibility={channel.roster_policy === "open" ? channel.visibility : undefined}
       muted={isSilenced}
       badge={badge}
+      running={running}
     />
   );
 

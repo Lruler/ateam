@@ -19,7 +19,7 @@ export function invalidateAgentRunStates(qc: QueryClient, conversationId: string
   return qc.invalidateQueries({ queryKey: agentRunStatesKey(conversationId) });
 }
 
-const terminalRunUpdatedAtByKey = new Map<string, number>();
+const terminalRunReceivedAtByKey = new Map<string, number>();
 
 function isTerminalRunState(state: AgentRunState): boolean {
   return state.status === "idle" || state.status === "failed";
@@ -31,19 +31,9 @@ function terminalRunKey(state: AgentRunState): string {
 
 function pruneTerminalRunStates(now: number): void {
   const cutoff = now - TERMINAL_RUN_TOMBSTONE_TTL_MS;
-  for (const [key, updatedAt] of terminalRunUpdatedAtByKey) {
-    if (updatedAt < cutoff) terminalRunUpdatedAtByKey.delete(key);
+  for (const [key, receivedAt] of terminalRunReceivedAtByKey) {
+    if (receivedAt < cutoff) terminalRunReceivedAtByKey.delete(key);
   }
-}
-
-function recordTerminalRunState(state: AgentRunState): void {
-  pruneTerminalRunStates(Date.now());
-  terminalRunUpdatedAtByKey.set(terminalRunKey(state), state.updatedAt);
-}
-
-function hasNewerTerminalRunState(state: AgentRunState, requestedAt: number): boolean {
-  pruneTerminalRunStates(Date.now());
-  return (terminalRunUpdatedAtByKey.get(terminalRunKey(state)) ?? -1) >= requestedAt;
 }
 
 export function applyAgentRunState(
@@ -51,10 +41,15 @@ export function applyAgentRunState(
   state: AgentRunState,
 ): AgentRunState[] {
   const current = previous ?? [];
+  const now = Date.now();
+  pruneTerminalRunStates(now);
+  const terminalKey = terminalRunKey(state);
 
   if (isTerminalRunState(state)) {
+    terminalRunReceivedAtByKey.set(terminalKey, now);
     return current.filter((s) => !(s.agentId === state.agentId && s.runId === state.runId));
   }
+  if (terminalRunReceivedAtByKey.has(terminalKey)) return current;
 
   const index = current.findIndex((s) => s.agentId === state.agentId);
   if (index === -1) return [...current, state];
@@ -75,7 +70,8 @@ export function reconcileAgentRunStateSnapshot(
   snapshot: AgentRunState[],
   requestedAt: number,
 ): AgentRunState[] {
-  let next = snapshot.filter((state) => !hasNewerTerminalRunState(state, requestedAt));
+  pruneTerminalRunStates(Date.now());
+  let next = snapshot.filter((state) => !terminalRunReceivedAtByKey.has(terminalRunKey(state)));
 
   for (const state of previous ?? []) {
     if (state.updatedAt < requestedAt) continue;
@@ -93,11 +89,8 @@ export function applyAgentRunStateToCache(
   if (!state?.runId || state.conversationId !== conversationId) return;
 
   const key = agentRunStatesKey(conversationId);
-  const hasCachedState = client.getQueryData<AgentRunState[]>(key) !== undefined;
-  if (isTerminalRunState(state)) {
-    recordTerminalRunState(state);
-  }
-  if (isTerminalRunState(state) && !hasCachedState) return;
-
-  client.setQueryData<AgentRunState[]>(key, (previous) => applyAgentRunState(previous, state));
+  client.setQueryData<AgentRunState[]>(key, (previous) => {
+    const next = applyAgentRunState(previous, state);
+    return previous === undefined && next.length === 0 ? undefined : next;
+  });
 }

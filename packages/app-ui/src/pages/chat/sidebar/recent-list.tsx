@@ -16,6 +16,8 @@ import { WorkspaceIcon } from "@/components/workspace-icon";
 import { isAgentSpace } from "@/features/workspaces/workspace-ownership";
 import { agentHomePrivateChannels } from "@/features/workspaces/home-grouping";
 import { MutedMarker, SidebarUnreadDot } from "@/components/layout/sidebar-shared";
+import { RunSpinner } from "@/components/run-spinner";
+import { useViewerAgentRunStates } from "@/features/agents/model/use-viewer-agent-run-states";
 import { SidebarRowsSkeleton } from "@/components/layout/sidebar-skeleton";
 import type { RowBadge } from "@/features/attention/attention-mode";
 import { useAttentionModesAcrossWorkspaces } from "@/features/attention/hooks";
@@ -131,6 +133,7 @@ export function RecentList(props: {
   const pairsQuery = useDirectPairsList();
   const favorites = useFavoritesList();
   const latest = useConversationLatest();
+  const running = useViewerAgentRunStates();
   const viewer = useViewerUser();
 
   const pinned = useMemo(() => starredConversationIds(favorites.data), [favorites.data]);
@@ -267,6 +270,7 @@ export function RecentList(props: {
                   row.id !== props.selectedConversationId &&
                   visible[index + 1]!.id !== props.selectedConversationId
                 }
+                running={running.has(row.id)}
                 viewerId={viewerId}
                 now={now}
                 agentAvatarUrls={agentAvatarUrls}
@@ -360,6 +364,8 @@ interface RecentRowProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /** A hairline under the text column, as in a native chat list; dropped next to
    *  the selected row, whose fill already separates it. */
   divider: boolean;
+  /** An agent is working in this conversation right now. */
+  running: boolean;
   viewerId: string | null;
   now: number;
   agentAvatarUrls: ReadonlyMap<string, string | null>;
@@ -377,6 +383,7 @@ const RecentRow = forwardRef<HTMLButtonElement, RecentRowProps>(function RecentR
     selected,
     pinned,
     divider,
+    running,
     viewerId,
     now,
     agentAvatarUrls,
@@ -488,10 +495,16 @@ const RecentRow = forwardRef<HTMLButtonElement, RecentRowProps>(function RecentR
               className="ml-auto size-3 shrink-0 self-center fill-current text-text-muted opacity-60"
             />
           ) : null}
+          {running ? (
+            <RunSpinner
+              label={t("conversationShell.agentsRunning")}
+              className={cn("size-3 shrink-0 self-center text-text-muted", !pinned && "ml-auto")}
+            />
+          ) : null}
           <span
             className={cn(
               "shrink-0 text-(length:--text-meta) tabular-nums text-text-muted",
-              !pinned && "ml-auto",
+              !pinned && !running && "ml-auto",
             )}
           >
             {latest ? recentTimeLabel(latest.created_at, now) : ""}

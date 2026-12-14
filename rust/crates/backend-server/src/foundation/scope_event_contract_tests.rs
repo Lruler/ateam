@@ -8,8 +8,6 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use futures_util::{SinkExt, StreamExt};
-use serde_json::{Value, json};
 use ateam_backend_core::conversation_messaging::messaging::collaboration::notification::{
     CommittedNotificationClear, NotificationAftermath, NotificationClearFailure,
     NotificationClearPort, NotificationClearSelector, clear_notifications,
@@ -66,6 +64,8 @@ use ateam_backend_sqlite::{
     viewer_read_model::user_presence_cold_read::SqliteUserPresenceColdRead,
     viewer_read_model::user_presence_last_seen::SqliteLastSeenSink,
 };
+use futures_util::{SinkExt, StreamExt};
+use serde_json::{Value, json};
 use sqlx::{Connection, SqliteConnection};
 use tokio::sync::Barrier;
 use tokio_tungstenite::{
@@ -406,7 +406,7 @@ async fn session_init_attempts_every_live_audience_and_still_requests_one_drain(
         .seq = TransportSeq(MAX_TRANSPORT_SEQ);
     let owner = RuntimeEventSettlement::new(
         durable,
-        Arc::new(hub.runtime_activity_publisher()),
+        Arc::new(hub.runtime_activity_publisher(None)),
         Arc::new(hub.agent_presence_publisher()),
         Arc::new(hub.runtime_status_publisher()),
     );
@@ -580,8 +580,7 @@ fn direct_pair_router(
         agent: agent(),
         custody: RuntimeCustody::new(
             RuntimeGeneration::new(1).unwrap(),
-            ateam_backend_core::foundation::identity::DaemonInstanceId::parse("daemon-1")
-                .unwrap(),
+            ateam_backend_core::foundation::identity::DaemonInstanceId::parse("daemon-1").unwrap(),
         ),
     }))
 }
@@ -3441,8 +3440,7 @@ impl WorkspaceHumanAudienceReadPort for StubHumanAudience {
     async fn human_member_ids(
         &self,
         _workspace_id: &WorkspaceId,
-    ) -> Result<Vec<UserId>, ateam_backend_core::foundation::persistence::PersistenceFailure>
-    {
+    ) -> Result<Vec<UserId>, ateam_backend_core::foundation::persistence::PersistenceFailure> {
         Ok(self.0.clone())
     }
 }
@@ -4505,6 +4503,7 @@ const SUPPORTED_EVENT_KINDS: &[&str] = &[
     "direct_pairs_changed",
     "host_connection_changed",
     "agent_activity",
+    "viewer_run_states_changed",
     "agent_status",
     "agent_init_timeout",
     "compaction_stale",
@@ -4542,6 +4541,7 @@ fn wire_kind(event: &ProductEvent) -> &'static str {
         ProductEvent::DirectPairsChanged { .. } => "direct_pairs_changed",
         ProductEvent::HostConnectionChanged { .. } => "host_connection_changed",
         ProductEvent::AgentActivity(_) => "agent_activity",
+        ProductEvent::ViewerRunStatesChanged {} => "viewer_run_states_changed",
         ProductEvent::AgentStatus(_) => "agent_status",
         ProductEvent::AgentInitTimeout(_) => "agent_init_timeout",
         ProductEvent::CompactionStale(_) => "compaction_stale",
@@ -4591,6 +4591,7 @@ fn the_supported_wire_kinds_are_a_closed_named_set() {
             host_id: "host-1".to_owned(),
         },
         ProductEvent::AgentActivity(json!({ "message_id": "m-1" })),
+        ProductEvent::ViewerRunStatesChanged {},
         ProductEvent::AgentStatus(json!({ "status": "active" })),
         ProductEvent::AgentInitTimeout(json!({ "session_id": "s-1" })),
         ProductEvent::CompactionStale(json!({ "message_id": "m-1" })),
@@ -5113,9 +5114,7 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
         }
     }
 
-    impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
-        for AtClock
-    {
+    impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock for AtClock {
         fn now_ms(&self) -> i64 {
             self.0
         }
@@ -5244,8 +5243,7 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
         ateam_backend_sqlite::identity_access::auth::SqliteSessionStore::open(&path)
             .await
             .unwrap();
-    let ttl =
-        ateam_backend_core::identity_access::auth::SessionTtl::from_millis(1_000).unwrap();
+    let ttl = ateam_backend_core::identity_access::auth::SessionTtl::from_millis(1_000).unwrap();
     let authenticator = || {
         ateam_backend_core::identity_access::auth::HumanSessionAuthenticator::new(
             session_store.clone(),
@@ -5278,9 +5276,11 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
         .await
         .unwrap();
     let cold_read =
-        ateam_backend_sqlite::identity_access::workspace_cold_read::SqliteWorkspaceColdRead::open(&path)
-            .await
-            .unwrap();
+        ateam_backend_sqlite::identity_access::workspace_cold_read::SqliteWorkspaceColdRead::open(
+            &path,
+        )
+        .await
+        .unwrap();
     let enroll_app = crate::identity_access::auth::require_human_session(
         crate::identity_access::access::router(
             store.clone(),
@@ -5340,8 +5340,7 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
         let create_app = crate::identity_access::auth::require_human_session(
             workspace_create_router(WorkspaceCreateState {
                 writer,
-                entropy:
-                    ateam_backend_sqlite::conversation_messaging::messaging::HostEnvironment,
+                entropy: ateam_backend_sqlite::conversation_messaging::messaging::HostEnvironment,
                 clock: AtClock(JOIN_MS),
                 aftermath: NoAgents,
                 membership_events: hub.workspace_membership_publisher(),
@@ -5771,11 +5770,9 @@ async fn agent_dm_thread_unread_is_immediate_before_wait_or_mainline_send() {
         let (app, controller) = router(
             hub.clone(),
             Sessions,
-            ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(
-                &path,
-            )
-            .await
-            .unwrap(),
+            ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(&path)
+                .await
+                .unwrap(),
             Arc::new(NoopConnectionLifecycle),
             EventWebSocketConfig::test(origin),
         );
@@ -6016,6 +6013,63 @@ fn retention_replay_holes_require_snapshot_without_resetting_scope_sequence() {
     )
     .unwrap();
     assert_eq!(hub.current_seq(&scope).unwrap(), TransportSeq(4));
+}
+
+#[tokio::test]
+async fn viewer_run_state_replay_redacts_a_conversation_after_access_is_revoked() {
+    #[derive(Clone)]
+    struct LeftConversation;
+    impl AuthorizeEventScope for LeftConversation {
+        async fn authorize_event_scope(
+            &self,
+            _viewer: &UserId,
+            scope: &EventScope,
+        ) -> Result<bool, PersistenceFailure> {
+            Ok(!matches!(scope, EventScope::ConversationSide(_)))
+        }
+    }
+    tokio::time::timeout(Duration::from_secs(5), async {
+        let hub = ScopeEventHub::test("epoch-1");
+        let scope = EventScope::Viewer(user());
+        let wire = scope_wire(&scope);
+        hub.publish(
+            scope,
+            ProductEvent::AgentActivity(
+                json!({"conversationId":"private-channel","activitySnippet":"private text"}),
+            ),
+        )
+        .unwrap();
+        let origin = "http://127.0.0.1";
+        let (app, controller) = router(
+            hub,
+            Sessions,
+            LeftConversation,
+            Arc::new(NoopConnectionLifecycle),
+            EventWebSocketConfig::test(origin),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let mut socket = connect(address, origin).await;
+        assert_eq!(next_json(&mut socket).await["type"], "authenticated");
+        socket
+            .send(ClientMessage::Text(
+                json!({"type":"resume","scopes":{wire:{"epoch":"epoch-1","lastSeq":0}}})
+                    .to_string()
+                    .into(),
+            ))
+            .await
+            .unwrap();
+        let frame = next_json(&mut socket).await;
+        assert_eq!(frame["kind"], "viewer_run_states_changed");
+        assert_eq!(frame["seq"], 1);
+        assert_eq!(frame["payload"], json!({}));
+        drop(socket);
+        controller.close().await;
+        server.abort();
+    })
+    .await
+    .unwrap();
 }
 
 #[tokio::test]

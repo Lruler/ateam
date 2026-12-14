@@ -1,7 +1,9 @@
 //! Runtime activity projection onto the scope-event wire, keyed by runtime scope.
 
-use serde_json::{Value, json};
+use std::{future::Future, pin::Pin, sync::Arc};
+
 use ateam_backend_core::host_runtime::runtime_event::RuntimeActivityPayload;
+use serde_json::{Value, json};
 
 use crate::{
     foundation::{scope_event_transport::ScopeEventHub, scope_event_wire::ProductEvent},
@@ -9,14 +11,57 @@ use crate::{
         ConversationRuntimeProjectionFact, ConversationRuntimeProjectionPort, LiveProjectionFailure,
     },
 };
-use ateam_backend_core::foundation::scope_event::EventScope;
+use ateam_backend_core::{
+    conversation_messaging::messaging::unread::ConversationHumanAudience,
+    foundation::{
+        identity::{ConversationId, UserId},
+        persistence::PersistenceFailure,
+        scope_event::EventScope,
+    },
+};
+
+/// Object-safe audience lookup so the activity publisher can fan a run-state
+/// change out to every human participant's `viewer:self` scope. The sidebar
+/// subscribes once to that scope instead of once per conversation.
+pub trait ConversationViewerAudience: Send + Sync {
+    fn human_participants(
+        &self,
+        conversation: ConversationId,
+    ) -> Pin<Box<dyn Future<Output = Result<Vec<UserId>, PersistenceFailure>> + Send + '_>>;
+}
+
+impl<R> ConversationViewerAudience for R
+where
+    R: ConversationHumanAudience + Send + Sync + 'static,
+{
+    fn human_participants(
+        &self,
+        conversation: ConversationId,
+    ) -> Pin<Box<dyn Future<Output = Result<Vec<UserId>, PersistenceFailure>> + Send + '_>> {
+        // The conversation id is owned by the boxed future so the only borrowed
+        // lifetime is `&self`; the underlying RPITIT also captures the argument's
+        // lifetime, which cannot outlive this call as a reference.
+        Box::pin(
+            async move { ConversationHumanAudience::human_participants(self, &conversation).await },
+        )
+    }
+}
 
 #[derive(Clone)]
-pub struct HubRuntimeActivityPublisher(ScopeEventHub);
+pub struct HubRuntimeActivityPublisher {
+    hub: ScopeEventHub,
+    audience: Option<Arc<dyn ConversationViewerAudience>>,
+}
 
 impl ScopeEventHub {
-    pub fn runtime_activity_publisher(&self) -> HubRuntimeActivityPublisher {
-        HubRuntimeActivityPublisher(self.clone())
+    pub fn runtime_activity_publisher(
+        &self,
+        audience: Option<Arc<dyn ConversationViewerAudience>>,
+    ) -> HubRuntimeActivityPublisher {
+        HubRuntimeActivityPublisher {
+            hub: self.clone(),
+            audience,
+        }
     }
 }
 
@@ -29,7 +74,9 @@ impl ConversationRuntimeProjectionPort for HubRuntimeActivityPublisher {
             ConversationRuntimeProjectionFact::AgentEvent { scope, .. }
             | ConversationRuntimeProjectionFact::Activity { scope, .. }
             | ConversationRuntimeProjectionFact::RefinedToolCall { scope, .. } => match scope {
-                ateam_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot { agent } => Some(EventScope::Agent(agent.clone())),
+                ateam_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot {
+                    agent,
+                } => Some(EventScope::Agent(agent.clone())),
                 _ => None,
             },
             _ => None,
@@ -40,7 +87,10 @@ impl ConversationRuntimeProjectionPort for HubRuntimeActivityPublisher {
                 state,
             } => {
                 let payload =
-                    serde_json::to_value(state).map_err(LiveProjectionFailure::from_source)?;
+                    serde_json::to_value(&state).map_err(LiveProjectionFailure::from_source)?;
+                let sidebar_payload = serde_json::to_value(state.sidebar_projection())
+                    .map_err(LiveProjectionFailure::from_source)?;
+                self.mirror_to_viewers(&conversation, &sidebar_payload);
                 (conversation, ProductEvent::AgentActivity(payload))
             }
             ConversationRuntimeProjectionFact::AgentInitTimeout {
@@ -134,12 +184,56 @@ impl ConversationRuntimeProjectionPort for HubRuntimeActivityPublisher {
             }
             (_, event) => event,
         };
-        self.0
+        self.hub
             .publish(
                 agent_scope.unwrap_or(EventScope::ConversationSide(conversation)),
                 event,
             )
             .map_err(LiveProjectionFailure::from_source)
+    }
+}
+
+impl HubRuntimeActivityPublisher {
+    /// Best-effort mirror of a run-state change onto every human participant's
+    /// `viewer:self` scope, for the sidebar's running indicator. The
+    /// conversation-side publish above stays the ordered, authoritative stream;
+    /// this one is spawned because participant lookup is async and the
+    /// projection port is synchronous. A lookup failure only costs the sidebar
+    /// one frame until its next snapshot.
+    fn mirror_to_viewers(&self, conversation: &ConversationId, state: &serde_json::Value) {
+        let Some(audience) = &self.audience else {
+            return;
+        };
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        let hub = self.hub.clone();
+        let audience = Arc::clone(audience);
+        let conversation = conversation.clone();
+        let payload = state.clone();
+        runtime.spawn(async move {
+            let viewers = match audience.human_participants(conversation).await {
+                Ok(viewers) => viewers,
+                Err(cause) => {
+                    tracing::warn!(
+                        error = crate::foundation::safe_log_field::safe_display(&cause),
+                        "agent-activity viewer audience lookup failed"
+                    );
+                    return;
+                }
+            };
+            for viewer in viewers {
+                if let Err(cause) = hub.publish(
+                    EventScope::Viewer(viewer),
+                    ProductEvent::AgentActivity(payload.clone()),
+                ) {
+                    tracing::warn!(
+                        error = crate::foundation::safe_log_field::safe_display(&cause),
+                        "agent-activity viewer mirror publish failed"
+                    );
+                }
+            }
+        });
     }
 }
 

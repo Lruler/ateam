@@ -88,10 +88,26 @@ function literalMessage(text) {
   );
 }
 
+function topicRecord(event, messageId, taskId) {
+  return {
+    key: event.topicKey,
+    bindingKey: event.bindingKey,
+    chatId: event.chatId,
+    rootId: event.rootId,
+    openId: event.openId,
+    userId: event.userId,
+    originKey: event.key,
+    messageId,
+    taskId,
+    ready: false,
+    noticeCount: 0,
+  };
+}
+
 function publicAnswer(message, key, binding, topic) {
   if (
     message.conversation_id !== binding.channelId ||
-    message.thread_root_id !== topic.messageId ||
+    message.thread_root_id !== (binding.workspaceId === null ? null : topic.messageId) ||
     message.from_kind !== 'agent' ||
     message.from_agent_id !== binding.coordinatorId ||
     typeof message.content !== 'string'
@@ -286,11 +302,22 @@ export class FeishuBridge {
       event = verified;
     }
     await this.ateam.authorize(actor, binding);
+    // An Agent-level binding has no project channel, so it creates no task and
+    // names no coordinator: the person's own message already wakes the Agent.
+    const direct = binding.workspaceId === null;
     let topic = this.journal.getTopic(event.topicKey);
     if (topic && topic.bindingKey !== event.bindingKey)
       throw new BridgeFailure('topic_binding_changed');
+    if (direct && binding.relayAgentAnswers) {
+      const prompt = await this.dispatchAnswer(actor, binding, event, null, undefined);
+      if (!topic) {
+        this.journal.saveTopic({ ...topicRecord(event, prompt.id, null), ready: true });
+      }
+      this.expectAnswer(event, prompt.seq);
+      return;
+    }
     if (topic && topic.originKey !== event.key) {
-      const task = await this.taskForTopic(actor, binding, topic);
+      const task = direct ? undefined : await this.taskForTopic(actor, binding, topic);
       await this.ateam.send(actor, binding, {
         client_message_id: requestId('feishu.followup', event.key),
         content: literalMessage(event.text),
@@ -301,39 +328,29 @@ export class FeishuBridge {
     }
 
     if (!topic) {
-      await this.ateam.coordinator(actor, binding);
+      if (!direct) await this.ateam.coordinator(actor, binding);
       const messageId = await this.ateam.send(actor, binding, {
         client_message_id: requestId('feishu.root', event.key),
         content: literalMessage(event.text),
       });
-      const taskId = await this.ateam.createTask(actor, binding, {
-        title: event.text
-          .split(/\r?\n/, 1)[0]
-          .slice(0, 200)
-          .replace(/[\uD800-\uDBFF]$/u, ''),
-        body: event.text,
-        source_message_id: messageId,
-      });
-      topic = {
-        key: event.topicKey,
-        bindingKey: event.bindingKey,
-        chatId: event.chatId,
-        rootId: event.rootId,
-        openId: event.openId,
-        userId: event.userId,
-        originKey: event.key,
-        messageId,
-        taskId,
-        ready: false,
-        noticeCount: 0,
-      };
+      const taskId = direct
+        ? null
+        : await this.ateam.createTask(actor, binding, {
+            title: event.text
+              .split(/\r?\n/, 1)[0]
+              .slice(0, 200)
+              .replace(/[\uD800-\uDBFF]$/u, ''),
+            body: event.text,
+            source_message_id: messageId,
+          });
+      topic = topicRecord(event, messageId, taskId);
       this.journal.saveTopic(topic);
     }
 
     // Wake the configured channel member via a canonical mention, preserving the task
     // workflow's normal claim/assignment rules and any concurrent manual assignment.
     if (!topic.ready) {
-      const task = await this.taskForTopic(actor, binding, topic);
+      const task = direct ? undefined : await this.taskForTopic(actor, binding, topic);
       if (binding.relayAgentAnswers) {
         await this.askForAnswer(actor, binding, event, topic, task);
       } else {
@@ -355,32 +372,48 @@ export class FeishuBridge {
   }
 
   async askForAnswer(actor, binding, event, topic, task) {
+    const prompt = await this.dispatchAnswer(actor, binding, event, topic, task);
+    this.expectAnswer(event, prompt.seq);
+  }
+
+  async dispatchAnswer(actor, binding, event, topic, task) {
     const key = requestId('feishu.answer', event.key);
     const handle = await this.ateam.coordinator(actor, binding);
-    const target = '#conv:' + binding.channelId + '/thread:' + topic.messageId;
-    const prompt = await this.ateam.sendAnswerPrompt(actor, binding, {
+    const target = '#conv:' + binding.channelId + (topic ? '/thread:' + topic.messageId : '');
+    const request = task
+      ? '请处理 #task:' +
+        task.task_number +
+        ' 的这条飞书消息，并直接回答提问人。需要交接时，将内部交接留在本话题。'
+      : '请回答这条飞书消息。';
+    return this.ateam.sendAnswerPrompt(actor, binding, {
       client_message_id: requestId('feishu.answer.dispatch', event.key),
-      reply_to_message_id: topic.messageId,
+      ...(topic ? { reply_to_message_id: topic.messageId } : {}),
       content:
         '<ateam://agent/' +
         encodeURIComponent(handle) +
-        '> 请处理 #task:' +
-        task.task_number +
-        ' 的这条飞书消息，并直接回答提问人。需要交接时，将内部交接留在本话题。\n' +
+        '> ' +
+        request +
+        '\n' +
         "用 ateam message send --target '" +
         target +
-        "' 在本话题发一条面向飞书的纯文本答复。" +
+        (topic
+          ? "' 在本话题发一条面向飞书的纯文本答复。"
+          : "' 在这条私聊发一条面向飞书的纯文本答复。") +
         '第一行和最后一行照抄下列标记，中间只写给提问人的答复，最多 3500 字符。\n' +
         '[飞书回复 ' +
         key +
         ']\n给提问人的答复\n[/飞书回复]\n\n' +
         literalMessage(event.text),
     });
+  }
+
+  expectAnswer(event, seq) {
+    const key = requestId('feishu.answer', event.key);
     const { topicKey, bindingKey, chatId, openId, userId, mainChatReplyTo } = event;
     this.journal.expectAnswer(
       key,
       { topicKey, bindingKey, chatId, openId, userId, mainChatReplyTo },
-      prompt.seq,
+      seq,
       this.clock(),
     );
   }
@@ -398,7 +431,7 @@ export class FeishuBridge {
       const page = await this.ateam.threadMessages(
         actor,
         binding,
-        topic.messageId,
+        binding.workspaceId === null ? null : topic.messageId,
         answer.afterSeq,
       );
       let cursor = answer.afterSeq;
@@ -416,7 +449,7 @@ export class FeishuBridge {
       // Fix the payload before the external call, including when the reply succeeds but its ack is lost.
       this.journal.selectAnswer(key, text);
     }
-    await this.taskForTopic(actor, binding, topic);
+    if (binding.workspaceId !== null) await this.taskForTopic(actor, binding, topic);
     await this.ateam.coordinator(actor, binding);
     await this.feishu.reply(
       {

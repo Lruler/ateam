@@ -138,7 +138,9 @@ pub(super) async fn compose_after_audit(
         runtime_credentials.clone(),
         delivery_store,
         host_store.clone(),
-        hub.runtime_activity_publisher(),
+        hub.runtime_activity_publisher(Some(std::sync::Arc::new(
+            unread_read_model.clone(),
+        ))),
         hub.agent_presence_publisher(),
         hub.runtime_status_publisher(),
     )
@@ -1213,7 +1215,12 @@ pub(super) async fn compose_after_audit(
             // The reader owner is not chosen here: the seam binds it to the
             // delivery runtime by construction, so this line cannot fork the
             // HTTP reader onto an owner other than the one delivery writes into.
-            .merge(daemon_runtime.agent_run_states_router(agent_run_states_admission))
+            .merge(daemon_runtime.agent_run_states_router(
+                agent_run_states_admission.clone(),
+            ))
+            .merge(daemon_runtime.viewer_agent_run_states_router(
+                agent_run_states_admission,
+            ))
             .merge(conversation_agent_activity::agent_router(
                 conversation_agent_activity_read.clone(),
             ))

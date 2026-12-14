@@ -20,6 +20,12 @@ codesign --verify --deep --strict apps/desktop/release-validation/mac-arm64/Atea
 
 `Build Ateam macOS installer` 工作流可手动运行，构建的 DMG 和 SHA-256 校验文件在 Actions 制品中。推送与 `apps/desktop/package.json` 版本一致的 `v<版本>` 标签，会在校验完成后创建 GitHub Release 草稿。重试已有标签时，从 `main` 手动运行工作流并填写 `release_tag`。测试完安装包并核对签名、公证状态后，编辑发行说明并发布。默认构建使用 ad-hoc 签名，发行说明应明确记录。
 
+## 应用内更新
+
+在仓库 Variables 中设置 `ATEAM_MAC_SIGN_IDENTITY`，填写 Developer ID Application 证书名称和 Team ID，省略证书类型前缀。在 Actions Secrets 中放入 `ATEAM_MAC_CERTIFICATE_BASE64`、`ATEAM_MAC_CERTIFICATE_PASSWORD`、`ATEAM_NOTARY_KEY_BASE64`、`ATEAM_NOTARY_KEY_ID`、`ATEAM_NOTARY_ISSUER`。证书和 App Store Connect 的 `.p8` 文件分别使用 Base64 编码；证书文件是带私钥的 `.p12`。
+
+配置后，带版本标签的工作流会签名和公证应用，并将 DMG、ZIP 和 `latest-mac.yml` 一起放进同一个发行草稿。用 DMG 安装第一版带更新源的签名应用，再用下一版签名测试应用内检查、下载和重启安装。两个版本使用相同的应用标识和 Apple Team ID。更新通过后再发布正式版本。此前手动分发的版本需要用签名 DMG 覆盖安装一次。
+
 ## GitHub Pages
 
 在 GitHub 仓库 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。`Deploy Ateam website` 工作流把 `website/` 作为静态站发布。从 `main` 更新该目录，或在 `main` 手动运行工作流，即可更新页面。

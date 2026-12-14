@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  LayersIcon,
-  SpinnerIcon,
-  ThinkingIcon,
-  WaitingIcon,
-} from "@/icons";
+import { ChevronDownIcon, ChevronUpIcon, LayersIcon, ThinkingIcon, WaitingIcon } from "@/icons";
 import type { AgentDto, AgentRunState } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
+import { RunSpinner } from "@/components/run-spinner";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { useAgentRunStates } from "@/features/channels/hooks";
 import { useAgents } from "@/features/agents/hooks/hooks";
@@ -127,7 +121,6 @@ export function ComposerActivityHeader({
         : null;
   const snippet = line.progress;
   const extra = line.others;
-  const StatusIcon = showCompaction ? LayersIcon : SpinnerIcon;
 
   return (
     <div
@@ -143,7 +136,7 @@ export function ComposerActivityHeader({
             aria-label={t("messages.collapseRunDetails")}
             className="flex h-8 w-full min-w-0 items-center gap-2 px-3 text-xs text-text-secondary transition-colors hover:bg-bg-elevated/50"
           >
-            <SpinnerIcon className="size-3 shrink-0 animate-spin text-accent" />
+            <RunSpinner className="size-3 text-accent" />
             <span className="font-medium text-text-secondary">
               Running
               {active.length > 1 ? ` ${active.length} agents` : ""}
@@ -186,11 +179,11 @@ export function ComposerActivityHeader({
               alt={subjectAgent?.display_name || subjectAgent?.name}
             />
           </button>
-          <StatusIcon
-            className={
-              "size-3 shrink-0 " + (showCompaction ? "text-text-muted" : "animate-spin text-accent")
-            }
-          />
+          {showCompaction ? (
+            <LayersIcon className="size-3 shrink-0 text-text-muted" />
+          ) : (
+            <RunSpinner className="size-3 text-accent" />
+          )}
           <button
             type="button"
             onClick={(e) => {
@@ -328,7 +321,7 @@ function ActivityDetailRow({
           >
             {name}
           </button>
-          <SpinnerIcon className="size-3 shrink-0 animate-spin text-accent" />
+          <RunSpinner className="size-3 text-accent" />
           {snippetKindLabel ? (
             <span className="flex shrink-0 items-center gap-1 rounded border border-border-subtle/70 px-1.5 py-px text-(length:--text-badge) leading-4 text-text-muted">
               {SnippetKindIcon ? <SnippetKindIcon className="size-3" /> : null}

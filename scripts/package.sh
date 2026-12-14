@@ -111,6 +111,22 @@ fi
 # Set this to the distribution team name and ID. Unset selects ad-hoc signing.
 MAC_SIGN_IDENTITY="${ATEAM_MAC_SIGN_IDENTITY:-}"
 export ATEAM_MAC_SIGN_IDENTITY="$MAC_SIGN_IDENTITY"
+SIGNED_UPDATE="${ATEAM_SIGNED_UPDATE:-0}"
+if [[ "$SIGNED_UPDATE" != "0" && "$SIGNED_UPDATE" != "1" ]]; then
+  echo "[package] ATEAM_SIGNED_UPDATE must be 0 or 1" >&2
+  exit 2
+fi
+if [[ "$SIGNED_UPDATE" == "1" ]]; then
+  if [[ "$REMOTE_ONLY" == "1" || "$DIR_ONLY" == "1" || -z "$MAC_SIGN_IDENTITY" ]]; then
+    echo "[package] the update feed requires the standard desktop with a Developer ID Application identity" >&2
+    exit 2
+  fi
+  : "${APPLE_API_KEY:?set APPLE_API_KEY to the notarization key file}"
+  : "${APPLE_API_KEY_ID:?set APPLE_API_KEY_ID}"
+  : "${APPLE_API_ISSUER:?set APPLE_API_ISSUER}"
+  test -s "$APPLE_API_KEY"
+  security find-identity -v -p codesigning | grep -F "Developer ID Application: $MAC_SIGN_IDENTITY" >/dev/null
+fi
 
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "[package] pnpm not found" >&2
@@ -343,6 +359,9 @@ pnpm --filter @ateam/desktop build
 BUILDER_CONFIG="electron-builder.yml"
 ARTIFACT_OUTPUT_DIR="release"
 BUILDER_SIGN_ARGS=()
+if [[ "$SIGNED_UPDATE" == "1" ]]; then
+  BUILDER_CONFIG="electron-builder.update.yml"
+fi
 if [[ -n "$MAC_SIGN_IDENTITY" ]]; then
   # electron-builder signs with hardened runtime, then notarizes when the
   # APPLE_API_KEY / APPLE_API_KEY_ID / APPLE_API_ISSUER env vars are present.
@@ -584,6 +603,7 @@ fi
 cmp "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSE" "$PACKAGED_APP_PATH/Contents/Resources/third-party/electron-LICENSE.txt"
 cmp "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSES.chromium.html" "$PACKAGED_APP_PATH/Contents/Resources/third-party/LICENSES.chromium.html"
 cmp "$ROOT_DIR/LICENSE" "$PACKAGED_APP_PATH/Contents/Resources/LICENSE"
+cmp "$ROOT_DIR/NOTICE" "$PACKAGED_APP_PATH/Contents/Resources/NOTICE"
 cmp "$ROOT_DIR/COMMUNITY.md" "$PACKAGED_APP_PATH/Contents/Resources/COMMUNITY.md"
 cmp "$ROOT_DIR/website/assets/portraits/credits.json" "$PACKAGED_APP_PATH/Contents/Resources/portrait-credits.json"
 for part in main preload renderer; do
@@ -595,7 +615,11 @@ node "$ROOT_DIR/scripts/agent-capability-tree.mjs" \
   "$ROOT_DIR/packages/ateam-daemon/dist/agent-capabilities" \
   "$PACKAGED_APP_PATH/Contents/Resources/agent-capabilities"
 
-if [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
+if [[ "$SIGNED_UPDATE" == "1" ]]; then
+  test -s "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml"
+  codesign -dv --verbose=4 "$PACKAGED_APP_PATH" 2>&1 | grep '^Authority=Developer ID Application:' >/dev/null
+  xcrun stapler validate "$PACKAGED_APP_PATH"
+elif [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
   echo "[package] unexpected update feed in the Ateam package" >&2
   exit 1
 fi

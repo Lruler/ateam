@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeishuOnboardingSnapshot } from "@ateam/client";
+import type { FeishuOnboardingSnapshot, FeishuOnboardingTarget } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
 import { registerFeishuOnboarding } from "./feishu-onboarding.js";
 import type {
@@ -88,7 +88,8 @@ function mockRegistration(pause?: Promise<void>) {
     return identity;
   });
 }
-function boot() {
+let directPairs: unknown[] = [];
+function boot(selected: FeishuOnboardingTarget = target) {
   type Handler = (
     e: unknown,
     input: unknown,
@@ -114,6 +115,9 @@ function boot() {
       case "/api/workspaces/w/channels":
         data = { channels: [{ id: "c", is_member: true }] };
         break;
+      case "/api/direct-pairs":
+        data = { direct_pairs: directPairs };
+        break;
       default:
         throw Error("unexpected request");
     }
@@ -123,7 +127,7 @@ function boot() {
   systems.push(system);
   system.attach();
   const invoke = async (action: string, extra = {}) =>
-    handlers.get("feishu-onboarding:" + action)!(null, { ...target, ...extra });
+    handlers.get("feishu-onboarding:" + action)!(null, { ...selected, ...extra });
   async function expectState(status: FeishuOnboardingSnapshot["status"]) {
     await vi.waitFor(async () => expect((await invoke("status")).status).toBe(status), {
       interval: 5,
@@ -140,6 +144,7 @@ beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), "ateam-feishu-ipc-"));
   user = alice;
   ownerId = alice.userId;
+  directPairs = [];
   systems = [];
   sdk.inspectAgentBot.mockResolvedValue(identity);
   sdk.createPrivateChat.mockReset().mockResolvedValue("oc_private");
@@ -228,6 +233,52 @@ describe("Ateam desktop Feishu onboarding", () => {
     user = null;
     h.system.attach();
     await expect(h.invoke("start")).rejects.toThrow();
+  });
+  it("binds an Agent on its own through the viewer's direct pair, without a project channel", async () => {
+    const solo = { workspaceId: null, channelId: null, agentId: "a" };
+    directPairs = [
+      {
+        conversation_id: "dm-solo",
+        read_only: false,
+        counterpart: { status: "active", kind: "agent", id: "a", name: "cli-slug" },
+      },
+    ];
+    const h = boot(solo);
+    await h.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1), {
+      interval: 5,
+    });
+    const runtime = sdk.startRegisteredRuntime.mock.calls[0]![0];
+    expect(runtime).toMatchObject({ workspaceId: null, channelId: "dm-solo", agentId: "a" });
+    expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    const state = await h.expectState("connected");
+    expect(state.groupUrl).toContain("oc_private");
+    const account = join(directory, readdirSync(directory)[0]!);
+    const stored = JSON.parse(
+      osStore.decryptString(readFileSync(join(account, readdirSync(account)[0]!))),
+    );
+    expect(stored).toMatchObject({ workspaceId: null, channelId: null, dmChannelId: "dm-solo" });
+  });
+  it("refuses an Agent-level binding when the viewer has no writable direct pair with it", async () => {
+    directPairs = [
+      {
+        conversation_id: "dm-readonly",
+        read_only: true,
+        counterpart: { status: "active", kind: "agent", id: "a" },
+      },
+      {
+        conversation_id: "dm-other",
+        read_only: false,
+        counterpart: { status: "active", kind: "agent", id: "someone-else" },
+      },
+    ];
+    const h = boot({ workspaceId: null, channelId: null, agentId: "a" });
+    await h.invoke("start");
+    const state = await h.expectState("failed");
+    expect(state.message).toContain("私聊");
+    expect(sdk.registerAgentBot).not.toHaveBeenCalled();
+    expect(readdirSync(directory)).toEqual([]);
   });
   it("retries partial registration using the same credentials and group request id after a lost create response", async () => {
     sdk.createPrivateChat.mockRejectedValueOnce(Error("lost response"));

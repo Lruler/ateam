@@ -9,6 +9,11 @@ use std::{
     time::Duration,
 };
 
+use ateam_backend_core::{
+    foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
+    foundation::scope_event::{AuthorizeEventScope, EventScope},
+    identity_access::auth::{AuthenticateHumanSession, SessionBearer},
+};
 use axum::{
     Json, Router,
     extract::{
@@ -24,11 +29,6 @@ use axum::{
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Deserializer, Serialize};
-use ateam_backend_core::{
-    foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
-    foundation::scope_event::{AuthorizeEventScope, EventScope},
-    identity_access::auth::{AuthenticateHumanSession, SessionBearer},
-};
 
 use tokio::{
     sync::{Notify, broadcast, mpsc, oneshot, watch},
@@ -1001,7 +1001,7 @@ async fn connection<A, S>(
                 }
                 match queued.event {
                     QueuedScopeEvent::Event(event) => {
-                        if send_json(&mut socket, &*event).await.is_err() { break; }
+                        if send_scoped_event(&mut socket, &state.scope_authority, &viewer, &queued.scope, *event).await.is_err() { break; }
                     }
                     QueuedScopeEvent::Snapshot { current_seq } => {
                         cancel_subscription(&mut subscriptions, &queued.scope);
@@ -1117,7 +1117,14 @@ where
                                 // Do not install the resumed relay after mid-replay denial.
                                 continue 'scopes;
                             }
-                            send_json(socket, &event).await?;
+                            send_scoped_event(
+                                socket,
+                                &state.scope_authority,
+                                viewer,
+                                &scope,
+                                event,
+                            )
+                            .await?;
                         }
                         if let Some(subscription) = resumed.subscription {
                             replace_subscription(
@@ -1212,6 +1219,33 @@ fn relay(
         }
     });
     ActiveSubscription { task, token }
+}
+
+async fn send_scoped_event<S: AuthorizeEventScope>(
+    socket: &mut WebSocket,
+    authority: &S,
+    viewer: &UserId,
+    scope: &EventScope,
+    mut event: ScopedEvent,
+) -> Result<(), ()> {
+    if let (EventScope::Viewer(_), ProductEvent::AgentActivity(payload)) = (scope, &event.event) {
+        let allowed = match payload
+            .get("conversationId")
+            .and_then(|id| id.as_str())
+            .and_then(|id| ConversationId::parse(id).ok())
+        {
+            Some(conversation) => authority
+                .authorize_event_scope(viewer, &EventScope::ConversationSide(conversation))
+                .await
+                .unwrap_or(false),
+            None => false,
+        };
+        if !allowed {
+            // Preserve the viewer sequence and refresh only the runs the viewer can still read.
+            event.event = ProductEvent::ViewerRunStatesChanged {};
+        }
+    }
+    send_json(socket, &event).await
 }
 
 async fn authorize_or_error<S>(

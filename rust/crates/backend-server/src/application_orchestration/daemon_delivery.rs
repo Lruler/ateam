@@ -117,6 +117,26 @@ impl<C, D, H> DaemonDeliveryRuntime<C, D, H> {
         self.runtime.conversation_run_states(conversation).await
     }
 
+    /// Every live run across every conversation, for the viewer-scoped sidebar
+    /// snapshot. Each conversation goes through the same `conversation_run_states`
+    /// sealing and placement as the per-conversation read; the route filters the
+    /// result by the viewer's own admission.
+    pub(crate) async fn viewer_agent_run_states(
+        &self,
+    ) -> Result<
+        Vec<crate::host_runtime::runtime_event_settlement::ConversationAgentRunStateSnapshot>,
+        DaemonRuntimeEventError,
+    >
+    where
+        D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+    {
+        let mut states = Vec::new();
+        for conversation in self.runtime.running_conversations().await? {
+            states.extend(self.runtime.conversation_run_states(&conversation).await?);
+        }
+        Ok(states)
+    }
+
     pub fn project_run_source(&self) -> impl crate::identity_access::project_work::ProjectRunSource {
         self.runtime.host_runtime_activity().project_source(self.transport.owning_host_data_plane())
     }

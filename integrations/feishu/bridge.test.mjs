@@ -320,3 +320,79 @@ test('slow failures defer from completion and leave capacity for fresh topics wi
     journal.close();
   }
 });
+
+test('an Agent-level binding relays a direct-pair answer without creating a task', async () => {
+  const journal = new Journal(':memory:');
+  const sent = [];
+  const notices = [];
+  const directConfig = {
+    ...config,
+    groups: new Map([
+      [
+        chatId,
+        {
+          workspaceId: null,
+          channelId: 'dm-solo',
+          coordinatorId: 'agent-solo',
+          relayAgentAnswers: true,
+        },
+      ],
+    ]),
+  };
+  const unexpected = (name) => () => assert.fail(name + ' must not run for a direct pair');
+  const stub = {
+    authorize: async () => {},
+    coordinator: async () => 'solo-agent',
+    send: unexpected('send separate raw message'),
+    sendAnswerPrompt: async (_actor, binding, input) => {
+      assert.equal(binding.channelId, 'dm-solo');
+      sent.push(input);
+      return { id: 'om_prompt', seq: 2 };
+    },
+    createTask: unexpected('createTask'),
+    task: unexpected('task'),
+    threadMessages: async (_actor, _binding, threadRoot) => {
+      assert.equal(threadRoot, null);
+      return {
+        has_more_after: false,
+        messages: [
+          {
+            id: 'om_answer',
+            seq: 3,
+            from_kind: 'agent',
+            from_agent_id: 'agent-solo',
+            conversation_id: 'dm-solo',
+            thread_root_id: null,
+            content: '[飞书回复 ' + requestIdForTest(sent[0]) + ']\n已处理\n[/飞书回复]',
+          },
+        ],
+      };
+    },
+  };
+  // The answer key is derived from the event, so read it from the dispatched prompt marker.
+  function requestIdForTest(prompt) {
+    return prompt.content.match(/\[飞书回复 ([\w-]+)\]/)[1];
+  }
+  const bridge = new FeishuBridge({
+    config: directConfig,
+    journal,
+    ateam: stub,
+    feishu: { reply: async (notice) => notices.push(notice) },
+  });
+  try {
+    assert(bridge.receive(event()));
+    await bridge.runOnce();
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].content, /来自飞书/);
+    assert.doesNotMatch(sent[0].content, /#task:|\/thread:/);
+    assert.match(sent[0].content, /<ateam:\/\/agent\/solo-agent>/);
+    assert.match(sent[0].content, /#conv:dm-solo/);
+    assert.equal(sent[0].reply_to_message_id, undefined);
+    await bridge.runOnce();
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].text, '已处理');
+    assert.equal(notices[0].rootId, rootId);
+  } finally {
+    journal.close();
+  }
+});

@@ -8,11 +8,6 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use serde::{
-    Deserialize, Serialize,
-    de::{DeserializeOwned, Error as _},
-};
-use serde_json::{Value, json};
 use ateam_backend_core::{
     conversation_messaging::runtime_delivery::InboxDeliveryId,
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, HostId, UserId},
@@ -28,6 +23,11 @@ use ateam_backend_core::{
         RuntimeStatusTarget, StampRuntimePresence, UpsertRuntimeTextActivity,
     },
 };
+use serde::{
+    Deserialize, Serialize,
+    de::{DeserializeOwned, Error as _},
+};
+use serde_json::{Value, json};
 
 use crate::host_runtime::host_control::status_seed::{
     AttachedStatusCustody, CustodyUnavailable, HostRuntimeActivity,
@@ -587,6 +587,38 @@ where
             selected.push(snapshot);
         }
         Ok(selected)
+    }
+
+    /// Distinct conversations that currently hold at least one live run, for the
+    /// viewer-scoped sidebar snapshot. Only the conversation coordinate is read
+    /// here; `conversation_run_states` still owns identity sealing and placement
+    /// for each conversation this returns.
+    pub(crate) async fn running_conversations(
+        &self,
+    ) -> Result<Vec<ConversationId>, DaemonRuntimeEventError> {
+        let mut ids = {
+            let state = self
+                .state
+                .lock()
+                .map_err(|_| DaemonRuntimeEventError::StatePoisoned)?;
+            state
+                .runs
+                .iter()
+                .map(|(admission, run_state)| {
+                    admission
+                        .principal()
+                        .source()
+                        .map(|source| source.as_str().to_owned())
+                        .unwrap_or_else(|| run_state.conversation_id.clone())
+                })
+                .collect::<Vec<_>>()
+        };
+        ids.sort();
+        ids.dedup();
+        ids.into_iter()
+            .map(ConversationId::parse)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(DaemonRuntimeEventError::source)
     }
 
     pub(crate) fn new(
@@ -1849,6 +1881,16 @@ pub(crate) struct ConversationAgentRunStateSnapshot {
 }
 
 impl AgentRunStateWire {
+    pub(crate) fn sidebar_projection(&self) -> Self {
+        Self {
+            activity_snippet: None,
+            activity_snippet_kind: None,
+            tool_call_counts: None,
+            detail: None,
+            ..self.clone()
+        }
+    }
+
     /// Re-anchor a shared runtime fact without sharing any source content.
     pub(crate) fn shared_projection(&self, target: &ConversationId) -> Self {
         let mut value = self.clone();
@@ -2318,7 +2360,6 @@ fn sanitize_json_value(value: &Value, depth: usize) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::Number;
     use ateam_backend_core::{
         foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::{
@@ -2326,6 +2367,7 @@ mod tests {
         },
         host_runtime::runtime_event::{RuntimeEventAdmission, RuntimeObservedStatus},
     };
+    use serde_json::Number;
 
     use super::{
         AgentRunStateWire, AgentRunStatus, DaemonRuntimeEventError, RuntimeEventSettlement,
@@ -2391,7 +2433,7 @@ mod tests {
         let hub = crate::foundation::scope_event_transport::ScopeEventHub::production().unwrap();
         let owner = RuntimeEventSettlement {
             durable: (),
-            conversation_projection: std::sync::Arc::new(hub.runtime_activity_publisher()),
+            conversation_projection: std::sync::Arc::new(hub.runtime_activity_publisher(None)),
             presence_effect: std::sync::Arc::new(hub.agent_presence_publisher()),
             status_projection: std::sync::Arc::new(hub.runtime_status_publisher()),
             state: std::sync::Arc::new(std::sync::Mutex::new(RuntimeOwnerState::default())),
