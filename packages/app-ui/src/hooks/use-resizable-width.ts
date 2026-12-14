@@ -19,7 +19,7 @@ interface Options {
 export interface ResizableWidth {
   width: number;
   /** Attach to a 4px splitter element on the column's right edge. */
-  startResize: (e: ReactPointerEvent) => void;
+  startResize: (e: ReactPointerEvent<HTMLDivElement>) => void;
   resizeWithKeys: (e: KeyboardEvent) => void;
   isDragging: boolean;
 }
@@ -147,7 +147,7 @@ export function useResizableWidth({
   );
 
   const startResize = useCallback(
-    (e: ReactPointerEvent) => {
+    (e: ReactPointerEvent<HTMLDivElement>) => {
       if (e.button !== 0 || cleanupDrag.current) return;
       e.preventDefault();
       const { clientX, currentTarget, pointerId } = e;

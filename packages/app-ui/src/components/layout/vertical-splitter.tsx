@@ -1,7 +1,7 @@
 import { SplitterTrack } from "./splitter-track";
 
 interface VerticalSplitterProps {
-  onPointerDown: (e: React.PointerEvent) => void;
+  onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
   active?: boolean;
 }
 

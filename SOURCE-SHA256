@@ -278,7 +278,7 @@ e9e3f1295f5f579f59de93924711bbfa004a7da27da187df70c62538624fd845  packages/app-u
 a63abcb851c24239bb471fdf5545a6c17139ea4a26789db9e6360f9a963e0177  packages/app-ui/src/components/layout/titlebar-actions.ts
 5c61ced38933f2a82786ed98d4fbc56c40a3287f3a2f0bba50f693f2b4686823  packages/app-ui/src/components/layout/titlebar.css
 421f582fc18c348b5e1d87c9ecba367e9d7aa74dbcf9c68fd657c21e75264d97  packages/app-ui/src/components/layout/titlebar.tsx
-f97f3587d981bb798e4a86a92008ecf9ab2c49da5132ef5792173a4376517746  packages/app-ui/src/components/layout/vertical-splitter.tsx
+e9baaf447d8d695866f7058bf78a50d072f1f6365dfd2baa2a69da4fe3d4abde  packages/app-ui/src/components/layout/vertical-splitter.tsx
 a94f9b22b35d2c7d8580ff6eae4295acbeee5e4bfc63dc2e12b1f3ccbaa11282  packages/app-ui/src/components/layout/work-navigation.css
 d9beb46223fd1a909031b6b85fd4a5fe93ab82126c80cfa81a2f7eae16a10139  packages/app-ui/src/components/layout/work-navigation.tsx
 e5cbfab6fbbfdc58541eab796269a439268ae9908e1e6ee9e2cf9bf706c9b4a4  packages/app-ui/src/components/layout/workspace-sidebar.css
@@ -1048,7 +1048,7 @@ eb1ea2104be3d7326c3351248a68cbeecc655c0782155cd45e943c2579f0fc57  packages/app-u
 8124a9fdeeaa442c5cb9197e12f83acb7400d58b66e375575574884af664e2cb  packages/app-ui/src/features/workspaces/workspace-settings-target.test.ts
 a46a0b402e2e310c7baf28cba59c3c8a94c80d58f346626de5379b6761f522be  packages/app-ui/src/features/workspaces/workspace-settings-target.ts
 a73acde633676dc547d84b2820df8819d3af5317d45f8a52d0041ebe081c1203  packages/app-ui/src/hooks/use-event-callback.ts
-f23b29947da915e21893331c81012c1e3cf46a9ab5e7dd5118e24840432083e5  packages/app-ui/src/hooks/use-resizable-width.ts
+dc20b38305366ec960121097cca4ec4d6d86cc36448efedc99eafbe2870c82f5  packages/app-ui/src/hooks/use-resizable-width.ts
 3d48474ccb9eec6face9838a925b4b69f196999c3c14c32389e518854d2f54eb  packages/app-ui/src/hooks/use-sidebar-pane.ts
 62b629d20bd8b90fda0e535607b2abfc3f48eac38c30c7ce4c429ef6b13e585e  packages/app-ui/src/icons/agents.tsx
 231b7ca1b5531b24599d1b7a550af7bf04e378b8389acdd583c3a4460a590d0a  packages/app-ui/src/icons/drawn.tsx
