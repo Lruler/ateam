@@ -30,25 +30,25 @@
 //! boundary while it stays unreachable:
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::principal::PrincipalKind;
+//! use ateam_backend_core::conversation_messaging::messaging::principal::PrincipalKind;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::identity::MessageId;
+//! use ateam_backend_core::conversation_messaging::messaging::identity::MessageId;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::addressing::AddressedPrincipals;
+//! use ateam_backend_core::conversation_messaging::messaging::addressing::AddressedPrincipals;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::command::SendMessage;
+//! use ateam_backend_core::conversation_messaging::messaging::command::SendMessage;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::authority::assert_post_authority;
+//! use ateam_backend_core::conversation_messaging::messaging::authority::assert_post_authority;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::fact::MessageCreatedFact;
+//! use ateam_backend_core::conversation_messaging::messaging::fact::MessageCreatedFact;
 //! ```
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::author::MessageAuthor;
+//! use ateam_backend_core::conversation_messaging::messaging::author::MessageAuthor;
 //! ```
 //!
 //! Public alongside them sit the concerns that own a rule end to end and are

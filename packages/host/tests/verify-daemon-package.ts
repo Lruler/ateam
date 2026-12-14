@@ -9,7 +9,7 @@ import { spawnDaemonChild } from '../src/spawn.js';
 const repo = resolve(import.meta.dirname, '../../..');
 const packageRoot = process.argv[2]
   ? resolve(process.argv[2])
-  : join(repo, 'packages/silverhand-daemon');
+  : join(repo, 'packages/ateam-daemon');
 const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
 const daemonEntry = join(packageRoot, 'dist/daemon.js');
 const cliEntry = join(packageRoot, 'dist/cli.js');
@@ -20,18 +20,18 @@ const cache = join(repo, '.cache');
 mkdirSync(cache, { recursive: true });
 const sandbox = mkdtempSync(join(cache, 'daemon-pkg-'));
 try {
-  const env = { ...process.env, DONE_DATA_DIR: sandbox };
+  const env = { ...process.env, ATEAM_DATA_DIR: sandbox };
   execFileSync(process.execPath, [cliEntry, '--help'], { env, timeout: 10_000 });
   const socketPath = join(sandbox, 'd.sock');
   const pidFilePath = join(sandbox, 'd.pid');
   const handle = await spawnDaemonChild({
-    launcher: { command: process.execPath, args: [daemonEntry], env: { DONE_DATA_DIR: sandbox } },
+    launcher: { command: process.execPath, args: [daemonEntry], env: { ATEAM_DATA_DIR: sandbox } },
     socketPath,
     pidFilePath,
     logDir: join(sandbox, 'logs'),
     runtimePidRootDir: join(sandbox, 'runtime-pids'),
     daemonIdentityPath: join(sandbox, 'identity.json'),
-    silverhandStateRootDir: sandbox,
+    ateamStateRootDir: sandbox,
     computersRootDir: join(sandbox, 'computers'),
     reclaimStaleDaemon: false,
     maxRestarts: 0,

@@ -210,7 +210,7 @@ impl ConversationThreadsPage {
     /// A consumer cannot replace it afterwards either:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::{
+    /// use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::{
     ///     ConversationThreadsPage, ThreadListCursor,
     /// };
     ///

@@ -1,5 +1,5 @@
 use super::*;
-use silverhand_backend_core::identity_access::auth::SessionTokenHash;
+use ateam_backend_core::identity_access::auth::SessionTokenHash;
 
 async fn seed_peer(path: &Path, id: &str, token: &str) {
     let pool = SqlitePoolOptions::new()

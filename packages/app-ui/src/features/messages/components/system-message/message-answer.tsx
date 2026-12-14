@@ -1,4 +1,4 @@
-import { readMessageAnswerMetadata, readMessageAnswerWithdrawnMetadata } from "@silverhand/shared";
+import { readMessageAnswerMetadata, readMessageAnswerWithdrawnMetadata } from "@ateam/shared";
 import { EventPerson } from "@/features/tasks/components/task-event-person";
 import { t, tRich } from "@/lib/i18n";
 import { GenericNarrationFallback, type RendererProps } from "./shared";

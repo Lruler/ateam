@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { paneChrome } from "@/components/layout/pane-chrome";
 import { PaneHeader } from "@/components/layout/pane-shell";
 import { iconMarkup } from "@/components/layout/native-page-bar";

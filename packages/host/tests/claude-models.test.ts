@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 async function home(settings?: unknown) {
-  const directory = await mkdtemp(join(tmpdir(), 'silverhand-claude-models-'));
+  const directory = await mkdtemp(join(tmpdir(), 'ateam-claude-models-'));
   directories.push(directory);
   if (settings !== undefined) {
     await mkdir(join(directory, '.claude'));

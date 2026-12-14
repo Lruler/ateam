@@ -2,7 +2,7 @@ import type {
   ChannelAttentionMode,
   ChannelAttentionModeRowDto,
   FavoriteRowDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { channelRowBadge, type RowBadge } from "@/features/attention/attention-mode";
 
 /** Reveal and paint from the same badge verdict, including directed unread under mute. */

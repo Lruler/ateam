@@ -13,7 +13,7 @@ use axum::{
 use metrics_exporter_prometheus::{
     Matcher, PrometheusBuilder, PrometheusHandle, PrometheusRecorder,
 };
-use silverhand_backend_server::application_orchestration::daemon_delivery::OUTBOUND_PROTOCOL_VERSION;
+use ateam_backend_server::application_orchestration::daemon_delivery::OUTBOUND_PROTOCOL_VERSION;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
     net::SocketAddr,
@@ -48,7 +48,7 @@ fn recorder(deployment: &'static str) -> PrometheusRecorder {
         .add_global_label("deployment_mode", deployment)
         .set_buckets(HTTP_BUCKETS)
         .expect("static nonempty buckets")
-        .set_buckets_for_metric(Matcher::Prefix("silverhand_db_".into()), DB_BUCKETS)
+        .set_buckets_for_metric(Matcher::Prefix("ateam_db_".into()), DB_BUCKETS)
         .expect("static nonempty buckets")
         .build_recorder()
 }
@@ -74,19 +74,19 @@ pub(crate) async fn prepare_metrics(
 
     for (name, help) in [
         (
-            "silverhand_http_request_duration_seconds",
+            "ateam_http_request_duration_seconds",
             "HTTP response duration by normalized route.",
         ),
         (
-            "silverhand_db_statement_duration_seconds",
+            "ateam_db_statement_duration_seconds",
             "Named SQLite statement duration including pool and lock wait.",
         ),
         (
-            "silverhand_db_readiness_probe_duration_seconds",
+            "ateam_db_readiness_probe_duration_seconds",
             "Duration of the SQLite readiness write probe.",
         ),
         (
-            "silverhand_daemon_command_duration_seconds",
+            "ateam_daemon_command_duration_seconds",
             "Server-to-daemon command duration by command and outcome.",
         ),
     ] {
@@ -95,15 +95,15 @@ pub(crate) async fn prepare_metrics(
 
     for (name, help) in [
         (
-            "silverhand_host_ws_connections_total",
+            "ateam_host_ws_connections_total",
             "Host WebSocket upgrade and ready lifecycle gates.",
         ),
         (
-            "silverhand_host_ws_closes_total",
+            "ateam_host_ws_closes_total",
             "Host WebSocket closes by bounded code and reason.",
         ),
         (
-            "silverhand_host_ws_protocol_mismatch_total",
+            "ateam_host_ws_protocol_mismatch_total",
             "Host ready frames offering unsupported protocol versions.",
         ),
     ] {
@@ -111,23 +111,23 @@ pub(crate) async fn prepare_metrics(
     }
 
     metrics::describe_gauge!(
-        "silverhand_host_ws_connections_current",
+        "ateam_host_ws_connections_current",
         "Current open host WebSocket connections."
     );
     metrics::describe_gauge!(
-        "silverhand_host_ws_ready_connections_current",
+        "ateam_host_ws_ready_connections_current",
         "Current wire-compatible host WebSocket connections."
     );
     metrics::describe_gauge!(
-        "silverhand_tokio_scheduling_delay_seconds",
+        "ateam_tokio_scheduling_delay_seconds",
         metrics::Unit::Seconds,
         "Lateness of the most recent five-second Tokio timer."
     );
-    metrics::gauge!("silverhand_host_ws_connections_current", "state" => "websocket_open").set(0.);
+    metrics::gauge!("ateam_host_ws_connections_current", "state" => "websocket_open").set(0.);
 
     // Register real zero populations; no observations are synthesized to seed histograms.
     metrics::gauge!(
-        "silverhand_host_ws_ready_connections_current",
+        "ateam_host_ws_ready_connections_current",
         "protocol_version" => OUTBOUND_PROTOCOL_VERSION.to_string(),
     )
     .set(0.);
@@ -165,7 +165,7 @@ impl MetricsEndpoint {
             loop {
                 let scheduled = tick.tick().await;
                 let now = tokio::time::Instant::now();
-                metrics::gauge!("silverhand_tokio_scheduling_delay_seconds")
+                metrics::gauge!("ateam_tokio_scheduling_delay_seconds")
                     .set(now.saturating_duration_since(scheduled).as_secs_f64());
                 process.collect();
                 upkeep.run_upkeep();
@@ -237,7 +237,7 @@ pub(crate) async fn observe_http(request: Request, next: Next) -> Response {
         std::process::id(),
         NEXT_REQUEST.fetch_add(1, Ordering::Relaxed)
     );
-    let span = tracing::info_span!(target: "silverhand::diagnostics", "http_request",
+    let span = tracing::info_span!(target: "ateam::diagnostics", "http_request",
         request_id = request_id.as_str(), method, route = route.as_str(),
         status = tracing::field::Empty, handler_ms = tracing::field::Empty,
         body_ms = tracing::field::Empty, elapsed_ms = tracing::field::Empty,
@@ -266,7 +266,7 @@ pub(crate) async fn observe_http(request: Request, next: Next) -> Response {
         span,
         completion: "cancelled_body",
         histogram: metrics::histogram!(
-            "silverhand_http_request_duration_seconds",
+            "ateam_http_request_duration_seconds",
             "method" => method,
             "route" => route,
             "status_class" => status,
@@ -391,7 +391,7 @@ mod tests {
         assert_eq!(response.headers()["x-handler"], "unchanged");
         let before = recorder.handle().render();
         assert!(!before.lines().any(|line| {
-            line.starts_with("silverhand_http_request_duration_seconds_count")
+            line.starts_with("ateam_http_request_duration_seconds_count")
                 && line.ends_with(" 1")
         }));
         let body = response.into_body().collect().await.unwrap();
@@ -400,7 +400,7 @@ mod tests {
         let after = recorder.handle().render();
         let count = after
             .lines()
-            .find(|line| line.starts_with("silverhand_http_request_duration_seconds_count{"))
+            .find(|line| line.starts_with("ateam_http_request_duration_seconds_count{"))
             .unwrap();
         assert!(count.contains("route=\"/items/:id\""));
         assert!(count.contains("status_class=\"5xx\""));
@@ -430,7 +430,7 @@ mod tests {
             .unwrap();
         let complete = recorder.handle().render();
         assert!(complete.lines().any(|line| {
-            line.starts_with("silverhand_http_request_duration_seconds_count{")
+            line.starts_with("ateam_http_request_duration_seconds_count{")
                 && line.ends_with(" 1")
         }));
         drop(response);
@@ -460,7 +460,7 @@ mod tests {
         let recorder = recorder("standalone");
         metrics::with_local_recorder(&recorder, || {
             metrics::histogram!(
-                "silverhand_db_statement_duration_seconds",
+                "ateam_db_statement_duration_seconds",
                 "query_name" => "hosts.get_by_id",
                 "operation" => "get",
                 "outcome" => "busy",
@@ -469,9 +469,9 @@ mod tests {
         });
 
         let text = recorder.handle().render();
-        assert!(text.contains("# TYPE silverhand_db_statement_duration_seconds histogram"));
+        assert!(text.contains("# TYPE ateam_db_statement_duration_seconds histogram"));
         assert!(text.contains("deployment_mode=\"standalone\""));
         assert!(text.contains("le=\"0.0025\""));
-        assert!(text.contains("silverhand_db_statement_duration_seconds_count"));
+        assert!(text.contains("ateam_db_statement_duration_seconds_count"));
     }
 }

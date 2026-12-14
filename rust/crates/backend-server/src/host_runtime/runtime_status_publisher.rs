@@ -1,7 +1,7 @@
 //! Host-runtime status and host-connection scope-event projection.
 
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::foundation::{
+use ateam_backend_core::foundation::{
     identity::{HostId, UserId},
     scope_event::EventScope,
 };

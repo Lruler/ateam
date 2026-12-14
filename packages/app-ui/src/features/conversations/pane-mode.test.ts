@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { ConversationPlacementKindSchema } from "@silverhand/shared";
-import type { ConversationPlacementKind } from "@silverhand/shared";
+import { ConversationPlacementKindSchema } from "@ateam/shared";
+import type { ConversationPlacementKind } from "@ateam/shared";
 import type { ConversationPaneDescriptor } from "./pane-descriptor";
 import {
   paneCapabilities,

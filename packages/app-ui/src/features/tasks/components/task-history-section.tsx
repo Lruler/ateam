@@ -4,7 +4,7 @@ import {
   type TaskStatus,
   type TaskSystemMetadata,
   isTaskAssignmentEvent,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ChevronDownIcon, ChevronRightIcon } from "@/icons";
 import { formatUserDisplayName } from "@/features/session/current-user";
 import { makeUserNameResolver, useUsersById } from "@/features/users/hooks";

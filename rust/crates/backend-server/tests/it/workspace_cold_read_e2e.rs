@@ -28,17 +28,17 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     identity_access::auth::{HumanSessionAuthenticator, SessionClock, SessionTtl},
     identity_access::workspace_cold_read::{WorkspaceColdRead, WorkspaceColdReadUnitOfWork},
 };
-use silverhand_backend_server::identity_access::{
+use ateam_backend_server::identity_access::{
     auth::{PublicJsonUnauthorized, require_human_session},
     workspaces::{self, WORKSPACES_PATH},
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     identity_access::auth::SqliteSessionStore,
     identity_access::workspace_cold_read::SqliteWorkspaceColdRead,
 };

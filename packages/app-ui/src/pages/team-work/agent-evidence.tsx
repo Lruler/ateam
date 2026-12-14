@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "@/lib/toast";
 import { openEvidenceSource } from "./evidence-source";
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
 import { ProjectChangeDialog } from "@/features/workspaces/project-work-detail";
 import { type TimelineItem } from "@/features/workspaces/project-work-timeline";

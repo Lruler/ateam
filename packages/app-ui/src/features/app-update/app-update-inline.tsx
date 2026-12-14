@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { AppUpdateState } from "@silverhand/client";
+import type { AppUpdateState } from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { RefreshIcon, SpinnerIcon } from "@/icons";
 import { appUpdateActions } from "./app-update-store";

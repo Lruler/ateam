@@ -7,7 +7,7 @@ use axum::{
     routing::get,
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     host_runtime::read::{ComputerReadModel, find_owned_computer},
     identity_access::agents::runtime::RuntimeKind,
@@ -256,7 +256,7 @@ fn coded(message: &'static str, code: Option<&'static str>, status: u16) -> Resp
 #[cfg(test)]
 mod tests {
     use axum::{body::Body, http::StatusCode};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         host_runtime::computer::{ComputerRecord, HostKind, ProvisioningSource},
     };

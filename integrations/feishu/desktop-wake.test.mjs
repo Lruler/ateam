@@ -30,7 +30,7 @@ function fixture(t) {
   const state = { now: 8000000, running: false, refused: true, opens: [], probes: 0 };
   const options = {
     platform: 'darwin',
-    identify: async () => 'internal.maestro.desktop',
+    identify: async () => 'internal.ateam.desktop',
     running: async () => state.running,
     probe: async () => {
       state.probes++;
@@ -204,7 +204,7 @@ test(
     mkdirSync(plistDir);
     writeFileSync(
       join(plistDir, 'Info.plist'),
-      '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>internal.maestro.desktop</string></dict></plist>',
+      '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>internal.ateam.desktop</string></dict></plist>',
     );
     writeFileSync(
       cli,

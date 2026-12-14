@@ -23,7 +23,7 @@
  * spelling) while the avatar variant vocabulary is `'user'` (the message-author
  * one). The translation happens HERE, once, instead of at each rendering surface.
  */
-import type { AgentDto, UserDto, DirectPairCounterpart } from "@silverhand/shared";
+import type { AgentDto, UserDto, DirectPairCounterpart } from "@ateam/shared";
 import type {
   AuthorAvatar,
   AuthorAvatarSources,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveChannelOpen } from "./channel-open";
-import type { MessageUnreadPointerDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageUnreadPointerDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type { ChannelLayout } from "@/router";
 
 function pointer(

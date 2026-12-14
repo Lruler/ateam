@@ -73,8 +73,8 @@ export function formatRuntimeDeliveryAttachmentSuffix(
   );
   const header =
     attachments.length === 1
-      ? '[1 attachment — the label (e.g. `Image #1`) is how the sender refers to it; use `silverhand file view --attachment-id <id>` with the id below to read it]'
-      : `[${attachments.length} attachments — the label (e.g. \`Image #1\`) is how the sender refers to each; use \`silverhand file view --attachment-id <id>\` with each id below to read them]`;
+      ? '[1 attachment — the label (e.g. `Image #1`) is how the sender refers to it; use `ateam file view --attachment-id <id>` with the id below to read it]'
+      : `[${attachments.length} attachments — the label (e.g. \`Image #1\`) is how the sender refers to each; use \`ateam file view --attachment-id <id>\` with each id below to read them]`;
   return `\n\n${header}\n${lines.join('\n')}`;
 }
 
@@ -88,7 +88,7 @@ export function formatRuntimeDeliveryOptionsSuffix(
   const mode = options.mode === 'single' ? 'single choice' : 'multiple choice';
   const header = answer
     ? `[Options (${mode}), answered by @${answer.by.name}]`
-    : `[Options (${mode}), unanswered — answer with \`silverhand message answer --message-id ${messageId} --option <id>\` or \`--other <text>\`]`;
+    : `[Options (${mode}), unanswered — answer with \`ateam message answer --message-id ${messageId} --option <id>\` or \`--other <text>\`]`;
   const lines = options.items.map(
     (item) =>
       `  - ${item.id}: ${item.label}${answer?.option_ids.includes(item.id) ? '  ← answer' : ''}`,

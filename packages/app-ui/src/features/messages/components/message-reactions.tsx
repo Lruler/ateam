@@ -1,7 +1,7 @@
 import { useState } from "react";
 import * as HoverCard from "@radix-ui/react-hover-card";
 import { AddReactionIcon } from "@/icons";
-import type { MessageDto, ReactionAggregateDto } from "@silverhand/shared";
+import type { MessageDto, ReactionAggregateDto } from "@ateam/shared";
 import { useMessageReactors } from "@/features/channels/reaction-hooks";
 import { ReactionPicker } from "./reaction-picker";
 import {

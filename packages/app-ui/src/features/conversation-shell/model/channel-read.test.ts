@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTailReadMark, observeVisibleTail, type TailReadMark } from "./channel-read";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { ApiError } from "../../../lib/api";
 
 const s = (n: number) => decodeMessageSeq(n);

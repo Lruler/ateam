@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import type { ChildProcess } from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ATEAM_ACP_AUTO_COMPACT_ENV } from '@silverhand/shared';
+import { ATEAM_ACP_AUTO_COMPACT_ENV } from '@ateam/shared';
 import { Supervisor } from '../src/daemon/supervisor/index.js';
 import { AntigravityDriver } from '../src/drivers/antigravity.js';
 import { createDaemonLogControl } from '../src/daemon/logger.js';
@@ -106,10 +106,10 @@ describe('Supervisor: agent user_env isolation, spawn-log redaction, and ACP aut
       resolveRuntime: async () => ({ binary: '/usr/local/bin/agy', version: '1.5.18' }),
       runtimeStartResolveDeps: resolveDeps,
       controlPlaneServerUrl: () => 'http://127.0.0.1:8765',
-      localSilverhandCliLauncher: { command: process.execPath, args: ['-e', ''] },
+      localAteamCliLauncher: { command: process.execPath, args: ['-e', ''] },
       spawnFn: (_binary, _args, options) => {
         const env = (options.env ?? {}) as NodeJS.ProcessEnv;
-        const agentId = String(env.SILVERHAND_AGENT_ID ?? 'unknown');
+        const agentId = String(env.ATEAM_AGENT_ID ?? 'unknown');
         spawnedEnvs.set(agentId, env);
         const fake = createFakeChild(nextPid++);
         children.set(agentId, fake);
@@ -125,7 +125,7 @@ describe('Supervisor: agent user_env isolation, spawn-log redaction, and ACP aut
       conversationId: 'Conversation0001',
     });
     targetOptions.env_policy = {
-      silverhand: { auth_token: 'tok-target' },
+      ateam: { auth_token: 'tok-target' },
       user_env: [
         { name: ATEAM_ACP_AUTO_COMPACT_ENV, value: '200000' },
         { name: 'CUSTOM_MARKER', value: marker },
@@ -349,7 +349,7 @@ describe('Supervisor: agent user_env isolation, spawn-log redaction, and ACP aut
     let checks = 0;
     let repliedBeforeConsumed = false;
     const stream = '#conv:Conversation0001/thread:ThreadRoot000001';
-    const body = `[msg_id=HumanMessage0001 sender=@human type=human target=${stream} time=2026-12-01T03:00:00Z]\n<silverhand://agent/target> 请汇报进度。`;
+    const body = `[msg_id=HumanMessage0001 sender=@human type=human target=${stream} time=2026-12-01T03:00:00Z]\n<ateam://agent/target> 请汇报进度。`;
     vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
       if (init.method === 'GET') {
         return Response.json({ has_undelivered_input: ++checks === 1 });

@@ -6,7 +6,7 @@ import {
   ParticipantNameSchema,
   WorkspaceNameSchema,
   type NameAvailabilityDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { SpinnerIcon } from "@/icons";
 import { t } from "@/lib/i18n";

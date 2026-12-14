@@ -3,7 +3,7 @@
  * actually wires a real supervisor into `runDaemon`.
  *
  * Backstory: Cindy `MlwnvOfs-L5Nv_x2` diagnosed the daemon-mode boot
- * blocker shiki hit running `SILVERHAND_RUNTIME_HOST=daemon pnpm dev`:
+ * blocker shiki hit running `ATEAM_RUNTIME_HOST=daemon pnpm dev`:
  * `entry.ts` was calling `runDaemon(...)` WITHOUT `supervisorFactory`,
  * so the IntentDispatcher booted with `supervisor: undefined` and
  * every `runtime_*` intent returned
@@ -93,14 +93,14 @@ describe('daemon entry — production supervisor wiring (Cindy `MlwnvOfs-L5Nv_x2
       existsSync(TSX_BIN),
       'Install the declared tsx dev dependency before running the daemon entry smoke',
     ).toBe(true);
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-host-entry-wire-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-host-entry-wire-'));
     cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
     const socketPath = join(dir, 'daemon.sock');
     const pidFilePath = join(dir, 'daemon.pid');
     const logDir = join(dir, 'logs');
     const homeDir = join(dir, 'home');
     const computersRootDir = join(dir, 'computers');
-    const silverhandStateRootDir = join(dir, 'state');
+    const ateamStateRootDir = join(dir, 'state');
     const launcher = {
       command: TSX_BIN,
       args: [DAEMON_ENTRY],
@@ -117,7 +117,7 @@ describe('daemon entry — production supervisor wiring (Cindy `MlwnvOfs-L5Nv_x2
       // derivation left to fall back on).
       daemonIdentityPath: join(dir, 'run', 'identity.json'),
       computersRootDir,
-      silverhandStateRootDir,
+      ateamStateRootDir,
       alsoStderr: false,
       maxRestarts: 0,
       restartWindowMs: 1_000,
@@ -151,7 +151,7 @@ describe('daemon entry — production supervisor wiring (Cindy `MlwnvOfs-L5Nv_x2
     // The identity file materialized at the EXPLICIT forwarded path —
     // not beside the runtime-pid root, not under the sandbox home.
     expect(existsSync(join(dir, 'run', 'identity.json'))).toBe(true);
-    expect(existsSync(join(homeDir, '.silverhand', 'daemon', 'identity.json'))).toBe(false);
+    expect(existsSync(join(homeDir, '.ateam', 'daemon', 'identity.json'))).toBe(false);
 
     await client.close();
     await handle.kill({ gracefulMs: 2_000 });

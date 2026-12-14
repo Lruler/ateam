@@ -36,7 +36,7 @@ function silentLogger(warnings: string[] = []): DaemonLogger {
 }
 
 function makeFixture(): { dir: string; rootDir: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-runtime-pids-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-runtime-pids-'));
   return { dir, rootDir: join(dir, 'runtime-pids') };
 }
 

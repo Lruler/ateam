@@ -5,7 +5,7 @@ import {
   type ConversationMembersReadResponse,
   type ConversationMembersResponse,
   type MemberDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ApiError, api } from "@/lib/api";
 import { onWsFrame } from "@/lib/ws-client";
 import { useInterest } from "@/features/realtime/interest-registry";
@@ -119,7 +119,7 @@ export function mapConversationMembersResult(
  * is a side kind) and invalidates the cache on `conversation_members_changed`.
  * This means
  * the renderer reseats the strip when a member is added by ANY route
- * — the local renderer mutation, an agent's `silverhand member add`,
+ * — the local renderer mutation, an agent's `ateam member add`,
  * or another window doing the same. `snapshot_required` for the same
  * scope also triggers a refetch (epoch mismatch / replay gap).
  */

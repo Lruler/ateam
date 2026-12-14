@@ -38,7 +38,7 @@ describe("format", () => {
 });
 
 describe("locale", () => {
-  it("takes the first system language Silverhand speaks", () => {
+  it("takes the first system language Ateam speaks", () => {
     expect(systemLocale(["zh-Hans-CN", "en-US"])).toBe("zh");
     expect(systemLocale(["fr-FR", "en-GB", "zh-CN"])).toBe("en");
     expect(systemLocale(["ja-JP", "zh-TW"])).toBe("zh");

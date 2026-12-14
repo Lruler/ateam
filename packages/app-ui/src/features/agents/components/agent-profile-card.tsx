@@ -3,7 +3,7 @@ import { useState, type JSX, type ReactNode } from "react";
 import { ClockIcon, ComputerIcon, LinkIcon, ProfileCardIcon, UnlinkIcon } from "@/icons";
 import "./agent-profile-hero.css";
 import dayjs from "dayjs";
-import type { AgentDto, AgentPublicDto } from "@silverhand/shared";
+import type { AgentDto, AgentPublicDto } from "@ateam/shared";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { cn } from "@/lib/cn";
 import { ProfileFact, ProfileFactBand } from "@/features/profile/profile-summary-sections";

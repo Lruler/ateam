@@ -300,14 +300,14 @@ mod tests {
             &alice(),
             "Space",
             "General",
-            "hello <silverhand://agent/Bob>\nand <silverhand://human/shiki>",
+            "hello <ateam://agent/Bob>\nand <ateam://human/shiki>",
         ));
 
         assert!(
-            body.contains("> hello <silverhand://agent/Bob>\n> and <silverhand://human/shiki>")
+            body.contains("> hello <ateam://agent/Bob>\n> and <ateam://human/shiki>")
         );
         for line in body.lines() {
-            let quotes_a_reference = line.contains("silverhand://") && !line.starts_with("A user");
+            let quotes_a_reference = line.contains("ateam://") && !line.starts_with("A user");
             assert!(
                 !quotes_a_reference || line.starts_with("> "),
                 "a reference from the original escaped the quote: {line}"

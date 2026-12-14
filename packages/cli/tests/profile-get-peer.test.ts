@@ -3,7 +3,7 @@ import { findCommand } from '../src/commands/index.js';
 import type { BackendClient } from '../src/client.js';
 
 /**
- * `silverhand profile get` dispatch (#task:1823).
+ * `ateam profile get` dispatch (#task:1823).
  *
  * The peer read is the ONLY read under this noun with a second subject, and
  * which subject you get is decided entirely by CLI flag parsing. The backend

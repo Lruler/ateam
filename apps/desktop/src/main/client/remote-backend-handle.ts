@@ -14,7 +14,7 @@ export interface RemoteBackendHandle {
   readonly url: string;
   /**
    * `true` when the remote URL was admitted only because
-   * `SILVERHAND_ALLOW_INSECURE_REMOTE=1` was set at boot
+   * `ATEAM_ALLOW_INSECURE_REMOTE=1` was set at boot
    * (non-loopback http). Used by callers that want to surface a
    * "this is a dev / insecure connection" indicator (boot WARN line,
    * Settings banner, future `/readyz` smoke). Persisted nowhere —

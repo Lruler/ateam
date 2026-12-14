@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractMessageReferences } from "@silverhand/shared/reference-markdown";
+import { extractMessageReferences } from "@ateam/shared/reference-markdown";
 import { ComposerMentionHistory } from "./composer-mention-history";
 import {
   editDraftMentions,
@@ -40,7 +40,7 @@ describe("composer display-name mentions", () => {
       const body = prepareMentionSend(typed, picks).encode(
         (handle) => handle === "𠮷小满" ? "human" : null,
       );
-      expect(body).toBe("请<silverhand://human/𠮷小满> 看一下");
+      expect(body).toBe("请<ateam://human/𠮷小满> 看一下");
       expect(extractMessageReferences(body)).toEqual([{ kind: "human", handle: "𠮷小满" }]);
     }
   });
@@ -115,7 +115,7 @@ describe("composer display-name mentions", () => {
   });
 
   it("never addresses a reference embedded in an untrusted participant display name", () => {
-    const display = "@Dev` <silverhand://agent/eve> `";
+    const display = "@Dev` <ateam://agent/eve> `";
     const pick = { ...mention(1), label: display };
     expect(addressed("`" + display + "`", [pick])).toEqual([]);
     const unknown = prepareMentionSend(display, [{ ...pick, start: 0 }]).encode(() => null);

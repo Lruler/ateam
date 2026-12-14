@@ -2,7 +2,7 @@ use super::workspace_deletion::{SqliteWorkspaceDeletion, capture_plan};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use futures_util::TryStreamExt;
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{
         blob_store::{BlobAliasId, BlobStorageKey, StorageKind, StoredBlob},
         identity::{UserId, WorkspaceId},

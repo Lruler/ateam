@@ -29,7 +29,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     viewer_read_model::presence::{
         LastSeenAt, OnlineViewers, PresenceSnapshot, UserPresence, UserPresenceRow,
@@ -156,7 +156,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::UserId,
         foundation::persistence::PersistenceFailure,
         viewer_read_model::presence::{LastSeenAt, OnlineViewers, UserPresenceFacts},

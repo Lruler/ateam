@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, type FormEvent } from "react";
 import { CloseIcon, GroupChatIcon, PrivateGroupChatIcon } from "@/icons";
-import type { ConversationVisibility, CreateConversationChannelInput } from "@silverhand/shared";
+import type { ConversationVisibility, CreateConversationChannelInput } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

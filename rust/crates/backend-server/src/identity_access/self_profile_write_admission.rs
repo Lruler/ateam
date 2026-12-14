@@ -41,7 +41,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     identity_access::avatar::{
         AVATAR_MAX_BYTES, AvatarContentType, AvatarRejection, validate_avatar,
     },

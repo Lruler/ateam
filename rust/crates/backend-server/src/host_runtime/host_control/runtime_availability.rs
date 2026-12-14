@@ -10,7 +10,7 @@
 //! transport failure maps to the same switch-domain fault the standalone catalog
 //! route reports, so the route renders one HTTP status per cause.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::HostId,
     host_runtime::agent_runtime_switch::{
         RuntimeAvailabilityProbe, RuntimeAvailabilityProbeFault, RuntimeAvailabilityVerdict,

@@ -20,7 +20,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     viewer_read_model::viewer_sort_state::{
         ChannelHomeReadPort, ChannelHomeVerdict, SortListKey, SortMutation, SortMutationRefusal,

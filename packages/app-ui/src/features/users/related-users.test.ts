@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { ServerFrame } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
 
 vi.mock("@/features/workspaces/hooks", () => ({ useWorkspaces: vi.fn() }));
 vi.mock("@/lib/ws-client", () => ({}));

@@ -1,4 +1,4 @@
-import type { HostAgentResource, HostResourcesResponse } from "@silverhand/shared";
+import type { HostAgentResource, HostResourcesResponse } from "@ateam/shared";
 import { ComputerHasPendingAgentsError } from "../../../features/computers/hooks/hooks";
 
 /**

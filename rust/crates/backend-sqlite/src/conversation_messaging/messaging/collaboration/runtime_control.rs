@@ -1,6 +1,6 @@
 //! One-snapshot SQLite admission for conversation runtime control.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::{
         RuntimeControlAdmission, RuntimeControlAdmissionScope,
     },
@@ -256,7 +256,7 @@ mod tests {
         time::Duration,
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             ClearSessionOutcome, ClearSessionProviderRefusal, HardStopRuntimeOutcome,
             HardStopRuntimeProviderRefusal, RuntimeControlAdmissionRefusal,
@@ -416,8 +416,8 @@ mod tests {
             _target: &RuntimeSeatTarget,
         ) -> Result<
             Result<
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::HardStopRuntimeOutcome,
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::HardStopRuntimeProviderRefusal,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::HardStopRuntimeOutcome,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::HardStopRuntimeProviderRefusal,
             >,
             Self::Error,
         >{
@@ -429,8 +429,8 @@ mod tests {
             _target: &RuntimeSeatTarget,
         ) -> Result<
             Result<
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionOutcome,
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionProviderRefusal,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionOutcome,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionProviderRefusal,
             >,
             Self::Error,
         >{
@@ -534,7 +534,7 @@ mod tests {
             .await
             .unwrap(),
             Err(
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::StartRuntimeRefusal::Admission(
+                ateam_backend_core::conversation_messaging::messaging::collaboration::StartRuntimeRefusal::Admission(
                     RuntimeControlAdmissionRefusal::AgentNotMember,
                 )
             )

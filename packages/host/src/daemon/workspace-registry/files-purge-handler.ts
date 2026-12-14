@@ -23,12 +23,12 @@ import { resolveAgentDir } from '../agent-materialize/handler.js';
  *
  * LEGACY RELOCATION SOURCE IS DELIBERATELY OUT OF SCOPE — PRODUCT-DECIDED
  * (shiki, relocation-v1). The task-2 migration COPIES each old disjoint
- * `<workspace>/.silverhand/agents/<agent_id>` L2 into the new bundle and
+ * `<workspace>/.ateam/agents/<agent_id>` L2 into the new bundle and
  * RETAINS the source (terminal, inert). shiki has ruled that this retained
  * source is PERMANENTLY kept as an orphan even across a user hard-delete of
- * the agent: Silverhand never touches it again. So `scope:'all'` cleaning ONLY
+ * the agent: Ateam never touches it again. So `scope:'all'` cleaning ONLY
  * the terminal managed footprint (new agent home) is intentional and complete
- * for what Silverhand manages — it is NOT the agent's entire on-disk footprint,
+ * for what Ateam manages — it is NOT the agent's entire on-disk footprint,
  * and the surviving legacy L2 is a sanctioned data-retention outcome, NOT a
  * cleanup gap. Do not "fix" it by re-adding deletion of the legacy source.
  */
@@ -67,7 +67,7 @@ export async function purgeAgentFiles(
   // removes all of it, so the purge does not enumerate per-workspace targets
   // or consult any registry — an unbound membership can no longer strand a
   // disjoint managed L2 tree (there is none anymore). The legacy relocation
-  // SOURCE (`<workspace>/.silverhand/agents/<id>`, copied+retained by the
+  // SOURCE (`<workspace>/.ateam/agents/<id>`, copied+retained by the
   // task-2 migration) is DELIBERATELY not touched — shiki ruled it a permanent
   // orphan even across hard-delete (see the file docblock); it is out of scope
   // by product decision, not an omission. (Registry demotion is §7 task 4.)

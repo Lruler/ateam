@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { GroupChatIcon, MentionIcon, ThreadIcon } from "@/icons";
-import type { Locator } from "@silverhand/shared";
+import type { Locator } from "@ateam/shared";
 import { useDirectPairs } from "@/features/direct-pairs/hooks";
 import {
   locatorChannelListWorkspaceId,

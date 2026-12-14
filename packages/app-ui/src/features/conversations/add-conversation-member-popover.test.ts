@@ -17,7 +17,7 @@
  *    another computer stays pickable.
  */
 import { describe, expect, it } from "vitest";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import {
   canAddForeignConversationMembers,
   computePickableAgents,

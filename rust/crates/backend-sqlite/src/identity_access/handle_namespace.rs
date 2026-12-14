@@ -11,7 +11,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::persistence::PersistenceFailure,
     identity_access::human_auth_flows::HandleNamespaceRead,
     identity_access::user_identity::ParticipantHandle,

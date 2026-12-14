@@ -44,8 +44,8 @@ let sandboxRoot: string;
 let agentHomeRootDir: string;
 
 beforeEach(() => {
-  sandboxRoot = mkdtempSync(join(tmpdir(), 'silverhand-d4d-d2-'));
-  agentHomeRootDir = join(sandboxRoot, '.silverhand', 'agents');
+  sandboxRoot = mkdtempSync(join(tmpdir(), 'ateam-d4d-d2-'));
+  agentHomeRootDir = join(sandboxRoot, '.ateam', 'agents');
 });
 
 afterEach(() => {
@@ -96,7 +96,7 @@ describe('materializeAgent — §4.6 decision tree', () => {
     expect(existsSync(join(agentDir, 'notes/work-log.md'))).toBe(true);
     const onboardingGuide = readFileSync(join(agentDir, 'notes/onboarding-guide.md'), 'utf8');
     expect(onboardingGuide).toContain('The daemon-resolved L1 `system_prompt.md` path');
-    expect(onboardingGuide).not.toContain('~/.silverhand');
+    expect(onboardingGuide).not.toContain('~/.ateam');
     expect(readFileSync(join(agentDir, 'notes/user-preferences.md'), 'utf8')).toMatch(
       /^---\nname: user-preferences\ndescription: [^\n]+\nmetadata:\n  category: user\n---\n/u,
     );
@@ -286,7 +286,7 @@ describe('materializeAgent — §4.6 decision tree', () => {
   it('EACCES on dir read → fs_unavailable (preserves quota/unavailable distinction)', async () => {
     // First materialize to create the dir, then make the dir
     // unreadable. The next call's `readdirSync` will EACCES on
-    // the parent silverhand dir.
+    // the parent ateam dir.
     await materializeAgent(baseParams(), { agentHomeRootDir });
     const agentParent = agentHomeRootDir;
     chmodSync(agentParent, 0o000);
@@ -316,8 +316,8 @@ describe('materializeAgent — §4.6 decision tree', () => {
     const { AgentMaterializeResultSchema } = await import('../../src/protocol.js');
     const parsed = AgentMaterializeResultSchema.safeParse({
       ok: true,
-      agent_dir: '/home/x/.silverhand/agents/aid_a',
-      agent_home_workspace_path: '/home/x/.silverhand/agents/aid_DIFFERENT',
+      agent_dir: '/home/x/.ateam/agents/aid_a',
+      agent_home_workspace_path: '/home/x/.ateam/agents/aid_DIFFERENT',
       materialized_at: 1,
     });
     expect(parsed.success).toBe(false);

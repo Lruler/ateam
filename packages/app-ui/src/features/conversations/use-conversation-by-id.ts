@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { type ConversationRef } from "@silverhand/shared";
+import { type ConversationRef } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import {
   conversationRefQueryOptions,

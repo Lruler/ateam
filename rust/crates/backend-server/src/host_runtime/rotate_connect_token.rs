@@ -39,7 +39,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     host_runtime::{
         aftermath::DaemonConnectionControl,
@@ -238,7 +238,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         host_runtime::{
             aftermath::CustodyEffectFailure,
@@ -496,7 +496,7 @@ mod tests {
                 .as_str()
                 .is_some_and(|t| !t.is_empty())
         );
-        assert_eq!(body["daemon_npm_spec"], "file:./maestro-daemon.tgz");
+        assert_eq!(body["daemon_npm_spec"], "file:./ateam-daemon.tgz");
         assert_eq!(harness.writes.load(SeqCst), 1);
         assert_eq!(harness.disconnects.load(SeqCst), 1);
     }
@@ -509,7 +509,7 @@ mod tests {
             ReadOutcome::Present(user_managed("h1", REQUESTER)),
             WriteOutcome::Ok,
             false,
-            Some("  file:/repo/packages/silverhand-daemon  ".into()),
+            Some("  file:/repo/packages/ateam-daemon  ".into()),
             "h1",
             true,
         )
@@ -517,7 +517,7 @@ mod tests {
         assert_eq!(reply.status, StatusCode::OK);
         assert_eq!(
             parsed(&reply.body)["daemon_npm_spec"],
-            "file:/repo/packages/silverhand-daemon"
+            "file:/repo/packages/ateam-daemon"
         );
     }
 

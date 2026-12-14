@@ -11,10 +11,10 @@ use croner::{
     Cron,
     parser::{CronParser, Seconds, Year},
 };
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     CronNextOccurrence, CronOutcome, CronQuery,
 };
-use silverhand_backend_core::foundation::name_canonicalization::is_ecmascript_trim_whitespace;
+use ateam_backend_core::foundation::name_canonicalization::is_ecmascript_trim_whitespace;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProductionCronEvaluator;

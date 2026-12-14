@@ -36,12 +36,12 @@ use axum::{
     routing::post,
 };
 use serde::Deserialize;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentDisplayNameReader, AgentExistenceReader, AgentStatusRefusal, AgentStatusWriteOutcome,
     TaskStatus, TaskStatusWrite, TaskWriteDoorReads,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use super::door::{
     Located, RequiredCapability, TaskRef, agent_not_found, conversation_readonly, locate,
@@ -57,7 +57,7 @@ use crate::host_runtime::runtime_credential::bind_runtime_actor;
 /// board: the per-board `(board_key, task_number)` → canonical `TaskId`. Kept as
 /// its own narrow port so the adapter depends on the exact read it makes, not the
 /// whole SQLite store surface.
-pub use silverhand_backend_core::conversation_messaging::messaging::task::TaskNumberResolver;
+pub use ateam_backend_core::conversation_messaging::messaging::task::TaskNumberResolver;
 
 /// Everything the status face composes, supplied by whoever mounts it. The three
 /// are separate ports because they are three genuinely different reads/writes — the
@@ -257,20 +257,20 @@ mod tests {
     use axum::http::Request;
     use axum::http::StatusCode;
     use serde_json::{Value, json};
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         BoardKey, PairKey, WorkspaceMembership,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         TaskByIdCapability, TaskId, TaskWriteCapability,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         ConversationId, DaemonInstanceId, WorkspaceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
-    use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+    use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
@@ -397,7 +397,7 @@ mod tests {
             &self,
             _task_id: &TaskId,
             _actor: &AgentId,
-            _actor_name: &silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+            _actor_name: &ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
             _target: TaskStatus,
         ) -> Result<AgentStatusWriteOutcome, PersistenceFailure> {
             self.calls.fetch_add(1, Ordering::SeqCst);
@@ -407,7 +407,7 @@ mod tests {
 
     /// A name reader that resolves a fixed name, counting reads.
     struct RecordingNames;
-    impl silverhand_backend_core::conversation_messaging::messaging::task::AgentDisplayNameReader
+    impl ateam_backend_core::conversation_messaging::messaging::task::AgentDisplayNameReader
         for RecordingNames
     {
         async fn agent_display_name(
@@ -415,11 +415,11 @@ mod tests {
             _agent: &AgentId,
         ) -> Result<
             Option<
-                silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+                ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
             >,
             PersistenceFailure,
         > {
-            Ok(Some(silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
+            Ok(Some(ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
         }
     }
 
@@ -444,24 +444,24 @@ mod tests {
         AgentStatusWriteOutcome::Applied(Box::new(mutation_witness()))
     }
     fn mutation_witness()
-    -> silverhand_backend_core::conversation_messaging::messaging::task::TaskMutationWitness {
-        use silverhand_backend_core::conversation_messaging::messaging::task::{
+    -> ateam_backend_core::conversation_messaging::messaging::task::TaskMutationWitness {
+        use ateam_backend_core::conversation_messaging::messaging::task::{
             CreatedEventMessageId, TaskMutationWitness, TaskNumber,
         };
-        use silverhand_backend_core::foundation::identity::ConversationId;
+        use ateam_backend_core::foundation::identity::ConversationId;
         TaskMutationWitness {
-            kind: silverhand_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
+            kind: ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
             task_id: TaskId::parse("task-1").unwrap(),
             task_number: TaskNumber::new(7).unwrap(),
-            event_message: silverhand_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
+            event_message: ateam_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
                 CreatedEventMessageId::parse("msg-1").unwrap(),
                 ConversationId::parse("conv-1").unwrap(), None,
-                silverhand_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
+                ateam_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
             ),
             conversation_id: ConversationId::parse("conv-1").unwrap(),
-            board: silverhand_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(silverhand_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
+            board: ateam_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(ateam_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
             thread_root_id: None,
-            title: silverhand_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
+            title: ateam_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
             status: TaskStatus::InProgress,
             assignee: None,
             closed_at: None,
@@ -960,7 +960,7 @@ mod tests {
             conversation_slot(),
             DoorSpec {
                 board: Some(BoardKey::Pair(
-                    silverhand_backend_core::conversation_messaging::messaging::task::PairKey::parse(
+                    ateam_backend_core::conversation_messaging::messaging::task::PairKey::parse(
                         "a__b",
                     )
                     .unwrap(),

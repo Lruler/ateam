@@ -1,9 +1,9 @@
-import type { MeFetchOutcome } from "@silverhand/client";
-import { classifyMeFetchOutcome, type SessionValidationResult } from "@silverhand/client";
+import type { MeFetchOutcome } from "@ateam/client";
+import { classifyMeFetchOutcome, type SessionValidationResult } from "@ateam/client";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { executeHydrate, type HydrateDeps } from "../client/auth-hydrate";
 import {
   clearPersistedDesktopSession,
@@ -60,8 +60,8 @@ describe("executeHydrate with isolated persisted session", () => {
   let sessionPath: string;
   let root: string;
   beforeEach(() => {
-    const artifacts = process.env.DONE_DATA_DIR;
-    if (!artifacts) throw new Error("hydrate test requires isolated DONE_DATA_DIR");
+    const artifacts = process.env.ATEAM_DATA_DIR;
+    if (!artifacts) throw new Error("hydrate test requires isolated ATEAM_DATA_DIR");
     mkdirSync(artifacts, { recursive: true });
     root = mkdtempSync(join(artifacts, "hydrate-"));
     sessionPath = join(root, "desktop", "session.bin");

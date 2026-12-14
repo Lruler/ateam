@@ -41,7 +41,7 @@ let socketSeq = 0;
 
 class CapturingDaemonLogger implements DaemonLogger {
   readonly entries: Array<Record<string, unknown> & { level: string; msg?: string }> = [];
-  readonly filePath = '/tmp/silverhand-local-outbound-server-test.log';
+  readonly filePath = '/tmp/ateam-local-outbound-server-test.log';
   readonly logControl = createDaemonLogControl('debug');
 
   debug(obj: unknown, msg?: string): void {
@@ -252,11 +252,12 @@ function agentMaterializeCommand(id: string): OutboundServerToDaemonCommandFrame
 }
 
 describe('deriveLocalOutboundFrameSocketPath', () => {
-  it('derives ~/.done/run/daemon-outbound.sock for a fresh data root', () => {
-    vi.stubEnv('DONE_DATA_DIR', undefined);
+  it('derives ~/.ateam/run/daemon-outbound.sock for a fresh data root', () => {
+    vi.stubEnv('ATEAM_DATA_DIR', undefined);
     vi.stubEnv('SILVERHAND_DIR', undefined);
+    vi.stubEnv('DONE_DATA_DIR', undefined);
     expect(deriveLocalOutboundFrameSocketPath('/home/x')).toBe(
-      '/home/x/.done/run/daemon-outbound.sock',
+      '/home/x/.ateam/run/daemon-outbound.sock',
     );
     vi.unstubAllEnvs();
   });

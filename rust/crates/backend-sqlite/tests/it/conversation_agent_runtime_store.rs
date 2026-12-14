@@ -1,10 +1,10 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_runtime::{
         ConversationAgentRuntimeReadPort, ConversationAgentRuntimeRefusal,
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::conversation_agent_runtime::ConversationAgentRuntimeStoreError,
 };
 use sqlx::{Connection, Executor};
@@ -49,10 +49,10 @@ async fn read(
     conversation: &str,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_runtime::ConversationAgentRuntimeProjection,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_runtime::ConversationAgentRuntimeProjection,
         ConversationAgentRuntimeRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -66,7 +66,7 @@ async fn read(
 }
 
 fn source(
-    error: &silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    error: &ateam_backend_core::foundation::persistence::PersistenceFailure,
 ) -> &ConversationAgentRuntimeStoreError {
     std::error::Error::source(error)
         .and_then(|source| source.downcast_ref())

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, SelfEmailSchema } from "@silverhand/shared";
+import { apiPaths, SelfEmailSchema } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
 

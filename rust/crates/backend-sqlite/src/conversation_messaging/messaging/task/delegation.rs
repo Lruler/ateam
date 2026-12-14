@@ -4,9 +4,9 @@ use super::{
     event_append::append_task_event,
     write_gate::{GateVerdict, user_gate},
 };
-use silverhand_backend_core::conversation_messaging::messaging::task::{delegation::*, *};
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::MessageWindowRefusal;
-use silverhand_backend_core::foundation::{
+use ateam_backend_core::conversation_messaging::messaging::task::{delegation::*, *};
+use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::MessageWindowRefusal;
+use ateam_backend_core::foundation::{
     identity::{AgentId, ConversationId, UserId},
     persistence::PersistenceFailure,
 };

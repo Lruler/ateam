@@ -7,7 +7,7 @@ use crate::{
         effective_directed_mention,
     },
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::{
         attention_preference::ChannelAttentionMode,
         attention_projection::{
@@ -19,7 +19,7 @@ use silverhand_backend_core::{
     foundation::identity::{ConversationId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
 };
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use sqlx::Row;
 use thiserror::Error;
 
@@ -94,7 +94,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
     type Error = PersistenceFailure;
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.attention_badges",
         skip_all,
         fields(
@@ -104,7 +104,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
         )
     )]
     async fn badges(&self, viewer: &UserId) -> Result<AttentionBadgeRollup, Self::Error> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -117,7 +117,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
                 .bind(viewer.as_str())
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.attention.muted_workspaces"
                 ))
                 .await
@@ -160,7 +160,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.attention_modes",
         skip_all,
         fields(
@@ -174,7 +174,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
         viewer: &UserId,
         workspace: &WorkspaceId,
     ) -> Result<Result<WorkspaceAttentionModes, AttentionModesRefusal>, Self::Error> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
         let mut tx =
             crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -186,7 +186,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
         .bind(workspace.as_str())
         .bind(viewer.as_str())
         .fetch_optional(&mut *tx)
-        .observe(silverhand_backend_observability::operation_span!("db.attention.workspace_membership"))
+        .observe(ateam_backend_observability::operation_span!("db.attention.workspace_membership"))
         .await
         .map_err(AttentionProjectionStoreError::from)?
         .is_some();
@@ -203,7 +203,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
         .bind(viewer.as_str())
         .bind(workspace.as_str())
         .fetch_optional(&mut *tx)
-        .observe(silverhand_backend_observability::operation_span!("db.attention.workspace_preference"))
+        .observe(ateam_backend_observability::operation_span!("db.attention.workspace_preference"))
         .await
         .map_err(AttentionProjectionStoreError::from)?;
         let muted = match raw_muted {
@@ -217,7 +217,7 @@ impl AttentionProjectionPort for SqliteAttentionProjection {
             .bind(workspace.as_str())
             .bind(CHANNEL_DEFAULT_MODE)
             .fetch_all(&mut *tx)
-            .observe(silverhand_backend_observability::operation_span!("db.attention.channel_tiers"))
+            .observe(ateam_backend_observability::operation_span!("db.attention.channel_tiers"))
             .await
             .map_err(AttentionProjectionStoreError::from)?;
         tx.commit()

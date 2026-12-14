@@ -20,7 +20,7 @@ use axum::{
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, ClientMessageId, PrincipalIdentity, SendClock,
         collaboration::attachment::{
@@ -326,7 +326,7 @@ pub(crate) fn first_send_attachment_id(
 ) -> AttachmentId {
     let mut hasher = Sha256::new();
     for part in [
-        "silverhand.first-send-attachment.v1",
+        "ateam.first-send-attachment.v1",
         viewer.as_str(),
         match target {
             PrincipalIdentity::Agent(_) => "agent",
@@ -368,7 +368,7 @@ mod tests {
     fn first_send_ids_are_stable_per_position_and_distinct_otherwise() {
         let viewer = UserId::parse("u-1").unwrap();
         let agent = PrincipalIdentity::Agent(
-            silverhand_backend_core::foundation::identity::AgentId::parse("a-1").unwrap(),
+            ateam_backend_core::foundation::identity::AgentId::parse("a-1").unwrap(),
         );
         let human = PrincipalIdentity::Human(UserId::parse("a-1").unwrap());
         let send = ClientMessageId::parse("3f2b8c1e-7a4d-4b6e-9c2f-1a2b3c4d5e6f".into()).unwrap();

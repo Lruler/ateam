@@ -9,7 +9,7 @@
 use std::time::Duration;
 
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     identity_access::agent_profile_mcp::{
         AgentProfileMcpDataPlane, AgentProfileMcpPlacementRead, McpBytesWritten, McpDataPlaneFault,
@@ -86,7 +86,7 @@ impl<C, D, H> crate::application_orchestration::daemon_delivery::DaemonDeliveryR
         placements: P,
     ) -> ProductionAgentProfileMcpDataPlane<P>
     where
-        P: silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacementRead,
+        P: ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacementRead,
 {
         ProductionAgentProfileMcpDataPlane::new(placements, self.owning_host_data_plane())
     }

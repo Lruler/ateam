@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ClientPlatform } from "@silverhand/client";
+import type { ClientPlatform } from "@ateam/client";
 import { configurePlatform, getPlatform, requireLocalHost } from "./platform";
 import {
   fetchBackendInfo,

@@ -288,8 +288,8 @@ function RegisteredAppShell({
   const sidebarWidth = useResizableWidth({
     storageKey:
       sidebarStyle === "recent"
-        ? "silverhand.layout.sidebar-width.recent"
-        : "silverhand.layout.sidebar-width",
+        ? "ateam.layout.sidebar-width.recent"
+        : "ateam.layout.sidebar-width",
     defaultWidth: sidebarStyle === "recent" ? 320 : 240,
     min: 230,
     max: 400,
@@ -413,7 +413,7 @@ function RegisteredAppShell({
                 reminderCount={reminderCount}
                 update={
                   hasActionableUpdate(appUpdateState)
-                    ? { label: t("ui.updateSilverhand"), onClick: openAppUpdateDialog }
+                    ? { label: t("ui.updateAteam"), onClick: openAppUpdateDialog }
                     : null
                 }
                 onOpenAgents={() => nav.toUtilitySection("members")}

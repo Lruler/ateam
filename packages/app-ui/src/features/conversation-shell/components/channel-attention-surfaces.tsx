@@ -6,7 +6,7 @@ import {
   CheckIcon,
   type IconComponent,
 } from "@/icons";
-import type { ChannelAttentionMode } from "@silverhand/shared";
+import type { ChannelAttentionMode } from "@ateam/shared";
 import { AppContextMenuItem, AppContextMenuSeparator } from "@/components/menus/app-context-menu";
 import {
   useSetChannelAttentionPreference,

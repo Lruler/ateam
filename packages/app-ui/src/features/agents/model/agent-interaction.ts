@@ -2,7 +2,7 @@ import type {
   AgentDto,
   AgentRuntimeSeatDto,
   AgentRuntimeStateDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 /** Only viewer-readable, open workspace channels are valid navigation targets. */
 export function agentChannelTargets(state: AgentRuntimeStateDto | undefined) {

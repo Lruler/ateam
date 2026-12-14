@@ -7,7 +7,7 @@
 //! in-tree row would show — one source, no drift. Membership is projected from the
 //! join alone; the favorites `list_key` stores only its own rank/mode.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_directory::DirectoryRoster,
     foundation::identity::{ConversationId, UserId, WorkspaceId},
     foundation::name_canonicalization::is_ecmascript_trim_whitespace,
@@ -23,7 +23,7 @@ use silverhand_backend_core::{
         },
     },
 };
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use sqlx::{Row, Sqlite, Transaction};
 use std::collections::BTreeMap;
 use thiserror::Error;
@@ -131,7 +131,7 @@ struct RawFavorite {
 
 impl FavoritesReadPort for SqliteFavoritesRead {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.favorites",
         skip_all,
         fields(
@@ -141,7 +141,7 @@ impl FavoritesReadPort for SqliteFavoritesRead {
         )
     )]
     async fn list_favorites(&self, viewer: &UserId) -> Result<ListFavorites, PersistenceFailure> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             // One snapshot: membership + ranks + modes + the unread rollup read as one
             // consistent instant, so the badge cannot drift from the projected set.
@@ -155,7 +155,7 @@ impl FavoritesReadPort for SqliteFavoritesRead {
                 .bind(viewer.as_str())
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.favorites.conversations"
                 ))
                 .await
@@ -170,7 +170,7 @@ impl FavoritesReadPort for SqliteFavoritesRead {
                 .bind(viewer.as_str())
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.favorites.direct_pairs"
                 ))
                 .await
@@ -200,7 +200,7 @@ impl FavoritesReadPort for SqliteFavoritesRead {
             let rank_rows = sqlx::query(SELECT_FAVORITES_RANKS)
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.favorites.ranks"
                 ))
                 .await
@@ -218,7 +218,7 @@ impl FavoritesReadPort for SqliteFavoritesRead {
             let mode_rows = sqlx::query(SELECT_FAVORITES_MODES)
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.favorites.modes"
                 ))
                 .await
@@ -341,7 +341,7 @@ async fn unread_counts(
 /// JS-safe integer gate at store->projection (#48): a stored numeric JS can't
 /// represent exactly is a read error, not a truncated wire number.
 fn fav_js_safe(value: i64, field: &'static str) -> Result<i64, FavoritesReadError> {
-    silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(value)
+    ateam_backend_core::foundation::wire_number::JsSafeInteger::new(value)
         .map(|v| v.get())
         .map_err(|_| FavoritesReadError::MalformedIdentity { field })
 }
@@ -419,7 +419,7 @@ fn decode_favorite(row: &sqlx::sqlite::SqliteRow) -> Result<RawFavorite, Favorit
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::viewer_read_model::favorites::FavoritesReadPort;
+    use ateam_backend_core::viewer_read_model::favorites::FavoritesReadPort;
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
     use sqlx::{Connection, Executor, SqliteConnection};
 
@@ -560,7 +560,7 @@ mod tests {
         assert_eq!(pair.created_at, 7);
         assert!(matches!(
             &pair.counterpart,
-            silverhand_backend_core::conversation_messaging::direct_pair_read::DirectPairCounterpart::Active(_)
+            ateam_backend_core::conversation_messaging::direct_pair_read::DirectPairCounterpart::Active(_)
         ));
         assert_eq!(
             listed.viewer_sort.entries,

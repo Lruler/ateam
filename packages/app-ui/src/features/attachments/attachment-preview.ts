@@ -1,4 +1,4 @@
-import { isGenericMimeHint, mimeFromFilename } from "@silverhand/shared";
+import { isGenericMimeHint, mimeFromFilename } from "@ateam/shared";
 
 export type AttachmentPreviewKind = "markdown" | "html";
 

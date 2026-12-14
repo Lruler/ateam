@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlatformPrompt, type PlatformPromptInput } from '@silverhand/shared';
+import { buildPlatformPrompt, type PlatformPromptInput } from '@ateam/shared';
 import { COMMAND_GROUPS } from '../src/commands/index.js';
 import { facetHelp, facetVerbHelp, nounHelp, topLevelHelp, verbHelp } from '../src/help.js';
 import { GLOBAL_NOOP_FLAGS, GLOBAL_REMOVED_FLAGS } from '../src/strict-flags.js';

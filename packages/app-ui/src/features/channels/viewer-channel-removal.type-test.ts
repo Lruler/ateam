@@ -8,7 +8,7 @@
 //
 // `.type-test.ts` (not `.test.ts`) so vitest does not treat it as a suite; the
 // desktop typecheck validates it.
-import type { ListActivityDto, SavedMessageDto } from "@silverhand/shared";
+import type { ListActivityDto, SavedMessageDto } from "@ateam/shared";
 import {
   attributedRowFamily,
   itemScopedList,

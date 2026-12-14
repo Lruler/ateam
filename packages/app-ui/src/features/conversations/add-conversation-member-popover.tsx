@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { PlusIcon } from "@/icons";
-import type { AgentDto, MemberDto, UserDto, WorkspaceRole } from "@silverhand/shared";
+import type { AgentDto, MemberDto, UserDto, WorkspaceRole } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { MemberCandidatePicker } from "../workspaces/member-candidate-picker";
 import type { MemberCandidate, MemberCandidateGroup } from "../workspaces/member-search";

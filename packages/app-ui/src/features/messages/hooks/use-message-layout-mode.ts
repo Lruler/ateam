@@ -26,12 +26,12 @@ export type MessageLayoutMode = "user-right" | "all-left";
  *  picker cannot drift from the type. Labels/icons stay in the consumer. */
 export const MESSAGE_LAYOUT_MODES: ReadonlyArray<MessageLayoutMode> = ["all-left", "user-right"];
 
-/** Same `silverhand:layout.*` family as the other renderer-local layout
+/** Same `ateam:layout.*` family as the other renderer-local layout
  *  preferences (`sidebar-section`, `workspace-sidebar-visible`, …) — the key
  *  used to be dot-separated, which forked the convention for no reason
  *  (shiki 2026-08-06 「统一吧,这个只有我在用」; the rename resets the stored
  *  choice once, back to the default). */
-const STORAGE_KEY = "silverhand:layout.message-mode";
+const STORAGE_KEY = "ateam:layout.message-mode";
 function defaultMode(): MessageLayoutMode {
   return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches
     ? "user-right"

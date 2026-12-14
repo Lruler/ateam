@@ -20,7 +20,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, AttachmentId, SendClock, SendEntropy, TargetAddress,
         collaboration::attachment::{
@@ -39,7 +39,7 @@ use silverhand_backend_core::{
     foundation::identity::AgentId,
     host_runtime::runtime_credential::RuntimePrincipal,
 };
-use silverhand_backend_filesystem::foundation::blob_store::{
+use ateam_backend_filesystem::foundation::blob_store::{
     LocalBlobAliasOutcome, LocalBlobAliasStore,
 };
 
@@ -205,7 +205,7 @@ where
             runtime.agent(),
             &upload.target,
             runtime.target_allocation(),
-            silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent::Write,
+            ateam_backend_core::conversation_messaging::messaging::DeliveryIntent::Write,
         )
         .await
     {

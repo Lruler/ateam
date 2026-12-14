@@ -6,7 +6,7 @@ import {
   SIDEBAR_SORT_CHANGED_EVENT,
   SIDEBAR_SORT_GROUP,
   SIDEBAR_SORT_LIST_KEY,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { toast } from "@/lib/toast";
 import { t } from "@/lib/i18n";
 import { api } from "@/lib/api";

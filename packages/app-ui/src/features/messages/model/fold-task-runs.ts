@@ -2,7 +2,7 @@ import {
   type MessageDto,
   readTaskSystemMetadata,
   readTaskSystemMetadataPartial,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 export interface TaskEventFold {
   /** Stable React key: the run's first event. */

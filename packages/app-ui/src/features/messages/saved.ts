@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
-import type { SavedMessageDto, ServerFrame } from "@silverhand/shared";
+import type { SavedMessageDto, ServerFrame } from "@ateam/shared";
 import { api } from "@/lib/api";
 import {
   onWsFrame,

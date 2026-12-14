@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { parseLocalPreviewUrl } from "@silverhand/shared";
+import { parseLocalPreviewUrl } from "@ateam/shared";
 import { ArrowUpRightIcon, GlobeIcon, SidebarCloseIcon, SidebarOpenIcon } from "@/icons";
 import { t } from "@/lib/i18n";
 import type { LocalPreview } from "./local-preview-context";

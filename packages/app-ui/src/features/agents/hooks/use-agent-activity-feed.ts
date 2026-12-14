@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { apiPaths } from "@silverhand/shared";
+import { apiPaths } from "@ateam/shared";
 import type {
   ConversationActivityEvent,
   ConversationActivityListResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { wsConversationSideScope } from "@/features/realtime/conversation-scope";
 import { useInterest } from "@/features/realtime/interest-registry";

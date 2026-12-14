@@ -267,9 +267,9 @@ async function spawnAndHandshake(args?: {
   const fx = setupFixture();
   const pending = spawnDaemonChild({
     launcher: { command: 'fake-node', args: ['fake-entry.js'] },
-    socketPath: '/tmp/silverhand-fake.sock',
-    pidFilePath: '/tmp/silverhand-fake.pid',
-    logDir: '/tmp/silverhand-fake-logs',
+    socketPath: '/tmp/ateam-fake.sock',
+    pidFilePath: '/tmp/ateam-fake.pid',
+    logDir: '/tmp/ateam-fake-logs',
     alsoStderr: false,
     reclaimStaleDaemon: false,
     maxRestarts: args?.maxRestarts ?? 5,
@@ -287,7 +287,7 @@ async function spawnAndHandshake(args?: {
   first.emitReady({
     pid: args?.initialPid ?? 12_345,
     version: args?.initialVersion ?? '0.1.0-fake',
-    socketPath: '/tmp/silverhand-fake.sock',
+    socketPath: '/tmp/ateam-fake.sock',
   });
   const handle = await pending;
   handle.onDaemonGenerationChanged((info) => fx.generationEvents.push(info));
@@ -321,7 +321,7 @@ async function crashAndRespawn(
   fresh.emitReady({
     pid: args.pid,
     version: args.version ?? '0.1.0-fake',
-    socketPath: '/tmp/silverhand-fake.sock',
+    socketPath: '/tmp/ateam-fake.sock',
   });
   // Let `tryRespawn` await spawnOnce's promise + run its sync work.
   await Promise.resolve();

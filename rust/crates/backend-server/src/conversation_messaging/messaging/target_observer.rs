@@ -1,7 +1,7 @@
 use std::{convert::Infallible, fmt::Write};
 
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     AddressRefusal, TargetAddressRefusalPort, TargetAddressRefusalReport,
 };
 
@@ -33,11 +33,11 @@ impl TargetAddressRefusalPort for TargetAddressRefusalLog {
 }
 
 fn intent_name(
-    intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+    intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
 ) -> &'static str {
     match intent {
-        silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent::Read => "read",
-        silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent::Write => {
+        ateam_backend_core::conversation_messaging::messaging::DeliveryIntent::Read => "read",
+        ateam_backend_core::conversation_messaging::messaging::DeliveryIntent::Write => {
             "write"
         }
     }

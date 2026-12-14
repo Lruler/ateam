@@ -27,7 +27,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     foundation::name_canonicalization::is_ecmascript_trim_whitespace,
     foundation::persistence::PersistenceFailure,
@@ -45,7 +45,7 @@ pub(crate) struct AgentDto {
     name: String,
     display_name: String,
     /// The closed set's own spelling, like `materialization_status`: the projection
-    /// carries a decoded [`silverhand_backend_core::identity_access::agents::runtime::RuntimeKind`], so
+    /// carries a decoded [`ateam_backend_core::identity_access::agents::runtime::RuntimeKind`], so
     /// this shared wire has no way to emit a token the set does not hold.
     runtime: &'static str,
     model: Option<String>,
@@ -251,7 +251,7 @@ mod tests {
 
     use axum::body::to_bytes;
     use serde_json::json;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::UserId, identity_access::agent_detail_read::AgentDetailProjection,
         identity_access::agent_lifecycle::MaterializationStatus,
         identity_access::agents::runtime::RuntimeKind,

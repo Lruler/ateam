@@ -8,8 +8,8 @@
 use std::{collections::BTreeMap, fmt};
 
 use serde_json::{Map, Value};
-use silverhand_backend_core::foundation::identity::ConversationId;
-use silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_log_debug::{
+use ateam_backend_core::foundation::identity::ConversationId;
+use ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_log_debug::{
     ConversationLogDebugClock, ProductionConversationLogDebugControl,
 };
 use tracing::{Event, Metadata, Subscriber, field::Visit, span};
@@ -261,7 +261,7 @@ where
     K: ConversationLogDebugClock + Send + Sync + 'static,
 {
     fn enabled(&self, metadata: &Metadata<'_>, context: &Context<'_, S>) -> bool {
-        if metadata.target() == "silverhand::diagnostics" {
+        if metadata.target() == "ateam::diagnostics" {
             return true;
         }
         if Filter::enabled(&self.global, metadata, context) {
@@ -271,7 +271,7 @@ where
     }
 
     fn event_enabled(&self, event: &Event<'_>, context: &Context<'_, S>) -> bool {
-        if event.metadata().target() == "silverhand::diagnostics" {
+        if event.metadata().target() == "ateam::diagnostics" {
             return true;
         }
         if Filter::enabled(&self.global, event.metadata(), context)
@@ -329,7 +329,7 @@ where
 {
     crate::foundation::observability::diagnostics::DiagnosticTimings::default()
         .with_filter(tracing_subscriber::filter::filter_fn(|metadata| {
-            metadata.target() == "silverhand::diagnostics"
+            metadata.target() == "ateam::diagnostics"
         }))
         .and_then(
             tracing_subscriber::fmt::layer()
@@ -356,7 +356,7 @@ mod tests {
         },
     };
 
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::collaboration::conversation_log_debug::ConversationLogDebugControl,
         foundation::safe_log_field::safe_display,
     };
@@ -440,7 +440,7 @@ mod tests {
     // A fresh process permits the same single global subscriber as production,
     // including SQLx worker threads, without mutating another test's dispatcher.
     fn isolated_observation_test(name: &str) -> bool {
-        const CHILD: &str = "SILVERHAND_OBSERVATION_TEST";
+        const CHILD: &str = "ATEAM_OBSERVATION_TEST";
         if std::env::var(CHILD).as_deref() == Ok(name) {
             return false;
         }
@@ -479,7 +479,7 @@ mod tests {
         }
         use axum::{Router, body::Body, http::Request, routing::get};
         use http_body_util::BodyExt;
-        use silverhand_backend_observability::Observe;
+        use ateam_backend_observability::Observe;
         use tower::ServiceExt;
         let output = Buffer::default();
         let subscriber = registry().with(production_json_layer(
@@ -497,12 +497,12 @@ mod tests {
                     let _entered = cli.enter();
                     tracing::error!(error = %std::io::Error::from_raw_os_error(24), "test cause");
                     Ok::<_, ()>(())
-                }.observe(tracing::info_span!(target: "silverhand::diagnostics", "auth.test", token = "private-token", elapsed_ms = tracing::field::Empty, outcome = tracing::field::Empty, operation_finished = tracing::field::Empty)).await.unwrap();
+                }.observe(tracing::info_span!(target: "ateam::diagnostics", "auth.test", token = "private-token", elapsed_ms = tracing::field::Empty, outcome = tracing::field::Empty, operation_finished = tracing::field::Empty)).await.unwrap();
                 axum::http::StatusCode::INTERNAL_SERVER_ERROR
             }))
             .route("/second", get(|| async {
                 async { tokio::task::yield_now().await; Ok::<_, ()>(()) }
-                    .observe(silverhand_backend_observability::operation_span!("db.test")).await.unwrap();
+                    .observe(ateam_backend_observability::operation_span!("db.test")).await.unwrap();
                 axum::http::StatusCode::SERVICE_UNAVAILABLE
             }))
             .layer(axum::middleware::from_fn(crate::foundation::observability::observe_http));
@@ -697,9 +697,9 @@ mod tests {
         }
         use axum::{Extension, body::Body, http::Request};
         use http_body_util::BodyExt;
-        use silverhand_backend_core::foundation::identity::UserId;
-        use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::SqliteHumanSearchRead;
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::human_search::router as search_router;
+        use ateam_backend_core::foundation::identity::UserId;
+        use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::SqliteHumanSearchRead;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::human_search::router as search_router;
         use tower::ServiceExt;
 
         let output = Buffer::default();
@@ -833,10 +833,10 @@ mod tests {
         }
         use axum::{Router, body::Body, http::Request, routing::get};
         use http_body_util::BodyExt;
-        use silverhand_backend_core::identity_access::auth::{
+        use ateam_backend_core::identity_access::auth::{
             SessionTokenHash, SessionTtl, SessionValidation, SessionValidationPort,
         };
-        use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+        use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
         use tower::ServiceExt;
         let pool = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
@@ -941,7 +941,7 @@ mod tests {
         }
         use axum::{Router, body::Body, http::Request, routing::get};
         use http_body_util::BodyExt;
-        use silverhand_backend_observability::Observe;
+        use ateam_backend_observability::Observe;
         use tower::ServiceExt;
 
         let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();
@@ -963,14 +963,14 @@ mod tests {
                     let captured = captured.clone();
                     async move {
                         let unused = async { Ok::<_, ()>(()) }.observe(
-                            silverhand_backend_observability::operation_span!("db.unpolled"),
+                            ateam_backend_observability::operation_span!("db.unpolled"),
                         );
                         drop(unused);
                         let result = async {
                             captured.lock().unwrap().push(tracing::Span::current());
                             Err::<(), _>(())
                         }
-                        .observe(silverhand_backend_observability::operation_span!(
+                        .observe(ateam_backend_observability::operation_span!(
                             "db.retained"
                         ))
                         .await;
@@ -1012,7 +1012,7 @@ mod tests {
         );
         let metrics_before = recorder.handle().render();
         assert!(metrics_before.lines().any(|line| {
-            line.starts_with("silverhand_http_request_duration_seconds_count{")
+            line.starts_with("ateam_http_request_duration_seconds_count{")
                 && line.ends_with(" 2")
         }));
         // Duplicate terminal records and final handle release must not re-emit.
@@ -1032,10 +1032,10 @@ mod tests {
         }
         use axum::{Router, body::Body, http::Request, routing::get};
         use http_body_util::BodyExt;
-        use silverhand_backend_core::identity_access::auth::{
+        use ateam_backend_core::identity_access::auth::{
             SessionTokenHash, SessionTtl, SessionValidation, SessionValidationPort,
         };
-        use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+        use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
         use tower::ServiceExt;
         use tracing_subscriber::{Layer, layer::Context, registry::LookupSpan};
 
@@ -1177,9 +1177,9 @@ mod tests {
             return;
         }
         use axum::{Extension, body::Body, http::Request};
-        use silverhand_backend_core::foundation::identity::UserId;
-        use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::SqliteHumanSearchRead;
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::human_search::router;
+        use ateam_backend_core::foundation::identity::UserId;
+        use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::SqliteHumanSearchRead;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::human_search::router;
         use tower::ServiceExt;
 
         let output = Buffer::default();

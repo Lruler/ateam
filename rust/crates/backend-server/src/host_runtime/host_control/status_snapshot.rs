@@ -31,7 +31,7 @@ use std::{collections::HashSet, time::Duration};
 
 use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::identity::{AgentId, DaemonInstanceId, HostId};
+use ateam_backend_core::foundation::identity::{AgentId, DaemonInstanceId, HostId};
 
 #[cfg(test)]
 use crate::application_orchestration::daemon_delivery::{CommandRefusal, DaemonRefusalCode};
@@ -109,8 +109,8 @@ impl UnreachableReason {
 /// ```compile_fail
 /// use std::collections::HashSet;
 ///
-/// use silverhand_backend_core::foundation::identity::{DaemonInstanceId, HostId};
-/// use silverhand_backend_server::host_runtime::host_control::status_snapshot::StatusSnapshot;
+/// use ateam_backend_core::foundation::identity::{DaemonInstanceId, HostId};
+/// use ateam_backend_server::host_runtime::host_control::status_snapshot::StatusSnapshot;
 ///
 /// fn forge() -> StatusSnapshot {
 ///     StatusSnapshot {
@@ -129,8 +129,8 @@ impl UnreachableReason {
 /// ```
 ///
 /// ```
-/// use silverhand_backend_core::foundation::identity::{DaemonInstanceId, HostId};
-/// use silverhand_backend_server::host_runtime::host_control::status_snapshot::{
+/// use ateam_backend_core::foundation::identity::{DaemonInstanceId, HostId};
+/// use ateam_backend_server::host_runtime::host_control::status_snapshot::{
 ///     SnapshotCoordinateMismatch, SnapshotView, StatusSnapshot,
 /// };
 ///

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, ProjectWorkSchema, type ProjectWork, type TaskDetailDto } from "@silverhand/shared";
+import { apiPaths, ProjectWorkSchema, type ProjectWork, type TaskDetailDto } from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 
 type ProjectRun = ProjectWork["runs"][number];

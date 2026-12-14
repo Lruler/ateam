@@ -3,7 +3,7 @@ import type {
   LocalWorkbenchCapability,
   LocalWorkbenchDirectory,
   LocalWorkbenchFolder,
-} from '@silverhand/client';
+} from '@ateam/client';
 import { Button } from '@/components/ui/button';
 import {
   ChevronDownIcon,

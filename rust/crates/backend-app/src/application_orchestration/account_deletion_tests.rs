@@ -1,10 +1,10 @@
 use super::*;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::auth::{SessionAudit, SessionClock, SessionIssue, SessionTokenHash},
     identity_access::credential::PasswordHasher,
 };
-use silverhand_backend_sqlite::identity_access::credential::serialize_password_hash_params;
+use ateam_backend_sqlite::identity_access::credential::serialize_password_hash_params;
 
 async fn json(
     router: &Router,

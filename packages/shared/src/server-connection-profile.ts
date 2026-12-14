@@ -1,5 +1,5 @@
 /**
- * `@silverhand/shared` — server connection profile primitive.
+ * `@ateam/shared` — server connection profile primitive.
  *
  * ## What this is
  *
@@ -20,7 +20,7 @@
  * simplification): only stable connection configuration is persisted.
  * Derived diagnostic state — e.g. whether the current URL + active env
  * qualifies as `insecure_dev` (§8.3) — is computed at runtime from
- * `server_url` + `SILVERHAND_ALLOW_INSECURE_REMOTE`, NOT stored on the
+ * `server_url` + `ATEAM_ALLOW_INSECURE_REMOTE`, NOT stored on the
  * profile. That avoids stale-flag drift if the env is toggled later.
  *
  * No `spki_pin` field. V1 does not support self-signed remote backends;

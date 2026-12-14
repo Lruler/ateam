@@ -26,13 +26,13 @@
 //! vertical. The per-agent DTO projection is signed by the `GET /api/agents/:id`
 //! gate and is not re-checked here.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::agent_lifecycle::MaterializationStatus,
     identity_access::agent_list_read::{AgentListReadModel, ListScope, visible_agents},
     identity_access::capability::agent_view::VisibleStages,
 };
-use silverhand_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
+use ateam_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
 use sqlx::{AssertSqlSafe, Connection, Executor};
 
 use crate::current_schema;

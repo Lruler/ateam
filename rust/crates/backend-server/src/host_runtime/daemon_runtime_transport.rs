@@ -7,7 +7,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::{
         ClaimPendingInbox, ClaimedInboxBatch, DeliveryInstruction, DeliveryLeaseOwner,
         InboxDeliveryId, RuntimeDeliveryFailureReason, RuntimeDispatchReadPort,
@@ -30,7 +30,7 @@ use crate::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport, RuntimeStopTransport,
     },
 };
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeUnavailable;
+use ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeUnavailable;
 
 #[derive(Clone)]
 pub(crate) struct StartTransport<D> {
@@ -476,17 +476,17 @@ pub(crate) fn compose_delivery_text(batch: &ClaimedInboxBatch) -> String {
         .iter()
         .any(|delivery| delivery.instruction() == DeliveryInstruction::UserForRecipient)
     {
-        "Respond as appropriate — call `silverhand message send` with a brief reply, progress update, blocker question, or final summary before stopping. Complete ALL your work before stopping."
+        "Respond as appropriate — call `ateam message send` with a brief reply, progress update, blocker question, or final summary before stopping. Complete ALL your work before stopping."
     } else if deliveries
         .iter()
         .any(|delivery| delivery.instruction() == DeliveryInstruction::UserForOther)
     {
-        "The user message appears addressed to another agent. Do not call `silverhand message send` unless you own or were assigned the relevant task, or must flag a concrete blocker. Complete ALL work you choose to take before stopping."
+        "The user message appears addressed to another agent. Do not call `ateam message send` unless you own or were assigned the relevant task, or must flag a concrete blocker. Complete ALL work you choose to take before stopping."
     } else if deliveries
         .iter()
         .any(|delivery| delivery.instruction() == DeliveryInstruction::NonSystemMention)
     {
-        "Respond as appropriate — call `silverhand message send` before stopping. Complete ALL your work before stopping."
+        "Respond as appropriate — call `ateam message send` before stopping. Complete ALL your work before stopping."
     } else if deliveries
         .iter()
         .all(|delivery| delivery.instruction() == DeliveryInstruction::System)

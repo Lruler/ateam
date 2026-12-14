@@ -1,4 +1,4 @@
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 
 export type ProjectWorkChange = ProjectWork["changes"][number];
 export type ProjectWorkCommit = NonNullable<ProjectWork["commits"]>[number];

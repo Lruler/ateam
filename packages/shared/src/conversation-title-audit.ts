@@ -20,7 +20,7 @@
 //   - the boot scan, AFTER migrations: anything the writer let through FAILS
 //     CLOSED — every class means the address a person reads is not the address
 //     the row answers to, so serving would misdeliver silently;
-//   - `silverhand-server admin scan-title-addresses`: the same report on demand,
+//   - `ateam-server admin scan-title-addresses`: the same report on demand,
 //     read-only, so the answer to "is this database clean?" does not require a
 //     restart.
 //

@@ -83,7 +83,7 @@ describe("Desktop architecture boundaries (no renderer execution)", () => {
   ])("does not import retired backend/server packages from %s", (root) => {
     const offenders = find(sourceFiles(root), (node) => {
       const module = importedModule(node);
-      return module && /^@silverhand\/(?:backend|server)(?:\/|$)/.test(module)
+      return module && /^@ateam\/(?:backend|server)(?:\/|$)/.test(module)
         ? { path: relative(desktopRoot, node.getSourceFile().fileName), module }
         : undefined;
     });
@@ -112,19 +112,19 @@ describe("Desktop architecture boundaries (no renderer execution)", () => {
         encoding: "utf8",
         env: {
           ...process.env,
-          SILVERHAND_DESKTOP_REMOTE_ONLY: remoteOnly,
-          SILVERHAND_DESKTOP_LOCAL_ONLY: localOnly,
+          ATEAM_DESKTOP_REMOTE_ONLY: remoteOnly,
+          ATEAM_DESKTOP_LOCAL_ONLY: localOnly,
         },
       },
     );
     expect(result.status, result.stderr).toBe(0);
     const config = JSON.parse(result.stdout);
     for (const part of [config.main, config.preload]) {
-      expect(part.define.__SILVERHAND_DESKTOP_REMOTE_ONLY__).toBe(String(remoteOnly === "1"));
-      expect(part.build.externalizeDeps.exclude).toContain("@silverhand/shared");
+      expect(part.define.__ATEAM_DESKTOP_REMOTE_ONLY__).toBe(String(remoteOnly === "1"));
+      expect(part.build.externalizeDeps.exclude).toContain("@ateam/shared");
     }
     for (const part of [config.main, config.renderer]) {
-      expect(part.define.__SILVERHAND_DESKTOP_LOCAL_ONLY__).toBe(String(localOnly === "1"));
+      expect(part.define.__ATEAM_DESKTOP_LOCAL_ONLY__).toBe(String(localOnly === "1"));
     }
   });
 
@@ -147,13 +147,13 @@ describe("Desktop architecture boundaries (no renderer execution)", () => {
       readFileSync(join(desktopRoot, "electron-builder.remote-only.yml"), "utf8"),
     );
     expect(config).toMatchObject({
-      appId: "internal.maestro.desktop",
+      appId: "internal.ateam.desktop",
       productName: "Ateam-remote-server",
       artifactName: "${productName}-${version}-${arch}.${ext}",
       directories: { output: "release-remote-server" },
     });
     for (const dep of [
-      "@silverhand",
+      "@ateam",
       "@hono",
       "hono",
       "better-sqlite3",

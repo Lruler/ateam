@@ -1,5 +1,5 @@
-import type { UserDto } from "@silverhand/shared";
-import type { SessionValidationResult } from "@silverhand/client";
+import type { UserDto } from "@ateam/shared";
+import type { SessionValidationResult } from "@ateam/client";
 /**
  * Outcome of `executeHydrate()` — wider than the previous
  * `Promise<boolean>` shell so callers can distinguish "no token

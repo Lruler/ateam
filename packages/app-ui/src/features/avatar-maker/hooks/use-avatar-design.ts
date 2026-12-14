@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, type AvatarDesignResponse } from "@silverhand/shared";
+import { apiPaths, type AvatarDesignResponse } from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 
 export type AvatarDesignSubject = "me" | string;

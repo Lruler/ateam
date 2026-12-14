@@ -4,7 +4,7 @@ import type {
   BackendProxyResponse,
   BackendUploadField,
   BackendUploadFile,
-} from "@silverhand/client";
+} from "@ateam/client";
 
 // for control the request delay in dev mode
 // Minimum duration in milliseconds; set to 0 to disable.

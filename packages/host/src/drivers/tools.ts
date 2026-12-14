@@ -1,4 +1,4 @@
-import type { Tool } from '@silverhand/shared';
+import type { Tool } from '@ateam/shared';
 
 /** Native tool frames → the shared {@link Tool} description, per tool vocabulary. */
 

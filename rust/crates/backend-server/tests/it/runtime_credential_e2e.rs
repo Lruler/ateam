@@ -22,7 +22,7 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
     host_runtime::runtime_credential::{
         AgentSlotPresentationFocusPort, RuntimeFinalStatus, RuntimePrincipal, RuntimeScope,
@@ -30,7 +30,7 @@ use silverhand_backend_core::{
     host_runtime::runtime_transition::{BeginTransition, begin_runtime_transition},
     identity_access::agents::runtime::RuntimeKind,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     foundation::clock::ProcessClock,
     host_runtime::runtime_credential::{
         HydrateCredentialDisposition, PrepareRuntimeCredentialError, RuntimeCredentialAuthority,
@@ -38,7 +38,7 @@ use silverhand_backend_server::{
         RuntimeStartTransport, RuntimeStopTransport, require_runtime_credential,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     foundation::host_agent_store::SqliteHostAgentStore,
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
 };
@@ -1207,7 +1207,7 @@ async fn request(
         builder = builder.header("authorization", authorization);
     }
     if let Some(legacy_principal) = legacy_principal {
-        builder = builder.header("x-silverhand-principal", legacy_principal);
+        builder = builder.header("x-ateam-principal", legacy_principal);
     }
     let response = app
         .clone()

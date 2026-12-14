@@ -1,6 +1,6 @@
-import { SessionGeneration } from "@silverhand/client";
+import { SessionGeneration } from "@ateam/client";
 import { describe, expect, it } from "vitest";
-import { apiPaths, serverFeatures, type UserDto } from "@silverhand/shared";
+import { apiPaths, serverFeatures, type UserDto } from "@ateam/shared";
 import {
   extractViewerUserFromProxyResponse,
   shouldClearPasswordSession,
@@ -66,7 +66,7 @@ describe("extractViewerUserFromProxyResponse", () => {
   });
 
   it("extracts POST /api/me/avatar upload responses from the nested user field", () => {
-    const user = userDto({ avatar_url: "silverhand-blob://users/u-1/avatar" });
+    const user = userDto({ avatar_url: "ateam-blob://users/u-1/avatar" });
 
     expect(
       extractViewerUserFromProxyResponse(

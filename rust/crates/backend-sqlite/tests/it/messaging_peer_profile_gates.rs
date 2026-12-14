@@ -15,12 +15,12 @@
 use std::error::Error;
 use std::path::PathBuf;
 
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
-use silverhand_backend_core::identity_access::agent_peer_profile::{
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_core::identity_access::agent_peer_profile::{
     CallerConversationPlacement, CallerReadMessagesCapability, CallerWorkspaceHorizon,
     WorkspacePlacement,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::SqliteConnection;
 use tempfile::TempDir;
 

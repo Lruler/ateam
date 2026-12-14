@@ -9,7 +9,7 @@ use axum::{
     routing::patch,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     host_runtime::{
         agent_roster::ComputerAgentsReadPort,
@@ -275,7 +275,7 @@ mod tests {
     };
 
     use axum::{body::Body, http::Request};
-    use silverhand_backend_core::host_runtime::{
+    use ateam_backend_core::host_runtime::{
         computer::{ComputerRecord, HostKind, ProvisioningSource},
         update::{UpdateComputerDecision, UpdateComputerTransaction},
     };
@@ -293,7 +293,7 @@ mod tests {
             _decide: D,
         ) -> Result<
             UpdateComputerTransaction,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         >
         where
             D: FnOnce(Option<ComputerRecord>) -> UpdateComputerDecision + Send,
@@ -321,7 +321,7 @@ mod tests {
             decide: D,
         ) -> Result<
             UpdateComputerTransaction,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         >
         where
             D: FnOnce(Option<ComputerRecord>) -> UpdateComputerDecision + Send,

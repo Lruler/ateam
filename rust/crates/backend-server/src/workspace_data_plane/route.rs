@@ -35,7 +35,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, Principal, UserId, WorkspaceId},
     identity_access::agent_detail_read::{AgentDetailFacts, AgentDetailReadModel},
     identity_access::capability::{
@@ -247,7 +247,7 @@ where
             );
         };
         if let Err(message) =
-            silverhand_backend_core::identity_access::mcp_config::parse_mcp_config(raw)
+            ateam_backend_core::identity_access::mcp_config::parse_mcp_config(raw)
         {
             return envelope(StatusCode::BAD_REQUEST, "invalid_config", &message);
         }
@@ -671,7 +671,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, HostId, UserId, WorkspaceId},
         foundation::persistence::PersistenceFailure,
         foundation::wire_number::JsSafeInteger,
@@ -880,7 +880,7 @@ mod tests {
             agent: &AgentId,
             host: &HostId,
             apply: Option<CapabilityPackageId>,
-        ) -> Result<Vec<silverhand_backend_core::workspace_data_plane::CapabilityPackage>, WorkspaceFsFault> {
+        ) -> Result<Vec<ateam_backend_core::workspace_data_plane::CapabilityPackage>, WorkspaceFsFault> {
             self.record(Dispatched {
                 agent: agent.as_str().into(),
                 host: host.as_str().into(),
@@ -1003,14 +1003,14 @@ mod tests {
                     path: "dir".to_string(),
                     kind: WorkspaceNodeKind::Directory,
                     size: JsSafeInteger::new(0).unwrap(),
-                    mtime: silverhand_backend_core::workspace_data_plane::WorkspaceMtime::new(10.0)
+                    mtime: ateam_backend_core::workspace_data_plane::WorkspaceMtime::new(10.0)
                         .unwrap(),
                 },
                 WorkspaceTreeNode {
                     path: "dir/a.txt".to_string(),
                     kind: WorkspaceNodeKind::File,
                     size: JsSafeInteger::new(4).unwrap(),
-                    mtime: silverhand_backend_core::workspace_data_plane::WorkspaceMtime::new(20.0)
+                    mtime: ateam_backend_core::workspace_data_plane::WorkspaceMtime::new(20.0)
                         .unwrap(),
                 },
             ],
@@ -1022,7 +1022,7 @@ mod tests {
             path: "a.txt".to_string(),
             content: "body".to_string(),
             size: JsSafeInteger::new(4).unwrap(),
-            mtime: silverhand_backend_core::workspace_data_plane::WorkspaceMtime::new(20.0)
+            mtime: ateam_backend_core::workspace_data_plane::WorkspaceMtime::new(20.0)
                 .unwrap(),
             truncated: false,
         }

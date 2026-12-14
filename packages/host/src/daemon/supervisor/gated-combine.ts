@@ -23,4 +23,4 @@ export function combineGatedBatch(messages: readonly string[], sendMessageTool: 
 
 /** The send-message tool name the combined-batch instruction references.
  *  Matches the literal the backend coordinator passed pre-Stage-3. */
-export const SEND_MESSAGE_TOOL = 'maestro message send';
+export const SEND_MESSAGE_TOOL = 'ateam message send';

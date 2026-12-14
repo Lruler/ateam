@@ -77,7 +77,7 @@ function prepareMacExecutableIdentity(appPath) {
   // Upstream Electron symbols still refer to originalUuid. Keep the mapping
   // in the signed bundle; this does not itself remap dSYM/Breakpad symbols.
   fs.writeFileSync(
-    path.join(appPath, "Contents", "Resources", "silverhand-executable-uuid.json"),
+    path.join(appPath, "Contents", "Resources", "ateam-executable-uuid.json"),
     JSON.stringify(
       { executable, arch: "arm64", originalUuid: result.originalUuid, uuid: result.uuid },
       null,

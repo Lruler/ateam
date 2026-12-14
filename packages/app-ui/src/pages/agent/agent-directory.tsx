@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { runtimeCliLabel, type AgentDto } from "@silverhand/shared";
+import { runtimeCliLabel, type AgentDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { iconMarkup, useNativeBar } from "@/components/layout/native-page-bar";

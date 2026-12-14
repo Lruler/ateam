@@ -11,7 +11,7 @@ use axum::{
 use garde::Validate;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         DirectPairAllocation, TargetAddress,
         collaboration::membership::{
@@ -429,7 +429,7 @@ where
             credential.agent(),
             &body.target,
             DirectPairAllocation::Forbidden,
-            silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent::Read,
+            ateam_backend_core::conversation_messaging::messaging::DeliveryIntent::Read,
         )
         .await
     {
@@ -540,10 +540,10 @@ async fn mutation<A: ConversationMembershipAftermath>(
                 "error": "handle is ambiguous",
                 "code": "handle_ambiguous",
                 "candidates": candidates.into_iter().map(|candidate| match candidate {
-                    silverhand_backend_core::conversation_messaging::messaging::collaboration::membership::AmbiguousMemberCandidate::Agent { id, display_name, handle } => serde_json::json!({
+                    ateam_backend_core::conversation_messaging::messaging::collaboration::membership::AmbiguousMemberCandidate::Agent { id, display_name, handle } => serde_json::json!({
                         "kind": "agent", "id": id.as_str(), "display_name": display_name, "handle": handle,
                     }),
-                    silverhand_backend_core::conversation_messaging::messaging::collaboration::membership::AmbiguousMemberCandidate::Human { id, display_name, handle } => serde_json::json!({
+                    ateam_backend_core::conversation_messaging::messaging::collaboration::membership::AmbiguousMemberCandidate::Human { id, display_name, handle } => serde_json::json!({
                         "kind": "human", "id": id.as_str(), "display_name": display_name, "handle": handle,
                     }),
                 }).collect::<Vec<_>>()
@@ -783,12 +783,12 @@ mod tests {
             header::{AUTHORIZATION, CONTENT_TYPE},
         },
     };
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{AddressRefusal, DeliveryIntent, ResolvedStream},
         foundation::{identity::DaemonInstanceId, persistence::PersistenceFailure},
         host_runtime::runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimeScope},
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor};
     use tower::ServiceExt;
 
@@ -1287,7 +1287,7 @@ mod tests {
                     .unwrap();
             assert_eq!(json["code"], code);
         }
-        let target = Target { outcome: Ok(ResolvedStream { conversation: ConversationId::parse("public").unwrap(), thread_root: Some(silverhand_backend_core::conversation_messaging::messaging::ThreadRootId::parse("root").unwrap()) }), calls: Arc::new(Mutex::new(Vec::new())) };
+        let target = Target { outcome: Ok(ResolvedStream { conversation: ConversationId::parse("public").unwrap(), thread_root: Some(ateam_backend_core::conversation_messaging::messaging::ThreadRootId::parse("root").unwrap()) }), calls: Arc::new(Mutex::new(Vec::new())) };
         let response = internal_call("caller", target).await;
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         let json: serde_json::Value =

@@ -1,4 +1,4 @@
-import type { RuntimeKind } from '@silverhand/shared';
+import type { RuntimeKind } from '@ateam/shared';
 import type { ParsedEvent } from '../../src/drivers/index.js';
 
 export interface DriverOracleStep {
@@ -331,14 +331,14 @@ export const DRIVER_PARSE_ORACLES: DriverParseOracle[] = [
         line: j({
           jsonrpc: '2.0',
           method: 'item/started',
-          params: { item: { type: 'webSearch', id: 'ws-1', query: 'silverhand' } },
+          params: { item: { type: 'webSearch', id: 'ws-1', query: 'ateam' } },
         }),
         expected: [
           {
             kind: 'tool_call',
             name: 'web_search',
-            input: { query: 'silverhand' },
-            tool: { type: 'web_search', query: 'silverhand' },
+            input: { query: 'ateam' },
+            tool: { type: 'web_search', query: 'ateam' },
             toolCallId: 'ws-1',
           },
         ],

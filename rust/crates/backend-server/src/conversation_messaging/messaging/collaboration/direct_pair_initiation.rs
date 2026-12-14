@@ -23,7 +23,7 @@ use axum::{
     routing::post,
 };
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         ClientMessageId, DirectLineAuthority, PrincipalIdentity, SendActor, SendDestination,
         SendMessageError, SendMessageOutcome, SendMessageUnitOfWork,

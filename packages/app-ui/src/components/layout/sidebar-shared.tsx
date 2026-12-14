@@ -36,7 +36,7 @@ export async function copyConversationName(name: string): Promise<void> {
   }
 }
 
-const SECTION_KEY_PREFIX = "silverhand:layout.sidebar-section.";
+const SECTION_KEY_PREFIX = "ateam:layout.sidebar-section.";
 
 function readExpanded(persistId: string, fallback: boolean): boolean {
   try {

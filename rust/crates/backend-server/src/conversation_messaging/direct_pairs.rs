@@ -9,7 +9,7 @@ use axum::{
 };
 use serde::Serialize;
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::{
         DirectPairCounterpart, DirectPairList, DirectPairListItem, DirectPairReadModel,
     },
@@ -163,7 +163,7 @@ fn principal_kind(identity: &PrincipalIdentity) -> &'static str {
 #[cfg(test)]
 mod tests {
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::direct_pair_read::{
             DirectPairCounterpart, DirectPairList, DirectPairListItem, DirectPairUnreadCount,
         },

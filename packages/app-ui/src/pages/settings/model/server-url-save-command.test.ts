@@ -7,7 +7,7 @@ import {
 } from "./server-url-save-command";
 import type { DesktopServerMode } from "./connection-readiness";
 
-const SERVER_URL = "https://silverhand.example.com";
+const SERVER_URL = "https://ateam.example.com";
 
 interface CountedApi {
   api: ServerUrlSaveApi;

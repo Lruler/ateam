@@ -41,6 +41,142 @@ dependencies = [
 ]
 
 [[package]]
+name = "ateam-backend-app"
+version = "0.1.0"
+dependencies = [
+ "ateam-backend-core",
+ "ateam-backend-filesystem",
+ "ateam-backend-observability",
+ "ateam-backend-server",
+ "ateam-backend-sqlite",
+ "axum",
+ "chrono",
+ "chrono-tz",
+ "futures-util",
+ "http-body",
+ "http-body-util",
+ "lettre",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "metrics-process",
+ "proc-macro2",
+ "serde_json",
+ "sha2 0.11.0",
+ "sqlx",
+ "syn 3.0.3",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-tungstenite",
+ "tower",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "url",
+]
+
+[[package]]
+name = "ateam-backend-core"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "base64 0.22.1",
+ "chrono",
+ "chrono-tz",
+ "futures-util",
+ "getrandom 0.4.3",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror",
+ "tokio",
+ "unicode-normalization",
+ "url",
+]
+
+[[package]]
+name = "ateam-backend-filesystem"
+version = "0.1.0"
+dependencies = [
+ "ateam-backend-core",
+ "getrandom 0.4.3",
+ "rustix",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "ateam-backend-observability"
+version = "0.1.0"
+dependencies = [
+ "tracing",
+]
+
+[[package]]
+name = "ateam-backend-server"
+version = "0.1.0"
+dependencies = [
+ "ateam-backend-core",
+ "ateam-backend-filesystem",
+ "ateam-backend-observability",
+ "ateam-backend-sqlite",
+ "axum",
+ "base64 0.22.1",
+ "form_urlencoded",
+ "futures-util",
+ "garde",
+ "getrandom 0.4.3",
+ "http-body",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "sqlx",
+ "subtle",
+ "syn 3.0.3",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-tungstenite",
+ "toml",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "ateam-backend-sqlite"
+version = "0.1.0"
+dependencies = [
+ "ateam-backend-core",
+ "ateam-backend-observability",
+ "base64 0.22.1",
+ "chrono",
+ "chrono-tz",
+ "croner",
+ "either",
+ "futures-util",
+ "getrandom 0.4.3",
+ "metrics",
+ "metrics-exporter-prometheus",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "atoi"
 version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1990,142 +2126,6 @@ checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
 dependencies = [
  "errno",
  "libc",
-]
-
-[[package]]
-name = "silverhand-backend-app"
-version = "0.1.0"
-dependencies = [
- "axum",
- "chrono",
- "chrono-tz",
- "futures-util",
- "http-body",
- "http-body-util",
- "lettre",
- "metrics",
- "metrics-exporter-prometheus",
- "metrics-process",
- "proc-macro2",
- "serde_json",
- "sha2 0.11.0",
- "silverhand-backend-core",
- "silverhand-backend-filesystem",
- "silverhand-backend-observability",
- "silverhand-backend-server",
- "silverhand-backend-sqlite",
- "sqlx",
- "syn 3.0.3",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-tungstenite",
- "tower",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "url",
-]
-
-[[package]]
-name = "silverhand-backend-core"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "base64 0.22.1",
- "chrono",
- "chrono-tz",
- "futures-util",
- "getrandom 0.4.3",
- "hmac",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "thiserror",
- "tokio",
- "unicode-normalization",
- "url",
-]
-
-[[package]]
-name = "silverhand-backend-filesystem"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.4.3",
- "rustix",
- "serde_json",
- "silverhand-backend-core",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "silverhand-backend-observability"
-version = "0.1.0"
-dependencies = [
- "tracing",
-]
-
-[[package]]
-name = "silverhand-backend-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "form_urlencoded",
- "futures-util",
- "garde",
- "getrandom 0.4.3",
- "http-body",
- "metrics",
- "metrics-exporter-prometheus",
- "pulldown-cmark",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "silverhand-backend-core",
- "silverhand-backend-filesystem",
- "silverhand-backend-observability",
- "silverhand-backend-sqlite",
- "sqlx",
- "subtle",
- "syn 3.0.3",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-tungstenite",
- "toml",
- "tower",
- "tower-http",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "silverhand-backend-sqlite"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "chrono-tz",
- "croner",
- "either",
- "futures-util",
- "getrandom 0.4.3",
- "metrics",
- "metrics-exporter-prometheus",
- "regex",
- "serde",
- "serde_json",
- "sha2 0.11.0",
- "silverhand-backend-core",
- "silverhand-backend-observability",
- "sqlx",
- "tempfile",
- "thiserror",
- "tokio",
- "tracing",
 ]
 
 [[package]]

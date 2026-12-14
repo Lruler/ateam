@@ -1,11 +1,11 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_lifecycle::{
         ChannelDetailReadPort, ChannelDetailRefusal,
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
-use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleStoreError;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleStoreError;
 use sqlx::{Connection, Executor, SqliteConnection};
 
 use crate::current_schema;
@@ -74,10 +74,10 @@ async fn detail(
     conversation: &str,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelDetailFact,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelDetailFact,
         ChannelDetailRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -91,7 +91,7 @@ async fn detail(
 }
 
 fn storage_source(
-    error: &silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    error: &ateam_backend_core::foundation::persistence::PersistenceFailure,
 ) -> &ChannelLifecycleStoreError {
     std::error::Error::source(error)
         .and_then(|source| source.downcast_ref())
@@ -207,7 +207,7 @@ async fn placement_and_latest_sequence_corruption_fail_before_projection() {
     assert!(matches!(
         storage_source(&sequence),
         ChannelLifecycleStoreError::Projection(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleProjectionError::NegativeLatestMessageSeq
+            ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleProjectionError::NegativeLatestMessageSeq
         )
     ));
     db.execute("UPDATE conversations SET latest_message_seq=0 WHERE id='public'")

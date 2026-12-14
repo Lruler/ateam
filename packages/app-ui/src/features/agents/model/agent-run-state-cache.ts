@@ -1,4 +1,4 @@
-import type { AgentRunState } from "@silverhand/shared";
+import type { AgentRunState } from "@ateam/shared";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 

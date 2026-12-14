@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 function makeL2(): string {
-  const root = mkdtempSync(join(tmpdir(), 'silverhand-memory-catalog-'));
+  const root = mkdtempSync(join(tmpdir(), 'ateam-memory-catalog-'));
   roots.push(root);
   mkdirSync(join(root, 'notes'), { recursive: true });
   return root;

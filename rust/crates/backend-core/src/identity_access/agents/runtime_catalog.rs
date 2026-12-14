@@ -126,7 +126,7 @@ pub struct DetectedRuntime {
 /// A pass that answers for a different number of runtimes does not compile:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::identity_access::agents::runtime_catalog::{RuntimeCatalog, RuntimeDetection};
+/// use ateam_backend_core::identity_access::agents::runtime_catalog::{RuntimeCatalog, RuntimeDetection};
 /// // An incomplete detection pass — there is no arm of the type that
 /// // could say which one was skipped, so this must not build a catalogue.
 /// let _ = RuntimeCatalog::from_detections([
@@ -141,7 +141,7 @@ pub struct DetectedRuntime {
 /// gate above would also pass on a renamed type or a bad import.
 ///
 /// ```
-/// use silverhand_backend_core::identity_access::agents::runtime_catalog::{
+/// use ateam_backend_core::identity_access::agents::runtime_catalog::{
 ///     RuntimeCatalog, RuntimeDetection, SELECTABLE_RUNTIMES,
 /// };
 /// let catalog = RuntimeCatalog::from_detections(

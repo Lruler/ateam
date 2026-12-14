@@ -1,12 +1,11 @@
 import { getPlatform } from "@/platform";
 import {
-  MAESTRO_LOCATOR_PREFIX,
-  REFERENCE_PREFIX,
+  REFERENCE_PREFIXES,
   parseLocator,
   parseReference,
   type Locator,
   type Reference,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 /**
  * #task:2001 — which arm of the `a` override a link destination takes, for the
@@ -25,7 +24,7 @@ import {
  *
  * The scheme test is case-INSENSITIVE while {@link parseReference} is
  * case-sensitive, and the asymmetry is the whole point: admitting
- * `SILVERHAND://agent/Alice` here is what keeps it from falling through to the
+ * `ATEAM://agent/Alice` here is what keeps it from falling through to the
  * opener, and the strict parser then refuses it as a chip. Fail-closed in both
  * directions from one comparison.
  */
@@ -48,8 +47,9 @@ export type ReferenceHrefArm =
  *  for `urlTransform`, which must let the scheme survive sanitization or the
  *  arms below can never see it. */
 export function isReferenceScheme(href: string): boolean {
-  const scheme = href.slice(0, href.indexOf(":") + 3).toLowerCase();
-  return scheme === REFERENCE_PREFIX || scheme === MAESTRO_LOCATOR_PREFIX;
+  const separator = href.indexOf(":");
+  const scheme = `${href.slice(0, separator)}://`.toLowerCase();
+  return REFERENCE_PREFIXES.some((prefix) => prefix === scheme);
 }
 
 /**
@@ -59,7 +59,7 @@ export function isReferenceScheme(href: string): boolean {
  * WHY PROVENANCE MUST NOT LIVE IN THE HREF (@Cindy, #task:2001). The first
  * implementation carried this signal as an internal URL scheme wrapped around
  * the destination. A message body is attacker input, so a string prefix proves
- * nothing: an author could write `[anything](silverhand-ref:silverhand://agent/
+ * nothing: an author could write `[anything](ateam-ref:ateam://agent/
  * Alice)` by hand and get the chip that spelling is supposed to be denied. A
  * `data.hProperties` flag has exactly one writer — the remark pass — because
  * nothing in a Markdown body can reach mdast metadata (raw HTML is escaped; we
@@ -68,7 +68,7 @@ export function isReferenceScheme(href: string): boolean {
  * WHY ONLY AUTOLINKS ARE STAMPED (shiki, 2026-08-13, ruling C). Display could
  * afford to be wider than the addressing side, and briefly was: it chipped any
  * link whose visible text equalled its destination. But the two axes then
- * disagreed about `[silverhand://agent/Alice](silverhand://agent/Alice)` — a chip
+ * disagreed about `[ateam://agent/Alice](ateam://agent/Alice)` — a chip
  * that addresses nobody — and a chip that means "addressed" in one spelling and
  * "not addressed" in another cannot be read. Sharing the addressing side's syntax
  * test instead makes the anti-spoof property STRUCTURAL rather than a
@@ -110,7 +110,7 @@ export function isPluginLink(node: PluginLinkNode | null | undefined): boolean {
  * and `" ^ ` { } | \` all come out re-spelled. A locator's name segments are
  * exactly where those bytes live, and {@link parseLocator} demands byte equality
  * with the canonical spelling, so it CORRECTLY refuses the re-encoded form. Read
- * off `href`, `<silverhand://workspace/silverhand/UI%2FUX 优化>` would silently
+ * off `href`, `<ateam://workspace/ateam/UI%2FUX 优化>` would silently
  * stop being a chip. Widening the parser's escape set is not the fix — one name,
  * one spelling — so the authored bytes have to survive the trip instead.
  *

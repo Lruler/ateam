@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import type { DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairListItem } from "@ateam/shared";
 import "./task-workspace.css";
 import { FileIcon, PlusIcon, TaskIcon } from "@/icons";
 import { Button } from "@/components/ui/button";

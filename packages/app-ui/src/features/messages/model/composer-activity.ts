@@ -1,4 +1,4 @@
-import type { AgentRunState } from "@silverhand/shared";
+import type { AgentRunState } from "@ateam/shared";
 
 /** What the activity line needs to know about an agent. */
 export interface ActivityAgent {

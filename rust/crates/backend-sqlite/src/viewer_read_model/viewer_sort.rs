@@ -8,8 +8,8 @@
 //! one multi-row primitive and runs as a single `BEGIN IMMEDIATE` transaction —
 //! `order ⟹ manual` can never observe a torn state.
 
-use silverhand_backend_core::foundation::identity::{ConversationId, WorkspaceId};
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::identity::{ConversationId, WorkspaceId};
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     viewer_read_model::viewer_sort_state::{
@@ -228,10 +228,10 @@ async fn resolve_list_groups_tx(
                     }
                     Ok(Ok(ResolvedListGroups { groups, starred }))
                 }
-                Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::WorkspaceDirectoryRefusal::NotFound) => {
+                Err(ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::WorkspaceDirectoryRefusal::NotFound) => {
                     Ok(Err(ListGroupsRefusal::NotFound))
                 }
-                Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::WorkspaceDirectoryRefusal::Forbidden) => {
+                Err(ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::WorkspaceDirectoryRefusal::Forbidden) => {
                     Ok(Err(ListGroupsRefusal::Forbidden))
                 }
             }
@@ -284,7 +284,7 @@ const SELECT_STARRED_ENTITY_IDS_TX: &str = "\
 fn vs_js_safe(value: Option<i64>) -> Result<Option<i64>, ViewerSortStoreError> {
     match value {
         None => Ok(None),
-        Some(v) => silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(v)
+        Some(v) => ateam_backend_core::foundation::wire_number::JsSafeInteger::new(v)
             .map(|n| Some(n.get()))
             .map_err(|_| ViewerSortStoreError::CorruptNumber),
     }
@@ -360,7 +360,7 @@ async fn read_post_image_tx(
                 .map_err(ViewerSortStoreError::from)?;
             // The favorites list keys entries by `favorite_key` (matching the resolved
             // group keys + the wire), not the raw conversation id.
-            let key = silverhand_backend_core::viewer_read_model::viewer_sort_state::favorite_key(
+            let key = ateam_backend_core::viewer_read_model::viewer_sort_state::favorite_key(
                 &home_entity_id,
             );
             if !visible.contains(key.as_str()) {
@@ -535,7 +535,7 @@ impl ViewerSortMutationWriter for SqliteViewerSort {
                     })
                     .map(|(id, _)| id.clone())
                     .collect();
-                use silverhand_backend_core::viewer_read_model::viewer_sort_state::ReorderVerdict;
+                use ateam_backend_core::viewer_read_model::viewer_sort_state::ReorderVerdict;
                 match decide_reorder(&live_group_ids, ordered_ids) {
                     ReorderVerdict::Accepted => {}
                     ReorderVerdict::IdNotInGroup { id } => {
@@ -703,7 +703,7 @@ async fn sidebar_projection_tx(
     })
 }
 
-impl silverhand_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead
+impl ateam_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead
     for SqliteViewerSort
 {
     async fn sidebar_sort(
@@ -724,7 +724,7 @@ impl silverhand_backend_core::viewer_read_model::viewer_sort_state::ViewerSideba
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::viewer_read_model::viewer_sort_state::SortGroup;
+    use ateam_backend_core::viewer_read_model::viewer_sort_state::SortGroup;
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
     use sqlx::{Connection, Executor, SqliteConnection};
 
@@ -782,7 +782,7 @@ INSERT INTO conversations (id, workspace_id, placement_kind, roster_policy, titl
 
     #[tokio::test]
     async fn sidebar_default_order_places_agent_spaces_after_regular_workspaces() {
-        use silverhand_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead;
+        use ateam_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead;
         let (_dir, store, pool) = open_seeded().await;
         for statement in [
             "INSERT INTO hosts(id,name,kind,created_at) VALUES('host-1','Host','local',0)",
@@ -817,7 +817,7 @@ INSERT INTO conversations (id, workspace_id, placement_kind, roster_policy, titl
 
     #[tokio::test]
     async fn sidebar_order_is_complete_private_and_manual_only() {
-        use silverhand_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead;
+        use ateam_backend_core::viewer_read_model::viewer_sort_state::ViewerSidebarRead;
         let (_dir, store, pool) = open_seeded().await;
         let viewer = UserId::parse("user-1").unwrap();
         let ids = |state: ViewerSortStateProjection| {

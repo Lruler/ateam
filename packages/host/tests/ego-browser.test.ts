@@ -30,7 +30,7 @@ describe('Ego Browser Use', () => {
   let trace: string;
 
   function browser(scope = 'agent:conversation') {
-    return new EgoBrowserBridge(dir, { ...process.env, SILVERHAND_BROWSER_SCOPE: scope });
+    return new EgoBrowserBridge(dir, { ...process.env, ATEAM_BROWSER_SCOPE: scope });
   }
 
   async function openTask() {

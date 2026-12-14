@@ -4,7 +4,7 @@ import {
   type TaskSystemMetadataPartial,
   readTaskSystemMetadata,
   readTaskSystemMetadataPartial,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, toPathSegment } from "@/lib/api";
 import { taskHistoryKey } from "../model/task-detail";
 

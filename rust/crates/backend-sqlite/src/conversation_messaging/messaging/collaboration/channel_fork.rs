@@ -10,7 +10,7 @@
 //! `latest_message_seq`/stream head advance exactly as a normal send's. Any refusal
 //! rolls the whole transaction back (no channel, no members, no messages).
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_fork::{
         ChannelForkRefusal, ChannelForkRequest, ChannelForkWrite, CommittedChannelFork,
     },
@@ -61,11 +61,11 @@ pub enum ChannelForkStoreError {
     CorruptRow(&'static str),
 }
 
-impl From<silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable>
+impl From<ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable>
     for ChannelForkStoreError
 {
     fn from(
-        _: silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        _: ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ) -> Self {
         Self::Environment
     }
@@ -79,18 +79,18 @@ impl From<ChannelForkStoreError> for PersistenceFailure {
 
 impl ChannelForkWrite for SqliteChannelFork {
     async fn fork_channel<
-        B: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+        B: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
             + Send
             + Sync,
-        C: silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock,
+        C: ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock,
     >(
         &self,
         request: &ChannelForkRequest,
         entropy: &B,
         clock: &C,
     ) -> Result<Result<CommittedChannelFork, ChannelForkRefusal>, PersistenceFailure>{
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::SealedSeedMessage;
-        use silverhand_backend_core::conversation_messaging::messaging::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::SealedSeedMessage;
+        use ateam_backend_core::conversation_messaging::messaging::{
             MessageId, mint_conversation_id,
         };
         let mut tx = self
@@ -154,10 +154,10 @@ impl ChannelForkWrite for SqliteChannelFork {
         .fetch_all(&mut *tx)
         .await
         .map_err(ChannelForkStoreError::from)?;
-        let mut member_agent_ids: Vec<silverhand_backend_core::foundation::identity::AgentId> =
+        let mut member_agent_ids: Vec<ateam_backend_core::foundation::identity::AgentId> =
             Vec::with_capacity(member_agent_id_rows.len());
         for id in member_agent_id_rows {
-            let parsed = silverhand_backend_core::foundation::identity::AgentId::parse(id)
+            let parsed = ateam_backend_core::foundation::identity::AgentId::parse(id)
                 .map_err(|_| ChannelForkStoreError::CorruptRow("conversation_agents.agent_id"))?;
             member_agent_ids.push(parsed);
         }
@@ -343,7 +343,7 @@ impl ChannelForkWrite for SqliteChannelFork {
 
         // Title-address TAKEN event, emitted ONLY after the commit
         // succeeds — a commit fault must never falsely log a taken address. WARN so it
-        // lands in the default `~/.silverhand/logs` warn sink, matching the canonical
+        // lands in the default `~/.ateam/logs` warn sink, matching the canonical
         // `title-address-log` family (an INFO would vanish under the default config).
         tracing::warn!(
             title_address_event = "taken",
@@ -381,7 +381,7 @@ impl ChannelForkWrite for SqliteChannelFork {
 #[allow(clippy::too_many_arguments)]
 async fn append_seed_message(
     tx: &mut Transaction<'_, Sqlite>,
-    channel: &silverhand_backend_core::foundation::identity::ConversationId,
+    channel: &ateam_backend_core::foundation::identity::ConversationId,
     message_id: &str,
     from_kind: &str,
     from_agent_id: Option<&str>,
@@ -476,11 +476,11 @@ async fn source_conversation_workspace(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
-    use silverhand_backend_core::conversation_messaging::messaging::environment::{
+    use ateam_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
+    use ateam_backend_core::conversation_messaging::messaging::environment::{
         EnvironmentUnavailable, SendEntropy,
     };
-    use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+    use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
     use sqlx::{Connection, Executor, SqliteConnection};
 
@@ -574,7 +574,7 @@ INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES('src2
     }
 
     struct TestClock(i64);
-    impl silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
+    impl ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
         for TestClock
     {
         fn now_ms(&self) -> i64 {

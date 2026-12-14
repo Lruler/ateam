@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from "@silverhand/shared";
+import type { WorkspaceRole } from "@ateam/shared";
 
 /**
  * Renderer mirror of the backend agent-capability EDIT gate (#task:1778,

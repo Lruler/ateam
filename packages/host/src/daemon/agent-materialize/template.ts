@@ -42,7 +42,7 @@ export const AGENT_HOME_SENTINEL_FILENAME = '.materialized';
 const INITIAL_SYSTEM_PROMPT_MD = '# Global role\n\n_To be shaped via DM._\n';
 
 const ONBOARDING_GUIDE_MD = `---
-name: maestro-onboarding-guide
+name: ateam-onboarding-guide
 description: Ateam workspace, channel, thread, task, onboarding, and memory patterns; read before guiding a new user or changing onboarding behavior.
 metadata:
   category: project

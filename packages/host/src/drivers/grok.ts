@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { toAcpMcpServers } from '@silverhand/shared';
+import { toAcpMcpServers } from '@ateam/shared';
 import { AcpClient, type AcpRuntimeAdapter } from './acp.js';
 import type { Driver, DriverIO, DriverSpawnContext } from './index.js';
 
@@ -20,7 +20,7 @@ class GrokAcpAdapter implements AcpRuntimeAdapter {
     return {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: 'silverhand', version: '1.0.0' },
+      clientInfo: { name: 'ateam', version: '1.0.0' },
     };
   }
 
@@ -49,7 +49,7 @@ class GrokAcpAdapter implements AcpRuntimeAdapter {
       cwd: ctx.workspacePath,
       mcpServers,
       ...(ctx.cliSessionId ? { sessionId: ctx.cliSessionId } : {}),
-      // Reapply the current Silverhand identity on both new and resumed sessions.
+      // Reapply the current Ateam identity on both new and resumed sessions.
       _meta: { systemPromptOverride: readFileSync(ctx.systemPromptPath, 'utf8') },
     };
   }

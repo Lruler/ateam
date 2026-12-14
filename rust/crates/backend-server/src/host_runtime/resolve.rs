@@ -29,7 +29,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::HostId,
     host_runtime::{
         custody::{
@@ -184,7 +184,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::UserId,
         foundation::persistence::PersistenceFailure,
         host_runtime::{

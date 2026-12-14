@@ -1,4 +1,4 @@
-import type { LocalHostSaveServerUrlResult } from "@silverhand/client";
+import type { LocalHostSaveServerUrlResult } from "@ateam/client";
 import { t } from "@/lib/i18n";
 
 export interface SaveServerUrlBanner {

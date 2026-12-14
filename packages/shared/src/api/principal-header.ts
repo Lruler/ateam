@@ -1,5 +1,5 @@
-export const X_SILVERHAND_PRINCIPAL_HEADER = 'X-Silverhand-Principal';
-export const X_SILVERHAND_LEGACY_USER_ID_HEADER = 'X-Silverhand-User-Id';
+export const X_ATEAM_PRINCIPAL_HEADER = 'X-Ateam-Principal';
+export const X_ATEAM_LEGACY_USER_ID_HEADER = 'X-Ateam-User-Id';
 
 const USER_PRINCIPAL_PREFIX = 'user:';
 

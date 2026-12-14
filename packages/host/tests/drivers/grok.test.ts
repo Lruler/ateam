@@ -19,10 +19,10 @@ async function setup(
   },
   finalize = true,
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'silverhand-grok-'));
+  const root = mkdtempSync(join(tmpdir(), 'ateam-grok-'));
   roots.push(root);
   const systemPromptPath = join(root, 'prompt.md');
-  writeFileSync(systemPromptPath, 'SILVERHAND IDENTITY');
+  writeFileSync(systemPromptPath, 'ATEAM IDENTITY');
   const ctx: DriverSpawnContext = {
     agentId: 'a',
     agentName: 'a',
@@ -123,7 +123,7 @@ describe('Grok ACP lifecycle', () => {
     const { driver, sent, response } = await setup({ cliSessionId: 'saved-id' });
     expect(sent[1].method).toBe('session/resume');
     expect(sent[1].params.sessionId).toBe('saved-id');
-    expect(sent[1].params._meta.systemPromptOverride).toBe('SILVERHAND IDENTITY');
+    expect(sent[1].params._meta.systemPromptOverride).toBe('ATEAM IDENTITY');
     expect(
       update(driver, {
         sessionUpdate: 'agent_message_chunk',
@@ -163,18 +163,18 @@ describe('Grok ACP lifecycle', () => {
     });
     expect(sent[1].params.mcpServers).toEqual([
       {
-        name: 'silverhand_profile__local',
+        name: 'ateam_profile__local',
         command: 'fixture',
         args: ['arg'],
         env: [{ name: 'LOCAL', value: 'value' }],
       },
       {
-        name: 'silverhand_profile__remote',
+        name: 'ateam_profile__remote',
         type: 'http',
         url: 'http://127.0.0.1/mcp',
         headers: [{ name: 'Authorization', value: 'fixture' }],
       },
-      { name: 'silverhand_profile__events', type: 'sse', url: 'http://127.0.0.1/sse', headers: [] },
+      { name: 'ateam_profile__events', type: 'sse', url: 'http://127.0.0.1/sse', headers: [] },
     ]);
     expect(driver.buildArgs(ctx)).toEqual(['agent', '--no-leader', 'stdio']);
   });
@@ -258,7 +258,7 @@ describe('Grok ACP lifecycle', () => {
       method: 'session/resume',
       params: {
         sessionId: 's',
-        _meta: { systemPromptOverride: 'SILVERHAND IDENTITY', 'x.ai/restore_code': false },
+        _meta: { systemPromptOverride: 'ATEAM IDENTITY', 'x.ai/restore_code': false },
       },
     });
     expect(driver.encodeStdinMessage('too early')).toBeNull();

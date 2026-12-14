@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_CAPABILITIES } from "@silverhand/shared";
+import { AGENT_CAPABILITIES } from "@ateam/shared";
 import { buildCapabilityGroups, CAPABILITY_COUNT } from "./capability-meta";
 
 describe("capability-meta", () => {

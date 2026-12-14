@@ -33,7 +33,7 @@ import type {
   SearchDto,
   TaskDetailDto,
   TaskSummaryDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { activityKey } from "../attention/hooks";
 import { messageKey } from "../messages/hooks";
 import { removeChannelFromSaved, savedHeldChannelIds, savedKey } from "../messages/saved";

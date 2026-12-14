@@ -12,7 +12,7 @@ export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSection> = [
 
 const DEFAULT_SECTION: SettingsSection = SETTINGS_SECTIONS[0]!;
 
-const SETTINGS_SECTION_KEY = "silverhand:settings-section";
+const SETTINGS_SECTION_KEY = "ateam:settings-section";
 
 let currentSection: SettingsSection | null = null;
 

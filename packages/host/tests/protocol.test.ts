@@ -4,7 +4,7 @@ import {
   RuntimeKindSchema,
   ReasoningEffortTokenSchema,
   reasoningEffortValidForRuntime,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { hasDriver } from '../src/drivers/index.js';
 import {
   AnyFrameSchema,
@@ -337,8 +337,8 @@ describe('protocol — runtime_* registry', () => {
         ...testStartOptions(),
         env_policy: {
           ...testStartOptions().env_policy,
-          silverhand_cli: {
-            command: 'silverhand',
+          ateam_cli: {
+            command: 'ateam',
             args: ['--stdio'],
             env_vars: { ELECTRON_RUN_AS_NODE: '1' },
           },
@@ -348,8 +348,8 @@ describe('protocol — runtime_* registry', () => {
     expect(parsed.success).toBe(true);
   });
 
-  it('runtime_start.options allows omitting silverhand_cli for daemon-local launcher resolution', () => {
-    const { silverhand_cli: _silverhandCli, ...envPolicy } = testStartOptions().env_policy;
+  it('runtime_start.options allows omitting ateam_cli for daemon-local launcher resolution', () => {
+    const { ateam_cli: _ateamCli, ...envPolicy } = testStartOptions().env_policy;
     const parsed = RuntimeStartParamsSchema.safeParse({
       runtime_generation: 1,
       conversation_id: 'c1',
@@ -371,8 +371,8 @@ describe('protocol — runtime_* registry', () => {
         ...testStartOptions(),
         env_policy: {
           ...testStartOptions().env_policy,
-          silverhand: {
-            ...testStartOptions().env_policy.silverhand,
+          ateam: {
+            ...testStartOptions().env_policy.ateam,
             server_url: 'https://server.example.test',
           },
         },

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairListItem } from "@ateam/shared";
 import { api } from "@/lib/api";
 import {
   DIRECT_PAIRS_QUERY_POLICY,
@@ -635,7 +635,7 @@ describe("the live-discovery subscription is mounted once, by the session", () =
   it("the comment stripper actually strips — otherwise the counts below prove nothing", () => {
     expect(code("a\n// useDirectPairsSync();\nb")).not.toContain("useDirectPairsSync");
     expect(code("/* useDirectPairsSync(); */")).not.toContain("useDirectPairsSync");
-    expect(code("const u = 'silverhand://agent/alice';")).toContain("silverhand://agent/alice");
+    expect(code("const u = 'ateam://agent/alice';")).toContain("ateam://agent/alice");
   });
 
   it("the function slicer actually slices — a neighbour's body must not count", () => {

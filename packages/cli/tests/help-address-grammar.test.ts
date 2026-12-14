@@ -34,14 +34,14 @@ import {
   THREAD_ADDRESS_SEPARATOR,
   TaskNavRefSchema,
   parseDeliveryTargetInput,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { facetHelp, facetVerbHelp, nounHelp, topLevelHelp, verbHelp } from '../src/help.js';
 import { COMMAND_GROUPS } from '../src/commands/index.js';
 
 /** Every agent-readable help block, labelled by the command that renders it. */
 function allHelpBlocks(): ReadonlyArray<{ label: string; text: string }> {
   const blocks: Array<{ label: string; text: string }> = [
-    { label: 'silverhand --help', text: topLevelHelp() },
+    { label: 'ateam --help', text: topLevelHelp() },
   ];
   for (const group of COMMAND_GROUPS) {
     blocks.push({
@@ -126,7 +126,7 @@ const PLACEHOLDERS: Readonly<Record<string, string>> = {
   '<conversation_id>': 'Q1VI9x6vUK1a9oN9',
   '<message_id>': 'NbBXIEpDUnSWW48x',
   '<root_message_id>': 'NbBXIEpDUnSWW48x',
-  '<workspace>': 'silverhand',
+  '<workspace>': 'ateam',
   '<title>': 'general',
   '<handle>': 'shiki',
   // Field paths: help that tells an agent to BUILD an address out of a DTO.
@@ -146,7 +146,7 @@ const PLACEHOLDERS: Readonly<Record<string, string>> = {
  * a new ADDRESS example is not excused by one.
  *
  * KNOWN LIMIT, stated rather than hidden: an address example that lost its title
- * (`--target '#silverhand'`) is single-segment and is judged prose. This gate's
+ * (`--target '#ateam'`) is single-segment and is judged prose. This gate's
  * subject is the delivery codec; the chat vocabulary's authority is the renderer's
  * scanner and `reference.ts`, and asserting it from here would be a second opinion
  * on someone else's grammar.
@@ -357,12 +357,12 @@ describe('the gate itself fails on bad help', () => {
     // Help teaches both, and `#` belongs to both. Two segments (or a `#conv:` /
     // `dm:@` prefix) is an ADDRESS and must parse; one segment is a prose place or
     // a task, whose grammar this gate does not own.
-    for (const prose of ['#<channel>', '#task:<n>', '#silverhand']) {
+    for (const prose of ['#<channel>', '#task:<n>', '#ateam']) {
       expect(addressGrammarOf(prose), prose).toBe('prose');
     }
     for (const address of [
       '#<workspace>/<title>',
-      '#silverhand/general',
+      '#ateam/general',
       '#conv:<id>',
       'dm:@<handle>',
     ]) {

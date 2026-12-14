@@ -35,7 +35,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::blob_store::BlobStore,
     foundation::identity::{AgentId, Principal},
     identity_access::agent_audit_read::{

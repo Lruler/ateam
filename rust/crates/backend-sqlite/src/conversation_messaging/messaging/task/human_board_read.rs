@@ -1,12 +1,12 @@
 //! SQLite implementation of the bounded human task-board read model.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     HumanTaskBoardRead, TaskBoardAssigneeFilter, TaskBoardColumnPage, TaskBoardColumnRequest,
     TaskBoardContainer, TaskBoardCounts, TaskBoardCreatorFilter, TaskBoardFacets, TaskBoardFilters,
     TaskBoardPerson, TaskListCandidate, TaskStatus,
 };
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::foundation::wire_number::JsSafeInteger;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::wire_number::JsSafeInteger;
 use sqlx::{QueryBuilder, Row, Sqlite};
 
 use super::row::{
@@ -75,7 +75,7 @@ fn push_population(builder: &mut QueryBuilder<Sqlite>, filters: &TaskBoardFilter
 }
 
 fn facet_filters(
-    viewer: &silverhand_backend_core::foundation::identity::UserId,
+    viewer: &ateam_backend_core::foundation::identity::UserId,
     container: Option<TaskBoardContainer>,
 ) -> TaskBoardFilters {
     TaskBoardFilters {
@@ -173,7 +173,7 @@ impl HumanTaskBoardRead for SqliteTaskStore {
 
     async fn facets(
         &self,
-        viewer: &silverhand_backend_core::foundation::identity::UserId,
+        viewer: &ateam_backend_core::foundation::identity::UserId,
         container: Option<TaskBoardContainer>,
     ) -> Result<TaskBoardFacets, PersistenceFailure> {
         let filters = facet_filters(viewer, container);
@@ -209,12 +209,12 @@ impl HumanTaskBoardRead for SqliteTaskStore {
             let name: String = row.try_get("name").map_err(driver)?;
             let person = match kind.as_str() {
                 "agent" => TaskBoardPerson::Agent {
-                    id: silverhand_backend_core::foundation::identity::AgentId::parse(id)
+                    id: ateam_backend_core::foundation::identity::AgentId::parse(id)
                         .map_err(|_| corrupt("task_board.facet_agent"))?,
                     name,
                 },
                 "user" => TaskBoardPerson::User {
-                    id: silverhand_backend_core::foundation::identity::UserId::parse(id)
+                    id: ateam_backend_core::foundation::identity::UserId::parse(id)
                         .map_err(|_| corrupt("task_board.facet_user"))?,
                     name,
                 },
@@ -258,7 +258,7 @@ fn sort_people(people: &mut [TaskBoardPerson]) {
 #[cfg(test)]
 mod ordering_tests {
     use serde::Deserialize;
-    use silverhand_backend_core::foundation::identity::{AgentId, UserId};
+    use ateam_backend_core::foundation::identity::{AgentId, UserId};
 
     use super::*;
 

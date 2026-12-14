@@ -1,8 +1,8 @@
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     HumanTaskBoardRead, TaskBoardColumnRequest, TaskBoardFilters, TaskBoardPerson, TaskStatus,
 };
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
 use sqlx::Connection;
 
 use crate::current_schema;

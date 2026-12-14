@@ -1,7 +1,7 @@
 //! Explicit, stable statement identities. Timing follows the execution future:
 //! lock wait and fetching, plus pool wait only when its executor is a pool.
 //! Neither SQL nor bindings are accepted by this observation boundary.
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use sqlx::SqlSafeStr;
 use std::{future::Future, time::Instant};
 
@@ -14,12 +14,12 @@ pub(crate) async fn begin(
     let connection = database
         .pool_for(sql)
         .acquire()
-        .observe(silverhand_backend_observability::operation_span!(
+        .observe(ateam_backend_observability::operation_span!(
             "db.pool.acquire"
         ))
         .await?;
     sqlx::Transaction::begin(connection, sql.map(SqlSafeStr::into_sql_str))
-        .observe(silverhand_backend_observability::operation_span!(
+        .observe(ateam_backend_observability::operation_span!(
             "db.transaction.begin"
         ))
         .await
@@ -42,7 +42,7 @@ pub(crate) fn outcome(error: Option<&sqlx::Error>) -> &'static str {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "db.statement",
     skip_all,
     fields(
@@ -57,13 +57,13 @@ pub(crate) async fn statement<T>(
     operation: &'static str,
     query: impl Future<Output = Result<T, sqlx::Error>>,
 ) -> Result<T, sqlx::Error> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let started = Instant::now();
         let result = query.await;
 
         metrics::histogram!(
-            "silverhand_db_statement_duration_seconds",
+            "ateam_db_statement_duration_seconds",
             "query_name" => name,
             "operation" => operation,
             "outcome" => outcome(result.as_ref().err()),
@@ -133,7 +133,7 @@ mod tests {
             let line = text
                 .lines()
                 .find(|line| {
-                    line.starts_with("silverhand_db_statement_duration_seconds_count{")
+                    line.starts_with("ateam_db_statement_duration_seconds_count{")
                         && line.contains(&format!("outcome=\"{outcome}\""))
                 })
                 .unwrap();

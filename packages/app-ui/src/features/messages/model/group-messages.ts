@@ -1,4 +1,4 @@
-import type { MessageDto, SystemSubtype } from "@silverhand/shared";
+import type { MessageDto, SystemSubtype } from "@ateam/shared";
 import { type CachedMessage, isCommittedMessage } from "@/features/channels/pending-message";
 
 export const CLUSTERABLE_SUBTYPES: ReadonlySet<SystemSubtype> = new Set<SystemSubtype>([

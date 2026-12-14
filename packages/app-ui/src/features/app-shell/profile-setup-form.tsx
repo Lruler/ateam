@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { CompleteEmbeddedProfileSetupInputSchema } from "@silverhand/shared";
+import { CompleteEmbeddedProfileSetupInputSchema } from "@ateam/shared";
 import { SpinnerIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";

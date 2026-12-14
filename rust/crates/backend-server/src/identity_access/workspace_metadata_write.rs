@@ -3,7 +3,7 @@
 //! `PATCH /api/workspaces/{id}/archive`.
 //!
 //! Both routes are thin transports over the write context in
-//! [`silverhand_backend_core::identity_access::workspace_metadata_write`]: the domain owns the
+//! [`ateam_backend_core::identity_access::workspace_metadata_write`]: the domain owns the
 //! atomic write, the in-lock governance re-derivation, the collision decision,
 //! the committed-fact seal, and — for a rename — the `metadata_changed` viewer
 //! hint the commit owes. This module's only jobs are the request-boundary
@@ -110,9 +110,9 @@ use axum::{
 use std::future::Future;
 
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::identity_access::access::WorkspaceGovernanceFloor;
-use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
-use silverhand_backend_core::{
+use ateam_backend_core::identity_access::access::WorkspaceGovernanceFloor;
+use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+use ateam_backend_core::{
     foundation::identity::{Principal, UserId, WorkspaceId},
     identity_access::access::{
         WorkspaceGovernanceFactsRead, WorkspaceRole, governance_floor_verdict,

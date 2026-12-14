@@ -3,7 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { access, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { appRootEnvOverride } from '@silverhand/shared/app-data-layout';
+import { appRootEnvOverride } from '@ateam/shared/app-data-layout';
 import { BrowserUseBridge } from './bridge.js';
 import {
   chromeNativeManifestPath,
@@ -163,7 +163,7 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
   }
   if (args.length !== 1) throw new Error(BROWSER_HELP);
   const server = new Server(
-    { name: 'silverhand-browser-use', version: '1.0.0' },
+    { name: 'ateam-browser-use', version: '1.0.0' },
     { capabilities: { tools: {} } },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({

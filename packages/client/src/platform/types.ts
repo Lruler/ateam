@@ -15,7 +15,7 @@ import type {
   AuthLoginInput,
   ServerConnectionProfileView,
   ServerInfo,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type {
   BackendProxyRequest,
   BackendProxyResponse,
@@ -341,7 +341,7 @@ export interface PageBarTab extends PageBarItem {
 }
 /** The compact layout's page header, as the shared UI declares it. Fields
  * are semantic; the native bar decides how they look. iOS decodes each field
- * by name (`SilverhandClientPlugin.swift`), so one it does not read is
+ * by name (`AteamClientPlugin.swift`), so one it does not read is
  * dropped without error. */
 export interface PageBarState {
   title: string;
@@ -399,7 +399,7 @@ export interface ComposerMenuItem {
 /** The composer, drawn natively over the page. The shared
  * UI keeps the draft, the send and every string; native edits the text and
  * reports it. `key` names the draft: native starts a new one empty until
- * `setText`. iOS decodes each field by name (`SilverhandClientPlugin.swift`). */
+ * `setText`. iOS decodes each field by name (`AteamClientPlugin.swift`). */
 export interface ComposerState {
   key: string;
   placeholder: string;

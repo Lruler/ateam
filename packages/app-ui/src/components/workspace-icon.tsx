@@ -1,5 +1,5 @@
 import { FolderIcon, UserIcon } from "@/icons";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 
 export function WorkspaceIcon({

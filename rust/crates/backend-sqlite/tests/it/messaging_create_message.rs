@@ -4,19 +4,19 @@
 //! artifact under the system temp root; no live database is opened, and the store
 //! under test provisions nothing.
 
-use silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle;
-use silverhand_backend_core::conversation_messaging::messaging::freshness::MessageFreshnessReadPort;
-use silverhand_backend_core::conversation_messaging::messaging::mention_cc::{
+use ateam_backend_core::conversation_messaging::messaging::ParticipantHandle;
+use ateam_backend_core::conversation_messaging::messaging::freshness::MessageFreshnessReadPort;
+use ateam_backend_core::conversation_messaging::messaging::mention_cc::{
     CommittedMentionCopy, MentionCopyOutcome, MentionCopySource, render_copy_body,
 };
-use silverhand_backend_core::conversation_messaging::messaging::post_commit::{
+use ateam_backend_core::conversation_messaging::messaging::post_commit::{
     CommittedMentionRow, CommittedMessagePublication, CopyNotification, DirectLineInvalidation,
     EffectFailure, EffectStep, IdleStart, MainDelivery, MainEffects, MentionSkipRecord,
     MessagePublication, ReplyDelivery, ReplyEffects, RuntimeDelivery, RuntimeStart, SendEffects,
     SkippedMention, UnreadPublication, ViewerNotification, announce_main_send, announce_reply_send,
     announce_send,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     ActiveAuthor, ActorRefusal, AddressedPrincipals, AttachmentId, ConversationRefusal,
     DirectLineAuthority, EnvironmentUnavailable, FromKind, MAX_MESSAGE_CONTENT_BYTES,
     MessageAuthor, MessageContent, MessageId, MessageSeq, PrincipalKind, ReferencePositions,
@@ -25,11 +25,11 @@ use silverhand_backend_core::conversation_messaging::messaging::{
     ThreadListEntry, ThreadRootId, ThreadRootRefusal, attachments::AttachmentRef,
     thread_root_preview,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope;
-use silverhand_backend_core::identity_access::agents::runtime::RuntimeKind;
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimeScope;
+use ateam_backend_core::identity_access::agents::runtime::RuntimeKind;
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     HostEnvironment, MessagingStore,
 };
 use sqlx::{Row, SqliteConnection};
@@ -440,7 +440,7 @@ fn mentioning_outsider(conversation: &str) -> SendMessageDraft {
     draft(
         user_actor(),
         conversation,
-        "<silverhand://agent/outsider> please look",
+        "<ateam://agent/outsider> please look",
     )
 }
 
@@ -473,7 +473,7 @@ fn send_bypassing_freshness(actor: SendActor, conversation: &str, content: &str)
 
 /// The body a reply carries when it addresses the second agent by name.
 fn addressing_broad(body: &str) -> String {
-    format!("<silverhand://agent/broad> {body}")
+    format!("<ateam://agent/broad> {body}")
 }
 
 /// A send whose target is not the conversation the sender is bound to.
@@ -944,7 +944,7 @@ async fn a_reply_target_outside_the_conversation_is_not_found() {
 
 #[tokio::test]
 async fn a_quote_reply_commits_on_the_main_line_and_replays_its_original_quote() {
-    use silverhand_backend_core::conversation_messaging::messaging::ClientMessageId;
+    use ateam_backend_core::conversation_messaging::messaging::ClientMessageId;
     let mut fixture = Fixture::new().await;
     let store = fixture.store().await;
     let source = store
@@ -1285,8 +1285,8 @@ async fn an_accepted_attachment_is_stored_as_a_snapshot_in_the_message_metadata(
 fn task_events_by(
     actor: &str,
     assignee: &str,
-) -> Vec<silverhand_backend_core::conversation_messaging::messaging::task::TaskEventMessage> {
-    use silverhand_backend_core::conversation_messaging::messaging::task::*;
+) -> Vec<ateam_backend_core::conversation_messaging::messaging::task::TaskEventMessage> {
+    use ateam_backend_core::conversation_messaging::messaging::task::*;
     let facts = TaskEventFacts {
         task_id: TaskId::parse("task-own-event").unwrap(),
         task_number: TaskNumber::new(1).unwrap(),
@@ -2176,7 +2176,7 @@ async fn a_reference_to_a_non_participant_follows_nobody() {
         .send_message(reply_to(
             user_actor(),
             CHANNEL_ID,
-            "<silverhand://agent/outsider> see this",
+            "<ateam://agent/outsider> see this",
             &root_id,
         ))
         .await
@@ -2210,7 +2210,7 @@ async fn a_reference_resolves_only_in_the_namespace_its_kind_names() {
         .send_message(reply_to(
             user_actor(),
             CHANNEL_ID,
-            "<silverhand://human/broad> a person by that name?",
+            "<ateam://human/broad> a person by that name?",
             &root_id,
         ))
         .await
@@ -2430,7 +2430,7 @@ async fn plant_follower(fixture: &mut Fixture, root: &str, conversation: &str, a
 
 /// The cluster audience of a reply, read through the view that only a reply has.
 fn reply_audience(
-    fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact,
+    fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact,
 ) -> Vec<&str> {
     fact.reply_cluster()
         .expect("a reply carries a cluster plan")
@@ -2642,7 +2642,7 @@ impl Fixture {
 }
 
 fn skip_reasons(
-    fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact,
+    fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact,
 ) -> Vec<String> {
     fact.mention_copies()
         .iter()
@@ -2679,7 +2679,7 @@ async fn production_mention_authority_only_copies_agent_scoped_targets() {
                 draft(
                     user_actor(),
                     CHANNEL_ID,
-                    "<silverhand://agent/scope-target> hello",
+                    "<ateam://agent/scope-target> hello",
                 ),
                 &EveryBracketedRun,
                 &store,
@@ -2822,7 +2822,7 @@ async fn a_mention_of_a_non_member_is_copied_onto_a_direct_line() {
             "payload": {
                 "source_workspace_name": "Space",
                 "source_conversation_title": "Channel",
-                "mention_excerpt": "<silverhand://agent/outsider> please look",
+                "mention_excerpt": "<ateam://agent/outsider> please look",
             },
         })]
     );
@@ -2909,7 +2909,7 @@ async fn a_copy_that_does_not_happen_says_why() {
     // Nobody by that name.
     let unknown = store
         .send_message(prepared_with(
-            draft(user_actor(), CHANNEL_ID, "<silverhand://agent/ghost> hello"),
+            draft(user_actor(), CHANNEL_ID, "<ateam://agent/ghost> hello"),
             &Grants(vec![]),
         ))
         .await
@@ -2922,7 +2922,7 @@ async fn a_copy_that_does_not_happen_says_why() {
             draft(
                 user_actor(),
                 CHANNEL_ID,
-                "<silverhand://agent/outsider> and <silverhand://agent/outsider> again",
+                "<ateam://agent/outsider> and <ateam://agent/outsider> again",
             ),
             &grants_outsider(),
         ))
@@ -3020,7 +3020,7 @@ async fn an_agents_mention_copies_nothing() {
             draft(
                 agent_actor(),
                 CHANNEL_ID,
-                "<silverhand://agent/outsider> look",
+                "<ateam://agent/outsider> look",
             ),
             &grants_outsider(),
         ))
@@ -3232,7 +3232,7 @@ async fn a_main_send_plans_who_it_reaches_and_who_it_named() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> take a look",
+            "<ateam://human/human> take a look",
         ))
         .await
         .unwrap()
@@ -3272,7 +3272,7 @@ async fn a_main_send_plans_who_it_reaches_and_who_it_named() {
     assert_eq!(intent.source_conversation_title(), "Channel");
     assert_eq!(intent.source_message(), &fact.message().id);
     assert_eq!(intent.source_workspace().as_str(), WORKSPACE_ID);
-    assert_eq!(intent.excerpt(), "<silverhand://human/human> take a look");
+    assert_eq!(intent.excerpt(), "<ateam://human/human> take a look");
 }
 
 /// A person who cannot read the conversation was not mentioned in it, and naming
@@ -3287,7 +3287,7 @@ async fn a_mention_intent_says_who_wrote_it_so_the_writer_can_exclude_them() {
         .send_message(send(
             user_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> talking to myself",
+            "<ateam://human/human> talking to myself",
         ))
         .await
         .unwrap()
@@ -3304,7 +3304,7 @@ async fn a_mention_intent_says_who_wrote_it_so_the_writer_can_exclude_them() {
         .send_message(send_bypassing_freshness(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> are you there",
+            "<ateam://human/human> are you there",
         ))
         .await
         .unwrap()
@@ -3367,7 +3367,7 @@ async fn a_main_line_plan_answers_by_actor_and_destination() {
         .clone();
 
     let names =
-        |fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact| {
+        |fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact| {
             let view = fact.main_line().expect("a main-line send");
             (
                 view.delivery()
@@ -3423,7 +3423,7 @@ async fn a_reply_names_people_and_still_delivers_to_its_cluster() {
         .send_message(reply_to(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> in the cluster",
+            "<ateam://human/human> in the cluster",
             root.message().id.as_str(),
         ))
         .await
@@ -3481,7 +3481,7 @@ async fn naming_someone_in_a_direct_line_records_nothing() {
         .send_message(send(
             agent_actor(),
             PAIR_ID,
-            "<silverhand://human/human> over here",
+            "<ateam://human/human> over here",
         ))
         .await
         .unwrap()
@@ -3508,7 +3508,7 @@ async fn the_trigger_name_falls_back_through_what_the_sender_has() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> one",
+            "<ateam://human/human> one",
         ))
         .await
         .unwrap()
@@ -3521,7 +3521,7 @@ async fn the_trigger_name_falls_back_through_what_the_sender_has() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> two",
+            "<ateam://human/human> two",
         ))
         .await
         .unwrap()
@@ -3534,7 +3534,7 @@ async fn the_trigger_name_falls_back_through_what_the_sender_has() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> three",
+            "<ateam://human/human> three",
         ))
         .await
         .unwrap()
@@ -3542,7 +3542,7 @@ async fn the_trigger_name_falls_back_through_what_the_sender_has() {
         .clone();
 
     let trigger =
-        |fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact| {
+        |fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact| {
             fact.main_line()
                 .unwrap()
                 .mentions()
@@ -3586,7 +3586,7 @@ fn naming_both_people(conversation: &str) -> SendMessage {
     send(
         agent_actor(),
         conversation,
-        "<silverhand://human/human> <silverhand://human/second> look at this",
+        "<ateam://human/human> <ateam://human/second> look at this",
     )
 }
 
@@ -3650,7 +3650,7 @@ impl MainRecorder {
 impl CommittedMessagePublication for MainRecorder {
     async fn publish_message(
         &self,
-        committed: silverhand_backend_core::conversation_messaging::messaging::CommittedMessageView<
+        committed: ateam_backend_core::conversation_messaging::messaging::CommittedMessageView<
             '_,
         >,
     ) -> Result<(), EffectFailure> {
@@ -3678,7 +3678,7 @@ impl MainDelivery for MainRecorder {
     async fn deliver_to(
         &self,
         recipient: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::CreatedMessage,
+        _message: &ateam_backend_core::conversation_messaging::messaging::CreatedMessage,
     ) -> Result<(), EffectFailure> {
         self.note(format!("delivered:{}", recipient.as_str()));
         Ok(())
@@ -3689,7 +3689,7 @@ impl ReplyDelivery for MainRecorder {
     async fn deliver_to(
         &self,
         recipient: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::CreatedMessage,
+        _message: &ateam_backend_core::conversation_messaging::messaging::CreatedMessage,
     ) -> Result<(), EffectFailure> {
         self.note(format!("reply-delivered:{}", recipient.as_str()));
         Ok(())
@@ -3710,10 +3710,10 @@ impl IdleStart for MainRecorder {
 /// Runs a committed main-line send's aftermath with the real record adapter and
 /// recording everything else.
 async fn announce_with_real_record<E: SendClock + SendEntropy + Send + Sync>(
-    fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact,
+    fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact,
     store: &MessagingStore<E>,
     recorder: &MainRecorder,
-) -> silverhand_backend_core::conversation_messaging::messaging::post_commit::EffectReport {
+) -> ateam_backend_core::conversation_messaging::messaging::post_commit::EffectReport {
     announce_main_send(
         fact.main_line()
             .expect("a main-line send carries a main-line plan"),
@@ -3733,10 +3733,10 @@ async fn announce_with_real_record<E: SendClock + SendEntropy + Send + Sync>(
 /// everything else. The delivery capability is [`ReplyDelivery`], not
 /// [`MainDelivery`]: the reply reaches the cluster's followers.
 async fn announce_reply_with_real_record<E: SendClock + SendEntropy + Send + Sync>(
-    fact: &silverhand_backend_core::conversation_messaging::messaging::MessageCreatedFact,
+    fact: &ateam_backend_core::conversation_messaging::messaging::MessageCreatedFact,
     store: &MessagingStore<E>,
     recorder: &MainRecorder,
-) -> silverhand_backend_core::conversation_messaging::messaging::post_commit::EffectReport {
+) -> ateam_backend_core::conversation_messaging::messaging::post_commit::EffectReport {
     announce_reply_send(
         fact.reply_cluster()
             .expect("a reply carries a cluster plan"),
@@ -3843,7 +3843,7 @@ async fn the_record_writes_a_row_per_entitled_viewer_and_publishes_only_those() 
                     "conversation_title": "Channel",
                     "trigger_name": "Lio",
                     "mentioned_name": "human",
-                    "mention_excerpt": "<silverhand://human/human> <silverhand://human/second> \
+                    "mention_excerpt": "<ateam://human/human> <ateam://human/second> \
                                         look at this",
                 },
             }),
@@ -3861,7 +3861,7 @@ async fn the_record_writes_a_row_per_entitled_viewer_and_publishes_only_those() 
                     "conversation_title": "Channel",
                     "trigger_name": "Lio",
                     "mentioned_name": "second",
-                    "mention_excerpt": "<silverhand://human/human> <silverhand://human/second> \
+                    "mention_excerpt": "<ateam://human/human> <ateam://human/second> \
                                         look at this",
                 },
             }),
@@ -3943,7 +3943,7 @@ async fn a_viewer_who_lost_either_half_of_their_access_is_told_nothing() {
             .send_message(send(
                 agent_actor(),
                 CHANNEL_ID,
-                "<silverhand://human/human> still there?",
+                "<ateam://human/human> still there?",
             ))
             .await
             .unwrap()
@@ -4062,7 +4062,7 @@ async fn a_person_who_named_themselves_gets_no_record_but_their_reader_does() {
         .send_message(send(
             user_actor(),
             CHANNEL_ID,
-            "<silverhand://human/human> <silverhand://human/second> me and you",
+            "<ateam://human/human> <ateam://human/second> me and you",
         ))
         .await
         .unwrap()
@@ -4109,7 +4109,7 @@ async fn only_a_named_person_who_may_still_read_the_conversation_is_recorded() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/second> only you",
+            "<ateam://human/second> only you",
         ))
         .await
         .unwrap()
@@ -4155,7 +4155,7 @@ async fn only_a_named_person_who_may_still_read_the_conversation_is_recorded() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://human/elsewhere> over here",
+            "<ateam://human/elsewhere> over here",
         ))
         .await
         .unwrap()
@@ -4208,7 +4208,7 @@ async fn naming_an_agent_produces_no_viewer_record_even_beside_a_human() {
         .send_message(send(
             agent_actor(),
             CHANNEL_ID,
-            "<silverhand://agent/broad> <silverhand://human/human> both of you",
+            "<ateam://agent/broad> <ateam://human/human> both of you",
         ))
         .await
         .unwrap()
@@ -4335,18 +4335,18 @@ struct ReplyEffectsRefused;
 impl CommittedMessagePublication for ReplyEffectsRefused {
     async fn publish_message(
         &self,
-        _committed: silverhand_backend_core::conversation_messaging::messaging::CommittedMessageView<'_>,
+        _committed: ateam_backend_core::conversation_messaging::messaging::CommittedMessageView<'_>,
     ) -> Result<(), EffectFailure> {
         Err(EffectFailure::from_source(EffectRefused))
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::post_commit::MentionedViewerRecord
+impl ateam_backend_core::conversation_messaging::messaging::post_commit::MentionedViewerRecord
     for ReplyEffectsRefused
 {
     async fn record_mentioned_viewers(
         &self,
-        _intent: &silverhand_backend_core::conversation_messaging::messaging::post_commit::MentionIntent,
+        _intent: &ateam_backend_core::conversation_messaging::messaging::post_commit::MentionIntent,
     ) -> Result<Vec<CommittedMentionRow>, EffectFailure> {
         Err(EffectFailure::from_source(EffectRefused))
     }
@@ -4368,7 +4368,7 @@ impl ReplyDelivery for ReplyEffectsRefused {
     async fn deliver_to(
         &self,
         _recipient: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::CreatedMessage,
+        _message: &ateam_backend_core::conversation_messaging::messaging::CreatedMessage,
     ) -> Result<(), EffectFailure> {
         Err(EffectFailure::from_source(EffectRefused))
     }
@@ -4407,7 +4407,7 @@ impl RecordingPublication {
 impl CommittedMessagePublication for RecordingPublication {
     async fn publish_message(
         &self,
-        committed: silverhand_backend_core::conversation_messaging::messaging::CommittedMessageView<
+        committed: ateam_backend_core::conversation_messaging::messaging::CommittedMessageView<
             '_,
         >,
     ) -> Result<(), EffectFailure> {
@@ -4428,12 +4428,12 @@ impl CommittedMessagePublication for RecordingPublication {
 /// and the recording publication above can be asserted.
 struct AcceptingReplyEffects;
 
-impl silverhand_backend_core::conversation_messaging::messaging::post_commit::MentionedViewerRecord
+impl ateam_backend_core::conversation_messaging::messaging::post_commit::MentionedViewerRecord
     for AcceptingReplyEffects
 {
     async fn record_mentioned_viewers(
         &self,
-        _intent: &silverhand_backend_core::conversation_messaging::messaging::post_commit::MentionIntent,
+        _intent: &ateam_backend_core::conversation_messaging::messaging::post_commit::MentionIntent,
     ) -> Result<Vec<CommittedMentionRow>, EffectFailure> {
         Ok(Vec::new())
     }
@@ -4455,7 +4455,7 @@ impl ReplyDelivery for AcceptingReplyEffects {
     async fn deliver_to(
         &self,
         _recipient: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::CreatedMessage,
+        _message: &ateam_backend_core::conversation_messaging::messaging::CreatedMessage,
     ) -> Result<(), EffectFailure> {
         Ok(())
     }
@@ -5005,7 +5005,7 @@ async fn conversation_scoped_pair_refuses_both_senders_inside_the_write_transact
 
 #[tokio::test]
 async fn client_message_identity_is_sender_scoped_and_request_exact() {
-    use silverhand_backend_core::conversation_messaging::messaging::ClientMessageId;
+    use ateam_backend_core::conversation_messaging::messaging::ClientMessageId;
     let mut f = Fixture::new().await;
     let store = f.store_with(HostEnvironment).await;
     let token = ClientMessageId::parse("12345678-1234-4234-8234-123456789abc".into()).unwrap();
@@ -5086,7 +5086,7 @@ async fn client_message_identity_is_sender_scoped_and_request_exact() {
 
 #[tokio::test]
 async fn client_message_identity_covers_dm_attachments_and_ends_at_hard_delete() {
-    use silverhand_backend_core::conversation_messaging::messaging::ClientMessageId;
+    use ateam_backend_core::conversation_messaging::messaging::ClientMessageId;
     let mut f = Fixture::with_scope("agent").await;
     let store = f.store_with(HostEnvironment).await;
     let token = ClientMessageId::parse("12345678-1234-4234-8234-123456789abc".into()).unwrap();
@@ -5156,7 +5156,7 @@ async fn client_message_identity_covers_dm_attachments_and_ends_at_hard_delete()
 
 #[tokio::test]
 async fn task_private_message_projects_the_committed_association_on_send_replay_and_read() {
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         ClientMessageId,
         collaboration::conversation_message_window::{
             ConversationMessageWindowReadPort, ConversationMessageWindowRequest,

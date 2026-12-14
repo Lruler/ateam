@@ -6,15 +6,15 @@ import {
   AGENT_PREVIEW_TIMEOUT_MS,
   AGENT_PREVIEW_TOKEN_ENV,
   AgentPreviewCallSchema,
-  SILVERHAND_DAEMON_SOCKET_ENV,
+  ATEAM_DAEMON_SOCKET_ENV,
   type AgentPreviewResult,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { HostClient } from '../client/index.js';
 import { PREVIEW_TOOLS, validateBrowserCall } from './tools.js';
 
 export function previewConnection() {
   const token = process.env[AGENT_PREVIEW_TOKEN_ENV];
-  const socketPath = process.env[SILVERHAND_DAEMON_SOCKET_ENV];
+  const socketPath = process.env[ATEAM_DAEMON_SOCKET_ENV];
   return token && socketPath ? { token, socketPath } : null;
 }
 
@@ -64,7 +64,7 @@ export async function callPreviewTool(
     if (result.kind === 'error') return message(errors[result.code], true);
     if (result.kind !== 'screenshot') return message(JSON.stringify(result));
     if (!cli) return { content: [{ type: 'image', mimeType: 'image/jpeg', data: result.jpeg }] };
-    const dir = await mkdtemp(join(tmpdir(), 'done-preview-shot-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-preview-shot-'));
     const path = join(dir, 'preview.jpg');
     await writeFile(path, Buffer.from(result.jpeg, 'base64'), { mode: 0o600 });
     return message(JSON.stringify({ kind: result.kind, path }));

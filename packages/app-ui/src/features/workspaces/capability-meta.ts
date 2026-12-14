@@ -1,11 +1,11 @@
-import { AGENT_CAPABILITIES, type AgentCapability } from "@silverhand/shared";
+import { AGENT_CAPABILITIES, type AgentCapability } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 /**
  * UI-only presentation metadata for the agent capability editor.
  *
  * SINGLE SOURCE OF TRUTH: the set of capability keys is `AGENT_CAPABILITIES`
- * (`@silverhand/shared`). This file ONLY attaches a functional grouping +
+ * (`@ateam/shared`). This file ONLY attaches a functional grouping +
  * human labels on top of those keys — it never invents a key or a second
  * ordering. The values submitted to the backend are always the raw registry
  * keys (replace-set of `AgentCapability`).

@@ -1,5 +1,5 @@
 //! SQLite adapter for the unread read model — the query
-//! [`UnreadPublication`](silverhand_backend_core::conversation_messaging::messaging::post_commit::UnreadPublication)
+//! [`UnreadPublication`](ateam_backend_core::conversation_messaging::messaging::post_commit::UnreadPublication)
 //! runs before it emits a single frame.
 //!
 //! This store CONSUMES the product database. It creates no table, runs no migrator,
@@ -20,7 +20,7 @@
 
 use std::{collections::HashMap, path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, ThreadRootId,
         unread::{
@@ -327,7 +327,7 @@ pub enum UnreadReadModelError {
 /// module so a complete direct-pair list and the live unread publisher cannot drift
 /// into two definitions of what one unread message is.
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "db.conversation_unread_counts",
     skip_all,
     fields(
@@ -341,7 +341,7 @@ pub(crate) async fn conversation_unread_counts(
     viewer: &UserId,
     conversations: &[ConversationId],
 ) -> Result<HashMap<ConversationId, i64>, UnreadReadModelError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         if conversations.is_empty() {
             return Ok(HashMap::new());
@@ -378,7 +378,7 @@ pub(crate) async fn conversation_unread_counts(
 /// from the same authority as live unread publication, never from notification
 /// row coordinates.
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "db.attention_badge_counts",
     skip_all,
     fields(
@@ -391,7 +391,7 @@ pub(crate) async fn attention_badge_counts(
     tx: &mut Transaction<'_, Sqlite>,
     viewer: &UserId,
 ) -> Result<Vec<(WorkspaceId, i64)>, UnreadReadModelError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let rows = sqlx::query(BADGE_COUNTS_BY_WORKSPACE)
             .bind(viewer.as_str())
@@ -446,7 +446,7 @@ impl SqliteUnreadReadModel {
     /// mid-computation cannot make a viewer's conversation count disagree with the
     /// workspace count that must contain it.
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.unread_audience_transaction",
         skip_all,
         fields(
@@ -459,7 +459,7 @@ impl SqliteUnreadReadModel {
         &self,
         conversation: &ConversationId,
     ) -> Result<Option<UnreadAudience>, UnreadReadModelError> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some(DEFERRED_READ_BEGIN))

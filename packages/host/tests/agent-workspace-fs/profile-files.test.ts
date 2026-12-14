@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { buildSystemPromptFor } from '@silverhand/shared';
+import { buildSystemPromptFor } from '@ateam/shared';
 import { listAgentWorkspaceTree, writeAgentProfileFile } from '../../src/daemon/agent-workspace-fs/index.js';
 import { buildPromptContextFromRuntimeStartOptions } from '../../src/daemon/prompt-context.js';
 import { resolveRuntimeStartPaths } from '../../src/daemon/runtime-start-resolve.js';

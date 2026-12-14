@@ -14,7 +14,7 @@ import {
   MESSAGE_REACTION_CHANGED_EVENT,
   parseConversationScope,
   parseConversationSideScope,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type {
   AgentRunState,
   AttachmentChangedEvent,
@@ -26,7 +26,7 @@ import type {
   MessageReactionChangedEvent,
   ServerFrame,
   TaskChangedEvent,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { onWsFrame, eventWsClient } from "@/lib/ws-client";
 import {
   bumpAttachmentBlobEpoch,

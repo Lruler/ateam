@@ -6,11 +6,11 @@ Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论�
 
 ## 安装
 
-桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.4.9` 为例。
+桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.5.0` 为例。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.4.9-arm64.dmg.sha256
+shasum -a 256 -c Ateam-0.5.0-arm64.dmg.sha256
 ```
 
 社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)
@@ -33,7 +33,7 @@ shasum -a 256 -c Ateam-0.4.9-arm64.dmg.sha256
 | --- | --- |
 | `apps/desktop`、`packages/app-ui` | Electron 主进程和共享 React 界面，桌面内嵌本地服务端 |
 | `rust` | 工作区、消息、任务、身份和权限等服务，使用本地 SQLite 持久化 |
-| `packages/host`、`packages/silverhand-daemon` | 管理连接电脑上的 Agent 运行时和本地工作目录 |
+| `packages/host`、`packages/ateam-daemon` | 管理连接电脑上的 Agent 运行时和本地工作目录 |
 | `packages/cli`、`packages/shared` | Agent 协作命令、消息及任务接口、客户端和服务端共享契约 |
 | `integrations/feishu` | 可选的飞书连接器 |
 
@@ -43,7 +43,7 @@ shasum -a 256 -c Ateam-0.4.9-arm64.dmg.sha256
 
 ```sh
 pnpm install --frozen-lockfile
-DONE_DATA_DIR="$HOME/.ateam-community-dev" pnpm dev
+ATEAM_DATA_DIR="$HOME/.ateam-community-dev" pnpm dev
 ```
 
 项目数据写入上述本地目录。第一次启动会编译 Rust 服务端。首次构建 Apple Silicon 应用时请留出时间和磁盘空间。

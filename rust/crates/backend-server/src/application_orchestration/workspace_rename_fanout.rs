@@ -15,7 +15,7 @@
 //! mounted here; mounting it into the workspace router is a separate composition
 //! step that fills the route contract's already-exposed requirement.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::workspace_rename_messaging::{
         ConversationAgentsReadPort, WorkspaceRenameChannelsReadPort, WorkspaceRenameDeliveryPort,
         WorkspaceRenameMessageAuthorPort, WorkspaceRenamePublicationPort, fan_out_workspace_rename,
@@ -86,7 +86,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{SendClock, SendEntropy},
         conversation_messaging::runtime_delivery::{
             RuntimeDispatchReadPort, RuntimeInboxCustodyPort,
@@ -95,7 +95,7 @@ mod tests {
         host_runtime::runtime_credential::RuntimeCustodyPort,
         host_runtime::runtime_event::DaemonEventDurablePort,
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::workspace_rename_messaging::SqliteWorkspaceRenameMessaging;
+    use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::workspace_rename_messaging::SqliteWorkspaceRenameMessaging;
 
     use super::*;
     use crate::application_orchestration::daemon_delivery::DaemonDeliveryEffects;

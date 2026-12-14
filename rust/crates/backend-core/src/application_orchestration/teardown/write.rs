@@ -112,7 +112,7 @@ pub struct ComputerTeardownKey {
 /// touched. [`Self::seal`] is what makes the pair one agent's.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::write::AgentTornDown;
+/// use ateam_backend_core::application_orchestration::teardown::write::AgentTornDown;
 /// // Assembled from parts, this would report a teardown no rule admitted.
 /// let _: AgentTornDown = AgentTornDown {
 ///     held: unimplemented!(),
@@ -123,7 +123,7 @@ pub struct ComputerTeardownKey {
 /// The control for that gate — same path, same name, sealed the only way it can be:
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::agent_lifecycle::MaterializationStatus,
 ///     foundation::identity::{AgentId, HostId},
 ///     application_orchestration::teardown::{
@@ -222,7 +222,7 @@ pub enum AgentTeardownCommit {
 /// it derives from is deleted there.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::write::ComputerCascade;
+/// use ateam_backend_core::application_orchestration::teardown::write::ComputerCascade;
 /// // Assembled from parts, this would report a fan-out no rule judged.
 /// let _: ComputerCascade = ComputerCascade {
 ///     lifecycle: unimplemented!(),
@@ -234,7 +234,7 @@ pub enum AgentTeardownCommit {
 /// The control for that gate — same path, same name, sealed the only way it can be:
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::{ComputerAccess, ComputerOwnershipFacts, can_access_computer},
 ///     host_runtime::computer::{HostKind, ProvisioningSource},
 ///     foundation::identity::{HostId, UserId},

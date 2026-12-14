@@ -1,5 +1,5 @@
 import { useMemo, type ComponentType } from "react";
-import type { MessageDto, UserDto } from "@silverhand/shared";
+import type { MessageDto, UserDto } from "@ateam/shared";
 import { useUsersById, makeUserNameResolver } from "@/features/users/hooks";
 import { Markdown } from "@/features/messages/components/markdown";
 import type { WorkspaceChannelReference } from "@/features/messages/components/conversation-ref";

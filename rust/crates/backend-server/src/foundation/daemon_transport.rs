@@ -25,7 +25,7 @@ use axum::{
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::identity::{DaemonInstanceId, HostId, UserId};
+use ateam_backend_core::foundation::identity::{DaemonInstanceId, HostId, UserId};
 use tokio::{
     sync::{Notify, mpsc, oneshot, watch},
     time::Instant,
@@ -913,7 +913,7 @@ impl CommandRefusal {
 
 impl DaemonAttachment {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "daemon.command",
         skip_all,
         fields(
@@ -928,7 +928,7 @@ impl DaemonAttachment {
         command: EncodedDaemonCommand,
         timeout: Duration,
     ) -> Result<Value, CommandDispatchError> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             if !self.agent_env && command.requires_agent_env() {
                 // Check the exact connection that would receive the command, before enqueueing.
@@ -973,7 +973,7 @@ impl DaemonAttachment {
                 Err(_) => "error",
             };
             metrics::histogram!(
-                "silverhand_daemon_command_duration_seconds",
+                "ateam_daemon_command_duration_seconds",
                 "command" => kind.as_wire(),
                 "outcome" => outcome,
             )
@@ -1133,7 +1133,7 @@ impl Error for HostDataPlaneFailure {}
 /// raw round trip remains crate-private so route schemas stay in typed adapters.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::application_orchestration::daemon_delivery::HostDataPlaneRequest;
+/// use ateam_backend_server::application_orchestration::daemon_delivery::HostDataPlaneRequest;
 ///
 /// fn forge() -> HostDataPlaneRequest {
 ///     unreachable!()
@@ -1141,7 +1141,7 @@ impl Error for HostDataPlaneFailure {}
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::application_orchestration::daemon_delivery::OwningHostDataPlane;
+/// use ateam_backend_server::application_orchestration::daemon_delivery::OwningHostDataPlane;
 ///
 /// // Names no crate-private type, so nothing here fails for a naming reason. The
 /// // round trip stays unreachable while ANY part of it — the parameter, the answer,
@@ -1153,8 +1153,8 @@ impl Error for HostDataPlaneFailure {}
 /// ```
 ///
 /// ```
-/// use silverhand_backend_core::foundation::identity::HostId;
-/// use silverhand_backend_server::{
+/// use ateam_backend_core::foundation::identity::HostId;
+/// use ateam_backend_server::{
 ///     application_orchestration::daemon_delivery::{
 ///         DaemonDeliveryController, OwningHostDataPlane,
 ///     },
@@ -1279,7 +1279,7 @@ impl OwningHostDataPlane {
                     "disconnected"
                 };
                 metrics::histogram!(
-                    "silverhand_daemon_command_duration_seconds",
+                    "ateam_daemon_command_duration_seconds",
                     "command" => command.command.kind().as_wire(),
                     "outcome" => outcome,
                 )
@@ -1748,7 +1748,7 @@ async fn connection(
                             OfferedReadyVersion::Invalid => "invalid".to_owned(),
                         };
                         metrics::counter!(
-                            "silverhand_host_ws_protocol_mismatch_total",
+                            "ateam_host_ws_protocol_mismatch_total",
                             "actual_version" => actual,
                             "supported_version" => OUTBOUND_PROTOCOL_VERSION.to_string(),
                         ).increment(1);

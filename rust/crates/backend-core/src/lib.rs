@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(rustdoc::broken_intra_doc_links)]
 //! `backend-core` — the driver-free application & domain boundary for the
-//! Silverhand Rust backend.
+//! Ateam Rust backend.
 //!
 //! It has no Axum, SQLx, SQLite, HTTP, or wire-DTO dependency. Persistence and
 //! wire adapters live in sibling crates and project from application facts.

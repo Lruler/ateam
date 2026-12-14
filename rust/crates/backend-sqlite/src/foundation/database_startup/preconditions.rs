@@ -3,7 +3,7 @@
 //! the same pinned core normalization/fold as ordinary Rust writers.
 use super::{DatabaseStartupError, HashSet};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use silverhand_backend_core::foundation::name_canonicalization::canonicalize_stored_name;
+use ateam_backend_core::foundation::name_canonicalization::canonicalize_stored_name;
 use sqlx::{Executor, Row, SqliteConnection};
 
 mod task_title_v96;

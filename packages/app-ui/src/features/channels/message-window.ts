@@ -11,7 +11,7 @@ import type {
   ConversationMessagesDto,
   ReplyBadgeSummary,
   ThreadReplyPreviewRow,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { isCommittedMessage } from "@/features/channels/pending-message";
 import { ApiError } from "@/lib/api";
 import { useInterest } from "@/features/realtime/interest-registry";

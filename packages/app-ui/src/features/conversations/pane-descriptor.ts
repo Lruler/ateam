@@ -18,7 +18,7 @@ import type {
   ConversationVisibility,
   DirectPairCounterpart,
   DirectPairListItem,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 export interface ConversationPaneDescriptor {
   id: string;

@@ -14,7 +14,7 @@
 //!    the reachable numeric columns decoded strictly so a corrupt committed row is a
 //!    read error, not a silent default.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId},
     foundation::persistence::PersistenceFailure,
     identity_access::agent_detail_read::{
@@ -24,7 +24,7 @@ use silverhand_backend_core::{
     identity_access::agents::runtime::RuntimeKind,
     identity_access::capability::agent_view::{AgentViewerArms, AgentVisibility},
 };
-use silverhand_backend_sqlite::identity_access::agent_detail_read::SqliteAgentDetailColdRead;
+use ateam_backend_sqlite::identity_access::agent_detail_read::SqliteAgentDetailColdRead;
 use sqlx::Connection;
 
 use crate::current_schema;

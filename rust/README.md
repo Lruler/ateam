@@ -1,6 +1,6 @@
-# Done Rust Server
+# Ateam Rust Server
 
-The Rust server is Done's control plane: identities, workspaces, conversations, tasks, persistence and agent orchestration. The same `silverhand-backend` binary runs as an embedded Desktop sidecar or a standalone server. Agent processes run on computers through the TypeScript host/daemon, not inside the server.
+The Rust server is Ateam's control plane: identities, workspaces, conversations, tasks, persistence and agent orchestration. The same `ateam-backend` binary runs as an embedded Desktop sidecar or a standalone server. Agent processes run on computers through the TypeScript host/daemon, not inside the server.
 
 ## Architecture
 

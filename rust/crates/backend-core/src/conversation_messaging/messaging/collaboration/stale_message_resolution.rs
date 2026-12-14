@@ -15,7 +15,7 @@
 //! The seal is therefore about use, not creation.
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::{
+//! use ateam_backend_core::{
 //!     foundation::identity::{AgentId, ConversationId},
 //!     conversation_messaging::messaging::collaboration::stale_message_resolution::{
 //!         BoundStaleMessageResolutionAdmission, StaleMessageResolutionAdmissionFact,
@@ -31,7 +31,7 @@
 //! The same value is reachable only through the bind:
 //!
 //! ```
-//! use silverhand_backend_core::{
+//! use ateam_backend_core::{
 //!     foundation::identity::{AgentId, ConversationId},
 //!     conversation_messaging::messaging::collaboration::stale_message_resolution::StaleMessageResolutionAdmissionFact,
 //! };

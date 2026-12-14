@@ -7,7 +7,7 @@ use std::{
     time::Duration,
 };
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock, SendEntropy,
         collaboration::{
@@ -24,7 +24,7 @@ use silverhand_backend_core::{
     foundation::identity::{ConversationId, UserId},
     foundation::persistence::PersistenceFailure,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::channel_lifecycle::ChannelLifecycleMutationStoreError,
 };
 use sqlx::{Connection, Executor, Row, SqliteConnection};

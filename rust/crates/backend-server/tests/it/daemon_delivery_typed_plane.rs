@@ -234,7 +234,7 @@ fn daemon_event_split_keeps_one_state_and_transport_neutral_typed_boundaries() {
     );
 
     let mutation = format!(
-        "{settlement}\nuse crate::foundation::scope_event_transport::{{ScopeEventHub, ScopeEventHubError}};\nuse silverhand_protocol::ProductEvent;"
+        "{settlement}\nuse crate::foundation::scope_event_transport::{{ScopeEventHub, ScopeEventHubError}};\nuse ateam_protocol::ProductEvent;"
     );
     let mutated = settlement_production_facts(&mutation);
     assert_eq!(
@@ -387,7 +387,7 @@ fn forbidden_foundation_owner_imports(file: &syn::File) -> Vec<String> {
                     // strong): foundation must not import the concrete credential
                     // principal/scope vocabulary.
                     [core, namespace, module, name]
-                        if core == "silverhand_backend_core"
+                        if core == "ateam_backend_core"
                             && namespace == "host_runtime"
                             && module == "runtime_credential"
                             && matches!(name.as_str(), "RuntimePrincipal" | "RuntimeScope")
@@ -399,7 +399,7 @@ fn forbidden_foundation_owner_imports(file: &syn::File) -> Vec<String> {
                     // canonical path (equally strong): foundation must not import the concrete
                     // runtime-delivery refusal vocabulary.
                     [core, namespace, module, name]
-                        if core == "silverhand_backend_core"
+                        if core == "ateam_backend_core"
                             && namespace == "conversation_messaging"
                             && module == "runtime_delivery"
                             && name == "RuntimeDeliveryFailureReason"
@@ -429,15 +429,15 @@ fn foundation_transport_does_not_import_concrete_context_owners() {
     );
 
     let core_mutation: syn::File = syn::parse_str(
-        "use silverhand_backend_core::{host_runtime::runtime_credential::{RuntimePrincipal, RuntimeScope}, conversation_messaging::runtime_delivery::RuntimeDeliveryFailureReason};",
+        "use ateam_backend_core::{host_runtime::runtime_credential::{RuntimePrincipal, RuntimeScope}, conversation_messaging::runtime_delivery::RuntimeDeliveryFailureReason};",
     )
     .unwrap();
     assert_eq!(
         forbidden_foundation_owner_imports(&core_mutation),
         [
-            "silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal",
-            "silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope",
-            "silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeDeliveryFailureReason",
+            "ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal",
+            "ateam_backend_core::host_runtime::runtime_credential::RuntimeScope",
+            "ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeDeliveryFailureReason",
         ]
     );
 }

@@ -20,7 +20,7 @@
 //
 // What it does:
 //   `codesign --deep --force --sign -` replaces the stub with a valid ad-hoc
-//   bundle signature (Identifier=internal.maestro.desktop, Info.plist bound,
+//   bundle signature (Identifier=internal.ateam.desktop, Info.plist bound,
 //   CodeResources sealed), then verifies it. Ad-hoc apps still fail
 //   `spctl -a` (that's why `gatekeeperAssess: false` is set) but they launch
 //   once the quarantine xattr is cleared. For real distribution, replace this
@@ -70,7 +70,7 @@ function updateElectronAsarIntegrity(appPath, asarPath, asar) {
 }
 
 async function rewriteRemoteOnlyAsar(context, appPath) {
-  if (process.env.SILVERHAND_DESKTOP_REMOTE_ONLY !== "1") {
+  if (process.env.ATEAM_DESKTOP_REMOTE_ONLY !== "1") {
     return;
   }
 
@@ -91,7 +91,7 @@ async function rewriteRemoteOnlyAsar(context, appPath) {
   }
 
   const asar = loadAsar(context.packager.projectDir);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "silverhand-remote-asar-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ateam-remote-asar-"));
   const nextAsarPath = `${asarPath}.next`;
   try {
     asar.extractAll(asarPath, tmpDir);
@@ -143,7 +143,7 @@ exports.default = async function afterPack(context) {
 
   // Developer ID builds are signed and notarized by electron-builder after this
   // hook; package.sh already signed the sidecar and sealed its manifest.
-  if (process.env.SILVERHAND_MAC_SIGN_IDENTITY) {
+  if (process.env.ATEAM_MAC_SIGN_IDENTITY) {
     console.log("[afterPack] Developer ID build: leaving signing to electron-builder");
     return;
   }
@@ -156,11 +156,11 @@ exports.default = async function afterPack(context) {
   execFileSync("codesign", ["--verify", "--deep", "--strict", appPath], {
     stdio: "inherit",
   });
-  if (process.env.SILVERHAND_DESKTOP_REMOTE_ONLY !== "1") {
-    const dir = path.join(appPath, "Contents", "Resources", "done-backend");
-    const manifestPath = path.join(dir, "done-backend.manifest.json");
+  if (process.env.ATEAM_DESKTOP_REMOTE_ONLY !== "1") {
+    const dir = path.join(appPath, "Contents", "Resources", "ateam-backend");
+    const manifestPath = path.join(dir, "ateam-backend.manifest.json");
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    if (manifest.executable !== "done-backend")
+    if (manifest.executable !== "ateam-backend")
       throw new Error("unexpected sidecar executable");
     const binary = path.join(dir, manifest.executable);
     const hash = () => createHash("sha256").update(fs.readFileSync(binary)).digest("hex");

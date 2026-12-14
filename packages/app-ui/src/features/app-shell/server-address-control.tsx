@@ -11,7 +11,7 @@ import {
 } from "@/features/session/server-environment";
 import { describeProbeOutcome } from "@/features/settings/model/describe-probe-outcome";
 import type { SaveServerUrlBanner } from "@/features/settings/model/describe-save-server-url-outcome";
-import type { ProfileSaveWithTestResult } from "@silverhand/client";
+import type { ProfileSaveWithTestResult } from "@ateam/client";
 import { t } from "@/lib/i18n";
 
 /** Remote-only auth gates offer an escape to a different self-hosted origin. */

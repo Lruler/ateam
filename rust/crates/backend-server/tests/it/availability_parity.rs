@@ -29,15 +29,15 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::availability::HostAttachmentFacts,
 };
-use silverhand_backend_server::host_runtime::{
+use ateam_backend_server::host_runtime::{
     availability::router, host_attachment::HostAttachment,
 };
-use silverhand_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead;
+use ateam_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 

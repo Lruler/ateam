@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { ObserveDto, ObserveSource } from "@silverhand/shared";
+import type { ObserveDto, ObserveSource } from "@ateam/shared";
 import {
   invalidateMessageUnreadQueries,
   conversationUnreadKey,

@@ -1,6 +1,6 @@
 import { MutationObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import type { HostStatusResponse } from "@silverhand/shared";
+import type { HostStatusResponse } from "@ateam/shared";
 import { hostStatusKey, hostStatusQueryOptions, hostStatusRefreshMutationOptions } from "./hooks";
 
 const http = vi.hoisted(() => ({ api: vi.fn() }));

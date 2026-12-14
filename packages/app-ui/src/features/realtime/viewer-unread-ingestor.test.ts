@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type {
   FavoriteRowDto,
   ListFavoritesDto,
@@ -9,7 +9,7 @@ import type {
   MessageUnreadSummaryDto,
   ServerFrame,
   UnreadUpdatedMessagePayload,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 // isCurrentViewerScope is stubbed to a fixed viewer so the dispatcher's scope
 // gate is deterministic; every other ws-client export stays real (the patch

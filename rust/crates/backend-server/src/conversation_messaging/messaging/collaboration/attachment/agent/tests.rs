@@ -14,7 +14,7 @@ use axum::{
 };
 use futures_util::stream;
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, DirectPairAllocation, ResolvedStream, SendClock, SendEntropy,
         TargetAddress,
@@ -36,8 +36,8 @@ use silverhand_backend_core::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     },
 };
-use silverhand_backend_filesystem::foundation::blob_store::{LocalBlobStore, LocalBlobStoreError};
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_filesystem::foundation::blob_store::{LocalBlobStore, LocalBlobStoreError};
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::attachment::SqliteAgentAttachment,
 };
 use sqlx::{Connection, Executor, Row, SqliteConnection};
@@ -59,7 +59,7 @@ impl TargetAddress for Target {
         _agent: &AgentId,
         target: &str,
         _allocation: DirectPairAllocation,
-        _intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+        _intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
     ) -> Result<Result<ResolvedStream, AddressRefusal>, Self::Error> {
         Ok(if target == "#target" {
             Ok(ResolvedStream {
@@ -268,7 +268,7 @@ where
 type MultipartPart<'a> = (&'a str, Option<(&'a str, &'a str)>, &'a [u8]);
 
 fn multipart(parts: &[MultipartPart<'_>]) -> (String, Vec<u8>) {
-    let boundary = "silverhand-agent-attachment-boundary";
+    let boundary = "ateam-agent-attachment-boundary";
     let mut body = Vec::new();
     for (name, file, bytes) in parts {
         body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());

@@ -7,11 +7,11 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { defaultAppRoot, resolveStandaloneDaemonPaths } from '@silverhand/shared/app-data-layout';
+import { defaultAppRoot, resolveStandaloneDaemonPaths } from '@ateam/shared/app-data-layout';
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 
-import type { RuntimeKind } from '@silverhand/shared';
+import type { RuntimeKind } from '@ateam/shared';
 import { RuntimeScopeSchema, type RuntimeScope } from '../protocol.js';
 
 import type { DaemonLogger } from './logger.js';

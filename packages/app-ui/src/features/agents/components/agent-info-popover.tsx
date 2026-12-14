@@ -8,7 +8,7 @@ import {
   RemoveMemberIcon,
   WarningIcon,
 } from "@/icons";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { useDirectPairs } from "@/features/direct-pairs/hooks";
 import {
   canControlDirectAgent,

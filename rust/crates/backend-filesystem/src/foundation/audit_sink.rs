@@ -3,7 +3,7 @@
 //!
 //! # Where this sits
 //!
-//! The domain owns the record and the port ([`silverhand_backend_core::foundation::cli_preflight_audit`]);
+//! The domain owns the record and the port ([`ateam_backend_core::foundation::cli_preflight_audit`]);
 //! this module is the ONE concrete implementation of that port — an OS adapter, because
 //! its entire job is touching the filesystem and the wall clock. The composition root
 //! constructs it, owns its lifecycle, and injects it as the port; a handler never sees
@@ -48,11 +48,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 
-use silverhand_backend_core::foundation::cli_invoke_audit::{CliInvoke, CliInvokeAuditSink};
-use silverhand_backend_core::foundation::cli_preflight_audit::{
+use ateam_backend_core::foundation::cli_invoke_audit::{CliInvoke, CliInvokeAuditSink};
+use ateam_backend_core::foundation::cli_preflight_audit::{
     CliPreflightAuditSink, CliPreflightFailure,
 };
-use silverhand_backend_core::identity_access::agent_audit_read::{AgentAuditEvent, AgentAuditSink};
+use ateam_backend_core::identity_access::agent_audit_read::{AgentAuditEvent, AgentAuditSink};
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 use tokio::sync::{Mutex, mpsc, oneshot};
 use tokio::task::JoinHandle;
@@ -64,7 +64,7 @@ use tokio::task::JoinHandle;
 /// already carries the concrete `file` (its `<prefix>.*.log`), so a failing writer
 /// is attributed to the right category by its filename rather than by a target hard-wired
 /// to one caller.
-const DIAGNOSTIC_TARGET: &str = "silverhand::categorized_audit";
+const DIAGNOSTIC_TARGET: &str = "ateam::categorized_audit";
 
 /// The categorized-log filename prefix for CLI audit lines: `cli.YYYY-MM-DD.log`.
 const CLI_PREFIX: &str = "cli";
@@ -117,8 +117,8 @@ impl AppTag {
     /// The exact string the product's log base carries for this launcher.
     pub fn as_str(self) -> &'static str {
         match self {
-            AppTag::Desktop => "silverhand-desktop",
-            AppTag::Server => "silverhand-server",
+            AppTag::Desktop => "ateam-desktop",
+            AppTag::Server => "ateam-server",
         }
     }
 }
@@ -988,12 +988,12 @@ impl<C: AuditClock> AgentAuditSink for AgentAuditFileSink<C> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::foundation::cli_invoke_audit::{
+    use ateam_backend_core::foundation::cli_invoke_audit::{
         CliInvoke, CliInvokeAuditSink, CliInvokeErrorCode, CliInvokeIssue, CliInvokeIssueCode,
         CliInvokeIssues, CliInvokeMethod, CliInvokeRoute,
     };
-    use silverhand_backend_core::foundation::cli_preflight_audit::NonNegativeFiniteF64;
-    use silverhand_backend_core::foundation::identity::AgentId;
+    use ateam_backend_core::foundation::cli_preflight_audit::NonNegativeFiniteF64;
+    use ateam_backend_core::foundation::identity::AgentId;
     use std::future::Future;
     use std::io;
     use std::pin::Pin;
@@ -1436,7 +1436,7 @@ mod tests {
                 "ts": "2023-11-14T22:15:23.123Z",
                 "level": "warn",
                 "msg": "cli.preflight_failure",
-                "app": "silverhand-desktop",
+                "app": "ateam-desktop",
                 "pid": std::process::id(),
                 "category": "cli.preflight_failure",
                 "agentId": "agent-7",
@@ -1490,14 +1490,14 @@ mod tests {
             duration_ms: NonNegativeFiniteF64::new(0.5).unwrap(),
             error_code: Some(CliInvokeErrorCode::InvalidInput),
             refusal_code:
-                silverhand_backend_core::foundation::cli_invoke_audit::CliRefusalCode::parse(
+                ateam_backend_core::foundation::cli_invoke_audit::CliRefusalCode::parse(
                     "target_unresolved",
                 ),
             error_issues: CliInvokeIssues::new(vec![CliInvokeIssue::body(
                 CliInvokeIssueCode::InvalidStructure,
             )]),
             conversation_id: Some(
-                silverhand_backend_core::foundation::identity::ConversationId::parse("conv-7")
+                ateam_backend_core::foundation::identity::ConversationId::parse("conv-7")
                     .unwrap(),
             ),
             stale_resolution_reason: None,
@@ -1528,8 +1528,8 @@ mod tests {
 
     #[tokio::test]
     async fn the_agent_audit_facade_projects_each_variant_addressably_and_persists() {
-        use silverhand_backend_core::conversation_messaging::messaging::AttachmentId;
-        use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
+        use ateam_backend_core::conversation_messaging::messaging::AttachmentId;
+        use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
 
         let dir = tempfile::tempdir().unwrap();
         let sink = AgentAuditFileSink::open(
@@ -1574,7 +1574,7 @@ mod tests {
             assert_eq!(o["ts"], "2023-11-14T22:15:23.123Z");
             assert_eq!(o["level"], "info");
             assert_eq!(o["msg"], "agent.audit_event");
-            assert_eq!(o["app"], "silverhand-server");
+            assert_eq!(o["app"], "ateam-server");
             assert_eq!(o["pid"], std::process::id());
             assert_eq!(o["viewer"], "viewer-1");
             assert_eq!(o["agentId"], "agent-7");

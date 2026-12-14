@@ -10,12 +10,12 @@ use axum::{
     routing::get,
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     HumanTaskBoardRead, TaskBoardAssigneeFilter, TaskBoardColumnRequest, TaskBoardContainer,
     TaskBoardCreatorFilter, TaskBoardCursor, TaskBoardFilters, TaskBoardPerson, TaskId, TaskNumber,
     TaskStatus, TaskSummarySource,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
 
 use super::wire::project_summary;
 use crate::foundation::http_error::plain_500 as safe_500;
@@ -315,7 +315,7 @@ mod tests {
 
     use axum::{body::Body, extract::Extension, http::Request};
     use serde::Deserialize;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::task::{
             TaskBoardColumnPage, TaskBoardCounts, TaskBoardFacets, TaskBoardFilters,
         },

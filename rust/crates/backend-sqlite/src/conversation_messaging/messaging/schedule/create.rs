@@ -2,7 +2,7 @@
 //! (`POST /internal/agents/{aid}/schedules`).
 //!
 //! Implements the narrow
-//! [`ScheduleCreateStore`](silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateStore):
+//! [`ScheduleCreateStore`](ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateStore):
 //! the ONE atomic command that replays every mutable create gate, enforces the
 //! active-count cap, samples the policy clock, canonicalizes, and inserts the new
 //! row. It is its own authority — it opens no schema, claims no version, and shares
@@ -22,11 +22,11 @@
 use std::{path::Path, time::Duration};
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     Clock, CronNextOccurrence, SCHEDULE_MAX_ACTIVE_PER_AGENT, ScheduleCreateOutcome,
     ScheduleCreateRequest, ScheduleCreateStore, ScheduleSpec,
 };
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::Row;
 
 use super::super::SELECT_AGENT_PARTICIPATES;

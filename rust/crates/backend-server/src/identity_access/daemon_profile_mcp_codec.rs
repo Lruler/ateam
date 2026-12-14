@@ -5,7 +5,7 @@
 //! typed results; it never assembles or opens free-form command JSON itself.
 
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     identity_access::agent_profile_mcp::{
         McpBytesWritten, McpProbeCommand, McpProbeOutcome, McpProbePhase, McpProbeServerInfo,

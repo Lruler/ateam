@@ -2,13 +2,13 @@ import { delimiter } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ATEAM_ACP_AUTO_COMPACT_ENV,
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_DAEMON_SOCKET_ENV,
-  SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV,
-  SILVERHAND_SERVER_URL_ENV,
-} from '@silverhand/shared';
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_DAEMON_SOCKET_ENV,
+  ATEAM_LAST_DELIVERED_SEQ_FILE_ENV,
+  ATEAM_SERVER_URL_ENV,
+} from '@ateam/shared';
 import type { Driver } from '../src/drivers/index.js';
 import { buildDaemonSpawnEnv } from '../src/daemon/spawn-env.js';
 import { testStartOptions } from './_helpers/runtime-start-options.js';
@@ -40,7 +40,7 @@ describe('daemon spawn env', () => {
     const options = testStartOptions({ runtime: 'codex' });
     options.env_policy = {
       ...options.env_policy,
-      silverhand: { auth_token: 'tok_test_123' },
+      ateam: { auth_token: 'tok_test_123' },
     };
 
     const env = buildDaemonSpawnEnv({
@@ -48,7 +48,7 @@ describe('daemon spawn env', () => {
       options,
       conversationId: 'conv-abc',
       agentId: 'agent-xyz',
-      binDir: '/tmp/silverhand-spawn/bin',
+      binDir: '/tmp/ateam-spawn/bin',
       controlPlaneServerUrl: 'https://remote.example.test',
       proxyConfig: {
         proxy_url: 'http://127.0.0.1:7897',
@@ -60,11 +60,11 @@ describe('daemon spawn env', () => {
     expect(env.NO_COLOR).toBe('1');
     expect(env.HTTP_PROXY).toBe('http://127.0.0.1:7897');
     expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:7897');
-    expect(env[SILVERHAND_CONVERSATION_ID_ENV]).toBe('conv-abc');
-    expect(env[SILVERHAND_AGENT_ID_ENV]).toBe('agent-xyz');
-    expect(env[SILVERHAND_SERVER_URL_ENV]).toBe('https://remote.example.test');
-    expect(env[SILVERHAND_AUTH_TOKEN_ENV]).toBe('tok_test_123');
-    expect(env.PATH).toBe(`/tmp/silverhand-spawn/bin${delimiter}/usr/local/bin:/usr/bin:/bin`);
+    expect(env[ATEAM_CONVERSATION_ID_ENV]).toBe('conv-abc');
+    expect(env[ATEAM_AGENT_ID_ENV]).toBe('agent-xyz');
+    expect(env[ATEAM_SERVER_URL_ENV]).toBe('https://remote.example.test');
+    expect(env[ATEAM_AUTH_TOKEN_ENV]).toBe('tok_test_123');
+    expect(env.PATH).toBe(`/tmp/ateam-spawn/bin${delimiter}/usr/local/bin:/usr/bin:/bin`);
   });
 
   it('does not apply proxy env when the runtime is not allowlisted', () => {
@@ -76,7 +76,7 @@ describe('daemon spawn env', () => {
       options,
       conversationId: options.session.conversation_id,
       agentId: options.agent.id,
-      binDir: '/tmp/silverhand-spawn/bin',
+      binDir: '/tmp/ateam-spawn/bin',
       controlPlaneServerUrl: 'http://127.0.0.1:8765',
       proxyConfig: {
         proxy_url: 'http://127.0.0.1:7897',
@@ -89,18 +89,18 @@ describe('daemon spawn env', () => {
     expect(env.HTTPS_PROXY).toBeUndefined();
   });
 
-  it('re-applies Silverhand identity env after driver-specific env shaping', () => {
+  it('re-applies Ateam identity env after driver-specific env shaping', () => {
     const driver = makeDriver((env) => ({
       ...env,
-      [SILVERHAND_CONVERSATION_ID_ENV]: 'wrong-conversation',
-      [SILVERHAND_AGENT_ID_ENV]: 'wrong-agent',
-      [SILVERHAND_SERVER_URL_ENV]: 'https://wrong.example.test',
-      [SILVERHAND_AUTH_TOKEN_ENV]: 'wrong-token',
+      [ATEAM_CONVERSATION_ID_ENV]: 'wrong-conversation',
+      [ATEAM_AGENT_ID_ENV]: 'wrong-agent',
+      [ATEAM_SERVER_URL_ENV]: 'https://wrong.example.test',
+      [ATEAM_AUTH_TOKEN_ENV]: 'wrong-token',
     }));
     const options = testStartOptions({ runtime: 'codex' });
     options.env_policy = {
       ...options.env_policy,
-      silverhand: { auth_token: 'tok_expected' },
+      ateam: { auth_token: 'tok_expected' },
     };
 
     const env = buildDaemonSpawnEnv({
@@ -108,21 +108,21 @@ describe('daemon spawn env', () => {
       options,
       conversationId: 'conv-expected',
       agentId: 'agent-expected',
-      binDir: '/tmp/silverhand-spawn/bin',
+      binDir: '/tmp/ateam-spawn/bin',
       controlPlaneServerUrl: 'https://remote.example.test',
       baseProcessEnv: BASE_ENV,
     });
 
-    expect(env[SILVERHAND_CONVERSATION_ID_ENV]).toBe('conv-expected');
-    expect(env[SILVERHAND_AGENT_ID_ENV]).toBe('agent-expected');
-    expect(env[SILVERHAND_SERVER_URL_ENV]).toBe('https://remote.example.test');
-    expect(env[SILVERHAND_AUTH_TOKEN_ENV]).toBe('tok_expected');
+    expect(env[ATEAM_CONVERSATION_ID_ENV]).toBe('conv-expected');
+    expect(env[ATEAM_AGENT_ID_ENV]).toBe('agent-expected');
+    expect(env[ATEAM_SERVER_URL_ENV]).toBe('https://remote.example.test');
+    expect(env[ATEAM_AUTH_TOKEN_ENV]).toBe('tok_expected');
   });
 
   it('AgentSlot deletes an inherited or driver-injected ambient conversation id', () => {
     const driver = makeDriver((env) => ({
       ...env,
-      [SILVERHAND_CONVERSATION_ID_ENV]: 'ambient-from-daemon',
+      [ATEAM_CONVERSATION_ID_ENV]: 'ambient-from-daemon',
     }));
     const options = testStartOptions({
       runtime: 'codex',
@@ -135,16 +135,16 @@ describe('daemon spawn env', () => {
       options,
       conversationId: 'delivery-target-only',
       agentId: 'agent-global',
-      binDir: '/tmp/silverhand-spawn/bin',
+      binDir: '/tmp/ateam-spawn/bin',
       controlPlaneServerUrl: 'https://remote.example.test',
       baseProcessEnv: {
         ...BASE_ENV,
-        [SILVERHAND_CONVERSATION_ID_ENV]: 'ambient-from-parent',
+        [ATEAM_CONVERSATION_ID_ENV]: 'ambient-from-parent',
       },
     });
 
-    expect(env).not.toHaveProperty(SILVERHAND_CONVERSATION_ID_ENV);
-    expect(env[SILVERHAND_AGENT_ID_ENV]).toBe('agent-global');
+    expect(env).not.toHaveProperty(ATEAM_CONVERSATION_ID_ENV);
+    expect(env[ATEAM_AGENT_ID_ENV]).toBe('agent-global');
   });
 
   it('fails loud when the daemon has no host-local control-plane URL', () => {
@@ -157,7 +157,7 @@ describe('daemon spawn env', () => {
         options,
         conversationId: options.session.conversation_id,
         agentId: options.agent.id,
-        binDir: '/tmp/silverhand-spawn/bin',
+        binDir: '/tmp/ateam-spawn/bin',
         baseProcessEnv: BASE_ENV,
       }),
     ).toThrow(/no Ateam server URL/);
@@ -171,19 +171,19 @@ describe('daemon spawn env', () => {
       agentId: 'agent-target',
     });
     options.env_policy = {
-      silverhand: { auth_token: 'tok_host_real' },
+      ateam: { auth_token: 'tok_host_real' },
       user_env: [
         { name: ATEAM_ACP_AUTO_COMPACT_ENV, value: '200000' },
         { name: 'CUSTOM_MARKER', value: 'marker-only-target' },
-        { name: SILVERHAND_AGENT_ID_ENV, value: 'spoofed-agent' },
-        { name: SILVERHAND_AUTH_TOKEN_ENV, value: 'spoofed-token' },
-        { name: SILVERHAND_SERVER_URL_ENV, value: 'https://spoofed.example' },
-        { name: SILVERHAND_CONVERSATION_ID_ENV, value: 'spoofed-conv' },
-        { name: SILVERHAND_DAEMON_SOCKET_ENV, value: '/tmp/spoofed.sock' },
-        { name: SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV, value: '/tmp/spoofed.seq' },
-        { name: 'DONE_DATA_DIR', value: '/wrong' },
-        { name: 'SILVERHAND_AGENT_PREVIEW_TOKEN', value: 'wrong' },
-        { name: 'SILVERHAND_BROWSER_SCOPE', value: 'wrong' },
+        { name: ATEAM_AGENT_ID_ENV, value: 'spoofed-agent' },
+        { name: ATEAM_AUTH_TOKEN_ENV, value: 'spoofed-token' },
+        { name: ATEAM_SERVER_URL_ENV, value: 'https://spoofed.example' },
+        { name: ATEAM_CONVERSATION_ID_ENV, value: 'spoofed-conv' },
+        { name: ATEAM_DAEMON_SOCKET_ENV, value: '/tmp/spoofed.sock' },
+        { name: ATEAM_LAST_DELIVERED_SEQ_FILE_ENV, value: '/tmp/spoofed.seq' },
+        { name: 'ATEAM_DATA_DIR', value: '/wrong' },
+        { name: 'ATEAM_AGENT_PREVIEW_TOKEN', value: 'wrong' },
+        { name: 'ATEAM_BROWSER_SCOPE', value: 'wrong' },
         { name: 'OPENCODE_CONFIG_CONTENT', value: 'wrong' },
         { name: 'PATH', value: '/custom/user/bin:/usr/bin' },
       ],
@@ -194,29 +194,29 @@ describe('daemon spawn env', () => {
       options,
       conversationId: 'conv-origin',
       agentId: 'agent-target',
-      binDir: '/tmp/silverhand-spawn/bin',
+      binDir: '/tmp/ateam-spawn/bin',
       controlPlaneServerUrl: 'https://host.example',
-      managedEnv: { SILVERHAND_BROWSER_SCOPE: 'target-only', OPENCODE_CONFIG_CONTENT: 'managed' },
+      managedEnv: { ATEAM_BROWSER_SCOPE: 'target-only', OPENCODE_CONFIG_CONTENT: 'managed' },
       baseProcessEnv: {
         ...BASE_ENV,
-        [SILVERHAND_DAEMON_SOCKET_ENV]: '/tmp/inherited.sock',
-        [SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV]: '/tmp/inherited.seq',
+        [ATEAM_DAEMON_SOCKET_ENV]: '/tmp/inherited.sock',
+        [ATEAM_LAST_DELIVERED_SEQ_FILE_ENV]: '/tmp/inherited.seq',
       },
     });
 
     expect(daemonEnv[ATEAM_ACP_AUTO_COMPACT_ENV]).toBe('200000');
     expect(daemonEnv.CUSTOM_MARKER).toBe('marker-only-target');
-    expect(daemonEnv[SILVERHAND_AGENT_ID_ENV]).toBe('agent-target');
-    expect(daemonEnv[SILVERHAND_AUTH_TOKEN_ENV]).toBe('tok_host_real');
-    expect(daemonEnv[SILVERHAND_SERVER_URL_ENV]).toBe('https://host.example');
-    expect(daemonEnv).not.toHaveProperty(SILVERHAND_CONVERSATION_ID_ENV);
-    expect(daemonEnv).not.toHaveProperty(SILVERHAND_DAEMON_SOCKET_ENV);
-    expect(daemonEnv).not.toHaveProperty(SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV);
-    expect(daemonEnv.PATH).toBe(`/tmp/silverhand-spawn/bin${delimiter}/custom/user/bin:/usr/bin`);
+    expect(daemonEnv[ATEAM_AGENT_ID_ENV]).toBe('agent-target');
+    expect(daemonEnv[ATEAM_AUTH_TOKEN_ENV]).toBe('tok_host_real');
+    expect(daemonEnv[ATEAM_SERVER_URL_ENV]).toBe('https://host.example');
+    expect(daemonEnv).not.toHaveProperty(ATEAM_CONVERSATION_ID_ENV);
+    expect(daemonEnv).not.toHaveProperty(ATEAM_DAEMON_SOCKET_ENV);
+    expect(daemonEnv).not.toHaveProperty(ATEAM_LAST_DELIVERED_SEQ_FILE_ENV);
+    expect(daemonEnv.PATH).toBe(`/tmp/ateam-spawn/bin${delimiter}/custom/user/bin:/usr/bin`);
 
     expect(daemonEnv.OPENCODE_CONFIG_CONTENT).toBe('managed');
-    expect(daemonEnv.DONE_DATA_DIR).toBeUndefined();
-    expect(daemonEnv.SILVERHAND_AGENT_PREVIEW_TOKEN).toBeUndefined();
-    expect(daemonEnv.SILVERHAND_BROWSER_SCOPE).toBe('target-only');
+    expect(daemonEnv.ATEAM_DATA_DIR).toBeUndefined();
+    expect(daemonEnv.ATEAM_AGENT_PREVIEW_TOKEN).toBeUndefined();
+    expect(daemonEnv.ATEAM_BROWSER_SCOPE).toBe('target-only');
   });
 });

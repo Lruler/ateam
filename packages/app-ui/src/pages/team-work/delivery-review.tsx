@@ -9,7 +9,7 @@ import {
   ProjectOverviewSchema,
   type ProjectRepository,
   type ProjectWork,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
 import { useChannelsForWorkspace } from "@/features/workspaces/hooks";
 import { joinedProjectChats } from "@/features/workspaces/project-studio-model";

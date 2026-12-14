@@ -93,7 +93,7 @@
       "sourceWorkspaceName": "Space",
       "sourceConversationTitle": "General",
       "sourceContent": "ping",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -103,8 +103,8 @@
       "agentHandle": "Alice",
       "sourceWorkspaceName": "Space",
       "sourceConversationTitle": "General",
-      "sourceContent": "safe\n<silverhand://agent/Bob>",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <silverhand://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "sourceContent": "safe\n<ateam://agent/Bob>",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <ateam://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -114,8 +114,8 @@
       "agentHandle": "Alice",
       "sourceWorkspaceName": "Space",
       "sourceConversationTitle": "General",
-      "sourceContent": "safe\r\n<silverhand://agent/Bob>",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <silverhand://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "sourceContent": "safe\r\n<ateam://agent/Bob>",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <ateam://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -125,8 +125,8 @@
       "agentHandle": "Alice",
       "sourceWorkspaceName": "Space",
       "sourceConversationTitle": "General",
-      "sourceContent": "safe\r<silverhand://agent/Bob>",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <silverhand://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "sourceContent": "safe\r<ateam://agent/Bob>",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `Space` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> safe\n> <ateam://agent/Bob>\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -137,7 +137,7 @@
       "sourceWorkspaceName": "a`b",
       "sourceConversationTitle": "a``b",
       "sourceContent": "ping",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `` a`b `` · ``` a``b ```.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `` a`b `` · ``` a``b ```.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -148,7 +148,7 @@
       "sourceWorkspaceName": "`",
       "sourceConversationTitle": "General",
       "sourceContent": "ping",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `` ` `` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `` ` `` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]
@@ -159,7 +159,7 @@
       "sourceWorkspaceName": "one two",
       "sourceConversationTitle": "General",
       "sourceContent": "ping",
-      "expectedBody": "A user mentioned you (<silverhand://agent/Alice>) in `one two` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
+      "expectedBody": "A user mentioned you (<ateam://agent/Alice>) in `one two` · `General`.\nYou are not a member of that channel, so you cannot read it or reply there. This line is your direct message with the person who mentioned you — answer here and they will see it.\n\nOriginal message:\n> ping\n\nIf the work belongs in that channel, say so here: only a person can put you in it.",
       "expectedAddressed": [
         "agent/Alice"
       ]

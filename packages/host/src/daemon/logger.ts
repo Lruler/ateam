@@ -16,16 +16,16 @@
  *     subdivide; if we need scoping later, lift the backend logger
  *     into shared and use it instead.
  */
-import { createDailyLogWriter } from '@silverhand/shared/node-daily-log-writer';
+import { createDailyLogWriter } from '@ateam/shared/node-daily-log-writer';
 import {
-  SILVERHAND_LOG_LEVELS,
-  parseSilverhandLogLevel,
+  ATEAM_LOG_LEVELS,
+  parseAteamLogLevel,
   sanitizeLogFields,
-  SILVERHAND_LOG_LEVEL_ENV,
-  type SilverhandLogLevel,
-} from '@silverhand/shared';
+  ATEAM_LOG_LEVEL_ENV,
+  type AteamLogLevel,
+} from '@ateam/shared';
 
-type LogEventLevel = SilverhandLogLevel | 'error';
+type LogEventLevel = AteamLogLevel | 'error';
 
 export interface DaemonLogger {
   debug(obj: unknown, msg?: string): void;
@@ -46,8 +46,8 @@ export interface ConversationDebugStatus {
 }
 
 export interface DaemonLogControl {
-  getGlobalLevel(): SilverhandLogLevel;
-  setGlobalLevel(level: SilverhandLogLevel): void;
+  getGlobalLevel(): AteamLogLevel;
+  setGlobalLevel(level: AteamLogLevel): void;
   enableConversationDebug(conversationId: string, expiresAt: number): void;
   disableConversationDebug(conversationId: string): void;
   getConversationDebugStatus(conversationId: string): ConversationDebugStatus;
@@ -125,16 +125,16 @@ function pad3(value: number): string {
   return String(value).padStart(3, '0');
 }
 
-function defaultDaemonLogLevel(): SilverhandLogLevel {
-  const raw = process.env[SILVERHAND_LOG_LEVEL_ENV];
+function defaultDaemonLogLevel(): AteamLogLevel {
+  const raw = process.env[ATEAM_LOG_LEVEL_ENV];
   if (raw === undefined) return 'info';
-  return SILVERHAND_LOG_LEVELS.includes(raw as SilverhandLogLevel)
-    ? (raw as SilverhandLogLevel)
-    : parseSilverhandLogLevel(raw);
+  return ATEAM_LOG_LEVELS.includes(raw as AteamLogLevel)
+    ? (raw as AteamLogLevel)
+    : parseAteamLogLevel(raw);
 }
 
 export function createDaemonLogControl(
-  initialLevel: SilverhandLogLevel = parseSilverhandLogLevel(process.env[SILVERHAND_LOG_LEVEL_ENV]),
+  initialLevel: AteamLogLevel = parseAteamLogLevel(process.env[ATEAM_LOG_LEVEL_ENV]),
 ): DaemonLogControl {
   let globalLevel = initialLevel;
   const windows = new Map<string, { expiresAt: number; timer: ReturnType<typeof setTimeout> }>();

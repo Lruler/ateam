@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SIDEBAR_FIXED_BRANCH_IDS } from "@silverhand/shared";
+import { SIDEBAR_FIXED_BRANCH_IDS } from "@ateam/shared";
 import { reorderWorkspaceBranches, sidebarBranches } from "./sidebar-branches";
 import type { WorkspaceItem } from "../sidebar/workspaces-panel";
 

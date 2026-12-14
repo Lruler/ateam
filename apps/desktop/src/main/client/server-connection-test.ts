@@ -6,7 +6,7 @@ import {
   type ServerInfo,
   type ServerUrlRejectionReason,
   type TlsErrorCode,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 /**
  * Discriminated outcome the renderer branches on.
@@ -34,7 +34,7 @@ import {
  *     "couldn't reach this URL" message.
  *   - `invalid_response` — server replied 2xx but the body did not
  *     parse to {@link ServerInfo}. Indicates we're talking to
- *     something at that URL but it isn't a Silverhand backend.
+ *     something at that URL but it isn't a Ateam backend.
  */
 export type ProbeServerInfoResult =
   | {

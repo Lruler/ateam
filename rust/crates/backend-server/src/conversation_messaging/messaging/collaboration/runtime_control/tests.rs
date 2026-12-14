@@ -10,7 +10,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::{
         ClearSessionOutcome, ClearSessionProviderRefusal, CliSessionId, HardStopRuntimeOutcome,
         HardStopRuntimeProviderRefusal, RuntimeControlPort, RuntimePlacementRefusal,
@@ -19,7 +19,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::UserId,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 use tower::ServiceExt;
 use tracing_subscriber::fmt::MakeWriter;

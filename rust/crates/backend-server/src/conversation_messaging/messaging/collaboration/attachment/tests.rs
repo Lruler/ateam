@@ -13,7 +13,7 @@ use axum::{
 };
 use futures_util::stream;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock, SendEntropy,
         collaboration::attachment::{
@@ -27,10 +27,10 @@ use silverhand_backend_core::{
     },
     foundation::identity::UserId,
 };
-use silverhand_backend_filesystem::foundation::blob_store::{
+use ateam_backend_filesystem::foundation::blob_store::{
     LocalBlobAliasDeleteOutcome, LocalBlobAliasOutcome, LocalBlobAliasStore, LocalBlobStore,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 use tower::ServiceExt;
 
@@ -248,7 +248,7 @@ fn app(
 }
 
 fn multipart(field: &str, filename: &str, content_type: &str, bytes: &[u8]) -> (String, Vec<u8>) {
-    let boundary = "silverhand-attachment-boundary";
+    let boundary = "ateam-attachment-boundary";
     let mut body = format!(
         "--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{filename}\"\r\nContent-Type: {content_type}\r\n\r\n"
     )
@@ -261,7 +261,7 @@ fn multipart(field: &str, filename: &str, content_type: &str, bytes: &[u8]) -> (
 type MultipartTestPart<'a> = (&'a str, Option<(&'a str, &'a str)>, &'a [u8]);
 
 fn multipart_parts(parts: &[MultipartTestPart<'_>]) -> (String, Vec<u8>) {
-    let boundary = "silverhand-attachment-duplicate-boundary";
+    let boundary = "ateam-attachment-duplicate-boundary";
     let mut body = Vec::new();
     for (name, file, bytes) in parts {
         body.extend_from_slice(

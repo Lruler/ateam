@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import dayjs from "dayjs";
-import type { AgentStreamActivityEvent } from "@silverhand/shared";
+import type { AgentStreamActivityEvent } from "@ateam/shared";
 import { buildActivityOverview } from "./activity-overview";
 import { coalesceActivity } from "./activity-presentation";
 

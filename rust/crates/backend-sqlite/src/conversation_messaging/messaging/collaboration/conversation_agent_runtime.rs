@@ -1,7 +1,7 @@
 //! One-snapshot SQLite projection for committed-roster runtime state.
 
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         PrincipalIdentity,
         collaboration::{

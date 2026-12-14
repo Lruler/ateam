@@ -1,4 +1,4 @@
-import type { ProfileSaveWithTestResult, LocalHostSaveServerUrlResult } from "@silverhand/client";
+import type { ProfileSaveWithTestResult, LocalHostSaveServerUrlResult } from "@ateam/client";
 import type { DesktopServerMode } from "./connection-readiness";
 import { saveServerConnectionProfileWithSettingsRetry } from "./save-server-url-retry";
 

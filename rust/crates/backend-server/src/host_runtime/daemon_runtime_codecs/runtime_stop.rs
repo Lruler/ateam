@@ -7,7 +7,7 @@
 use std::{error::Error, fmt};
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::wire_number::JsSafeInteger,
     host_runtime::runtime_credential::{RuntimeGeneration, RuntimeScope},
 };
@@ -85,7 +85,7 @@ pub(crate) fn valid_result(result: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
+    use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
 
     #[test]
     fn generation_admission_is_positive_and_javascript_exact() {

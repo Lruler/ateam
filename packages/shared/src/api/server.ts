@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: server. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: server. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { DesktopApiAdvertisementSchema } from '../desktop-server-api-epoch.js';
 

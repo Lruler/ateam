@@ -25,7 +25,7 @@ import { codexFileChange, codexTool } from './tools.js';
  *    usable. We do this in `bindIO`, called by ConversationManager once
  *    after spawn.
  *
- * 2. **Silverhand tools.** Codex uses the injected `silverhand` CLI on
+ * 2. **Ateam tools.** Codex uses the injected `ateam` CLI on
  *    PATH for chat/task/schedule/file actions. Older MCP config args are
  *    intentionally not passed here; phase 2 starts the MCP removal with
  *    Codex because it owned the least amount of driver-specific wiring.
@@ -128,7 +128,7 @@ export class CodexDriver implements Driver {
     // the readline / event handlers — matches slock's `queueMicrotask`.
     queueMicrotask(() => {
       this.initializeRequestId = this.sendRequest('initialize', {
-        clientInfo: { name: 'silverhand', version: '1.0.0' },
+        clientInfo: { name: 'ateam', version: '1.0.0' },
         capabilities: { experimentalApi: true },
       });
     });
@@ -660,13 +660,13 @@ export class CodexDriver implements Driver {
       developerInstructions: standingPrompt,
     };
     // Omission is intentional: NULL means use Codex's own current default.
-    // A hidden Silverhand fallback would pin new agents to an older model and
+    // A hidden Ateam fallback would pin new agents to an older model and
     // make model-specific capabilities such as Ultra fail unexpectedly.
     if (ctx.model) params.model = ctx.model;
     if (ctx.cliSessionId) {
       return {
         method: 'thread/resume',
-        // History stays inside Codex; Silverhand only needs the resume state.
+        // History stays inside Codex; Ateam only needs the resume state.
         params: { threadId: ctx.cliSessionId, ...params, excludeTurns: true },
       };
     }
@@ -762,9 +762,9 @@ function ensureGitRepoForCodex(workspacePath: string): void {
   if (existsSync(join(workspacePath, '.git'))) return;
   execSync('git init', { cwd: workspacePath, stdio: 'pipe' });
   execSync(
-    'git -c user.name=silverhand -c user.email=silverhand@local ' +
+    'git -c user.name=ateam -c user.email=ateam@local ' +
       '-c commit.gpgsign=false add -A && ' +
-      'git -c user.name=silverhand -c user.email=silverhand@local ' +
+      'git -c user.name=ateam -c user.email=ateam@local ' +
       "-c commit.gpgsign=false commit --allow-empty -m 'init'",
     { cwd: workspacePath, stdio: 'pipe' },
   );

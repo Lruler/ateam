@@ -1,5 +1,5 @@
 [package]
-name = "silverhand-backend-filesystem"
+name = "ateam-backend-filesystem"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ license.workspace = true
 [dependencies]
 getrandom.workspace = true
 serde_json.workspace = true
-silverhand-backend-core.workspace = true
+ateam-backend-core.workspace = true
 tokio = { workspace = true, features = ["process"] }
 tracing.workspace = true
 

@@ -1,4 +1,4 @@
-vi.mock("@/platform", () => ({ getPlatform: () => ({ client: silverhand }) }));
+vi.mock("@/platform", () => ({ getPlatform: () => ({ client: ateam }) }));
 // Marker stand-in: the real dialog renders through a portal, absent from static markup.
 vi.mock("@/features/app-update/app-update-dialog", () => ({
   AppUpdateDialog: () => React.createElement("span", { "data-app-update-dialog": "" }),
@@ -22,12 +22,12 @@ const SIG_REG_PASSWORD_FIELD = 'type="password"';
 const SIG_REG_SIGNUP_AUTOCOMPLETE = 'autoComplete="new-password"';
 const SIG_REG_LOGIN_AUTOCOMPLETE = 'autoComplete="current-password"';
 
-// Minimal silverhand stub. app.tsx pulls in many components that
-// reference `window.silverhand.*` at module-evaluation time
+// Minimal ateam stub. app.tsx pulls in many components that
+// reference `window.ateam.*` at module-evaluation time
 // (preload-typed methods exposed by the preload bridge). We stub
 // the whole `window` object so any unsolicited access surfaces as
-// `silverhand.<method> is not a function` rather than `undefined`.
-const silverhand = {
+// `ateam.<method> is not a function` rather than `undefined`.
+const ateam = {
   getConnectionPolicy: vi.fn(() =>
     Promise.resolve({
       remote_only: false,
@@ -58,10 +58,10 @@ async function renderApp(
   signupEnabled = true,
   localOnly = false,
 ): Promise<string> {
-  // Late-import so the silverhand stub is installed before app.tsx is
+  // Late-import so the ateam stub is installed before app.tsx is
   // evaluated. app.tsx pulls in `useAppearance` and a handful of
   // module-scope `useQuery` consumers; they call into
-  // `window.silverhand.*` lazily, but a bare top-of-file `import` would
+  // `window.ateam.*` lazily, but a bare top-of-file `import` would
   // still evaluate them before `vi.stubGlobal` ran.
   const { AppRoot } = await import("@/app");
   const { AppOptionsContext } = await import("@/app-options");
@@ -98,7 +98,7 @@ beforeEach(() => {
   // loading branch where we deliberately want `viewer.data` to stay
   // undefined. Individual tests primed via `qc.setQueryData(['me'], ...)`
   // bypass queryFn entirely.
-  silverhand.getAuthState.mockReturnValue(new Promise(() => {}));
+  ateam.getAuthState.mockReturnValue(new Promise(() => {}));
 
   // localStorage is touched by app.tsx (last-channel maps). Stub a
   // tiny in-memory shim so module-level hydration doesn't throw.
@@ -118,7 +118,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  silverhand.getAuthState.mockReset();
+  ateam.getAuthState.mockReset();
 });
 
 describe("app.tsx gate ordering (D4.a Commit 6 part 2)", () => {

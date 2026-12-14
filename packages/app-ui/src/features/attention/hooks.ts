@@ -1,5 +1,5 @@
 // Attention bounded context — renderer read/write hooks (#task:1227 ②a).
-// Mirrors `@silverhand/shared` `api/attention.ts`; kept in its own feature
+// Mirrors `@ateam/shared` `api/attention.ts`; kept in its own feature
 // folder (not `features/channels`) to respect the bounded-context boundary —
 // Attention is the read-side projection of the human's "queue waiting on me",
 // distinct from messaging/channels. Canonical: docs/activity-lifecycle-v1.md.
@@ -20,8 +20,8 @@ import type {
   ServerFrame,
   WorkspaceAttentionModesDto,
   WorkspaceAttentionPreferenceDto,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { resolveEffectiveAttentionMode } from "@/features/attention/attention-mode";

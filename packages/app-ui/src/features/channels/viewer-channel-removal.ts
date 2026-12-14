@@ -44,7 +44,7 @@
 // server and be resurrected on the next refetch (see `notifications` in the
 // classification below).
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import type { ListActivityDto, SavedMessageDto, TaskSummaryDto } from "@silverhand/shared";
+import type { ListActivityDto, SavedMessageDto, TaskSummaryDto } from "@ateam/shared";
 import {
   activityKey,
   activityHeldChannelIds,

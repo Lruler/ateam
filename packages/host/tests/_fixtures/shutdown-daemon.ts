@@ -4,8 +4,8 @@ import { Supervisor } from '../../src/daemon/supervisor/index.js';
 import type { Driver } from '../../src/drivers/index.js';
 import { testRuntimeStartResolveDeps } from '../_helpers/runtime-start-options.js';
 
-const root = process.env.DONE_DATA_DIR;
-if (!root) throw new Error('isolated DONE_DATA_DIR required');
+const root = process.env.ATEAM_DATA_DIR;
+if (!root) throw new Error('isolated ATEAM_DATA_DIR required');
 const driver: Driver = {
   kind: 'claude',
   binary: process.execPath,

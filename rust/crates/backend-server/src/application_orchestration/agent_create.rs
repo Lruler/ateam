@@ -89,7 +89,7 @@ use axum::{
 use garde::Validate;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::agent_creation::{
         AgentGraphRead, CreateAgentFault, CreateAgentInput, CreateAgentOutcome, CreateAgentPorts,
         CreatedAgent, CreatedArm, CreatedCoordinates, EchoedAgent, MaterializeFailureCode,
@@ -286,11 +286,11 @@ where
 /// `Clone`/`Send`/`Sync`/`'static` bundle by its own supertrait bounds, named here only
 /// to keep the `router` where-clause readable.
 pub trait AgentMaterializationLookupHandles:
-    silverhand_backend_core::identity_access::human_auth_flows::HandleNamespaceRead
+    ateam_backend_core::identity_access::human_auth_flows::HandleNamespaceRead
 {
 }
 impl<T> AgentMaterializationLookupHandles for T where
-    T: silverhand_backend_core::identity_access::human_auth_flows::HandleNamespaceRead
+    T: ateam_backend_core::identity_access::human_auth_flows::HandleNamespaceRead
 {
 }
 
@@ -900,7 +900,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::agent_creation::MetadataField,
         application_orchestration::agent_materialization::{
             IdempotentReservationRow, MaterializationFlipRow, RawProvisionOutcome,

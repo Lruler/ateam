@@ -17,7 +17,7 @@
 //! [`PasswordHashError::offload_join_failed`] so the flow takes the lane's
 //! safe-500, never a product answer.
 
-use silverhand_backend_core::identity_access::credential::{
+use ateam_backend_core::identity_access::credential::{
     PasswordHashError, PasswordHasher, PasswordKdf, PreparedPasswordCredential,
 };
 
@@ -72,7 +72,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         host_runtime::environment::OsEntropy,
         identity_access::credential::{
             Argon2idCost, Argon2idPasswordHasher, CostMeasurer, FLOOR_MEMORY_COST_KIB,

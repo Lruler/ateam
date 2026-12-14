@@ -1,4 +1,4 @@
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 
 export type MemberCandidate = { kind: "agent"; agent: AgentDto } | { kind: "human"; user: UserDto };
 

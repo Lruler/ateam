@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import { RuntimeKindSchema, type RuntimeKind } from '@silverhand/shared';
+import { RuntimeKindSchema, type RuntimeKind } from '@ateam/shared';
 import type { DaemonLogger } from './logger.js';
 
 export const DaemonProxyConfigSchema = z.object({

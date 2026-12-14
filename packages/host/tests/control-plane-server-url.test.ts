@@ -33,7 +33,7 @@ describe('daemon control-plane URL resolution', () => {
     let controlPlaneServerUrl: (() => string | null) | undefined;
     const daemon = await runDaemon({
       socketPath: join(dir, 'daemon.sock'),
-      silverhandStateRootDir: dir,
+      ateamStateRootDir: dir,
       daemonIdentityPath: join(dir, 'identity.json'),
       agentHomeRootDir: join(dir, 'agents'),
       pidFilePath: join(dir, 'daemon.pid'),
@@ -62,7 +62,7 @@ describe('daemon control-plane URL resolution', () => {
     let controlPlaneServerUrl: (() => string | null) | undefined;
     const daemon = await runDaemon({
       socketPath: join(dir, 'daemon.sock'),
-      silverhandStateRootDir: dir,
+      ateamStateRootDir: dir,
       daemonIdentityPath: join(dir, 'identity.json'),
       agentHomeRootDir: join(dir, 'agents'),
       pidFilePath: join(dir, 'daemon.pid'),
@@ -97,7 +97,7 @@ describe('daemon control-plane URL resolution', () => {
 
     const daemon = await runDaemon({
       socketPath: join(dir, 'daemon.sock'),
-      silverhandStateRootDir: dir,
+      ateamStateRootDir: dir,
       daemonIdentityPath: join(dir, 'identity.json'),
       agentHomeRootDir: join(dir, 'agents'),
       pidFilePath: join(dir, 'daemon.pid'),

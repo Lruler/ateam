@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveLocalSilverhandCliLauncher } from '../src/daemon/silverhand-cli-launcher.js';
+import { resolveLocalAteamCliLauncher } from '../src/daemon/ateam-cli-launcher.js';
 import { Supervisor } from '../src/daemon/supervisor/index.js';
 import { createDaemonLogControl } from '../src/daemon/logger.js';
 import { createRequire } from 'node:module';
@@ -21,10 +21,10 @@ describe('dev daemon package runtime handoff', () => {
     const root = mkdtempSync(join(tmpdir(), 'sh-dev-cli-'));
     const launcher = {
       command: electron,
-      args: [join(root, 'packages/silverhand-daemon/dist/daemon.js')],
+      args: [join(root, 'packages/ateam-daemon/dist/daemon.js')],
       env: { ELECTRON_RUN_AS_NODE: '1' },
     };
-    const dist = join(root, 'packages/silverhand-daemon/dist');
+    const dist = join(root, 'packages/ateam-daemon/dist');
     mkdirSync(dist, { recursive: true });
     writeFileSync(join(dist, 'package.json'), '{"type":"module"}');
     // Build fresh bundles into the isolated dev layout, never replacing dist
@@ -47,7 +47,7 @@ describe('dev daemon package runtime handoff', () => {
         { cwd: join(repo, 'packages', pkg!), stdio: 'pipe' },
       );
     }
-    const local = resolveLocalSilverhandCliLauncher({
+    const local = resolveLocalAteamCliLauncher({
       entryUrl: pathToFileURL(launcher.args[0]!).href,
       execPath: launcher.command,
     });
@@ -74,7 +74,7 @@ describe('dev daemon package runtime handoff', () => {
       logDir: join(root, 'logs'),
       daemonIdentityPath: join(root, 'identity.json'),
       computersRootDir: join(root, 'computers'),
-      silverhandStateRootDir: join(root, 'state'),
+      ateamStateRootDir: join(root, 'state'),
       maxRestarts: 0,
       readyTimeoutMs: 10_000,
     });
@@ -92,7 +92,7 @@ describe('dev daemon package runtime handoff', () => {
     const appDataRoot = join(root, 'state');
     const noop = () => {};
     const startOptions = testStartOptions({ sessionScope: 'agent' });
-    delete startOptions.env_policy.silverhand_cli;
+    delete startOptions.env_policy.ateam_cli;
     const scope = startOptions.runtime_scope;
     const params = {
       runtime_generation: 1,
@@ -112,7 +112,7 @@ describe('dev daemon package runtime handoff', () => {
           error: noop,
           close: async () => {},
         },
-        localSilverhandCliLauncher: localLauncher,
+        localAteamCliLauncher: localLauncher,
         appDataRoot,
         runtimeStartResolveDeps: testRuntimeStartResolveDeps({
           agentHomeRootDir: join(root, 'agents'),
@@ -144,8 +144,8 @@ describe('dev daemon package runtime handoff', () => {
           // Execute the generated per-runtime shim in the actual child env.
           const shellEnv = { ...options.env };
           delete shellEnv.ELECTRON_RUN_AS_NODE;
-          delete shellEnv.DONE_DATA_DIR;
-          shimHelp = execFileSync('silverhand', ['--help'], {
+          delete shellEnv.ATEAM_DATA_DIR;
+          shimHelp = execFileSync('ateam', ['--help'], {
             cwd: options.cwd,
             env: shellEnv,
             encoding: 'utf8',
@@ -166,12 +166,12 @@ describe('dev daemon package runtime handoff', () => {
       await supervisor.stop({ runtime_scope: scope, runtime_generation: 1, mode: 'hard' });
       // The former host-only layout cannot obtain a CLI via another package
       // or global PATH. A missing local + absent server launcher stays an error.
-      const absent = resolveLocalSilverhandCliLauncher({
+      const absent = resolveLocalAteamCliLauncher({
         entryUrl: pathToFileURL(join(root, 'packages/host/dist/daemon.js')).href,
       });
       expect(absent).toBeNull();
       await expect(fallbackSupervisor.start(params)).rejects.toThrow(
-        'no silverhand CLI launcher',
+        'no ateam CLI launcher',
       );
       expect(spawns).toBe(1);
       const fromServer = await fallbackSupervisor.start({
@@ -180,10 +180,10 @@ describe('dev daemon package runtime handoff', () => {
           ...startOptions,
           env_policy: {
             ...startOptions.env_policy,
-            silverhand_cli: {
+            ateam_cli: {
               command: process.execPath,
-              args: ['-e', 'process.stdout.write(process.env.DONE_DATA_DIR ?? "")', '--'],
-              env_vars: { DONE_DATA_DIR: '/server-suggested-data' },
+              args: ['-e', 'process.stdout.write(process.env.ATEAM_DATA_DIR ?? "")', '--'],
+              env_vars: { ATEAM_DATA_DIR: '/server-suggested-data' },
             },
           },
         },

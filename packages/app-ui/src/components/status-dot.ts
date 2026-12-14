@@ -1,4 +1,4 @@
-import type { ConversationAgentStatus } from "@silverhand/shared";
+import type { ConversationAgentStatus } from "@ateam/shared";
 
 /**
  * ONE DOT GROUND for HUMAN presence, keyed by the run-state word a human's

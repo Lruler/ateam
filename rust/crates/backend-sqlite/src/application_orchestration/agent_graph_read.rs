@@ -9,7 +9,7 @@
 //! narrow port over the same store that owns the agents / workspaces / conversations
 //! tables rather than borrowing the detail read model.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::agent_creation::AgentGraphRead,
     conversation_messaging::messaging::{MessageId, agent_onboarding::ONBOARDING_DM_TITLE},
     foundation::identity::{AgentId, ConversationId},

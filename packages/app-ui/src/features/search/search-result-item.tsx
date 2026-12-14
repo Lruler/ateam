@@ -1,6 +1,6 @@
 import { GroupChatIcon, MessageIcon, MessageResultIcon } from "@/icons";
 import dayjs from "dayjs";
-import type { AgentDto, SearchIdentity, SearchResultDto } from "@silverhand/shared";
+import type { AgentDto, SearchIdentity, SearchResultDto } from "@ateam/shared";
 
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { AgentAvatar } from "@/components/agent-avatar";

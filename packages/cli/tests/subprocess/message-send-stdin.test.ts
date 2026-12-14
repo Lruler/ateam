@@ -1,5 +1,5 @@
 /**
- * End-to-end verification for `maestro message send` after the
+ * End-to-end verification for `ateam message send` after the
  * stdin-only cutover (PR-A2′).
  *
  * Scope:
@@ -24,7 +24,7 @@
  * capture server is cheaper than booting the full Hono stack and
  * lets us assert the EXACT bytes that crossed the wire.
  *
- * TTY testing strategy: Silverhand v1 targets macOS only (see CLAUDE.md
+ * TTY testing strategy: Ateam v1 targets macOS only (see CLAUDE.md
  * §"Conventions"). We use macOS BSD `script -q /dev/null <cmd>` to
  * give the CLI a real pty without pulling in `node-pty` as a native
  * devDep. The TTY test is skipped on non-Darwin runners with a clear
@@ -138,7 +138,7 @@ describe('runtime scope vs command-local conversation selector', { timeout: 30_0
     const allBoards = await runMessage({
       noun: 'task',
       verb: 'list',
-      env: { SILVERHAND_CONVERSATION_ID: '' },
+      env: { ATEAM_CONVERSATION_ID: '' },
     });
     expect(allBoards.code, allBoards.stderr).toBe(0);
     expect(captured[0]!.path).toBe('/internal/agents/agent-1/tasks');
@@ -149,7 +149,7 @@ describe('runtime scope vs command-local conversation selector', { timeout: 30_0
       noun: 'task',
       verb: 'list',
       argv: ['--conversation-id', 'conv-B'],
-      env: { SILVERHAND_CONVERSATION_ID: '' },
+      env: { ATEAM_CONVERSATION_ID: '' },
     });
     expect(narrowed.code, narrowed.stderr).toBe(0);
     expect(captured[0]!.path).toBe('/internal/agents/agent-1/tasks?conversation_id=conv-B');
@@ -161,9 +161,9 @@ afterAll(async () => {
 });
 
 const ENV = {
-  SILVERHAND_CONVERSATION_ID: 'conv-1',
-  SILVERHAND_AGENT_ID: 'agent-1',
-  SILVERHAND_AUTH_TOKEN: 'tok-1',
+  ATEAM_CONVERSATION_ID: 'conv-1',
+  ATEAM_AGENT_ID: 'agent-1',
+  ATEAM_AUTH_TOKEN: 'tok-1',
 };
 
 interface RunResult {
@@ -180,7 +180,7 @@ interface RunResult {
  * The stream every test that is not ABOUT the address sends to.
  *
  * A real 16-char id, and deliberately not the ConversationSlot ambient
- * conversation (`SILVERHAND_CONVERSATION_ID`): since #task:2021 P4-4 the
+ * conversation (`ATEAM_CONVERSATION_ID`): since #task:2021 P4-4 the
  * address decides the destination. Short ids like `conv-1` are not
  * addresses at all and never become one — the grammar is the product's, not the
  * fixtures'.
@@ -274,8 +274,8 @@ function runMessage(opts: {
       env: {
         ...process.env,
         ...ENV,
-        SILVERHAND_SERVER_URL: serverUrl,
-        SILVERHAND_DAEMON_SOCKET: '',
+        ATEAM_SERVER_URL: serverUrl,
+        ATEAM_DAEMON_SOCKET: '',
         ...(opts.env ?? {}),
       },
     });
@@ -339,7 +339,7 @@ function parseStderrJson(stderr: string): {
   throw new Error(`no JSON line in stderr:\n${stderr}`);
 }
 
-describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000 }, () => {
+describe('ateam message send (stdin-only, real subprocess)', { timeout: 30_000 }, () => {
   it('rejects the legacy --content flag with subkind=flag_removed', async () => {
     const r = await runSend({ argv: ['--content', 'hello'], stdin: 'irrelevant' });
     expect(r.code).toBe(1);
@@ -347,7 +347,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
     expect(body.error.code).toBe('validation_error');
     expect(body.error.subkind).toBe('flag_removed');
     expect(body.error.message).toContain('--content was removed');
-    expect(body.error.message).toContain('SILVERHAND_EOF');
+    expect(body.error.message).toContain('ATEAM_EOF');
   });
 
   // The agent never had `--text` or `--message` available — but the CLI
@@ -369,7 +369,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
       expect(body.error.subkind).toBe('flag_removed');
       // Message must show the heredoc pattern so the agent can
       // copy-paste the next attempt without hunting through --help.
-      expect(body.error.message).toContain('SILVERHAND_EOF');
+      expect(body.error.message).toContain('ATEAM_EOF');
       expect(body.error.message).toContain('stdin');
     },
   );
@@ -577,7 +577,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
     captured.length = 0;
     const r = await runSend({
       stdin: 'cross-target message',
-      env: { SILVERHAND_CONVERSATION_ID: '' },
+      env: { ATEAM_CONVERSATION_ID: '' },
     });
     expect(r.code, r.stderr).toBe(0);
     expect(captured).toHaveLength(1);
@@ -605,7 +605,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
     captured.length = 0;
     const r = await runSend({
       omitTarget: true,
-      env: { SILVERHAND_CONVERSATION_ID: '' },
+      env: { ATEAM_CONVERSATION_ID: '' },
       stdin: 'where does this go?',
     });
     expect(r.code).toBe(1);
@@ -635,7 +635,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
 
   it('accepts the readable and direct-pair address forms without touching them', async () => {
     for (const address of [
-      '#silverhand/UI%2FUX%20优化',
+      '#ateam/UI%2FUX%20优化',
       'dm:@shiki',
       `dm:@shiki/thread:ClusterRoot00001`,
     ]) {
@@ -691,7 +691,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
     };
     const missed = await runSend({
       argv: [],
-      stdin: '<silverhand://agent/nosuchagent> please look',
+      stdin: '<ateam://agent/nosuchagent> please look',
     });
     // Exit 0: the message was sent. An unresolved reference is FEEDBACK, and an
     // agent that treated it as a failed send would resend a message everyone
@@ -732,13 +732,13 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
 
   it('does not derive freshness from the legacy delivered-seq sidecar in direct fallback', async () => {
     captured.length = 0;
-    const dir = await mkdtemp(join(tmpdir(), 'silverhand-cli-seq-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-cli-seq-'));
     const seqFile = join(dir, 'last-delivered-seq');
     try {
       await writeFile(seqFile, '5\n', 'utf8');
       const r = await runSend({
         stdin: 'hi',
-        env: { SILVERHAND_LAST_DELIVERED_SEQ_FILE: seqFile },
+        env: { ATEAM_LAST_DELIVERED_SEQ_FILE: seqFile },
       });
       expect(r.code, r.stderr).toBe(0);
       const reqBody = JSON.parse(captured[0]!.bodyBytes.toString('utf8')) as {
@@ -754,14 +754,14 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
 
   it('forwards --anyway as an explicit freshness bypass in direct fallback', async () => {
     captured.length = 0;
-    const dir = await mkdtemp(join(tmpdir(), 'silverhand-cli-anyway-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-cli-anyway-'));
     const seqFile = join(dir, 'last-delivered-seq');
     try {
       await writeFile(seqFile, '5\n', 'utf8');
       const r = await runSend({
         argv: ['--anyway'],
         stdin: 'force it',
-        env: { SILVERHAND_LAST_DELIVERED_SEQ_FILE: seqFile },
+        env: { ATEAM_LAST_DELIVERED_SEQ_FILE: seqFile },
       });
       expect(r.code, r.stderr).toBe(0);
       const reqBody = JSON.parse(captured[0]!.bodyBytes.toString('utf8')) as {
@@ -780,7 +780,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
 
   it('does not mutate the legacy sidecar on direct-fallback message_stale', async () => {
     captured.length = 0;
-    const dir = await mkdtemp(join(tmpdir(), 'silverhand-cli-stale-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-cli-stale-'));
     const seqFile = join(dir, 'last-delivered-seq');
     try {
       await writeFile(seqFile, '5\n', 'utf8');
@@ -803,7 +803,7 @@ describe('maestro message send (stdin-only, real subprocess)', { timeout: 30_000
       };
       const stale = await runSend({
         stdin: 'draft',
-        env: { SILVERHAND_LAST_DELIVERED_SEQ_FILE: seqFile },
+        env: { ATEAM_LAST_DELIVERED_SEQ_FILE: seqFile },
       });
       expect(stale.code).toBe(1);
       const err = parseStderrJson(stale.stderr);

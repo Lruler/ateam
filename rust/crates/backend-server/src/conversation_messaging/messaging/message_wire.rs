@@ -4,7 +4,7 @@
 //! WHY THIS IS ITS OWN MODULE, not a pair of private helpers in [`super::ack`]: the
 //! person's acknowledgement ([`super::ack::send_ack`]) and the conversation-scope
 //! `message` broadcast frame (the post-commit
-//! [`silverhand_backend_core::conversation_messaging::messaging::post_commit::CommittedMessagePublication`]
+//! [`ateam_backend_core::conversation_messaging::messaging::post_commit::CommittedMessagePublication`]
 //! projector) are the SAME row seen by two audiences. The renderer runs one idempotent
 //! apply seam over both, so a second projection here would make the sender's own view
 //! converge differently from everyone else's — the exact hazard the ACK door's contract
@@ -28,7 +28,7 @@
 //! attachment omits `label`, and `reactions`/`linked_task` are null on a newly inserted row.
 
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     CreatedMessage, FromKind, MessageQuote, ThreadReplyFact, attachments::AttachmentSnapshot,
     collaboration::workspace_rename_messaging::BoundWorkspaceRenameMessage,
     mention_cc::CommittedMentionCopy, task::TaskId,
@@ -79,7 +79,7 @@ pub(crate) fn message_dto(message: &CreatedMessage) -> Value {
     }
     attach_task_context(&mut dto, message.task_context_id.as_ref());
     if let Some(options) = &message.options {
-        let state = silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState::new(options.clone(), None);
+        let state = ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState::new(options.clone(), None);
         super::collaboration::message_options::attach_to_message(&mut dto, Some(&state));
     }
     dto
@@ -303,7 +303,7 @@ fn snapshots(attachments: &[AttachmentSnapshot]) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             AttachmentId, MessageId, MessageSeq,
             attachments::{AttachmentLabel, AttachmentSnapshot},
@@ -399,7 +399,7 @@ mod tests {
         );
     }
 
-    fn bound_rename() -> silverhand_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::BoundWorkspaceRenameMessage{
+    fn bound_rename() -> ateam_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::BoundWorkspaceRenameMessage{
         let draft = WorkspaceRenameMessageDraft::for_names(
             WorkspaceId::parse("w").unwrap(),
             ConversationId::parse("active-a").unwrap(),

@@ -18,8 +18,8 @@
  * non-owner from firing a request that would just 403.
  */
 import { useQuery } from "@tanstack/react-query";
-import type { AgentAuditChatListResponse } from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+import type { AgentAuditChatListResponse } from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 
 /** Query key for one agent's owner-audit chats list. Keyed by the AGENT (the

@@ -1,6 +1,6 @@
 //! SQLite projection for the viewer's per-conversation latest message summaries.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageId, MessageSeq, ThreadRootId,
         collaboration::{

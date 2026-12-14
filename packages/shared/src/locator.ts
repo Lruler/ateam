@@ -7,24 +7,22 @@ import {
 } from './conversation-title.js';
 import { addressableId, type AddressableId } from './delivery-target.js';
 import { REFERENCE_PREFIX, mayContainReference } from './reference.js';
+import { REFERENCE_PREFIXES } from './legacy-brand.js';
 import {
   formatWorkspaceUriSegment,
   parseWorkspaceUriSegment,
   type CanonicalWorkspaceName,
 } from './workspace-name.js';
 
-export const MAESTRO_LOCATOR_PREFIX = 'maestro://';
-export type LocatorScheme = 'maestro' | 'legacy';
-
 /**
  * #task:2119 — the canonical way prose names a CONTAINER: a workspace, a channel,
  * a thread, or a DirectPair.
  *
- *     silverhand://workspace/silverhand
- *     silverhand://workspace/silverhand/UI%2FUX%20优化
- *     silverhand://workspace/silverhand/设计/Wf3kQ2p8Lm1aBc7D
- *     silverhand://dm/Cindy/shiki
- *     silverhand://dm/Cindy/shiki/Wf3kQ2p8Lm1aBc7D
+ *     ateam://workspace/ateam
+ *     ateam://workspace/ateam/UI%2FUX%20优化
+ *     ateam://workspace/ateam/设计/Wf3kQ2p8Lm1aBc7D
+ *     ateam://dm/Cindy/shiki
+ *     ateam://dm/Cindy/shiki/Wf3kQ2p8Lm1aBc7D
  *
  * spelled as a CommonMark autolink in prose, exactly like a {@link Reference}.
  * That shared spelling is the whole point of the design — a person and an agent
@@ -174,8 +172,8 @@ export type Locator =
  * here by widening the escape set.
  */
 export function parseLocator(href: string): Locator | null {
-  const prefix = href.startsWith(MAESTRO_LOCATOR_PREFIX) ? MAESTRO_LOCATOR_PREFIX : REFERENCE_PREFIX;
-  if (!href.startsWith(prefix)) return null;
+  const prefix = REFERENCE_PREFIXES.find((candidate) => href.startsWith(candidate));
+  if (prefix === undefined) return null;
   const path = href.slice(prefix.length);
   // Raw `/` is the ONE structural character: every segment escapes its own slashes
   // (`%2F`), so splitting before decoding is exact rather than best-effort.
@@ -311,9 +309,8 @@ function parseThreadRootId(segment: string): AddressableId | null {
  * has no field to overflow, and a locator has no `#conv:<id>` equivalent to degrade
  * to. A name that is legal is spellable.
  */
-export function formatLocator(locator: Locator, scheme: LocatorScheme = 'legacy'): string {
-  const path = locatorPath(locator);
-  return `${scheme === 'maestro' ? MAESTRO_LOCATOR_PREFIX : REFERENCE_PREFIX}${path}`;
+export function formatLocator(locator: Locator): string {
+  return `${REFERENCE_PREFIX}${locatorPath(locator)}`;
 }
 
 function locatorPath(locator: Locator): string {
@@ -334,15 +331,15 @@ function locatorPath(locator: Locator): string {
 }
 
 /**
- * The canonical PROSE form: `<silverhand://workspace/silverhand/设计>`.
+ * The canonical PROSE form: `<ateam://workspace/ateam/设计>`.
  *
  * The autolink brackets are load-bearing for the same reason they are on a
  * reference: no autolink literal covers a custom scheme, so a bare destination in
  * prose is plain text and would be neither a sigil nor navigable. Every producer
  * that writes a locator into a body writes THIS form.
  */
-export function formatLocatorToken(locator: Locator, scheme: LocatorScheme = 'legacy'): string {
-  return `<${formatLocator(locator, scheme)}>`;
+export function formatLocatorToken(locator: Locator): string {
+  return `<${formatLocator(locator)}>`;
 }
 
 /**
@@ -352,5 +349,5 @@ export function formatLocatorToken(locator: Locator, scheme: LocatorScheme = 'le
  * how person mentions are addressed.
  */
 export function mayContainLocator(text: string): boolean {
-  return mayContainReference(text) || text.includes(MAESTRO_LOCATOR_PREFIX);
+  return mayContainReference(text);
 }

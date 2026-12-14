@@ -4,7 +4,7 @@ import {
   type MessageAnswerAck,
   type MessageAnswerInput,
   type MessageAnswerWithdrawAck,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { t } from "@/lib/i18n";

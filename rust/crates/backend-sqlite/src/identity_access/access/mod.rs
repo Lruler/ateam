@@ -23,7 +23,7 @@
 //! candidate is *not* sampled here — the application samples its clock after
 //! authorization and hands the candidate in, so a re-enrollment keeps the stored
 //! value and the time source stays in the application. This crate owns no clock
-//! at all: the [`EnrollmentClock`](silverhand_backend_core::identity_access::access::EnrollmentClock)
+//! at all: the [`EnrollmentClock`](ateam_backend_core::identity_access::access::EnrollmentClock)
 //! port and its `Date.now()`-parity semantics live in the domain, and the concrete
 //! host-wall-clock adapter is assembled in the application layer, because reading
 //! the host wall clock is not persistence. Every driver error is handed to the
@@ -31,16 +31,16 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::identity_access::access::{
     AddHumanMemberError, AgentAuthorityFacts, AgentEnrollmentReadPort, AgentEnrollmentUnitOfWork,
     AgentWorkspaceMembership, Capability, EnrollmentKey, HumanEnrollmentCommit, HumanEnrollmentKey,
     HumanEnrollmentReadPort, HumanEnrollmentUnitOfWork, HumanUser, WorkspaceAccessPolicy,
     WorkspaceGovernance, WorkspaceGovernanceFacts, WorkspaceGovernanceFactsRead, WorkspaceRole,
     WorkspaceUserMembership, governance_ceiling, human_enrollment_authorized,
 };
-use silverhand_backend_core::identity_access::agent_peer_profile::PeerTargetMembership;
+use ateam_backend_core::identity_access::agent_peer_profile::PeerTargetMembership;
 use thiserror::Error;
 
 mod membership;

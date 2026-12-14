@@ -1,4 +1,4 @@
-import { apiPaths, type ConversationRef } from "@silverhand/shared";
+import { apiPaths, type ConversationRef } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { recordChannelWorkspace } from "@/features/channels/channel-workspace-index";
 

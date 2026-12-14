@@ -142,8 +142,8 @@ impl MembershipAuditParticipant {
     fn label(&self) -> String {
         match self.kind {
             "system" => "system".to_owned(),
-            "agent" => format!("<silverhand://agent/{}>", self.name),
-            "user" | "human" => format!("<silverhand://human/{}>", self.name),
+            "agent" => format!("<ateam://agent/{}>", self.name),
+            "user" | "human" => format!("<ateam://human/{}>", self.name),
             _ => unreachable!("audit participants are constructed from a closed kind"),
         }
     }
@@ -428,14 +428,14 @@ mod tests {
         assert_eq!(added.subtype, "conversation_member_added");
         assert_eq!(
             added.content,
-            "<silverhand://human/alice> added <silverhand://agent/bot> to this conversation."
+            "<ateam://human/alice> added <ateam://agent/bot> to this conversation."
         );
 
         let removed = member_removed_audit(actor.clone(), agent);
         assert_eq!(removed.subtype, "conversation_member_removed");
         assert_eq!(
             removed.content,
-            "<silverhand://human/alice> removed <silverhand://agent/bot> from this conversation."
+            "<ateam://human/alice> removed <ateam://agent/bot> from this conversation."
         );
 
         let departing = MembershipAuditParticipant {
@@ -445,7 +445,7 @@ mod tests {
         let left = member_removed_audit(actor, departing);
         assert_eq!(
             left.content,
-            "<silverhand://human/alice> left this conversation."
+            "<ateam://human/alice> left this conversation."
         );
     }
 }

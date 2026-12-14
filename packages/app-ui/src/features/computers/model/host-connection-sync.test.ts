@@ -3,7 +3,7 @@ import {
   HOST_AGENT_LIVENESS_CHANGED_EVENT,
   HOST_CONNECTION_CHANGED_EVENT,
   type ServerFrame,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { decideHostConnectionSyncAction } from "./host-connection-sync";
 
 const isViewerScope = (scope: string): boolean => scope === "viewer:u1";

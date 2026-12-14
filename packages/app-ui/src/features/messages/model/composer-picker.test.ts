@@ -4,14 +4,14 @@ import type {
   ChannelConversationDto,
   Locator,
   WorkspaceHumanMemberDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   canonicalizeStoredConversationTitle,
   canonicalizeStoredWorkspaceName,
   formatLocator,
   formatLocatorToken,
   parseLocator,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type { ChannelListItem } from "@/features/workspaces/hooks";
 import {
   buildMentionHumans,
@@ -47,7 +47,7 @@ import {
  *   form is opaque in prose — a human reading the body can't see which
  *   channel it points at.
  * - #task:2126: the picker now spells the shipped SEMANTIC LOCATOR
- *   `<silverhand://workspace/<ws>/<title>>` (#task:2119 grammar) via the
+ *   `<ateam://workspace/<ws>/<title>>` (#task:2119 grammar) via the
  *   shared formatter + canonical name constructors, so the body stays
  *   agent- and human-readable. The renderer still parses `#conv:<id>` for
  *   every existing body, and the picker falls back to it when the workspace
@@ -167,47 +167,50 @@ describe("formatPickInsertion", () => {
     );
   });
 
-  it("local and legacy workspaces navigate to the same channel in either link format", () => {
+  it("emits the canonical Ateam locator for a channel", () => {
     const item = { kind: "channel" as const, channel: channel({ title: "联调" }), workspaceName: "team" };
-    const local = formatPickInsertion(item, "maestro");
-    const legacy = formatPickInsertion(item, "legacy");
-    expect(local).toBe("<maestro://workspace/team/联调>");
-    expect(legacy).toBe("<silverhand://workspace/team/联调>");
-    expect(parseLocator(local.slice(1, -1))).toEqual(parseLocator(legacy.slice(1, -1)));
+    const emitted = formatPickInsertion(item);
+    expect(emitted).toBe("<ateam://workspace/team/联调>");
+    expect(parseLocator(emitted.slice(1, -1))).toEqual({
+      kind: "channel",
+      workspace: canonicalizeStoredWorkspaceName("team"),
+      channel: canonicalizeStoredConversationTitle("联调"),
+      threadRootId: null,
+    });
   });
 
   it("channel with handle-safe title → semantic locator (no #conv shortcut)", () => {
-    expectChannelLocator("general", "silverhand");
+    expectChannelLocator("general", "ateam");
   });
 
   it("channel with CJK + spaces in title → percent-escaped locator", () => {
     // The CreateChannelDialog placeholder is literally `修复 login bug`, so
     // CJK-with-spaces is the common case, not a corner: CJK stays raw, the
     // space becomes `%20`.
-    expectChannelLocator("修复 login bug", "silverhand");
+    expectChannelLocator("修复 login bug", "ateam");
   });
 
   it("channel with slash in title → structural / stays, title / escapes", () => {
     // `/` inside a name must escape to `%2F` or it would forge an extra path
     // segment; the segment separators between root/ws/title stay raw.
-    expectChannelLocator("feature/cli design", "silverhand");
+    expectChannelLocator("feature/cli design", "ateam");
   });
 
   it("channel with percent, hash and question mark in title → escaped locator", () => {
     // `%` must escape first (`%25`) or every other escape becomes ambiguous;
     // `#`/`?` are URI structural (fragment/query) and must not leak.
-    expectChannelLocator("100% done? #ship", "silverhand");
+    expectChannelLocator("100% done? #ship", "ateam");
   });
 
   it("channel with angle brackets in title → escaped locator", () => {
     // `<`/`>` are the autolink delimiters themselves; unescaped they would
     // truncate the token and kill the chip.
-    expectChannelLocator("a<b>c", "silverhand");
+    expectChannelLocator("a<b>c", "ateam");
   });
 
   it("channel with every reserved class at once → still round-trips", () => {
     // One title exercising CJK, space, `/`, `%`, `#`, `?`, `<`, `>` together.
-    expectChannelLocator("UI/UX 100%? <设计>#1", "silverhand");
+    expectChannelLocator("UI/UX 100%? <设计>#1", "ateam");
   });
 
   it("workspace name also percent-escapes (same codec, both segments)", () => {
@@ -388,7 +391,7 @@ describe("filterChannels", () => {
     const channels = Array.from({ length: 11 }, (_, i) =>
       channel({ id: `c-${i}`, title: `chan-${i}` }),
     );
-    const { items, hiddenCount } = filterChannels(channels, "silverhand", "");
+    const { items, hiddenCount } = filterChannels(channels, "ateam", "");
     expect(items).toHaveLength(8);
     // 11 live matched − 8 shown → 3 surfaced as the "+N more" footer count.
     expect(hiddenCount).toBe(3);
@@ -403,7 +406,7 @@ describe("filterChannels", () => {
       channel({ id: "arch", title: "archived-thing", archived_at: 1 }),
       channel({ id: "closed", title: "closed-thing", closed_at: 1 }),
     ];
-    const { items, hiddenCount } = filterChannels(channels, "silverhand", "");
+    const { items, hiddenCount } = filterChannels(channels, "ateam", "");
     expect(items.map((i) => (i.kind === "channel" ? i.channel.id : null))).toEqual(["live"]);
     expect(hiddenCount).toBe(0);
   });
@@ -413,7 +416,7 @@ describe("filterChannels", () => {
       channel({ id: "a", title: "UI polish" }),
       channel({ id: "b", title: "backend" }),
     ];
-    const { items } = filterChannels(channels, "silverhand", "POL");
+    const { items } = filterChannels(channels, "ateam", "POL");
     expect(items.map((i) => (i.kind === "channel" ? i.channel.id : null))).toEqual(["a"]);
   });
 
@@ -428,13 +431,13 @@ describe("filterChannels", () => {
       channel({ id: "backend", title: "backend" }),
     ];
     expect(
-      filterChannels(channels, "silverhand", "设计").items.map((i) =>
+      filterChannels(channels, "ateam", "设计").items.map((i) =>
         i.kind === "channel" ? i.channel.id : null,
       ),
     ).toEqual(["design"]);
     // Mid-string CJK match: '优化' is the tail of 'UI 优化'.
     expect(
-      filterChannels(channels, "silverhand", "优化").items.map((i) =>
+      filterChannels(channels, "ateam", "优化").items.map((i) =>
         i.kind === "channel" ? i.channel.id : null,
       ),
     ).toEqual(["polish"]);
@@ -834,7 +837,7 @@ describe("buildViewerShorthandResolver", () => {
  */
 describe("filterViewerChannels", () => {
   const names = new Map([
-    ["w-1", "silverhand"],
+    ["w-1", "ateam"],
     ["w-2", "Agent Space"],
   ]);
   const success = (data: ChannelListItem[]): ChannelSlice => ({
@@ -853,7 +856,7 @@ describe("filterViewerChannels", () => {
     expect(
       items.map((i) => (i.kind === "channel" ? { id: i.channel.id, ws: i.workspaceName } : null)),
     ).toEqual([
-      { id: "c1", ws: "silverhand" },
+      { id: "c1", ws: "ateam" },
       { id: "c2", ws: "Agent Space" },
     ]);
   });
@@ -947,7 +950,7 @@ describe("viewerChannelPickerResult — the fan-out settle fact reaches the pick
   // THREE outcomes must survive: the picker turns `status` into its distinct
   // loading / partial_error markers. error DOMINATES mixed — an unavailable
   // workspace is terminal, so it wins over a still-pending sibling.
-  const names = new Map([["w-1", "silverhand"]]);
+  const names = new Map([["w-1", "ateam"]]);
   const success = (data: ChannelListItem[]): ChannelSlice => ({ status: "success", data });
 
   it("one ERROR slice ⇒ partial_error while the settled slice still shows", () => {

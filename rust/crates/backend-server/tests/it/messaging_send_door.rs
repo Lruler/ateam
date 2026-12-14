@@ -39,8 +39,8 @@ use axum::{
 };
 use futures_util::stream;
 use serde_json::Value;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, AddressedPrincipals, CapabilityDenied, ChannelAccess, ChannelAccessRefusal,
         ConversationRefusal, DirectLineAuthority, DirectPairAllocation, PrincipalKind,
@@ -50,7 +50,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, UserId},
     host_runtime::runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimePrincipal},
 };
-use silverhand_backend_server::conversation_messaging::messaging::{
+use ateam_backend_server::conversation_messaging::messaging::{
     MESSAGE_SEND_MAX_BODY_BYTES,
     router::{SendState, send_router},
 };
@@ -126,7 +126,7 @@ impl TargetAddress for Address {
         _agent: &AgentId,
         _target: &str,
         _allocation: DirectPairAllocation,
-        _intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+        _intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
     ) -> Result<Result<ResolvedStream, AddressRefusal>, Self::Error> {
         tokio::task::yield_now().await;
         self.calls.record();
@@ -685,26 +685,26 @@ async fn our_own_failure_is_answered_safely_and_reported_once_at_either_door() {
 /// leading spaces — which makes all three of them INDENTED CODE BLOCKS. The cell still passed,
 /// because one cause was quietly explaining three exclusions.
 const FOUR_POSITIONS: &str = concat!(
-    "hi <silverhand://agent/Alice>\n",
+    "hi <ateam://agent/Alice>\n",
     "\n",
-    "> quoting <silverhand://human/shiki>\n",
+    "> quoting <ateam://human/shiki>\n",
     "\n",
-    "`<silverhand://agent/Bob>`\n",
+    "`<ateam://agent/Bob>`\n",
     "\n",
-    "[Dana](silverhand://agent/Dana)",
+    "[Dana](ateam://agent/Dana)",
 );
 
 /// The same four in PROSE, which is the control: it proves each of them CAN address, so an
 /// empty answer below means the position refused it — not that the handle was unparseable, and
 /// not that the line had quietly become something else.
 const FOUR_IN_PROSE: &str = concat!(
-    "hi <silverhand://agent/Alice>\n",
+    "hi <ateam://agent/Alice>\n",
     "\n",
-    "quoting <silverhand://human/shiki>\n",
+    "quoting <ateam://human/shiki>\n",
     "\n",
-    "<silverhand://agent/Bob>\n",
+    "<ateam://agent/Bob>\n",
     "\n",
-    "<silverhand://agent/Dana>",
+    "<ateam://agent/Dana>",
 );
 
 fn sent(content: &str) -> Body {
@@ -756,9 +756,9 @@ async fn only_prose_addresses_and_the_route_decides_that_not_its_composition() {
 
     // And each excluded position on its own, so no single cause can stand in for three.
     for (position, content) in [
-        ("blockquote", "> quoting <silverhand://human/shiki>"),
-        ("code span", "`<silverhand://agent/Bob>`"),
-        ("label link", "[Dana](silverhand://agent/Dana)"),
+        ("blockquote", "> quoting <ateam://human/shiki>"),
+        ("code span", "`<ateam://agent/Bob>`"),
+        ("label link", "[Dana](ateam://agent/Dana)"),
     ] {
         assert!(
             addressed_through_the_route(content).await.is_empty(),

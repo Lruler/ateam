@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runtimeCatalogEntry, type AgentDto } from "@silverhand/shared";
+import { runtimeCatalogEntry, type AgentDto } from "@ateam/shared";
 import {
   buildSwitchPayload,
   buildTuningPatch,

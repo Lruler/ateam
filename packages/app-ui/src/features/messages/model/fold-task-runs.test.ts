@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import { foldTaskRuns, createdTogether } from "./fold-task-runs";
 
 function event(id: string, taskNumber: number | null): MessageDto {

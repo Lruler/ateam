@@ -4,12 +4,12 @@
 
 use std::path::PathBuf;
 
-use silverhand_backend_core::conversation_messaging::messaging::MessageId;
-use silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle;
-use silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::{
+use ateam_backend_core::conversation_messaging::messaging::MessageId;
+use ateam_backend_core::conversation_messaging::messaging::ParticipantHandle;
+use ateam_backend_core::conversation_messaging::messaging::agent_onboarding::{
     OnboardingSystemMessage, WorkspaceOnboardingPeer,
 };
-use silverhand_backend_core::foundation::identity::ConversationId;
+use ateam_backend_core::foundation::identity::ConversationId;
 
 fn fixture_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/onboarding-body.parity.json")

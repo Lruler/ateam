@@ -20,7 +20,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::agent_channel_list::{
         AgentChannelListRead, AgentListedChannel, ListChannelsRefusal, ListChannelsResult,
     },

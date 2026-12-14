@@ -1,4 +1,4 @@
-import type { MessageAuthorDto } from "@silverhand/shared";
+import type { MessageAuthorDto } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 /**

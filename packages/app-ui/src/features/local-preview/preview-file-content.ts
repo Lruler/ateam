@@ -2,8 +2,8 @@ import type {
   LocalPreviewCapability,
   LocalWorkbenchCapability,
   PickedPreviewFile,
-} from '@silverhand/client';
-import { classifyPreviewFile, PREVIEW_FILE_BYTE_LIMIT } from '@silverhand/shared';
+} from '@ateam/client';
+import { classifyPreviewFile, PREVIEW_FILE_BYTE_LIMIT } from '@ateam/shared';
 import { fetchAttachmentBytes } from '@/lib/api';
 
 type Attachment = { id: string; filename: string; content_type: string; size: number };

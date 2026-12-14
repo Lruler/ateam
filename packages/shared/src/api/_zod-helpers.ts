@@ -2,7 +2,7 @@
 // (#task:963). Intentionally NOT re-exported from api/index.ts: these are
 // shared internal zod preprocessors (currently SearchOptionalStringSchema,
 // used by the human message-search FILTERS), not part of the public
-// @silverhand/shared surface. Note the agent `search_messages` input does
+// @ateam/shared surface. Note the agent `search_messages` input does
 // NOT use it: there the ids are the search RANGE, so blank must fail rather
 // than fall back to a narrower range.
 import { z } from 'zod';

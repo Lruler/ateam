@@ -15,7 +15,7 @@ import {
   EditIcon,
 } from "@/icons";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import type { DirectMessageTarget } from "@/features/direct-pairs/target";
 import {
   useAgentAvatarObjectUrls,

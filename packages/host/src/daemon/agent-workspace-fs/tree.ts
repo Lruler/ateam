@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import type { AgentWorkspaceTreeNode } from '@silverhand/shared';
+import type { AgentWorkspaceTreeNode } from '@ateam/shared';
 import type { AgentWorkspaceTreeParams, AgentWorkspaceTreeResult } from '../../protocol.js';
 import { AgentWorkspaceFsError } from './error.js';
 import { listAgentSkillFiles } from '../profile-skills.js';

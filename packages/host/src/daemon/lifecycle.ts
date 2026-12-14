@@ -4,7 +4,7 @@
  * The pid file is the single source of truth for "is a daemon already
  * running on this host". Layout:
  *
- *   ~/.silverhand/run/daemon.pid    → "<pid>\n"
+ *   ~/.ateam/run/daemon.pid    → "<pid>\n"
  *
  * Why a pid file (and not "just `lsof` the socket"):
  *

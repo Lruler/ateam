@@ -97,7 +97,7 @@ impl AdmittedRevoke {
 /// verdict both:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::revoke::RevokeComputerAttempt;
+/// use ateam_backend_core::host_runtime::revoke::RevokeComputerAttempt;
 /// let _: RevokeComputerAttempt = RevokeComputerAttempt {
 ///     access: unimplemented!(),
 ///     at: 1,
@@ -109,7 +109,7 @@ impl AdmittedRevoke {
 /// would also pass on a renamed type or a dropped accessor.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     host_runtime::{
 ///         computer::{ComputerRecord, HostKind, ProvisioningSource},
 ///         read::find_owned_computer,

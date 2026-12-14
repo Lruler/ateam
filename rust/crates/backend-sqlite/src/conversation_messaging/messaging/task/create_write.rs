@@ -18,14 +18,14 @@
 use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use silverhand_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
+use ateam_backend_core::conversation_messaging::messaging::task::{
     BoardKey, CreatedEventMessageId, ExistingSourceTask, TaskCommittedEventMessage,
     TaskCreateBatch, TaskCreateOutcome, TaskCreateWrite, TaskCreatedWitness, TaskCreator,
     TaskEventFacts, TaskEventKind, TaskId, TaskMutationWitness, TaskNumber, TaskStatus,
     TaskWriteCapability, TaskWriteClock, compose_create_event,
 };
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::Row;
 
 use super::super::{
@@ -137,8 +137,8 @@ const SELECT_DESTINATION_LIFECYCLE: &str =
 const SELECT_SOURCE_CONVERSATION: &str = "SELECT conversation_id FROM messages WHERE id = ?";
 async fn has_capability(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    workspace: &silverhand_backend_core::foundation::identity::WorkspaceId,
-    agent: &silverhand_backend_core::foundation::identity::AgentId,
+    workspace: &ateam_backend_core::foundation::identity::WorkspaceId,
+    agent: &ateam_backend_core::foundation::identity::AgentId,
     capability: &'static str,
 ) -> Result<bool, PersistenceFailure> {
     crate::foundation::capability::agent_has_workspace_capability(

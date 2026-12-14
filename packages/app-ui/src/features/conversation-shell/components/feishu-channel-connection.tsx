@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import type {
   FeishuOnboardingCapability,
   FeishuOnboardingSnapshot,
   FeishuOnboardingTarget,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { AgentAvatar, agentAvatarImage } from "@/components/agent-avatar";
 import { loadAvatarBlobUrl } from "@/features/identity/avatar-blob-cache";

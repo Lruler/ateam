@@ -20,14 +20,14 @@ mod unclaim;
 
 use std::{path::Path, sync::Arc, time::Duration};
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentClaimOutcome, AgentEventNames, AssignOutcome, AssignTarget, Assignee, TaskAssigner,
     TaskClaimWrite, TaskEventAssignee, TaskEventFacts, TaskEventKind, TaskEventMessage, TaskId,
     TaskMutationWitness, TaskNumber, TaskStatus, TaskStatusChange, TaskSystemActor, TaskWriteClock,
     UnclaimOutcome,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Row, Sqlite};
 
 use super::event_append::append_task_event;

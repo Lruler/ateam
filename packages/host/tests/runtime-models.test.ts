@@ -10,7 +10,7 @@ afterEach(async () => {
 });
 
 async function executable(body: string): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'silverhand-models-'));
+  const dir = await mkdtemp(join(tmpdir(), 'ateam-models-'));
   dirs.push(dir);
   const path = join(dir, 'traecli');
   await writeFile(path, `#!${process.execPath}\n${body}`, { mode: 0o755 });
@@ -51,7 +51,7 @@ describe('host-local TRAE model catalog', () => {
   });
 
   it('allows Claude discovery to recover after the configured gateway comes back', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'silverhand-claude-cache-'));
+    const directory = await mkdtemp(join(tmpdir(), 'ateam-claude-cache-'));
     dirs.push(directory);
     const fetchModels = vi
       .fn<typeof fetch>()

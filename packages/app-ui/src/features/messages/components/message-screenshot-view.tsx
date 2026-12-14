@@ -1,5 +1,5 @@
-import type { AgentDto, AttachmentSnapshot, MessageDto, UserDto } from "@silverhand/shared";
-import { resolveAttachmentLabels } from "@silverhand/shared";
+import type { AgentDto, AttachmentSnapshot, MessageDto, UserDto } from "@ateam/shared";
+import { resolveAttachmentLabels } from "@ateam/shared";
 import { DocumentIcon, GroupChatIcon, MessageIcon } from "@/icons";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { getAttachmentBlobUrl } from "@/features/attachments/attachment-blob-cache";

@@ -13,7 +13,7 @@ describe('daemon proxy config', () => {
   });
 
   function tempPath(): string {
-    dir = mkdtempSync(join(tmpdir(), 'silverhand-host-proxy-'));
+    dir = mkdtempSync(join(tmpdir(), 'ateam-host-proxy-'));
     return join(dir, 'daemon', 'proxy-config.json');
   }
 

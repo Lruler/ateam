@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::identity_access::agents::runtime::RuntimeKind;
+use ateam_backend_core::identity_access::agents::runtime::RuntimeKind;
 
 #[cfg(test)]
 use crate::application_orchestration::daemon_delivery::{CommandRefusal, DaemonRefusalCode};
@@ -64,8 +64,8 @@ pub enum RuntimeCatalogOutcome {
 /// machines spell their daemon instance identically.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::application_orchestration::daemon_delivery::HostDataPlaneCustody;
-/// use silverhand_backend_server::host_runtime::host_control::runtime_catalog::RuntimeCatalog;
+/// use ateam_backend_server::application_orchestration::daemon_delivery::HostDataPlaneCustody;
+/// use ateam_backend_server::host_runtime::host_control::runtime_catalog::RuntimeCatalog;
 ///
 /// fn forge(custody: HostDataPlaneCustody) -> RuntimeCatalog {
 ///     RuntimeCatalog {
@@ -77,8 +77,8 @@ pub enum RuntimeCatalogOutcome {
 /// ```
 ///
 /// ```
-/// use silverhand_backend_server::application_orchestration::daemon_delivery::HostDataPlaneCustody;
-/// use silverhand_backend_server::host_runtime::host_control::runtime_catalog::{
+/// use ateam_backend_server::application_orchestration::daemon_delivery::HostDataPlaneCustody;
+/// use ateam_backend_server::host_runtime::host_control::runtime_catalog::{
 ///     CatalogCoordinateMismatch, CatalogView, RuntimeCatalog,
 /// };
 ///

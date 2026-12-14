@@ -18,11 +18,11 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentExistenceReader, TaskClaimWrite, TaskWriteDoorReads, UnclaimOutcome,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use super::door::{
     Located, RequiredCapability, TaskRef, agent_not_found, conversation_readonly, locate,
@@ -156,20 +156,20 @@ mod tests {
     use axum::http::Request;
     use axum::http::StatusCode;
     use serde_json::Value;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         AgentClaimOutcome, BoardKey, PairKey, WorkspaceMembership,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         TaskByIdCapability, TaskId, TaskWriteCapability,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         ConversationId, DaemonInstanceId, UserId, WorkspaceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
-    use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+    use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
 
@@ -284,17 +284,17 @@ mod tests {
             &self,
             _id: &TaskId,
             _actor: &AgentId,
-            _actor_name: &silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+            _actor_name: &ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
         ) -> Result<AgentClaimOutcome, PersistenceFailure> {
             unreachable!("unclaim face never claims")
         }
         async fn assign(
             &self,
             _id: &TaskId,
-            _actor: &silverhand_backend_core::conversation_messaging::messaging::task::TaskAssigner,
-            _target: &silverhand_backend_core::conversation_messaging::messaging::task::AssignTarget,
+            _actor: &ateam_backend_core::conversation_messaging::messaging::task::TaskAssigner,
+            _target: &ateam_backend_core::conversation_messaging::messaging::task::AssignTarget,
         ) -> Result<
-            silverhand_backend_core::conversation_messaging::messaging::task::AssignOutcome,
+            ateam_backend_core::conversation_messaging::messaging::task::AssignOutcome,
             PersistenceFailure,
         > {
             unreachable!("unclaim face never assigns")
@@ -332,24 +332,24 @@ mod tests {
     }
     /// An `Unclaimed` outcome with a stub witness.
     fn unclaimed() -> UnclaimOutcome {
-        use silverhand_backend_core::conversation_messaging::messaging::task::{
+        use ateam_backend_core::conversation_messaging::messaging::task::{
             CreatedEventMessageId, TaskMutationWitness, TaskNumber,
         };
-        use silverhand_backend_core::foundation::identity::ConversationId;
+        use ateam_backend_core::foundation::identity::ConversationId;
         UnclaimOutcome::Unclaimed(Box::new(TaskMutationWitness {
-            kind: silverhand_backend_core::conversation_messaging::messaging::task::TaskEventKind::Unclaim,
+            kind: ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Unclaim,
             task_id: TaskId::parse("task-1").unwrap(),
             task_number: TaskNumber::new(7).unwrap(),
-            event_message: silverhand_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
+            event_message: ateam_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
                 CreatedEventMessageId::parse("msg-1").unwrap(),
                 ConversationId::parse("conv-1").unwrap(), None,
-                silverhand_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
+                ateam_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
             ),
             conversation_id: ConversationId::parse("conv-1").unwrap(),
-            board: silverhand_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(silverhand_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
+            board: ateam_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(ateam_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
             thread_root_id: None,
-            title: silverhand_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
-            status: silverhand_backend_core::conversation_messaging::messaging::task::TaskStatus::InProgress,
+            title: ateam_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
+            status: ateam_backend_core::conversation_messaging::messaging::task::TaskStatus::InProgress,
             assignee: None,
             closed_at: None,
             source_message_id: None,

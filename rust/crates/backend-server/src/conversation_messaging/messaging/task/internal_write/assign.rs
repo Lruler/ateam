@@ -17,15 +17,15 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentDisplayNameReader, AgentExistenceReader, AssignOutcome, AssignTarget, TaskAssigner,
     TaskClaimWrite, TaskId, TaskNumber, TaskWriteDoorReads,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     ParticipantHandle, PrincipalKind,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use super::door::{
     Located, RequiredCapability, TaskRef, agent_not_found, conversation_readonly, locate,
@@ -87,7 +87,7 @@ where
         .with_state(Arc::new(state))
 }
 
-/// Parse `assignee`: a reference (`<silverhand://agent/x>`, `silverhand://human/x`) or a
+/// Parse `assignee`: a reference (`<ateam://agent/x>`, `ateam://human/x`) or a
 /// bare handle with or without `@`.
 fn parse_assignee(raw: &str) -> Option<AssignTarget> {
     let raw = raw.trim();
@@ -95,7 +95,10 @@ fn parse_assignee(raw: &str) -> Option<AssignTarget> {
         .strip_prefix('<')
         .and_then(|rest| rest.strip_suffix('>'))
         .unwrap_or(raw);
-    if let Some(rest) = raw.strip_prefix("silverhand://") {
+    let reference = ["ateam://", "silverhand://", "maestro://"]
+        .iter()
+        .find_map(|prefix| raw.strip_prefix(prefix));
+    if let Some(rest) = reference {
         let (kind, handle) = rest.split_once('/')?;
         let kind = match kind {
             "agent" => PrincipalKind::Agent,
@@ -231,22 +234,22 @@ mod tests {
             kind,
         };
         assert_eq!(
-            parse_assignee("<silverhand://human/shiki>"),
+            parse_assignee("<ateam://human/shiki>"),
             Some(handle("shiki", Some(PrincipalKind::Human)))
         );
         assert_eq!(
-            parse_assignee("silverhand://agent/Alice"),
+            parse_assignee("ateam://agent/Alice"),
             Some(handle("Alice", Some(PrincipalKind::Agent)))
         );
         assert_eq!(parse_assignee("@Alice"), Some(handle("Alice", None)));
         assert_eq!(parse_assignee("Alice"), Some(handle("Alice", None)));
         assert_eq!(parse_assignee("@小满"), Some(handle("小满", None)));
         assert_eq!(
-            parse_assignee("<silverhand://human/小满>"),
+            parse_assignee("<ateam://human/小满>"),
             Some(handle("小满", Some(PrincipalKind::Human)))
         );
-        assert_eq!(parse_assignee("<silverhand://agent/小满>"), None);
-        assert_eq!(parse_assignee("silverhand://workspace/x"), None);
+        assert_eq!(parse_assignee("<ateam://agent/小满>"), None);
+        assert_eq!(parse_assignee("ateam://workspace/x"), None);
         assert_eq!(parse_assignee(""), None);
     }
 }

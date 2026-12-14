@@ -124,7 +124,7 @@ pub enum EligibilityMoved {
 /// naive suite happens to try.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::eligibility::EligibilityHeld;
+/// use ateam_backend_core::application_orchestration::teardown::eligibility::EligibilityHeld;
 /// // Assembled from parts, this would admit a write no rule judged.
 /// let _: EligibilityHeld = EligibilityHeld { facts: unimplemented!() };
 /// ```
@@ -134,7 +134,7 @@ pub enum EligibilityMoved {
 /// above is only worth something next to this.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::agent_lifecycle::MaterializationStatus,
 ///     foundation::identity::{AgentId, HostId},
 ///     application_orchestration::teardown::{

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ActivityItemDto } from "@silverhand/shared";
-import { ObserveSourceSchema, decodeMessageSeq } from "@silverhand/shared";
+import type { ActivityItemDto } from "@ateam/shared";
+import { ObserveSourceSchema, decodeMessageSeq } from "@ateam/shared";
 import {
   activityItemSource,
   explicitStreamClearHead,

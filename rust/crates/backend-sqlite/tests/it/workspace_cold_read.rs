@@ -3,11 +3,11 @@
 
 use std::error::Error;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, foundation::persistence::PersistenceFailure,
     identity_access::workspace_cold_read::WorkspaceColdReadUnitOfWork,
 };
-use silverhand_backend_sqlite::identity_access::workspace_cold_read::{
+use ateam_backend_sqlite::identity_access::workspace_cold_read::{
     SqliteWorkspaceColdRead, WorkspaceColdReadError,
 };
 use sqlx::Connection;

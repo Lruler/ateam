@@ -1,4 +1,4 @@
-import { MessageQuoteSchema, type MessageDto, type MessageQuote } from "@silverhand/shared";
+import { MessageQuoteSchema, type MessageDto, type MessageQuote } from "@ateam/shared";
 import { CloseIcon } from "@/icons";
 import { presentAuthor } from "../model/author-presentation";
 import { t } from "@/lib/i18n";

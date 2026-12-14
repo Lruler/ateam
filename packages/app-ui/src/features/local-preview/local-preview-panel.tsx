@@ -34,7 +34,7 @@ export const workbenchViews = [
 /** Pages without a conversation splitter use the same app frame and divider. */
 export function LocalPreviewDock() {
   const layout = useResizableWidth({
-    storageKey: "silverhand.layout.local-preview-width",
+    storageKey: "ateam.layout.local-preview-width",
     defaultWidth: 520,
     min: 320,
     max: 760,

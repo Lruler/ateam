@@ -3,7 +3,7 @@
 mod mutation;
 mod read;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         collaboration::saved::SavedEntry,
         environment::{SendClock, SendEntropy},
@@ -52,7 +52,7 @@ pub enum SavedStoreError {
     #[error("environment could not mint the saved-message fact")]
     Environment(
         #[source]
-        silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ),
 }
 
@@ -69,10 +69,10 @@ where
     fn new_entry_id(
         &self,
     ) -> Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::saved::SavedEntryId,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::saved::SavedEntryId,
         PersistenceFailure,
     >{
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::saved::SavedEntryId::mint(
+        ateam_backend_core::conversation_messaging::messaging::collaboration::saved::SavedEntryId::mint(
             &self.environment,
         )
         .map_err(|error| SavedStoreError::Environment(error).into())
@@ -81,14 +81,14 @@ where
     fn now(
         &self,
     ) -> Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::saved::SavedAt,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::saved::SavedAt,
         PersistenceFailure,
     > {
         let value = self
             .environment
             .now_unix_ms()
             .map_err(SavedStoreError::Environment)?;
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::saved::SavedAt::new(value)
+        ateam_backend_core::conversation_messaging::messaging::collaboration::saved::SavedAt::new(value)
             .map_err(|_| SavedStoreError::MalformedOrdinal.into())
     }
 }

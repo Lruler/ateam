@@ -54,7 +54,7 @@ impl PostCommitPlan {
     /// take one away:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::post_commit::{MentionIntent, PostCommitPlan};
+    /// use ateam_backend_core::conversation_messaging::messaging::post_commit::{MentionIntent, PostCommitPlan};
     ///
     /// fn tamper(plan: &PostCommitPlan, other: MentionIntent) {
     ///     *plan.mentions().unwrap() = other;
@@ -109,7 +109,7 @@ impl MainDeliveryPlan {
     /// decide.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::post_commit::MainDeliveryPlan;
+    /// use ateam_backend_core::conversation_messaging::messaging::post_commit::MainDeliveryPlan;
     ///
     /// fn tamper(plan: &MainDeliveryPlan) {
     ///     plan.recipients().push(todo!());
@@ -704,7 +704,7 @@ pub struct MainEffects<'ports, P, R, V, U, D, S> {
 /// What the gate must isolate is the ARGUMENT's type and nothing else.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::{MainCommittedSend, MessageCreatedFact};
+/// use ateam_backend_core::conversation_messaging::messaging::{MainCommittedSend, MessageCreatedFact};
 ///
 /// fn main_input(_: MainCommittedSend<'_>) {}
 ///
@@ -717,7 +717,7 @@ pub struct MainEffects<'ports, P, R, V, U, D, S> {
 /// accepts this path's own view.
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::{MainCommittedSend, MessageCreatedFact};
+/// use ateam_backend_core::conversation_messaging::messaging::{MainCommittedSend, MessageCreatedFact};
 ///
 /// fn main_input(_: MainCommittedSend<'_>) {}
 ///
@@ -810,7 +810,7 @@ pub struct ReplyEffects<'ports, P, R, V, U, D> {
 /// the view, which is a gate that cannot notice the views becoming interchangeable.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::{MessageCreatedFact, ReplyCommittedSend};
+/// use ateam_backend_core::conversation_messaging::messaging::{MessageCreatedFact, ReplyCommittedSend};
 ///
 /// fn reply_input(_: ReplyCommittedSend<'_>) {}
 ///
@@ -822,7 +822,7 @@ pub struct ReplyEffects<'ports, P, R, V, U, D> {
 /// And its positive neighbour:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::{MessageCreatedFact, ReplyCommittedSend};
+/// use ateam_backend_core::conversation_messaging::messaging::{MessageCreatedFact, ReplyCommittedSend};
 ///
 /// fn reply_input(_: ReplyCommittedSend<'_>) {}
 ///

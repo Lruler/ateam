@@ -24,19 +24,19 @@
     }
   ],
   "inputs": {
-    "packages/shared/src/address-segment.ts": "b390da6ce72d44549151d367247bf2f8e5a2aa0c7e07da25be321d1bf4110abc",
-    "packages/shared/src/conversation-title-audit.ts": "d7f5fe17578da2428b7c2bf6a45253cfd2a1740da3827b75361e061d65ea5fc1",
-    "packages/shared/src/conversation-title.ts": "5b8f0b3766618373619ea589e632d566e9a43e469d821de4298da76f1bb3b680",
+    "packages/shared/src/address-segment.ts": "84903b661d8eba211fa90ed535737bd578181d4bc7350567cc52b448cfaa79e8",
+    "packages/shared/src/conversation-title-audit.ts": "29fe43851dc6901d3a8475cbfef61002b652e7cba03037787f76f5771e471120",
+    "packages/shared/src/conversation-title.ts": "e9c5e450687eb4527fad958ecd83e2c7bb1237e8925be99deb2afce4d05202fc",
     "packages/shared/src/db/baseline-schema.ts": "7e5b7e9a0aca9b79fa433dca341d68ef4f761c5a545069c6005a4519851130e6",
     "packages/shared/src/db/migration-contracts/development-v103.ts": "00edef0a12ff36bdfb00aa2fbb4fd3cc4c4e2ece3bb7f6e55cff861c357aadaf",
     "packages/shared/src/db/migration-contracts/task-title-v96.ts": "98b0881301cb959962489178aefca16aa4228c786f03b0b849a654d58504d583",
-    "packages/shared/src/db/migrations.ts": "463155d626b1f4be8e84c5e1f61e0bf41c8f3b47deccdc5dec369d20ad5e29bc",
+    "packages/shared/src/db/migrations.ts": "05e3be3ff982b21d55cae0504369d537a5c2443b586c39762b3d08f6609e4e62",
     "packages/shared/src/db/schema-epochs.ts": "acaa98e14a3cca0b0d70aa47c36cafa7c484fc308865e81a09a2f9677ccc4e30",
     "packages/shared/src/display-name-charset.ts": "9d5b574480b3956f37d53bba816b7bff6d3e3edfc861e58c32b896a919f2f8ba",
     "packages/shared/src/unicode-case-fold.ts": "b5cb75d46582dc93b640434ad78fe8f0a741e5e1aa183adbb27368ce2aceb120",
     "packages/shared/src/unicode-name-charset.ts": "5df850a46af5686a6424a587e0c05f2f4bee2268f1b311d89726e63001e40df7",
     "packages/shared/src/workspace-name-audit.ts": "c555854338e8a8f7a07da52243fe84d56aa46a9d3138674c0c57e0866ed5d6a0",
-    "packages/shared/src/workspace-name.ts": "7249056cf8210ec74258e7c0d37f139e8fffeabe79d78d18886eb654729b88a3"
+    "packages/shared/src/workspace-name.ts": "132986d14cc1ee7216e085976bdcb2947d1bfa103c0e622464e1cb8939ae061c"
   },
   "steps": [
     {

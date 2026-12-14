@@ -14,12 +14,12 @@
 //! the visibility authority, so a row that vanished between the gate and this read is
 //! simply "no avatar", not an existence signal.
 //!
-//! [`AgentAvatarRow`]: silverhand_backend_core::identity_access::agent_avatar::AgentAvatarRow
-//! [`AgentAvatarRowCorruption`]: silverhand_backend_core::identity_access::agent_avatar::AgentAvatarRowCorruption
+//! [`AgentAvatarRow`]: ateam_backend_core::identity_access::agent_avatar::AgentAvatarRow
+//! [`AgentAvatarRowCorruption`]: ateam_backend_core::identity_access::agent_avatar::AgentAvatarRowCorruption
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     foundation::persistence::PersistenceFailure,
     identity_access::{
@@ -99,7 +99,7 @@ impl AgentAvatarServeRefRead for SqliteAgentAvatarRead {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::identity_access::{
+    use ateam_backend_core::identity_access::{
         agent_avatar::AgentAvatarRow, avatar::AvatarContentType,
     };
     use sqlx::sqlite::SqliteConnectOptions;

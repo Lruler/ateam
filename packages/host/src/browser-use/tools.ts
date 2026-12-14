@@ -139,7 +139,7 @@ export function validateBrowserCall(
   tools = BROWSER_TOOLS,
 ): void {
   const def = tools.find((t) => t.name === name);
-  if (!def) throw new Error(`Unknown Browser Use tool: ${name}. Run maestro browser tools.`);
+  if (!def) throw new Error(`Unknown Browser Use tool: ${name}. Run ateam browser tools.`);
   for (const key of def.inputSchema.required ?? []) {
     if (args[key] === undefined) throw new Error(`Missing ${name} argument: ${key}`);
   }

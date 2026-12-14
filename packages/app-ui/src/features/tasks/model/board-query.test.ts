@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TaskBoardColumnQuerySchema, TaskBoardCountsQuerySchema } from "@silverhand/shared";
+import { TaskBoardColumnQuerySchema, TaskBoardCountsQuerySchema } from "@ateam/shared";
 import {
   boardColumnKey,
   boardColumnPath,

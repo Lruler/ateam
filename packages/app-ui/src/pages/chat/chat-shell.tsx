@@ -134,7 +134,7 @@ export function ChatShell({
                   content={content}
                   ready={deferredSection === "chat" && !(onChatStart && model.workspacesLoading)}
                   fullscreen={fullscreen}
-                  storageKey="silverhand.layout.split-ratio"
+                  storageKey="ateam.layout.split-ratio"
                 />
               ))}
           </>

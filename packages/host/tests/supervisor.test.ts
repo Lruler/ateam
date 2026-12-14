@@ -30,7 +30,7 @@ import {
   composeRuntimeDeliveryPresentation,
   parseDeliveryTarget,
   type AgentPreviewHandler,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 import { Supervisor } from '../src/daemon/supervisor/index.js';
 import type { DeliveryOwnerContext } from '../src/daemon/supervisor-contract.js';
@@ -371,7 +371,7 @@ async function waitForRuntimeReady(events: EventFrame[]): Promise<void> {
 }
 
 describe('Supervisor 3a — spawn / status / phase emit', () => {
-  it('logs required Silverhand env presence for both child and CLI shim without values', async () => {
+  it('logs required Ateam env presence for both child and CLI shim without values', async () => {
     const infoRecords: unknown[] = [];
     const logger: DaemonLogger = {
       ...silentLogger(),
@@ -389,7 +389,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
           (record as { action?: unknown }).action === 'runtime_spawn_attempt',
       ) as
         | {
-            silverhand_env_presence?: {
+            ateam_env_presence?: {
               child: unknown;
               shim: unknown;
             };
@@ -399,14 +399,14 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
       const expectedPresence = {
         all_present: true,
         present_keys: [
-          'SILVERHAND_CONVERSATION_ID',
-          'SILVERHAND_AGENT_ID',
-          'SILVERHAND_SERVER_URL',
-          'SILVERHAND_AUTH_TOKEN',
+          'ATEAM_CONVERSATION_ID',
+          'ATEAM_AGENT_ID',
+          'ATEAM_SERVER_URL',
+          'ATEAM_AUTH_TOKEN',
         ],
         missing_keys: [],
       };
-      expect(attempt?.silverhand_env_presence).toEqual({
+      expect(attempt?.ateam_env_presence).toEqual({
         child: expectedPresence,
         shim: expectedPresence,
       });
@@ -432,7 +432,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
     // give a real agents root but DON'T pre-create the bundle: the pre-spawn
     // `ensureRuntimeStartWorkspaceCwd` must `mkdir -p` it and proceed to spawn.
     // A missing MEMORY.md (best-effort L2) must NOT block the start.
-    const agentsRoot = mkdtempSync(join(tmpdir(), 'silverhand-missing-cwd-'));
+    const agentsRoot = mkdtempSync(join(tmpdir(), 'ateam-missing-cwd-'));
     const bundleDir = join(agentsRoot, 'a1', 'workspaces', 'ws1');
     expect(existsSync(bundleDir)).toBe(false);
     const { supervisor } = makeSupervisor({
@@ -469,7 +469,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
     // child in the cwd. Occupy the bundle path with a regular FILE so `mkdir`
     // throws (ENOTDIR/EEXIST). This must fail typed with
     // `workspace_bundle_missing` and never spawn.
-    const agentsRoot = mkdtempSync(join(tmpdir(), 'silverhand-unusable-cwd-'));
+    const agentsRoot = mkdtempSync(join(tmpdir(), 'ateam-unusable-cwd-'));
     const bundleDir = join(agentsRoot, 'a1', 'workspaces', 'ws1');
     // Create the parent chain, then plant a FILE where the cwd dir must be.
     mkdirSync(join(agentsRoot, 'a1', 'workspaces'), { recursive: true });
@@ -564,7 +564,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
   });
 
   it('hydrates prompt/spawn/env on daemon side from typed runtime_start options and drains the deliver SPAWN batch', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-d2g-hydrate-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-d2g-hydrate-'));
     // D4.e-6: options are semantic-only; the daemon resolves home_dir as ONE
     // join onto the explicit agents root (`resolveAgentDir`) and the regular
     // workspace via the injected resolver. Lay out L1 under that same
@@ -679,7 +679,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
   });
 
   it('AgentSlot spawn → clear/reset → respawn preserves one L1 cwd/prompt and never exports an ambient conversation env', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-agent-slot-respawn-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-agent-slot-respawn-'));
     const agentHomeRootDir = join(dir, 'agents');
     const agentHome = join(agentHomeRootDir, 'a1');
     mkdirSync(agentHome, { recursive: true });
@@ -763,8 +763,8 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
       }
       expect(childEnvs).toHaveLength(2);
       for (const env of childEnvs) {
-        expect(env['SILVERHAND_AGENT_ID']).toBe('a1');
-        expect(env).not.toHaveProperty('SILVERHAND_CONVERSATION_ID');
+        expect(env['ATEAM_AGENT_ID']).toBe('a1');
+        expect(env).not.toHaveProperty('ATEAM_CONVERSATION_ID');
       }
     } finally {
       await supervisor
@@ -779,7 +779,7 @@ describe('Supervisor 3a — spawn / status / phase emit', () => {
   });
 
   it('writes a runtime pidfile after spawn and unlinks it when the child exits', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-supervisor-pidfile-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-supervisor-pidfile-'));
     const runtimePidRootDir = join(dir, 'runtime-pids');
     const daemonInstanceId = '1000-42';
     let supervisor: Supervisor | null = null;
@@ -1418,10 +1418,10 @@ describe('Supervisor 3b — deliver WRITE arm writes payload to stdin', () => {
       spawnFn: (_binary, args) => {
         const config = JSON.parse(readFileSync(args[args.indexOf('--mcp-config') + 1]!, 'utf8'));
         const shell = readFileSync(
-          config.mcpServers.silverhand_profile__browser_use.command,
+          config.mcpServers.ateam_profile__browser_use.command,
           'utf8',
         );
-        token = /SILVERHAND_AGENT_PREVIEW_TOKEN='([^']+)'/.exec(shell)?.[1];
+        token = /ATEAM_AGENT_PREVIEW_TOKEN='([^']+)'/.exec(shell)?.[1];
         expect(JSON.stringify(config)).not.toContain(token!);
         expect(shell).not.toContain('test-agent-token');
         return runtime as unknown as ChildProcess;
@@ -1498,7 +1498,7 @@ describe('Supervisor 3b — deliver WRITE arm writes payload to stdin', () => {
       driverArgs: ['--echo-stdin'],
       spawnFn: (bin, args, options) => {
         spawnCount += 1;
-        lastDeliveredSeqPath = options.env?.['SILVERHAND_LAST_DELIVERED_SEQ_FILE'];
+        lastDeliveredSeqPath = options.env?.['ATEAM_LAST_DELIVERED_SEQ_FILE'];
         return spawn(execPath, [bin, ...args.slice(1)], options);
       },
     });
@@ -1523,7 +1523,7 @@ describe('Supervisor 3b — deliver WRITE arm writes payload to stdin', () => {
             },
           ],
           kind: 'message',
-          text: composeRuntimeDeliveryPresentation([presentation], 'silverhand message send'),
+          text: composeRuntimeDeliveryPresentation([presentation], 'ateam message send'),
           spawn_options: agentOptions,
         },
         { owner: 'agent-slot-owner' },
@@ -1844,7 +1844,7 @@ function makeSupervisorWithDriver(
 
 // ParsedEvent / Driver are imported at the top of the file (via
 // `../src/drivers/index.js`, which re-exports `ParsedEvent` from
-// `@silverhand/shared`).
+// `@ateam/shared`).
 
 describe('Claude replies to directed human messages', () => {
   const conversationId = baseStartParams.conversation_id;
@@ -1953,7 +1953,7 @@ describe('Claude replies to directed human messages', () => {
               agent_id: 'a1',
               delivery_ids: [id],
               kind: 'message',
-              text: composeRuntimeDeliveryPresentation([presentation], 'maestro message send'),
+              text: composeRuntimeDeliveryPresentation([presentation], 'ateam message send'),
               deliveries: [
                 {
                   delivery_id: id,
@@ -2114,7 +2114,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('sends the final answer to the original thread when the agent finishes without posting', async () => {
     await withClaude(async ({ deliver, output, complete, sent }) => {
-      const input = await deliver('<silverhand://agent/tester> US 构建为什么失败？', {
+      const input = await deliver('<ateam://agent/tester> US 构建为什么失败？', {
         address: `#project/engineering/thread:${threadRootId}`,
       });
       expect(input.content).toContain('Ateam will send your final answer there');
@@ -2142,7 +2142,7 @@ describe('Claude replies to directed human messages', () => {
     [target, `#project/engineering/thread:${threadRootId}`],
   ])('posts to %s after a same-stream agent supplement', async (replyTarget, supplementTarget) => {
     await withClaude(async ({ deliver, output, complete, sent }) => {
-      const question = await deliver('<silverhand://agent/tester> 当前完整技术方案？', {
+      const question = await deliver('<ateam://agent/tester> 当前完整技术方案？', {
         address: replyTarget,
       });
       const supplement = await deliver('前端已重新生成 BAM。', {
@@ -2166,7 +2166,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('does not publish a terminal answer recorded before a supplemental input started', async () => {
     await withClaude(async ({ deliver, output, complete, sent }) => {
-      const question = await deliver('<silverhand://agent/tester> 当前完整技术方案？');
+      const question = await deliver('<ateam://agent/tester> 当前完整技术方案？');
       output(result('补充到达之前的答复。'));
       const supplement = await deliver('前端已重新生成 BAM。', {
         agent: true,
@@ -2180,7 +2180,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('waits for supplemental input admission even when both inputs have completed', async () => {
     await withClaude(async ({ deliver, output, complete, sent }) => {
-      const question = await deliver('<silverhand://agent/tester> 当前完整技术方案？');
+      const question = await deliver('<ateam://agent/tester> 当前完整技术方案？');
       await deliver('前端已重新生成 BAM。', {
         agent: true,
         instruction: 'other',
@@ -2205,7 +2205,7 @@ describe('Claude replies to directed human messages', () => {
     ['an agent mention', { instruction: 'non_system_mention' }],
   ] as const)('drops the reply when input starts from %s', async (_reason, options) => {
     await withClaude(async ({ deliver, complete, sent }) => {
-      const question = await deliver('<silverhand://agent/tester> 当前完整技术方案？');
+      const question = await deliver('<ateam://agent/tester> 当前完整技术方案？');
       const next = await deliver('另一条输入。', { agent: true, instruction: 'other', ...options });
       complete(question.uuid);
       complete(next.uuid, combinedResult('不得发到原话题。', question.uuid, next.uuid));
@@ -2215,7 +2215,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('keeps an explicit send to the original thread as the only reply', async () => {
     await withClaude(async ({ deliver, complete, supervisor, sent }) => {
-      const { uuid } = await deliver('<silverhand://agent/tester> 进展如何？');
+      const { uuid } = await deliver('<ateam://agent/tester> 进展如何？');
       await expect(
         supervisor.agentMessageSend({
           agent_id: 'a1',
@@ -2233,7 +2233,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('waits for admission before posting a reply from a fast runtime', async () => {
     await withClaude(async ({ deliver, complete, sent }) => {
-      await deliver('<silverhand://agent/tester> 在线吗？', {
+      await deliver('<ateam://agent/tester> 在线吗？', {
         beforeWriteConfirmed: (uuid) => {
           complete(uuid, result('在线。'));
           expect(sent).toEqual([]);
@@ -2251,7 +2251,7 @@ describe('Claude replies to directed human messages', () => {
     });
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const { uuid } = await deliver('<silverhand://agent/tester> 进展如何？');
+        const { uuid } = await deliver('<ateam://agent/tester> 进展如何？');
         const explicit = supervisor.agentMessageSend({
           agent_id: 'a1',
           runtime_scope: { kind: 'agent' },
@@ -2295,7 +2295,7 @@ describe('Claude replies to directed human messages', () => {
         await expect(pullEarlierConflict()).resolves.toMatchObject({ outcome: 'timeout' });
         complete(earlier.uuid, result('旧一轮的输出'));
 
-        const next = await deliver('<silverhand://agent/tester> 你呢？', { address: channel });
+        const next = await deliver('<ateam://agent/tester> 你呢？', { address: channel });
         complete(next.uuid, result('新一轮的答复'));
         await waitFor(() => sent.length === 2);
         expect(sent).toEqual([
@@ -2320,7 +2320,7 @@ describe('Claude replies to directed human messages', () => {
     let requests = 0;
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const input = await deliver('<silverhand://agent/tester> 进展如何？');
+        const input = await deliver('<ateam://agent/tester> 进展如何？');
         await expect(
           supervisor.agentMessageSend({ ...identity, target, content: '旧草稿' }),
         ).resolves.toMatchObject({ ok: false, status: 409 });
@@ -2418,7 +2418,7 @@ describe('Claude replies to directed human messages', () => {
       .mockResolvedValueOnce(Response.json({ has_undelivered_input: false }));
     await withClaude(
       async ({ deliver, supervisor }) => {
-        await deliver('<silverhand://agent/tester> 进展如何？');
+        await deliver('<ateam://agent/tester> 进展如何？');
         await expect(
           supervisor.agentMessageSend({ ...identity, target, content: '旧草稿' }),
         ).resolves.toMatchObject({ ok: false, status: 409 });
@@ -2449,7 +2449,7 @@ describe('Claude replies to directed human messages', () => {
     let requests = 0;
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const input = await deliver('<silverhand://agent/tester> 进展如何？');
+        const input = await deliver('<ateam://agent/tester> 进展如何？');
         await expect(
           supervisor.agentMessageSend({ ...identity, target, content: '旧草稿' }),
         ).resolves.toMatchObject({ ok: false, status: 409 });
@@ -2491,7 +2491,7 @@ describe('Claude replies to directed human messages', () => {
     let requests = 0;
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const input = await deliver('<silverhand://agent/tester> 进展如何？');
+        const input = await deliver('<ateam://agent/tester> 进展如何？');
         await expect(
           supervisor.agentMessageSend({ ...identity, target, content: '已过时的草稿' }),
         ).resolves.toMatchObject({ ok: false, status: 409 });
@@ -2512,7 +2512,7 @@ describe('Claude replies to directed human messages', () => {
   it('suppresses the automatic reply while its own stale conflict is pending', async () => {
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const input = await deliver('<silverhand://agent/tester> 进展如何？');
+        const input = await deliver('<ateam://agent/tester> 进展如何？');
         await expect(
           supervisor.agentMessageSend({
             agent_id: 'a1',
@@ -2536,7 +2536,7 @@ describe('Claude replies to directed human messages', () => {
     let requests = 0;
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const earlier = await deliver('<silverhand://agent/tester> 汇总一下');
+        const earlier = await deliver('<ateam://agent/tester> 汇总一下');
         const explicit = supervisor.agentMessageSend({
           agent_id: 'a1',
           runtime_scope: { kind: 'agent' },
@@ -2546,7 +2546,7 @@ describe('Claude replies to directed human messages', () => {
         await waitFor(() => sent.length === 1);
         complete(earlier.uuid, result('上一轮的终稿'));
 
-        const next = await deliver('<silverhand://agent/tester> 还有个新问题');
+        const next = await deliver('<ateam://agent/tester> 还有个新问题');
         resolveResponse(staleConflict('delayed-stale'));
         await expect(explicit).resolves.toMatchObject({ ok: false, status: 409 });
         complete(next.uuid, result('新问题的答复'));
@@ -2569,7 +2569,7 @@ describe('Claude replies to directed human messages', () => {
     let requests = 0;
     await withClaude(
       async ({ deliver, complete, supervisor, sent }) => {
-        const { uuid } = await deliver('<silverhand://agent/tester> 进展如何？');
+        const { uuid } = await deliver('<ateam://agent/tester> 进展如何？');
         const explicit = supervisor.agentMessageSend({
           agent_id: 'a1',
           runtime_scope: { kind: 'agent' },
@@ -2596,7 +2596,7 @@ describe('Claude replies to directed human messages', () => {
 
   it('does not treat a post to another thread as a reply to the user', async () => {
     await withClaude(async ({ deliver, complete, supervisor, sent }) => {
-      const { uuid } = await deliver('<silverhand://agent/tester> 进展如何？');
+      const { uuid } = await deliver('<ateam://agent/tester> 进展如何？');
       const otherTarget = `#conv:${conversationId}`;
       await supervisor.agentMessageSend({
         agent_id: 'a1',
@@ -2616,7 +2616,7 @@ describe('Claude replies to directed human messages', () => {
   it('counts an explicit reply that opens a thread on the triggering channel message', async () => {
     await withClaude(async ({ deliver, complete, supervisor, sent }) => {
       const channel = `#conv:${conversationId}`;
-      const { uuid } = await deliver('<silverhand://agent/tester> 进展如何？', {
+      const { uuid } = await deliver('<ateam://agent/tester> 进展如何？', {
         address: channel,
       });
       const replyTarget = `${channel}/thread:${humanMessageId}`;
@@ -2635,22 +2635,22 @@ describe('Claude replies to directed human messages', () => {
     await withClaude(async ({ deliver, complete, sent }) => {
       const broadcast = await deliver(
         '频道广播\n\n[1 attachment — the label (e.g. `Image #1`) is how the sender refers to it]\n' +
-          '  - File #1 — id=attachment filename="<silverhand://agent/tester>"',
+          '  - File #1 — id=attachment filename="<ateam://agent/tester>"',
       );
       complete(broadcast.uuid, result('广播产生的输出'));
-      const interrupted = await deliver('<silverhand://agent/tester> 进展如何？');
+      const interrupted = await deliver('<ateam://agent/tester> 进展如何？');
       complete(interrupted.uuid, { ...result('中断前的输出'), stop_reason: 'max_tokens' });
-      const first = await deliver('<silverhand://agent/tester> 再查一下');
-      const second = await deliver('<silverhand://agent/other> 还有一个问题', {
+      const first = await deliver('<ateam://agent/tester> 再查一下');
+      const second = await deliver('<ateam://agent/other> 还有一个问题', {
         instruction: 'user_for_other',
       });
       complete(first.uuid, result('混合输入产生的输出'));
-      const third = await deliver('<silverhand://agent/tester> 又一个问题');
+      const third = await deliver('<ateam://agent/tester> 又一个问题');
       complete(second.uuid, result('上一条输入结束'));
       complete(third.uuid, result('新一条输入也结束'));
       expect(sent).toEqual([]);
 
-      const next = await deliver('<silverhand://agent/tester> 这条请直接回答');
+      const next = await deliver('<ateam://agent/tester> 这条请直接回答');
       complete(next.uuid, result('下一轮的答复'));
       await waitFor(() => sent.length > 0);
       expect(sent).toEqual([{ target, content: '下一轮的答复' }]);
@@ -5751,7 +5751,7 @@ describe('Supervisor Stage 2 — runtime_deliver (#task:1417)', () => {
           agent_id: 'a1',
           delivery_ids: ids,
           kind: 'message' as const,
-          text: composeRuntimeDeliveryPresentation(presentations, 'silverhand message send'),
+          text: composeRuntimeDeliveryPresentation(presentations, 'ateam message send'),
           deliveries: ids.map((id, index) => ({
             delivery_id: id,
             seq: id,
@@ -6345,7 +6345,7 @@ describe('Supervisor Stage 3 — daemon mid-turn deferred queue', () => {
       ];
       const canonical = composeRuntimeDeliveryPresentation(
         presentations,
-        'silverhand message send',
+        'ateam message send',
       );
       const structured = (ids: readonly number[]) => ({
         runtime_generation: 1,
@@ -6532,7 +6532,7 @@ describe('Supervisor Stage 3 — daemon mid-turn deferred queue', () => {
       kind: 'message' as const,
       text: composeRuntimeDeliveryPresentation(
         ids.map((id) => presentations[id === 10 ? 0 : 1]!),
-        'silverhand message send',
+        'ateam message send',
       ),
       deliveries: ids.map((id) => ({
         delivery_id: id,
@@ -8449,7 +8449,7 @@ describe('Supervisor #task:1614 — agent_stale_receive deferred pull (custody c
       driverFor: () => driver,
       resolveRuntime: async (_kind, fallback) => ({ binary: fallback, version: null }),
       spawnFn: (_binary, _args, options) => {
-        lastDeliveredSeqPath = options.env?.['SILVERHAND_LAST_DELIVERED_SEQ_FILE'];
+        lastDeliveredSeqPath = options.env?.['ATEAM_LAST_DELIVERED_SEQ_FILE'];
         if (!firstSpawn) stub = new PullDriveStub();
         firstSpawn = false;
         return stub as unknown as ChildProcess;
@@ -9208,7 +9208,7 @@ describe('Supervisor #task:1614 — agent_stale_receive deferred pull (custody c
           agent_id: 'a1',
           delivery_ids: [2, 3],
           kind: 'message',
-          text: composeRuntimeDeliveryPresentation(presentations, 'silverhand message send'),
+          text: composeRuntimeDeliveryPresentation(presentations, 'ateam message send'),
           deliveries: [2, 3].map((id, index) => ({
             delivery_id: id,
             seq: id,

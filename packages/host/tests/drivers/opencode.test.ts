@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SILVERHAND_OPENCODE_AGENT } from '@silverhand/shared';
+import { ATEAM_OPENCODE_AGENT } from '@ateam/shared';
 import { describe, expect, it } from 'vitest';
 
 import type { DriverIO, DriverSpawnContext } from '../../src/drivers/index.js';
@@ -116,7 +116,7 @@ describe('OpenCodeDriver ACP handshake', () => {
         method: 'initialize',
         params: {
           protocolVersion: 1,
-          clientInfo: { name: 'silverhand' },
+          clientInfo: { name: 'ateam' },
           clientCapabilities: {
             fs: {
               readTextFile: false,
@@ -150,7 +150,7 @@ describe('OpenCodeDriver ACP handshake', () => {
         params: {
           sessionId: 'ses_1',
           configId: 'mode',
-          value: SILVERHAND_OPENCODE_AGENT,
+          value: ATEAM_OPENCODE_AGENT,
         },
       });
       expect(d.readyToEncode()).toBe(false);
@@ -232,7 +232,7 @@ describe('OpenCodeDriver ACP handshake', () => {
         params: {
           sessionId: 'ses_existing',
           configId: 'mode',
-          value: SILVERHAND_OPENCODE_AGENT,
+          value: ATEAM_OPENCODE_AGENT,
         },
       });
       expect(d.readyToEncode()).toBe(false);
@@ -457,7 +457,7 @@ describe('OpenCodeDriver ACP event mapping', () => {
       );
 
     // The real OpenCode sequence: the creating frame carries no command, only
-    // the scaffolding `cwd` — which is why every Silverhand command rendered
+    // the scaffolding `cwd` — which is why every Ateam command rendered
     // as a bare `bash`.
     expect(
       update({
@@ -483,15 +483,15 @@ describe('OpenCodeDriver ACP event mapping', () => {
     const refined = update({
       sessionUpdate: 'tool_call_update',
       toolCallId: 'tool_1',
-      rawInput: { cwd: '/tmp/agent', command: 'silverhand message send' },
+      rawInput: { cwd: '/tmp/agent', command: 'ateam message send' },
       status: 'in_progress',
     });
     expect(refined).toEqual([
       {
         kind: 'tool_call_input',
         toolCallId: 'tool_1',
-        input: { cwd: '/tmp/agent', command: 'silverhand message send' },
-        tool: { type: 'command', command: 'silverhand message send' },
+        input: { cwd: '/tmp/agent', command: 'ateam message send' },
+        tool: { type: 'command', command: 'ateam message send' },
       },
     ]);
     expect(refined.some((e) => e.kind === 'tool_call')).toBe(false);
@@ -502,15 +502,15 @@ describe('OpenCodeDriver ACP event mapping', () => {
       update({
         sessionUpdate: 'tool_call_update',
         toolCallId: 'tool_1',
-        rawInput: { cwd: '/tmp/agent', command: 'silverhand message send --anyway' },
+        rawInput: { cwd: '/tmp/agent', command: 'ateam message send --anyway' },
         status: 'completed',
       }),
     ).toEqual([
       {
         kind: 'tool_call_input',
         toolCallId: 'tool_1',
-        input: { cwd: '/tmp/agent', command: 'silverhand message send --anyway' },
-        tool: { type: 'command', command: 'silverhand message send --anyway' },
+        input: { cwd: '/tmp/agent', command: 'ateam message send --anyway' },
+        tool: { type: 'command', command: 'ateam message send --anyway' },
       },
       { kind: 'tool_output', toolCallId: 'tool_1', outcome: 'success' },
     ]);

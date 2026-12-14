@@ -7,20 +7,20 @@ export const BROWSER_HARNESS_VERSION = '0.1.13';
 /** Third-party Browser Harness state, not Ateam application data. */
 export function browserUseEnvironment(scope: string, source = process.env): Record<string, string> {
   const home =
-    source.SILVERHAND_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'silverhand');
+    source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');
   const hash = createHash('sha256').update(home).digest('hex').slice(0, 12);
   return {
-    SILVERHAND_BROWSER_SCOPE: scope,
+    ATEAM_BROWSER_SCOPE: scope,
     BH_HOME: home,
     // Short on macOS: Unix socket paths have a 104-byte limit.
-    BH_RUNTIME_DIR: source.SILVERHAND_BROWSER_USE_RUNTIME_DIR || join(tmpdir(), `sh-bu-${hash}`),
+    BH_RUNTIME_DIR: source.ATEAM_BROWSER_USE_RUNTIME_DIR || join(tmpdir(), `sh-bu-${hash}`),
     BU_NAME: 'default',
     BH_TAB_MARKER: '0',
     BH_RECORD: '0',
     BH_TELEMETRY: '0',
     ...(source.PATH ? { PATH: source.PATH } : {}),
-    ...(source.SILVERHAND_BROWSER_USE_COMMAND
-      ? { SILVERHAND_BROWSER_USE_COMMAND: source.SILVERHAND_BROWSER_USE_COMMAND }
+    ...(source.ATEAM_BROWSER_USE_COMMAND
+      ? { ATEAM_BROWSER_USE_COMMAND: source.ATEAM_BROWSER_USE_COMMAND }
       : {}),
   };
 }
@@ -35,7 +35,7 @@ use that field as the preview argument. Use preview_snapshot to read this open p
 targets for preview_click. After editing source, use preview_reload and verify with preview_snapshot
 or preview_screenshot. Use the CSS selector in the message to locate the element in source,
 and the snapshot target id to click it in the preview. For runtimes without native MCP, use
-maestro browser tools and maestro browser call preview_snapshot '{"preview":"<reference>"}'.
+ateam browser tools and ateam browser call preview_snapshot '{"preview":"<reference>"}'.
 If the preview has been closed or the reference has expired, report that check as pending.
 Use project tests or headless checks where the Ateam preview is unavailable.
 If the server and Ateam Desktop are on the same computer, bind the server to loopback and keep it
@@ -54,10 +54,10 @@ When the user explicitly asks to operate the current Chrome or one of its existi
 browser_* on that Chrome. Keep the chosen browser for the duration of the task. If a tool fails,
 check the original task state, and never switch browsers and replay an action automatically.
 If native MCP tools are unavailable (including Pi), use the same tools through the CLI:
-  maestro browser tools
-  maestro browser call browser_backend '{}'
-  maestro browser call ego_open '{"url":"https://example.com"}'
-  maestro browser call browser_list_tabs '{}'
+  ateam browser tools
+  ateam browser call browser_backend '{}'
+  ateam browser call ego_open '{"url":"https://example.com"}'
+  ateam browser call browser_list_tabs '{}'
 Use the managed tools to operate the requested browser. Report the tool error when blocked.
 
 In Ego Lite, start each new task with ego_open without a taskId. Use the returned taskId for every

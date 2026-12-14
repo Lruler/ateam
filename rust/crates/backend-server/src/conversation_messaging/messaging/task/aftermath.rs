@@ -11,11 +11,11 @@
 //! is never copied into persisted message metadata. Effects run after commit and a
 //! delivery failure is observable but cannot turn the durable mutation into 500.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AssigneeNotice, BoardKey, TaskEventKind, TaskMutationWitness, TaskWriteDoorReads,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 
 /// Request-time placement of an agent runtime's source conversation. This is
 /// captured before the mutation enters its writer and then carried through the
@@ -274,7 +274,7 @@ pub trait TaskMutationAftermath: Send + Sync + 'static {
         &self,
         _conversation: &ConversationId,
         _agent: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::MessageId,
+        _message: &ateam_backend_core::conversation_messaging::messaging::MessageId,
     ) -> impl std::future::Future<Output = ()> + Send {
         async {}
     }
@@ -292,7 +292,7 @@ pub trait TaskEffectExecute: Send + Sync + 'static {
         &self,
         _conversation: &ConversationId,
         _agent: &AgentId,
-        _message: &silverhand_backend_core::conversation_messaging::messaging::MessageId,
+        _message: &ateam_backend_core::conversation_messaging::messaging::MessageId,
     ) -> impl std::future::Future<Output = ()> + Send {
         async {}
     }
@@ -323,7 +323,7 @@ impl<E: TaskEffectExecute> TaskMutationAftermath for PublishingTaskAftermath<E> 
         &self,
         conversation: &ConversationId,
         agent: &AgentId,
-        message: &silverhand_backend_core::conversation_messaging::messaging::MessageId,
+        message: &ateam_backend_core::conversation_messaging::messaging::MessageId,
     ) {
         self.execute.wake_lead(conversation, agent, message).await;
     }
@@ -364,11 +364,11 @@ pub(crate) async fn run_human_aftermath<AF: TaskMutationAftermath>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         BoardKey, CreatedEventMessageId, TaskCommittedEventMessage, TaskEventMessage, TaskId,
         TaskNumber, TaskStatus, TaskTitle,
     };
-    use silverhand_backend_core::foundation::identity::WorkspaceId;
+    use ateam_backend_core::foundation::identity::WorkspaceId;
 
     fn witness(kind: TaskEventKind) -> TaskMutationWitness {
         TaskMutationWitness {

@@ -7,7 +7,7 @@
 use std::{path::Path, time::Duration};
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId},
     foundation::persistence::PersistenceFailure,
     identity_access::avatar_design::{AgentAvatarDesignRead, AvatarDesign, UserAvatarDesignRead},

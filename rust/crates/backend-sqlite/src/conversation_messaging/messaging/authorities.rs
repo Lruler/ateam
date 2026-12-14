@@ -1,18 +1,18 @@
 use std::collections::HashSet;
 use std::error::Error;
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentBoardResolver, AgentDisplayNameReader, AgentEventNames, AgentReadableBoards, BoardKey,
     BoardResolution, BoardScopeRequest, BoardScopeSource, PairKey, ReadableBoard, ResolvedBoard,
     TaskByIdCapability, TaskId, TaskParticipationReads, TaskReadCapability, TaskWriteCapability,
     TaskWriteDoorReads, WorkspaceMembership,
 };
-use silverhand_backend_core::identity_access::agent_peer_profile::{
+use ateam_backend_core::identity_access::agent_peer_profile::{
     CallerConversationPlacement, CallerReadMessagesCapability, CallerWorkspaceHorizon,
     WorkspacePlacement,
 };
-use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
-use silverhand_backend_core::{
+use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, AddressedPrincipals, CapabilityDenied, ChannelAccess, ChannelAccessRefusal,
         DeliveryIntent, DirectLineAuthority, DirectPairAllocation, DirectPairOpenedPort,
@@ -68,7 +68,7 @@ pub(crate) struct DirectPairInitiationCandidate {
     pub(crate) viewer: UserId,
     pub(crate) target: AgentId,
     pub(crate) scope:
-        silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope,
+        ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope,
 }
 
 pub(crate) async fn direct_pair_initiation_candidate(
@@ -98,7 +98,7 @@ pub(crate) async fn direct_pair_initiation_candidate(
         Ok(DirectPairInitiationCandidate {
             viewer: UserId::parse(source_viewer).map_err(|_| corrupt("viewer_id"))?,
             target: AgentId::parse(source_target).map_err(|_| corrupt("agents.id"))?,
-            scope: silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope::parse(&scope)
+            scope: ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope::parse(&scope)
                 .ok_or_else(|| corrupt("agents.session_scope"))?,
         })
     })
@@ -119,7 +119,7 @@ where
     #[error("target allocation clock failed")]
     Clock(
         #[source]
-        silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ),
     #[error("direct-pair open failed")]
     Open(#[source] OpenDirectPairError<PersistenceFailure, O>),
@@ -637,7 +637,7 @@ where
             .await?;
             if let Some(candidate) = candidate.filter(|candidate| {
                 candidate.scope
-                    == silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope::Agent
+                    == ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope::Agent
             }) {
                 agents.push(candidate.target);
             }
@@ -1434,7 +1434,7 @@ where
     }
 }
 
-impl<E> silverhand_backend_core::conversation_messaging::messaging::task::AgentExistenceReader
+impl<E> ateam_backend_core::conversation_messaging::messaging::task::AgentExistenceReader
     for MessagingStore<E>
 where
     E: Send + Sync,
@@ -1738,7 +1738,7 @@ where
     }
 }
 
-impl<E> silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CreateChannelsCapability
+impl<E> ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CreateChannelsCapability
     for MessagingStore<E>
 where
     E: Send + Sync,
@@ -1829,12 +1829,12 @@ mod tests {
             Some(ParsedTarget::Conversation { thread: None, .. })
         ));
         for malformed in [
-            "#silverhand/%20general",
-            "#silverhand/general%20",
-            "#silverhand/gene\u{200d}ral",
-            "#silverhand/❤\u{fe0f}",
-            "#silverhand/1\u{20e3}",
-            "#silverhand/\u{1f1e8}\u{1f1f3}",
+            "#ateam/%20general",
+            "#ateam/general%20",
+            "#ateam/gene\u{200d}ral",
+            "#ateam/❤\u{fe0f}",
+            "#ateam/1\u{20e3}",
+            "#ateam/\u{1f1e8}\u{1f1f3}",
         ] {
             assert!(parse_target(malformed).is_none(), "{malformed:?}");
         }
@@ -1843,11 +1843,11 @@ mod tests {
             Some(ParsedTarget::Named { thread: None, .. })
         ));
         assert!(matches!(
-            parse_target("#silverhand/thread:aBcDeFgHiJkLmN_P"),
+            parse_target("#ateam/thread:aBcDeFgHiJkLmN_P"),
             Some(ParsedTarget::Named { thread: None, .. })
         ));
         assert!(matches!(
-            parse_target("#silverhand/thread:aBcDeFgHiJkLmN_P/thread:root000000000001"),
+            parse_target("#ateam/thread:aBcDeFgHiJkLmN_P/thread:root000000000001"),
             Some(ParsedTarget::Named {
                 thread: Some(_),
                 ..

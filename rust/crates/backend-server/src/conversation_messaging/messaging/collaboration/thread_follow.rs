@@ -12,7 +12,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         ThreadRootId,
         collaboration::thread_follow::{
@@ -290,14 +290,14 @@ mod tests {
         http::{Method, Request},
     };
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::thread_follow::{
             CommittedHumanFollow, CommittedHumanUnfollow, FollowedAt, ThreadFollowChangedFact,
             ThreadFollowPublicationFailure, ThreadFollowerAgent, ThreadFollowerState,
         },
         foundation::identity::AgentId,
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
     use tower::ServiceExt;
     use tracing_subscriber::fmt::MakeWriter;

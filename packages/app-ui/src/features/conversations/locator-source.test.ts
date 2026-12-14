@@ -3,7 +3,7 @@ import { locatorWorkspaceName, type LocatorWorkspaceRow } from "./locator-source
 
 /**
  * Fences the PRODUCER half of the locator-spellability rule: the pane owner may
- * mint a `<silverhand://workspace/<name>/...>` token ONLY for a regular
+ * mint a `<ateam://workspace/<name>/...>` token ONLY for a regular
  * workspace. Both arms are load-bearing — a bare `formatPickInsertion(..., null)`
  * test proves the fallback path works but NOT that an Agent Space is actually
  * mapped to null, which is the case that would otherwise emit a permanently inert
@@ -11,13 +11,13 @@ import { locatorWorkspaceName, type LocatorWorkspaceRow } from "./locator-source
  */
 
 function row(overrides: Partial<LocatorWorkspaceRow> = {}): LocatorWorkspaceRow {
-  return { name: "silverhand", owner_agent_id: null, ...overrides };
+  return { name: "ateam", owner_agent_id: null, ...overrides };
 }
 
 describe("locatorWorkspaceName", () => {
   it("regular workspace → its spellable name", () => {
-    expect(locatorWorkspaceName(row({ name: "silverhand", owner_agent_id: null }))).toBe(
-      "silverhand",
+    expect(locatorWorkspaceName(row({ name: "ateam", owner_agent_id: null }))).toBe(
+      "ateam",
     );
   });
 

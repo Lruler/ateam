@@ -14,7 +14,7 @@ import {
   type RuntimeKind,
   type McpServerConfig,
   runtimeCatalogEntry,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { BROWSER_USE_INSTRUCTIONS } from '../browser-use/config.js';
 import type { DaemonLogger } from './logger.js';
 
@@ -103,7 +103,7 @@ export async function buildProfileMcpSpawnArgs(
       if (isCurrentChromeMcpServer(servers[CURRENT_CHROME_MCP_SERVER]))
         delete servers[CURRENT_CHROME_MCP_SERVER];
       let name = 'browser_use';
-      while (servers[name]) name = `silverhand_${name}`;
+      while (servers[name]) name = `ateam_${name}`;
       servers[name] = input.browserUse;
       mcpConfig = { mcpServers: servers };
       managedBrowserServerName = name;

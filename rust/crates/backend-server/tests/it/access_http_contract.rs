@@ -20,16 +20,16 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::identity_access::access::{
     AddHumanMemberError, AgentAuthorityFacts, AgentEnrollmentReadPort, AgentEnrollmentUnitOfWork,
     AgentWorkspaceMembership, Capability, EnrollmentClock, EnrollmentKey, HumanEnrollmentCommit,
     HumanEnrollmentKey, HumanEnrollmentReadPort, HumanEnrollmentUnitOfWork, HumanUser,
     ViewerAnnounceFailure, ViewerWorkspacesChangedSink, WorkspaceAccessPolicy, WorkspaceGovernance,
     WorkspaceRole, WorkspaceUserMembership,
 };
-use silverhand_backend_server::identity_access::access::{
+use ateam_backend_server::identity_access::access::{
     router,
     wire::{AGENT_NOT_OWNED_CODE, AGENT_NOT_OWNED_MESSAGE},
 };

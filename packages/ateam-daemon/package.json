@@ -1,0 +1,26 @@
+{
+  "license": "Apache-2.0",
+  "name": "ateam-daemon",
+  "version": "0.3.5",
+  "private": true,
+  "type": "module",
+  "description": "Ateam developer machine agent runner",
+  "bin": {
+    "ateam": "dist/cli.js",
+    "ateam-daemon": "dist/daemon.js"
+  },
+  "files": [
+    "dist/daemon.js",
+    "dist/cli.js",
+    "dist/chrome-extension",
+    "dist/agent-capabilities",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "pnpm --filter @ateam/host exec esbuild src/daemon/entry.ts --bundle --platform=node --format=esm --target=node20 --outfile=../ateam-daemon/dist/daemon.js --metafile=../ateam-daemon/dist/daemon.meta.json --minify=${ATEAM_MINIFY:-false} --define:__ATEAM_DAEMON_VERSION__=\\\"${npm_package_version:-0.0.0-dev}\\\" --banner:js='import{createRequire}from\"node:module\";const require=createRequire(import.meta.url);' && pnpm --filter @ateam/cli exec esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=../ateam-daemon/dist/cli.js --metafile=../ateam-daemon/dist/cli.meta.json --minify=${ATEAM_MINIFY:-false} --define:__ATEAM_DAEMON_VERSION__=\\\"${npm_package_version:-0.0.0-dev}\\\" --banner:js='import{createRequire}from\"node:module\";const require=createRequire(import.meta.url);' && node ../../scripts/stage-chrome-extension.mjs ateam-daemon",
+    "verify:package": "pnpm --filter @ateam/host exec tsx tests/verify-daemon-package.ts",
+    "pack:community": "../../scripts/build-community.sh daemon"
+  }
+}

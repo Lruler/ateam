@@ -16,7 +16,7 @@
  * and this file pins that they still land on one label.
  */
 import { describe, expect, it } from "vitest";
-import type { ArchivedChannelListItemDto } from "@silverhand/shared";
+import type { ArchivedChannelListItemDto } from "@ateam/shared";
 import type { WorkspaceListItem } from "@/features/workspaces/hooks";
 import {
   archivedRowOpenTarget,

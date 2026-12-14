@@ -6,7 +6,7 @@ import {
   type ServerFrame,
   type UsersResponse,
   type UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { onWsFrame, subscribeWsScope, subscribeViewerScope } from "@/lib/ws-client";
 import { useWorkspaces } from "@/features/workspaces/hooks";

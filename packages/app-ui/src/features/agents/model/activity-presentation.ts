@@ -2,8 +2,8 @@ import type {
   ConversationActivityEvent,
   AgentStreamActivityEvent,
   ToolOutcome,
-} from "@silverhand/shared";
-import { decodeTargetForDisplay, ToolSchema, type Tool } from "@silverhand/shared";
+} from "@ateam/shared";
+import { decodeTargetForDisplay, ToolSchema, type Tool } from "@ateam/shared";
 
 export type ActivityEvent = ConversationActivityEvent | AgentStreamActivityEvent;
 
@@ -23,7 +23,7 @@ export type ToolDetail =
   | { kind: "diff"; removed: string; added: string };
 
 export interface ToolPresentation {
-  /** Verb shown bold, e.g. `Bash`, `Read`, `Edit`, `silverhand task status`. */
+  /** Verb shown bold, e.g. `Bash`, `Read`, `Edit`, `ateam task status`. */
   verb: string;
   /** Inline argument after the verb (monospace), e.g. `ls ~/work`. */
   arg: string | null;
@@ -58,17 +58,17 @@ function jsonDetail(input: unknown): ToolDetail | null {
 
 /**
  * Strip a `(/path/)?{zsh,bash,sh} -…c <quoted>` launcher down to its inner
- * command, so a wrapped `silverhand …` is seen at command position. ONLY this
+ * command, so a wrapped `ateam …` is seen at command position. ONLY this
  * exact launcher shape is unwrapped — a quoted *argument* to any other program
- * (`rg "silverhand …"`) is returned unchanged, so it is never mistaken for a
+ * (`rg "ateam …"`) is returned unchanged, so it is never mistaken for a
  * launcher.
  *
  * The relaxed part: once the launcher head + opening quote is confirmed, the
  * inner command is everything to the end of the string — the closing quote is
  * dropped only if present. A truncated command (the 500-char broadcast cap can
  * cut mid-heredoc) has no closing quote, but we still unwrap so the inner
- * `silverhand …` is recognised. This relaxation is gated on the launcher head,
- * so it never re-opens the `rg "silverhand …"` false positive.
+ * `ateam …` is recognised. This relaxation is gated on the launcher head,
+ * so it never re-opens the `rg "ateam …"` false positive.
  */
 function unwrapShellLauncher(command: string): string {
   const trimmed = command.trim();
@@ -82,7 +82,7 @@ function unwrapShellLauncher(command: string): string {
 /**
  * Quote-aware end of the command starting at `start`: the index of the next
  * UNQUOTED shell separator (`;` `&` `|` `(`), else the string end. Shares the
- * exact separator + quote semantics of {@link findSilverhandCommand}, so a
+ * exact separator + quote semantics of {@link findAteamCommand}, so a
  * command's `args` never bleed into a following `&& echo --task-number 5`
  * (which would otherwise fake a number / stale flag from the SUFFIX). Newlines
  * are not separators — a heredoc body line is part of the command, matching
@@ -107,22 +107,22 @@ function commandEnd(inner: string, start: number): number {
 
 /**
  * Scan an (unwrapped) shell command left-to-right, tracking `'` / `"` quote
- * state, and return the first `silverhand <noun> [verb]` that sits at a
+ * state, and return the first `ateam <noun> [verb]` that sits at a
  * COMMAND position — the command start or right after an UNQUOTED separator
- * (`;` `&` `|` `(`). A `silverhand` substring inside a quoted argument —
- * `rg "silverhand …"`, `rg "(silverhand …)"`, `echo '; silverhand …'` — is
+ * (`;` `&` `|` `(`). A `ateam` substring inside a quoted argument —
+ * `rg "ateam …"`, `rg "(ateam …)"`, `echo '; ateam …'` — is
  * never accepted, so the trace can't fabricate a fake action. Deliberately a
  * small scanner, not a full shell parser: newline is NOT a separator (so a
  * heredoc body line isn't mistaken for a command) and backticks aren't tracked.
  *
- * `args` is the text AFTER the matched `silverhand <noun> [verb]`, up to the
+ * `args` is the text AFTER the matched `ateam <noun> [verb]`, up to the
  * next UNQUOTED separator ({@link commandEnd}) — the identified command's OWN
  * operands/flags, nothing from a compound prefix or suffix. All secondary
  * metadata (task number, `--status`, stale suffix) reads `args`, so neither
- * `sleep 5 && silverhand task claim 9` (prefix) nor `silverhand task create &&
+ * `sleep 5 && ateam task claim 9` (prefix) nor `ateam task create &&
  * echo --task-number 5` (suffix) can leak a number/flag into it.
  */
-function findSilverhandCommand(
+function findAteamCommand(
   inner: string,
 ): { noun: string; verb?: string; args: string } | null {
   let quote: string | null = null;
@@ -145,7 +145,7 @@ function findSilverhandCommand(
     }
     if (atCmdPos) {
       const slice = inner.slice(i);
-      const m = /^(?:maestro|silverhand)\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i.exec(slice);
+      const m = /^(?:ateam|silverhand|maestro)\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i.exec(slice);
       if (m) {
         const argsStart = m[0].length;
         return {
@@ -163,9 +163,9 @@ function findSilverhandCommand(
 const TASK_NUMBER_VERBS = new Set(["detail", "status", "claim", "assign", "unclaim", "edit"]);
 
 /**
- * Extract the task number a `silverhand task <verb> …` action targets, given
+ * Extract the task number a `ateam task <verb> …` action targets, given
  * that command's `args` slice (everything AFTER `task <verb>`, from
- * {@link findSilverhandCommand} — never the wider shell text). Two forms:
+ * {@link findAteamCommand} — never the wider shell text). Two forms:
  *
  *  - the retired `--task-number N` flag, anywhere in `args`, any verb (history
  *    rows + the surviving `task list --task-number` filter);
@@ -189,9 +189,9 @@ export function taskNumberFromCommand(verb: string | undefined, args: string): s
   return /^\d+$/.test(first) ? first : null;
 }
 
-function presentSilverhandCli(command: string): ToolPresentation | null {
+function presentAteamCli(command: string): ToolPresentation | null {
   const inner = unwrapShellLauncher(command);
-  const found = findSilverhandCommand(inner);
+  const found = findAteamCommand(inner);
   if (!found) return null;
   const { noun, verb: verbTok, args } = found;
   const cap = noun.charAt(0).toUpperCase() + noun.slice(1);
@@ -213,8 +213,8 @@ function presentSilverhandCli(command: string): ToolPresentation | null {
     // not what it said. `--target` is quote- or bare-valued; take the first one.
     const m = /--target[=\s]+(?:'([^']*)'|"([^"]*)"|(\S+))/.exec(args);
     const target = m?.[1] ?? m?.[2] ?? m?.[3] ?? null;
-    // Show the readable spelling: `#silverhand/UI%2FUX%20优化` reads as
-    // `#silverhand/UI/UX 优化`. Decode is DISPLAY ONLY (`decodeTargetForDisplay`)
+    // Show the readable spelling: `#ateam/UI%2FUX%20优化` reads as
+    // `#ateam/UI/UX 优化`. Decode is DISPLAY ONLY (`decodeTargetForDisplay`)
     // and the raw token is never used for anything else here.
     if (target) arg = `→ ${decodeTargetForDisplay(target)}`;
   }
@@ -222,7 +222,7 @@ function presentSilverhandCli(command: string): ToolPresentation | null {
 }
 
 function commandPresentation(verb: string, command: string): ToolPresentation {
-  const cli = presentSilverhandCli(command);
+  const cli = presentAteamCli(command);
   if (cli) return cli;
   const abbr = abbreviateHome(command.trim());
   if (abbr.includes("\n")) return { verb, arg: null, detail: { kind: "code", text: abbr } };

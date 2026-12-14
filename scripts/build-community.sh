@@ -16,4 +16,4 @@ fi
 cd "$root"
 export ATEAM_DISTRIBUTION=community
 if [[ "$mode" == desktop ]]; then exec ./scripts/package.sh "$@"; fi
-(cd packages/silverhand-daemon && SILVERHAND_MINIFY=true pnpm run build && node pack-release.mjs)
+(cd packages/ateam-daemon && ATEAM_MINIFY=true pnpm run build && node pack-release.mjs)

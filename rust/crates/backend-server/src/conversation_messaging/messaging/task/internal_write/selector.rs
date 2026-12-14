@@ -24,12 +24,12 @@
 //! step (each face decides its token), not this resolver's — it returns the
 //! resolved board and leaves the capability gate to the adapter, matching TS.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     BoardKey, TaskWriteDoorReads, WorkspaceMembership,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
 
 /// The board a by-number task write resolved to.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -215,7 +215,7 @@ pub(crate) async fn resolve_write_board_with_source_board<R: TaskWriteDoorReads>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::task::TaskWriteCapability;
+    use ateam_backend_core::conversation_messaging::messaging::task::TaskWriteCapability;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     /// A recording `TaskWriteDoorReads` fake: it answers each read from a fixed
@@ -242,9 +242,9 @@ mod tests {
     impl TaskWriteDoorReads for Reads {
         async fn may_mutate_task_by_id(
             &mut self,
-            _task: &silverhand_backend_core::conversation_messaging::messaging::task::TaskId,
+            _task: &ateam_backend_core::conversation_messaging::messaging::task::TaskId,
             _agent: &AgentId,
-            _required: silverhand_backend_core::conversation_messaging::messaging::task::TaskByIdCapability,
+            _required: ateam_backend_core::conversation_messaging::messaging::task::TaskByIdCapability,
         ) -> Result<bool, PersistenceFailure> {
             Ok(true)
         }
@@ -493,7 +493,7 @@ mod tests {
 
     #[tokio::test]
     async fn no_selector_direct_pair_frame_uses_its_pair_board_no_membership() {
-        use silverhand_backend_core::conversation_messaging::messaging::task::PairKey;
+        use ateam_backend_core::conversation_messaging::messaging::task::PairKey;
         let mut reads = Reads {
             board: Some(BoardKey::Pair(PairKey::parse("a3:x").unwrap())),
             ..Default::default()

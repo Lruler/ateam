@@ -1,5 +1,5 @@
 use super::*;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::freshness::MessageFreshnessReadPort,
     conversation_messaging::messaging::task::TaskId,
     host_runtime::runtime_credential::RuntimeScope,
@@ -178,18 +178,18 @@ struct TxScope<'connection, 'entropy, E> {
     tx: Transaction<'connection, Sqlite>,
     entropy: &'entropy E,
     opened_direct_pairs:
-        Vec<silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedFact>,
+        Vec<ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedFact>,
 }
 
 #[derive(Default)]
 struct RecordedDirectPairOpens(
-    Mutex<Vec<silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedFact>>,
+    Mutex<Vec<ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedFact>>,
 );
 
 impl RecordedDirectPairOpens {
     fn into_facts(
         self,
-    ) -> Vec<silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedFact> {
+    ) -> Vec<ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedFact> {
         self.0.into_inner().expect("direct-pair recorder poisoned")
     }
 }
@@ -199,7 +199,7 @@ impl DirectPairOpenedPort for RecordedDirectPairOpens {
 
     async fn direct_pair_opened(
         &self,
-        fact: &silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedFact,
+        fact: &ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedFact,
     ) -> Result<(), Self::Error> {
         self.0
             .lock()
@@ -710,7 +710,7 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         copies: &[mention_cc::MentionCopyOutcome],
     ) -> Result<Vec<MessageReference>, SendMessageError> {
         // AGENT handles, and the kind is half of the key. One body may carry both
-        // `<silverhand://agent/Alice>` and `<silverhand://human/Alice>`; a copy made for the agent
+        // `<ateam://agent/Alice>` and `<ateam://human/Alice>`; a copy made for the agent
         // says nothing about the human token, and matching on the handle alone would silently
         // report the human one as reached.
         let copied_agents: HashSet<&str> = copies

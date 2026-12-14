@@ -58,12 +58,12 @@ async function captureSpawnArgs(
     localOutboundSocketPath?: string | null;
     runtimePidRootDir?: string | null;
     computersRootDir?: string | null;
-    silverhandStateRootDir?: string | null;
+    ateamStateRootDir?: string | null;
     daemonIdentityPath?: string | null;
     controlPlaneServerUrlPath?: string | null;
   } = {},
 ): Promise<readonly string[]> {
-  const socketPath = '/tmp/silverhand-fake.sock';
+  const socketPath = '/tmp/ateam-fake.sock';
   let captured: readonly string[] = [];
   const child = new FakeChild();
   const spawnImpl: SpawnProcessImpl = (
@@ -77,8 +77,8 @@ async function captureSpawnArgs(
   const pending = spawnDaemonChild({
     launcher: { command: 'fake-node', args: ['fake-entry.js'] },
     socketPath,
-    pidFilePath: '/tmp/silverhand-fake.pid',
-    logDir: '/tmp/silverhand-fake-logs',
+    pidFilePath: '/tmp/ateam-fake.pid',
+    logDir: '/tmp/ateam-fake-logs',
     alsoStderr: false,
     reclaimStaleDaemon: false,
     spawnProcess: spawnImpl,
@@ -87,8 +87,8 @@ async function captureSpawnArgs(
       : {}),
     ...(opts.runtimePidRootDir !== undefined ? { runtimePidRootDir: opts.runtimePidRootDir } : {}),
     ...(opts.computersRootDir !== undefined ? { computersRootDir: opts.computersRootDir } : {}),
-    ...(opts.silverhandStateRootDir !== undefined
-      ? { silverhandStateRootDir: opts.silverhandStateRootDir }
+    ...(opts.ateamStateRootDir !== undefined
+      ? { ateamStateRootDir: opts.ateamStateRootDir }
       : {}),
     ...(opts.daemonIdentityPath !== undefined
       ? { daemonIdentityPath: opts.daemonIdentityPath }
@@ -107,11 +107,11 @@ async function captureSpawnArgs(
 describe('spawnDaemonChild — local outbound socket arg forwarding (D5.a-3)', () => {
   it('forwards --local-outbound-socket-path when localOutboundSocketPath is set', async () => {
     const args = await captureSpawnArgs({
-      localOutboundSocketPath: '/tmp/silverhand-fake-outbound.sock',
+      localOutboundSocketPath: '/tmp/ateam-fake-outbound.sock',
     });
     const idx = args.indexOf('--local-outbound-socket-path');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-fake-outbound.sock');
+    expect(args[idx + 1]).toBe('/tmp/ateam-fake-outbound.sock');
   });
 
   it('omits the flag when localOutboundSocketPath is unset', async () => {
@@ -126,11 +126,11 @@ describe('spawnDaemonChild — local outbound socket arg forwarding (D5.a-3)', (
 
   it('forwards --runtime-pid-root-dir when runtimePidRootDir is set', async () => {
     const args = await captureSpawnArgs({
-      runtimePidRootDir: '/tmp/silverhand-fake-runtime-pids',
+      runtimePidRootDir: '/tmp/ateam-fake-runtime-pids',
     });
     const idx = args.indexOf('--runtime-pid-root-dir');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-fake-runtime-pids');
+    expect(args[idx + 1]).toBe('/tmp/ateam-fake-runtime-pids');
   });
 
   it('omits --runtime-pid-root-dir when runtimePidRootDir is unset or null', async () => {
@@ -143,11 +143,11 @@ describe('spawnDaemonChild — local outbound socket arg forwarding (D5.a-3)', (
 
   it('forwards --computers-root-dir when computersRootDir is set (#task:1608)', async () => {
     const args = await captureSpawnArgs({
-      computersRootDir: '/tmp/silverhand-fake-computers-root',
+      computersRootDir: '/tmp/ateam-fake-computers-root',
     });
     const idx = args.indexOf('--computers-root-dir');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-fake-computers-root');
+    expect(args[idx + 1]).toBe('/tmp/ateam-fake-computers-root');
   });
 
   it('omits --computers-root-dir when computersRootDir is unset or null', async () => {
@@ -158,36 +158,36 @@ describe('spawnDaemonChild — local outbound socket arg forwarding (D5.a-3)', (
     expect(nullArgs).not.toContain('--computers-root-dir');
   });
 
-  it('forwards --silverhand-state-root-dir when silverhandStateRootDir is set (#task:1598)', async () => {
+  it('forwards --ateam-state-root-dir when ateamStateRootDir is set (#task:1598)', async () => {
     // Load-bearing desktop chain: daemonPaths → spawn argv → entry →
     // runDaemon guard root. A dropped flag silently falls back to the
     // home root, so the forwarding itself is pinned here.
     const args = await captureSpawnArgs({
-      silverhandStateRootDir: '/tmp/silverhand-fake-app-root',
+      ateamStateRootDir: '/tmp/ateam-fake-app-root',
     });
-    const idx = args.indexOf('--silverhand-state-root-dir');
+    const idx = args.indexOf('--ateam-state-root-dir');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-fake-app-root');
+    expect(args[idx + 1]).toBe('/tmp/ateam-fake-app-root');
   });
 
-  it('omits --silverhand-state-root-dir when unset or null', async () => {
+  it('omits --ateam-state-root-dir when unset or null', async () => {
     const unsetArgs = await captureSpawnArgs();
-    expect(unsetArgs).not.toContain('--silverhand-state-root-dir');
+    expect(unsetArgs).not.toContain('--ateam-state-root-dir');
 
-    const nullArgs = await captureSpawnArgs({ silverhandStateRootDir: null });
-    expect(nullArgs).not.toContain('--silverhand-state-root-dir');
+    const nullArgs = await captureSpawnArgs({ ateamStateRootDir: null });
+    expect(nullArgs).not.toContain('--ateam-state-root-dir');
   });
 
   it('forwards --daemon-identity-path when daemonIdentityPath is set (#task:1598 round 4)', async () => {
     // Load-bearing desktop chain: with the sibling derivation removed, a
     // dropped flag would silently move the identity file to the bare
-    // default under ~/.silverhand/daemon.
+    // default under ~/.ateam/daemon.
     const args = await captureSpawnArgs({
-      daemonIdentityPath: '/tmp/silverhand-fake-run/identity.json',
+      daemonIdentityPath: '/tmp/ateam-fake-run/identity.json',
     });
     const idx = args.indexOf('--daemon-identity-path');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-fake-run/identity.json');
+    expect(args[idx + 1]).toBe('/tmp/ateam-fake-run/identity.json');
   });
 
   it('omits --daemon-identity-path when unset or null', async () => {
@@ -200,11 +200,11 @@ describe('spawnDaemonChild — local outbound socket arg forwarding (D5.a-3)', (
 
   it('forwards --control-plane-server-url-path when set', async () => {
     const args = await captureSpawnArgs({
-      controlPlaneServerUrlPath: '/tmp/silverhand-control-plane-url',
+      controlPlaneServerUrlPath: '/tmp/ateam-control-plane-url',
     });
     const idx = args.indexOf('--control-plane-server-url-path');
     expect(idx).toBeGreaterThanOrEqual(0);
-    expect(args[idx + 1]).toBe('/tmp/silverhand-control-plane-url');
+    expect(args[idx + 1]).toBe('/tmp/ateam-control-plane-url');
   });
 
   it('omits --control-plane-server-url-path when unset or null', async () => {

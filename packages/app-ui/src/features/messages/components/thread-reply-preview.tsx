@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { messagePreviewText } from "../model/message-preview-text";
-import type { MessageAuthorDto, ThreadReplyPreviewRow } from "@silverhand/shared";
+import type { MessageAuthorDto, ThreadReplyPreviewRow } from "@ateam/shared";
 import { AttachmentIcon } from "@/icons";
 import { t } from "@/lib/i18n";
 import type { MentionDirectory } from "@/lib/mention-resolution";
 
 /**
- * The wire row is the SHARED contract (`@silverhand/shared`), not a renderer
+ * The wire row is the SHARED contract (`@ateam/shared`), not a renderer
  * restatement of it (Alice, #task:1746): a second local declaration of the same
  * shape type-checks fine while silently drifting the day the DTO changes. The
  * field-level contracts — `seq` is an ordering key and never a version key,

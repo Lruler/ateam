@@ -23,7 +23,7 @@ export const ServerConfigSchema = z.object({
    * process pins it via `installBackendEventWsOriginOverride`); a malicious page
    * sends its own domain (browsers forbid JS from spoofing `Origin`) and is
    * rejected. The ws-server trusts ONLY this list — it never derives trust from
-   * `url`. Standalone populates it from `SILVERHAND_EVENT_WS_ALLOWED_ORIGINS`;
+   * `url`. Standalone populates it from `ATEAM_EVENT_WS_ALLOWED_ORIGINS`;
    * embedded seeds it with its finalized loopback origin at bind time. See
    * `docs/server-env-config.md` and `docs/orchestration-boundary-v1.md §4.3`.
    */
@@ -90,7 +90,7 @@ export const DaemonHostConfigSchema = z
 export type DaemonHostConfig = z.infer<typeof DaemonHostConfigSchema>;
 
 /**
- * Environment variable names the `silverhand` CLI reads at every
+ * Environment variable names the `ateam` CLI reads at every
  * invocation. Spawned agents inherit these from the host daemon child
  * spawn env. The CLI never accepts them as
  * arguments — agents must not override them, and the per-(cid, aid)
@@ -98,15 +98,15 @@ export type DaemonHostConfig = z.infer<typeof DaemonHostConfigSchema>;
  * via a manual env override.
  *
  * These constants are exported here so both the spawn-side
- * (`@silverhand/host`) and the read-side (`packages/cli`) reference the
+ * (`@ateam/host`) and the read-side (`packages/cli`) reference the
  * same string and cannot drift.
  */
-export const SILVERHAND_CONVERSATION_ID_ENV = 'SILVERHAND_CONVERSATION_ID';
-export const SILVERHAND_AGENT_ID_ENV = 'SILVERHAND_AGENT_ID';
-export const SILVERHAND_SERVER_URL_ENV = 'SILVERHAND_SERVER_URL';
-export const SILVERHAND_AUTH_TOKEN_ENV = 'SILVERHAND_AUTH_TOKEN';
-export const SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV = 'SILVERHAND_LAST_DELIVERED_SEQ_FILE';
-export const SILVERHAND_DAEMON_SOCKET_ENV = 'SILVERHAND_DAEMON_SOCKET';
+export const ATEAM_CONVERSATION_ID_ENV = 'ATEAM_CONVERSATION_ID';
+export const ATEAM_AGENT_ID_ENV = 'ATEAM_AGENT_ID';
+export const ATEAM_SERVER_URL_ENV = 'ATEAM_SERVER_URL';
+export const ATEAM_AUTH_TOKEN_ENV = 'ATEAM_AUTH_TOKEN';
+export const ATEAM_LAST_DELIVERED_SEQ_FILE_ENV = 'ATEAM_LAST_DELIVERED_SEQ_FILE';
+export const ATEAM_DAEMON_SOCKET_ENV = 'ATEAM_DAEMON_SOCKET';
 
 /**
  * D4.a Commit 1 — dev-only escape hatch that widens the server-URL
@@ -129,7 +129,7 @@ export const SILVERHAND_DAEMON_SOCKET_ENV = 'SILVERHAND_DAEMON_SOCKET';
  * Read site (Commit 1): pure constant only. Wiring into the daemon /
  * Setup Wizard / Settings consumers lands in subsequent D4.a commits.
  */
-export const SILVERHAND_ALLOW_INSECURE_REMOTE_ENV = 'SILVERHAND_ALLOW_INSECURE_REMOTE';
+export const ATEAM_ALLOW_INSECURE_REMOTE_ENV = 'ATEAM_ALLOW_INSECURE_REMOTE';
 
 type EnvironmentSnapshot = Readonly<Record<string, string | undefined>>;
 
@@ -140,11 +140,11 @@ type EnvironmentSnapshot = Readonly<Record<string, string | undefined>>;
  * Strict equality (not truthiness) is deliberate: `'0'`, `'false'`,
  * `'off'`, and empty string all mean "off" — only the explicit `'1'`
  * activates the escape hatch. This matches the existing convention
- * already used by `SILVERHAND_DISABLE_SIGNUP` in
+ * already used by `ATEAM_DISABLE_SIGNUP` in
  * `packages/backend/src/auth/config.ts`.
  */
 export function readAllowInsecureRemoteFlag(env: EnvironmentSnapshot): boolean {
-  return env[SILVERHAND_ALLOW_INSECURE_REMOTE_ENV] === '1';
+  return env[ATEAM_ALLOW_INSECURE_REMOTE_ENV] === '1';
 }
 
 /**
@@ -161,14 +161,14 @@ export function readAllowInsecureRemoteFlag(env: EnvironmentSnapshot): boolean {
  *     wants the app to come up against embedded so the rest of the
  *     surface remains testable.
  *   - Regression tests for the embedded boot path that share a
- *     `~/.silverhand/` fixture with a remote profile.
+ *     `~/.ateam/` fixture with a remote profile.
  *
  * The flag does NOT:
  *   - clear or modify the profile file (the profile remains exactly
  *     as the user committed it; the next launch without the flag
  *     resumes remote mode);
  *   - widen any classifier acceptance (independent of
- *     `SILVERHAND_ALLOW_INSECURE_REMOTE`, which only affects URL
+ *     `ATEAM_ALLOW_INSECURE_REMOTE`, which only affects URL
  *     classification);
  *   - leak into the daemon (daemon does NOT read the profile or this
  *     flag — Cindy R4 / §7.2 "Daemon never reads the profile").
@@ -176,10 +176,10 @@ export function readAllowInsecureRemoteFlag(env: EnvironmentSnapshot): boolean {
  * Strict-equality semantics matches the rest of our env contract:
  * only the literal `'1'` activates it.
  */
-export const SILVERHAND_FORCE_EMBEDDED_ENV = 'SILVERHAND_FORCE_EMBEDDED';
+export const ATEAM_FORCE_EMBEDDED_ENV = 'ATEAM_FORCE_EMBEDDED';
 
 export function readForceEmbeddedFlag(env: EnvironmentSnapshot): boolean {
-  return env[SILVERHAND_FORCE_EMBEDDED_ENV] === '1';
+  return env[ATEAM_FORCE_EMBEDDED_ENV] === '1';
 }
 
 export const ATEAM_ACP_AUTO_COMPACT_ENV = 'ATEAM_ACP_AUTO_COMPACT';

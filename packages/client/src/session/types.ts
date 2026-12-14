@@ -1,4 +1,4 @@
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 
 export type ClientAuthState =
   | { status: "authenticated"; user: UserDto }

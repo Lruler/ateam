@@ -21,7 +21,7 @@
 //! ## Transport is borrowed, never owned
 //!
 //! These faces dispatch through the shared
-//! [`AgentProfileMcpDataPlane`](silverhand_backend_core::identity_access::agent_profile_mcp) port — the
+//! [`AgentProfileMcpDataPlane`](ateam_backend_core::identity_access::agent_profile_mcp) port — the
 //! SAME production instance the internal family uses, constructed once by the
 //! composition root and cloned in. This factory takes an already-built `D`; it never
 //! constructs one, so mounting cannot be induced into standing up a second data plane.
@@ -55,7 +55,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_detail_read::{AgentDetailFacts, AgentDetailReadModel},
     identity_access::agent_profile_mcp::AgentProfileMcpDataPlane,
@@ -284,7 +284,7 @@ mod tests {
         http::{Request, header::CONTENT_TYPE},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, UserId},
         foundation::persistence::PersistenceFailure,
         identity_access::agent_detail_read::{AgentDetailProjection, AgentDetailReadModel},

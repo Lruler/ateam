@@ -22,7 +22,7 @@ export function CurrentChromeCard(): JSX.Element {
         <li>{t("agents.browserUsePrepare")}</li>
         <li>
           {t("agents.browserUseNamedSetup")}{" "}
-          <code className="select-all">maestro browser chrome-setup</code>
+          <code className="select-all">ateam browser chrome-setup</code>
         </li>
         <li>{t("agents.browserUseAuthorize")}</li>
       </ol>

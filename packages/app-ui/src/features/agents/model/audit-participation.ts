@@ -34,7 +34,7 @@
  * every authority below is nullable — `null` is "no answer", and there is no way
  * to spell it as an empty set by accident.
  */
-import type { AgentAuditChatSummary } from "@silverhand/shared";
+import type { AgentAuditChatSummary } from "@ateam/shared";
 import { deriveChannelMembership, type MembershipCarrier } from "@/features/channels/membership";
 
 /**

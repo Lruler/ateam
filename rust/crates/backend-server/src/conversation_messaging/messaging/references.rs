@@ -1,7 +1,7 @@
 //! WHERE a body may address from: a CommonMark autolink in prose.
 //!
-//! The rule is structure, not text. `<silverhand://agent/Alice>` addresses;
-//! `[Alice](silverhand://agent/Alice)` does not, because a label is a place to hide a
+//! The rule is structure, not text. `<ateam://agent/Alice>` addresses;
+//! `[Alice](ateam://agent/Alice)` does not, because a label is a place to hide a
 //! different identity and the surfaces where that lie is visible — agent stdin, message
 //! history, every export — are not the surfaces that decide delivery. An autolink cannot
 //! lie: its text IS its destination.
@@ -17,7 +17,7 @@
 use std::ops::Range;
 
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     MessageContent, ReferencePositions,
 };
 
@@ -94,23 +94,23 @@ mod tests {
     #[test]
     fn a_span_covers_the_autolink_it_found() {
         assert_eq!(
-            spans("hello <silverhand://agent/Alice> there"),
-            ["<silverhand://agent/Alice>"]
+            spans("hello <ateam://agent/Alice> there"),
+            ["<ateam://agent/Alice>"]
         );
         // Multibyte prose before it: the offsets are bytes, so a character count would be
         // short here and the slice would start inside the previous character.
         assert_eq!(
-            spans("héllo — <silverhand://agent/Alice>"),
-            ["<silverhand://agent/Alice>"]
+            spans("héllo — <ateam://agent/Alice>"),
+            ["<ateam://agent/Alice>"]
         );
         assert_eq!(
-            spans("请 <silverhand://human/小满> 确认"),
-            ["<silverhand://human/小满>"]
+            spans("请 <ateam://human/小满> 确认"),
+            ["<ateam://human/小满>"]
         );
         // And with the byte order mark put back, which is the arithmetic this rule adds.
         assert_eq!(
-            spans("\u{FEFF}<silverhand://agent/Alice>"),
-            ["<silverhand://agent/Alice>"]
+            spans("\u{FEFF}<ateam://agent/Alice>"),
+            ["<ateam://agent/Alice>"]
         );
     }
 
@@ -121,12 +121,12 @@ mod tests {
     fn every_occurrence_is_reported_in_source_order() {
         assert_eq!(
             spans(
-                "<silverhand://human/shiki> then <silverhand://agent/Alice> then <silverhand://human/shiki>"
+                "<ateam://human/shiki> then <ateam://agent/Alice> then <ateam://human/shiki>"
             ),
             [
-                "<silverhand://human/shiki>",
-                "<silverhand://agent/Alice>",
-                "<silverhand://human/shiki>"
+                "<ateam://human/shiki>",
+                "<ateam://agent/Alice>",
+                "<ateam://human/shiki>"
             ]
         );
     }
@@ -135,11 +135,11 @@ mod tests {
     /// blockquote is still someone else's words.
     #[test]
     fn a_quote_stays_a_quote_however_deeply_it_is_nested() {
-        assert!(spans("> - <silverhand://agent/Alice>").is_empty());
-        assert!(spans(">>> <silverhand://agent/Alice>").is_empty());
+        assert!(spans("> - <ateam://agent/Alice>").is_empty());
+        assert!(spans(">>> <ateam://agent/Alice>").is_empty());
         assert_eq!(
-            spans("> quoted <silverhand://human/shiki>\n\nmine <silverhand://agent/Alice>"),
-            ["<silverhand://agent/Alice>"]
+            spans("> quoted <ateam://human/shiki>\n\nmine <ateam://agent/Alice>"),
+            ["<ateam://agent/Alice>"]
         );
     }
 }

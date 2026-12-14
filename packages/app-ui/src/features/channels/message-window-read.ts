@@ -1,4 +1,4 @@
-import { apiPaths, type ConversationMessagesDto } from "@silverhand/shared";
+import { apiPaths, type ConversationMessagesDto } from "@ateam/shared";
 import { api } from "@/lib/api";
 import type { MessagesPageParam } from "./message-cache-core";
 

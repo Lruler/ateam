@@ -1,7 +1,7 @@
 use crate::current_schema;
 use crate::log_capture;
-use silverhand_backend_core::workspace_data_plane::WorkspaceDataPlane;
-use silverhand_backend_server::workspace_data_plane::ProductionWorkspaceDataPlane;
+use ateam_backend_core::workspace_data_plane::WorkspaceDataPlane;
+use ateam_backend_server::workspace_data_plane::ProductionWorkspaceDataPlane;
 
 use axum::{
     Router,
@@ -13,7 +13,7 @@ use futures_util::{SinkExt, StreamExt};
 use log_capture::LogBuffer;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         computer_delete::ComputerCascadeEffects,
         facts::{AgentRuntimeSessionFacts, StoredBlobRef},
@@ -58,8 +58,8 @@ use silverhand_backend_core::{
     identity_access::agents::runtime::RuntimeKind,
     identity_access::auth::{HumanSessionAuthenticator, SessionClock, SessionTtl},
 };
-use silverhand_backend_filesystem::foundation::blob_store::LocalBlobStore;
-use silverhand_backend_server::{
+use ateam_backend_filesystem::foundation::blob_store::LocalBlobStore;
+use ateam_backend_server::{
     application_orchestration::daemon_delivery::{
         DaemonDeliveryController, DaemonDeliveryEffects, DaemonDeliveryRuntime,
         HOST_PROTOCOL_VERSION, HOST_WEBSOCKET_PATH, HostDataPlaneCustody,
@@ -92,7 +92,7 @@ use silverhand_backend_server::{
     },
     identity_access::agent_profile_mcp_data_plane::ProductionAgentProfileMcpDataPlane,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::messaging::MessagingStore,
     conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
     foundation::{host_agent_store::SqliteHostAgentStore, scope_event::SqliteEventScopeAuthority},
@@ -205,7 +205,7 @@ impl HostLabelChangeEffect for RecordingHostLabelChange {
         _computer: &HostId,
     ) -> Result<
         (),
-        silverhand_backend_server::host_runtime::host_control::management::update::HostLabelChangeEffectFailure,
+        ateam_backend_server::host_runtime::host_control::management::update::HostLabelChangeEffectFailure,
     >{
         self.0.fetch_add(1, Ordering::SeqCst);
         Ok(())
@@ -315,7 +315,7 @@ async fn build_fixture_with_recovery(name: &str, seed_inbox: bool, inbox_recover
             .unwrap()
             .channel_lifecycle(),
     );
-    let agent_activity = silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::agent_router(MessagingStore::open(&path).await.unwrap().conversation_agent_activity());
+    let agent_activity = ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::agent_router(MessagingStore::open(&path).await.unwrap().conversation_agent_activity());
     let agent_profile_mcp =
         runtime.agent_profile_mcp_data_plane(SqliteHostAgentStore::open(&path).await.unwrap());
     let workspace_files = runtime.workspace_data_plane();
@@ -324,8 +324,8 @@ async fn build_fixture_with_recovery(name: &str, seed_inbox: bool, inbox_recover
     let daemon_router = runtime.router(
         Arc::new(NullHostReady),
         event_hub.agent_availability_announcer(
-            silverhand_backend_sqlite::host_runtime::computer_agents_read::SqliteComputerAgentsRead::open(&path).await.unwrap(),
-            silverhand_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead::open(&path).await.unwrap(),
+            ateam_backend_sqlite::host_runtime::computer_agents_read::SqliteComputerAgentsRead::open(&path).await.unwrap(),
+            ateam_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead::open(&path).await.unwrap(),
         ),
     );
     let sessions = HumanSessionAuthenticator::new(
@@ -534,7 +534,7 @@ impl DaemonEventDurablePort for CountingRuntimeDeliveryStore {
         admission: RuntimeEventAdmission,
         origin: ConversationId,
     ) -> Result<
-        Option<Vec<silverhand_backend_core::host_runtime::runtime_event::RuntimeStatusTarget>>,
+        Option<Vec<ateam_backend_core::host_runtime::runtime_event::RuntimeStatusTarget>>,
         PersistenceFailure,
     > {
         self.inner.runtime_activity_targets(admission, origin).await
@@ -1474,11 +1474,11 @@ impl RuntimeControlAdmissionScope for ClearAdmissionScope {
         &mut self,
         _: &AgentId,
     ) -> Result<
-        Option<silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope>,
+        Option<ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope>,
         Self::Error,
     > {
         Ok(Some(
-            silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope::Conversation,
+            ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope::Conversation,
         ))
     }
 
@@ -1942,7 +1942,7 @@ async fn reconnect_inbox_claim_rechecks_membership_even_with_a_historical_witnes
             agent: AgentId::parse(AGENT).unwrap(),
             source: ConversationId::parse(CONVERSATION).unwrap(),
         },
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
             RuntimeGeneration::new(1).unwrap(),
             DaemonInstanceId::parse("old-daemon").unwrap(),
         ),
@@ -2166,7 +2166,7 @@ async fn compatible_attachment_claims_then_async_consumed_settles_the_inbox() {
         "conversation"
     );
     assert!(
-        start_command["params"]["options"]["env_policy"]["silverhand"]["auth_token"]
+        start_command["params"]["options"]["env_policy"]["ateam"]["auth_token"]
             .as_str()
             .is_some_and(|token| !token.is_empty() && token != TOKEN)
     );
@@ -4536,7 +4536,7 @@ async fn runtime_models_http_round_trip_refresh_and_old_daemon_fallback() {
 
 #[tokio::test]
 async fn runtime_models_remain_bound_to_the_addressed_computer() {
-    use silverhand_backend_server::host_runtime::host_control::runtime_models::{
+    use ateam_backend_server::host_runtime::host_control::runtime_models::{
         self, ModelRuntime, RuntimeModelsOutcome, RuntimeModelsRequest,
     };
     let fixture = fixture("runtime-models-two-hosts.sqlite").await;
@@ -7136,9 +7136,9 @@ async fn initial_and_refined_tool_inputs_share_ts_limits_in_both_activity_scopes
             .unwrap()
             .conversation_agent_activity();
         let (http, path) = if scope_kind == "agent" {
-            (silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::agent_router(reads), format!("/api/agents/{INPUT_AGENT}/activity"))
+            (ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::agent_router(reads), format!("/api/agents/{INPUT_AGENT}/activity"))
         } else {
-            (silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::router(reads), format!("/api/conversations/{CONVERSATION}/agents/{INPUT_AGENT}/activity"))
+            (ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity::router(reads), format!("/api/conversations/{CONVERSATION}/agents/{INPUT_AGENT}/activity"))
         };
         for index in 0..cases.len() {
             let mut original_id = None;
@@ -7383,7 +7383,7 @@ async fn assert_grok_auth_activity_reads(
     scope_kind: &str,
     id: i64,
 ) {
-    use silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity as activity_reads;
+    use ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_agent_activity as activity_reads;
 
     let payload: String = sqlx::query_scalar("SELECT payload FROM conversation_events WHERE id=?")
         .bind(id)

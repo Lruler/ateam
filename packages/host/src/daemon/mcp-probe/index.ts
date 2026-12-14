@@ -5,7 +5,7 @@ import {
   parseMcpConfig,
   type McpProbeResult,
   type McpServerConfig,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import {
   StdioClientTransport,
@@ -20,7 +20,7 @@ import { resolveAgentDir } from '../agent-materialize/index.js';
 
 /**
  * Daemon handler for `mcp_probe` (#task:1137) — the LIVE counterpart to the
- * static `parseMcpConfig` check behind `silverhand profile mcp validate`.
+ * static `parseMcpConfig` check behind `ateam profile mcp validate`.
  *
  * A probe opens ONE short-lived MCP connection to a single declared server,
  * runs the `initialize` handshake, optionally `tools/list`, and closes it in a
@@ -39,7 +39,7 @@ import { resolveAgentDir } from '../agent-materialize/index.js';
  * (v1: `profile` → the agent's L1 `mcp.json`), then the connect/initialize/
  * tools logic is identical for any scope. A future `workspace` source adds a
  * resolver branch and nothing else. The probe connects to the RAW server (the
- * user's url/command), never the `silverhand_<scope>__` runtime name — that
+ * user's url/command), never the `ateam_<scope>__` runtime name — that
  * prefix only exists when handing servers to a runtime at spawn.
  */
 export class McpProbeError extends DaemonTypedError {
@@ -94,7 +94,7 @@ export async function probeMcpServer(
 
   // 2. One-shot connect → initialize → (optional) tools/list → always close.
   const transport = buildTransport(server);
-  const client = new Client({ name: 'silverhand-probe', version: '1' }, { capabilities: {} });
+  const client = new Client({ name: 'ateam-probe', version: '1' }, { capabilities: {} });
 
   try {
     await withTimeout(

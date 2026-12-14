@@ -1,6 +1,6 @@
 //! SQLite adapter for self-service account deletion.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
     identity_access::{

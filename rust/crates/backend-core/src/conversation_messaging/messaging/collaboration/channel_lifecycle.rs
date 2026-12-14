@@ -58,7 +58,7 @@ enum LifecycleTitle {
 /// The public read path is the positive control for the two privacy fences:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow;
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow;
 /// fn inspect(row: &ChannelLifecycleRow) {
 ///     let _ = (row.conversation(), row.visibility());
 /// }
@@ -67,7 +67,7 @@ enum LifecycleTitle {
 /// A selected row's source coordinate cannot be relabelled after decode:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     foundation::identity::ConversationId,
 ///     conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow,
 /// };
@@ -79,7 +79,7 @@ enum LifecycleTitle {
 /// Nor can visibility be widened independently of the sealed placement/roster:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::{
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::{
 ///     channel_directory::ChannelVisibility,
 ///     channel_lifecycle::ChannelLifecycleRow,
 /// };

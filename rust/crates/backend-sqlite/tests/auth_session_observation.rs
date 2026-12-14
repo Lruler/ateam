@@ -1,9 +1,9 @@
 #[path = "support/current_schema_snapshot.rs"]
 mod current_schema;
-use silverhand_backend_core::identity_access::auth::{
+use ateam_backend_core::identity_access::auth::{
     HumanSessionAuthenticator, SessionBearer, SessionClock, SessionTokenHash, SessionTtl,
 };
-use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 use sqlx::{Connection, sqlite::SqliteConnectOptions};
 use std::time::Duration;
 const NOW: i64 = 1_000_000;

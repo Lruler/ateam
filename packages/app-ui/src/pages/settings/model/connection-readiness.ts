@@ -1,6 +1,6 @@
 import type { WsClientStatus } from "@/lib/ws-client";
 import type { BackendInfoSnapshot } from "@/features/computers/hooks/hooks";
-import type { LocalHostWsAttachment } from "@silverhand/client";
+import type { LocalHostWsAttachment } from "@ateam/client";
 
 export type DesktopServerMode = "embedded" | "remote";
 

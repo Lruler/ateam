@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { DirectPairListItem, UserDto, SearchIdentities } from "@silverhand/shared";
+import type { DirectPairListItem, UserDto, SearchIdentities } from "@ateam/shared";
 import { IdentitySearchResults } from "./identity-search-results";
 
 const state = vi.hoisted(() => ({

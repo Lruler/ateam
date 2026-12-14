@@ -1,7 +1,7 @@
 import { WorkspaceMembersSkeleton } from "./workspace-members-skeleton";
 import { useMemo, useState, type ReactNode } from "react";
 import { RemoveMemberIcon } from "@/icons";
-import type { AgentDto, WorkspaceRole } from "@silverhand/shared";
+import type { AgentDto, WorkspaceRole } from "@ateam/shared";
 import { useNav } from "@/router";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { UserAvatar } from "@/components/user-avatar";

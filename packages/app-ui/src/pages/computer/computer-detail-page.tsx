@@ -1,5 +1,5 @@
 import { ComputerDetailSkeleton } from "./components/computer-skeletons";
-import type { HostGetResponse } from "@silverhand/shared";
+import type { HostGetResponse } from "@ateam/shared";
 import { HostDetailView } from "@/pages/computer/components/host-detail-view";
 import { PublicHostDetailView } from "@/pages/computer/components/public-host-detail-view";
 import { DirectoryPlaceholder } from "@/components/layout/directory-shell";

@@ -11,15 +11,15 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     host_runtime::{
         environment::{Clock, EntropySource},
         invite::CreateHostInvite,
     },
 };
-use silverhand_backend_server::host_runtime::{self, HOSTS_PATH};
-use silverhand_backend_sqlite::host_runtime::SqliteHostRuntimeStore;
+use ateam_backend_server::host_runtime::{self, HOSTS_PATH};
+use ateam_backend_sqlite::host_runtime::SqliteHostRuntimeStore;
 use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 use tempfile::TempDir;
 use tower::ServiceExt;

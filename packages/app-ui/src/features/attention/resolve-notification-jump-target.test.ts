@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ConversationRef, NotificationDto } from "@silverhand/shared";
+import type { ConversationRef, NotificationDto } from "@ateam/shared";
 import { resolveNotificationJumpTarget } from "./notifications";
 
 function makeNotification(overrides: Partial<NotificationDto>): NotificationDto {

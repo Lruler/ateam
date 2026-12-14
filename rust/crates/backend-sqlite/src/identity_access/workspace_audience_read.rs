@@ -1,5 +1,5 @@
 //! SQLite adapter for
-//! [`WorkspaceHumanAudienceReadPort`](silverhand_backend_core::identity_access::access::WorkspaceHumanAudienceReadPort):
+//! [`WorkspaceHumanAudienceReadPort`](ateam_backend_core::identity_access::access::WorkspaceHumanAudienceReadPort):
 //! the human members of a workspace, read for the post-commit
 //! `metadata_changed` fan-out.
 //!
@@ -13,7 +13,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
     identity_access::access::WorkspaceHumanAudienceReadPort,

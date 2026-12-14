@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import type { GitBranchChange } from "@silverhand/client";
+import type { GitBranchChange } from "@ateam/client";
 import { ProjectGit } from "../ipc/project-git";
 
 const run = promisify(execFile);
 async function fixture() {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "maestro-branches-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "ateam-branches-"));
   const root = path.join(dir, "repo");
   await mkdir(root);
   const git = async (...args: string[]) => (await run("git", ["-C", root, ...args])).stdout;

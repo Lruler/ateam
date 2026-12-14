@@ -16,7 +16,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     host_runtime::{
@@ -65,7 +65,7 @@ use host_wire::HostDto;
 
 pub const HOSTS_PATH: &str = "/api/hosts";
 // A legacy desktop running this recipe with npx can only resolve a local archive.
-pub const DEFAULT_DAEMON_NPM_SPEC: &str = "file:./maestro-daemon.tgz";
+pub const DEFAULT_DAEMON_NPM_SPEC: &str = "file:./ateam-daemon.tgz";
 
 struct StateInner<U, R, C> {
     create_host_invite: CreateHostInvite<U, R, C>,
@@ -236,7 +236,7 @@ mod tests {
         body::{Body, to_bytes},
         http::Request,
     };
-    use silverhand_backend_core::host_runtime::{
+    use ateam_backend_core::host_runtime::{
         custody::NewLongLivedCredential,
         invite::{HostInviteWriteError, NewUserInviteHost},
     };
@@ -453,7 +453,7 @@ mod tests {
         let (status, body) = response(
             test_router_with_spec(
                 store,
-                Some("  file:/repo/packages/silverhand-daemon  ".into()),
+                Some("  file:/repo/packages/ateam-daemon  ".into()),
             ),
             Some(user()),
             "{}",
@@ -462,7 +462,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             serde_json::from_str::<serde_json::Value>(&body).unwrap()["daemon_npm_spec"],
-            "file:/repo/packages/silverhand-daemon"
+            "file:/repo/packages/ateam-daemon"
         );
     }
 

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { ServerFrame } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
 import { useChannelDetail } from "@/features/workspaces/hooks";
 import { onWsFrame, subscribeWsScope } from "@/lib/ws-client";
 import { wsConversationSideScope } from "@/features/realtime/conversation-scope";

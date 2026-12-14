@@ -16,7 +16,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         collaboration::{
             channel_directory::ChannelVisibility,
@@ -359,7 +359,7 @@ impl AdmissionRefusal {
 }
 
 fn channel_success(
-    row: &silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow,
+    row: &ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow,
 ) -> Response {
     Json(json!({"channel":channel(row)})).into_response()
 }
@@ -402,7 +402,7 @@ fn rename_refusal(refusal: ChannelRenameRefusal, title: &str) -> Response {
 }
 
 fn report_effect(
-    failure: Option<&silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelMutationEffectFailure>,
+    failure: Option<&ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelMutationEffectFailure>,
     operation: &'static str,
 ) {
     if let Some(failure) = failure {

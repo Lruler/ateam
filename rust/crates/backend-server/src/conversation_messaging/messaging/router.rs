@@ -28,7 +28,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, ChannelAccess, ChannelAccessRefusal, DirectLineAuthority, SendCapability,
         MessageId, SendMessageOutcome, SendMessageUnitOfWork, TargetAddress, ThreadRootId,

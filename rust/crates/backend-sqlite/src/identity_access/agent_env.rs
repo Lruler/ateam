@@ -1,6 +1,6 @@
 //! SQLite adapter for per-agent custom environment variables (`agent_env_vars`).
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{identity::AgentId, persistence::PersistenceFailure},
     identity_access::agent_env::{AgentEnvStore, AgentEnvVar, AgentEnvWriteOutcome},
 };

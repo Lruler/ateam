@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { DirectPairCounterpart } from "@silverhand/shared";
+import type { DirectPairCounterpart } from "@ateam/shared";
 import { useDirectPairsList } from "@/features/direct-pairs/hooks";
 import { directLinePairVisibleInSidebar } from "@/features/direct-pairs/direct-line-rows";
 import { useChannelsAcrossWorkspaces, useWorkspaces } from "@/features/workspaces/hooks";

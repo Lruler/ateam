@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_CONTENT_BYTES } from "@silverhand/shared";
+import { MAX_MESSAGE_CONTENT_BYTES } from "@ateam/shared";
 
 export const MESSAGE_RENDER_BUDGET_BYTES = MAX_MESSAGE_CONTENT_BYTES;
 

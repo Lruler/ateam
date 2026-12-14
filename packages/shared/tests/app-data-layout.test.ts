@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -13,47 +13,52 @@ import {
   resolveComputerDataPaths,
   resolveDesktopAppPaths,
   resolveServerDataPaths,
+  migrateLegacyAppRoot,
 } from '../src/app-data-layout.js';
 
 const R = '/tmp/approot';
 
 describe('app data root selection', () => {
-  it('uses DONE_DATA_DIR for every app root, ahead of the legacy variable', () => {
-    expect(defaultAppRoot({ DONE_DATA_DIR: ' /new/root ' }, () => '/home/u')).toBe('/new/root');
+  it('uses ATEAM_DATA_DIR for every app root, ahead of the legacy variables', () => {
+    expect(defaultAppRoot({ ATEAM_DATA_DIR: ' /new/root ' }, () => '/home/u')).toBe('/new/root');
     expect(
-      defaultAppRoot({ DONE_DATA_DIR: '/new/root', SILVERHAND_DIR: '/old/root' }, () => '/home/u'),
+      defaultAppRoot({ ATEAM_DATA_DIR: '/new/root', DONE_DATA_DIR: '/old/root' }, () => '/home/u'),
     ).toBe('/new/root');
-    expect(defaultAppRoot({ DONE_DATA_DIR: '   ', SILVERHAND_DIR: '/old/root' })).toBe('/old/root');
+    expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ', DONE_DATA_DIR: '/old/root' })).toBe('/old/root');
+    expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ', SILVERHAND_DIR: '/older/root' })).toBe(
+      '/older/root',
+    );
   });
 
-  it('accepts the older directory override', () => {
-    expect(defaultAppRoot({ SILVERHAND_DIR: ' /x/y ' }, () => '/home/u')).toBe('/x/y');
+  it('accepts the older directory overrides', () => {
+    expect(defaultAppRoot({ DONE_DATA_DIR: ' /x/y ' }, () => '/home/u')).toBe('/x/y');
+    expect(defaultAppRoot({ SILVERHAND_DIR: ' /x/z ' }, () => '/home/u')).toBe('/x/z');
   });
 
-  it('uses .done for a fresh profile and opens a .maestro profile in place after upgrade', () => {
-    const home = mkdtempSync(join(tmpdir(), 'done-data-root-'));
+  it('uses .ateam for a fresh profile and opens a pre-rename profile in place', () => {
+    const home = mkdtempSync(join(tmpdir(), 'ateam-data-root-'));
     try {
-      const done = join(home, '.done');
-      const legacy = join(home, '.maestro');
-      expect(defaultAppRoot({}, () => home)).toBe(done);
+      const current = join(home, '.ateam');
+      const legacy = join(home, '.done');
+      expect(defaultAppRoot({}, () => home)).toBe(current);
       mkdirSync(legacy);
-      expect(defaultAppRoot({ DONE_DATA_DIR: '  ', SILVERHAND_DIR: '' }, () => home)).toBe(legacy);
-      mkdirSync(done);
-      expect(defaultAppRoot({}, () => home)).toBe(done);
+      expect(defaultAppRoot({ ATEAM_DATA_DIR: '  ', DONE_DATA_DIR: '' }, () => home)).toBe(legacy);
+      mkdirSync(current);
+      expect(defaultAppRoot({}, () => home)).toBe(current);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
   });
 
   it('resolves the standalone daemon state inside the selected root', () => {
-    const legacy = resolveStandaloneDaemonPaths('/home/u/.maestro');
-    expect(legacy.stateDir).toBe('/home/u/.maestro/daemon');
-    expect(legacy.identity).toBe('/home/u/.maestro/daemon/identity.json');
-    expect(legacy.runtimePids).toBe('/home/u/.maestro/daemon/runtime-pids');
+    const legacy = resolveStandaloneDaemonPaths('/home/u/.ateam');
+    expect(legacy.stateDir).toBe('/home/u/.ateam/daemon');
+    expect(legacy.identity).toBe('/home/u/.ateam/daemon/identity.json');
+    expect(legacy.runtimePids).toBe('/home/u/.ateam/daemon/runtime-pids');
   });
 
   it('computersRootDir — the per-computer profiles root', () => {
-    expect(computersRootDir('/home/u/.maestro')).toBe('/home/u/.maestro/computers');
+    expect(computersRootDir('/home/u/.ateam')).toBe('/home/u/.ateam/computers');
   });
 });
 
@@ -79,9 +84,9 @@ describe('resolveDesktopAppPaths — current desktop layout', () => {
 
   it('embedded server facet', () => {
     expect(p.embeddedServer.root).toBe(`${R}/embedded-server`);
-    expect(p.embeddedServer.database).toBe(`${R}/embedded-server/silverhand.db`);
-    expect(p.embeddedServer.databaseWal).toBe(`${R}/embedded-server/silverhand.db-wal`);
-    expect(p.embeddedServer.databaseShm).toBe(`${R}/embedded-server/silverhand.db-shm`);
+    expect(p.embeddedServer.database).toBe(`${R}/embedded-server/ateam.db`);
+    expect(p.embeddedServer.databaseWal).toBe(`${R}/embedded-server/ateam.db-wal`);
+    expect(p.embeddedServer.databaseShm).toBe(`${R}/embedded-server/ateam.db-shm`);
     expect(p.embeddedServer.blobs).toBe(`${R}/embedded-server/blobs`);
     expect(p.embeddedServer.serverConfig).toBe(`${R}/embedded-server/config/server-config.json`);
     expect(p.embeddedServer.bootstrap).toBe(`${R}/embedded-server/embedded-bootstrap`);
@@ -122,7 +127,7 @@ describe('resolveComputerDataPaths — explicit data roots (connect / custom)', 
     expect(c.proxyConfig).toBe('/data/root/proxy-config.json');
     expect(c.logs).toBe('/data/root/logs');
     expect(c.run.socket).toBe('/data/root/daemon.sock');
-    expect(c.run.pidFile).toBe('/data/root/silverhand-daemon.pid');
+    expect(c.run.pidFile).toBe('/data/root/ateam-daemon.pid');
     expect(c.run.runtimePids).toBe('/data/root/runtime-pids');
   });
 });
@@ -136,7 +141,7 @@ describe('resolveConnectProfilePaths — default connect profiles (#task:1608)',
     // Transient run family under the app-scoped run/ root, per profile.
     expect(p.run.root).toBe(`${R}/run/connect-host_1`);
     expect(p.run.socket).toBe(`${R}/run/connect-host_1/daemon.sock`);
-    expect(p.run.pidFile).toBe(`${R}/run/connect-host_1/silverhand-daemon.pid`);
+    expect(p.run.pidFile).toBe(`${R}/run/connect-host_1/ateam-daemon.pid`);
     expect(p.run.runtimePids).toBe(`${R}/run/connect-host_1/runtime-pids`);
     // Logs under the single support-bundle root.
     expect(p.logs).toBe(`${R}/logs/connect-host_1`);
@@ -145,18 +150,76 @@ describe('resolveConnectProfilePaths — default connect profiles (#task:1608)',
 
 describe('resolveServerDataPaths / resolveBackendDataPaths', () => {
   it('server facet matches the historical standalone layout', () => {
-    const s = resolveServerDataPaths('/var/lib/silverhand');
-    expect(s.database).toBe('/var/lib/silverhand/silverhand.db');
-    expect(s.blobs).toBe('/var/lib/silverhand/blobs');
-    expect(s.serverConfig).toBe('/var/lib/silverhand/server-config.json');
-    expect(s.bootstrap).toBe('/var/lib/silverhand/embedded-bootstrap');
-    expect(s.logs).toBe('/var/lib/silverhand/logs');
+    const s = resolveServerDataPaths('/var/lib/ateam');
+    expect(s.database).toBe('/var/lib/ateam/ateam.db');
+    expect(s.blobs).toBe('/var/lib/ateam/blobs');
+    expect(s.serverConfig).toBe('/var/lib/ateam/server-config.json');
+    expect(s.bootstrap).toBe('/var/lib/ateam/embedded-bootstrap');
+    expect(s.logs).toBe('/var/lib/ateam/logs');
   });
 
-  it('the startBackend bundle matches the retired silverhandDir derivations (no workspaces root — #task:1608 rev 3)', () => {
+  it('the startBackend bundle matches the retired ateamDir derivations (no workspaces root — #task:1608 rev 3)', () => {
     expect(resolveBackendDataPaths('/d')).toEqual({
       blobsRootDir: '/d/blobs',
       embeddedBootstrapPath: '/d/embedded-bootstrap',
     });
+  });
+});
+
+describe('legacy data root migration', () => {
+  it('leaves a current root, a missing root, and a non-default root alone', () => {
+    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
+    try {
+      const current = join(home, '.ateam');
+      mkdirSync(current);
+      expect(migrateLegacyAppRoot(current, () => home)).toBeNull();
+
+      const legacy = join(home, '.done');
+      expect(migrateLegacyAppRoot(legacy, () => home)).toBeNull();
+
+      const custom = join(home, 'custom-root');
+      mkdirSync(custom);
+      expect(migrateLegacyAppRoot(custom, () => home)).toBeNull();
+      expect(existsSync(custom)).toBe(true);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('moves a legacy root and renames the embedded database with its wal and shm', () => {
+    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
+    try {
+      const legacy = join(home, '.done');
+      const embedded = join(legacy, 'embedded-server');
+      mkdirSync(embedded, { recursive: true });
+      for (const suffix of ['', '-wal', '-shm']) {
+        writeFileSync(join(embedded, `silverhand.db${suffix}`), 'x');
+      }
+      mkdirSync(join(legacy, 'desktop'));
+
+      expect(migrateLegacyAppRoot(legacy, () => home)).toBe(join(home, '.ateam'));
+      expect(existsSync(legacy)).toBe(false);
+      for (const suffix of ['', '-wal', '-shm']) {
+        expect(existsSync(join(home, '.ateam', 'embedded-server', `ateam.db${suffix}`))).toBe(true);
+        expect(existsSync(join(home, '.ateam', 'embedded-server', `silverhand.db${suffix}`))).toBe(
+          false,
+        );
+      }
+      expect(existsSync(join(home, '.ateam', 'desktop'))).toBe(true);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('moves the oldest legacy root too', () => {
+    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
+    try {
+      const legacy = join(home, '.maestro');
+      mkdirSync(legacy);
+      expect(migrateLegacyAppRoot(legacy, () => home)).toBe(join(home, '.ateam'));
+      expect(existsSync(join(home, '.ateam'))).toBe(true);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

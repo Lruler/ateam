@@ -41,11 +41,11 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     CronNextOccurrence, ScheduleCreateCommittedEffect, ScheduleCreateGuardError,
     ScheduleCreateOutcome, ScheduleCreateRequest, ScheduleCreateStore,
 };
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 /// The create face's mounted path.
 pub const SCHEDULES_PATH: &str = "/internal/agents/{aid}/schedules";
@@ -290,14 +290,14 @@ mod tests {
     use axum::extract::Extension;
     use axum::http::Request;
     use serde_json::{Value, json};
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+    use ateam_backend_core::conversation_messaging::messaging::schedule::{
         CronOutcome, CronQuery, ScheduleView,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         AgentId, ConversationId, DaemonInstanceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     };
     use std::convert::Infallible;
@@ -405,10 +405,10 @@ mod tests {
     }
 
     fn stub_view(
-        plan: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreatePlan,
+        plan: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreatePlan,
     ) -> ScheduleView {
         ScheduleView {
-            id: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse("sched-1").unwrap(),
+            id: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse("sched-1").unwrap(),
             owner_agent_id: plan.owner_agent_id.clone(),
             target_conversation_id: plan.target_conversation_id.as_str().to_owned(),
             target_label: "#general".to_owned(),
@@ -416,7 +416,7 @@ mod tests {
             message: plan.message.as_str().to_owned(),
             spec: plan.spec.clone(),
             next_fire_at: plan.next_fire_at,
-            status: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Pending,
+            status: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Pending,
             fired_count: 0,
             last_fired_at: None,
             max_occurrences: plan.caps.max_occurrences(),

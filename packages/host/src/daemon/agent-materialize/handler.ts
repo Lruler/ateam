@@ -82,7 +82,7 @@ export interface MaterializeAgentDeps {
    * and spawn path resolves its coordinate from this one value, so a
    * missing root must be a refusal at the caller, never a fallback
    * here: the historical `homeDir`-seeded default resolved to the
-   * legacy flat `~/.silverhand/agents/<id>` through the env-AWARE
+   * legacy flat `~/.ateam/agents/<id>` through the env-AWARE
    * `defaultAppRoot`, which made any un-rooted caller (bare daemon,
    * unit test) a SECOND path authority writing durable L1/L2 into the
    * real user home. Requiring the root moves that from a runtime
@@ -102,7 +102,7 @@ export interface MaterializeAgentDeps {
  * `homedir()`, no env read, no layout-version branch. Callers that have
  * no root must fail closed with their own typed error instead of asking
  * for a default (the daemon's `agentsRootFor`), so no process can
- * silently rebuild the retired flat `~/.silverhand/agents` authority.
+ * silently rebuild the retired flat `~/.ateam/agents` authority.
  */
 export function resolveAgentDir(
   agentId: string,
@@ -119,7 +119,7 @@ export function resolveAgentDir(
  * inherited via `resolveAgentDir` rather than taken as a separate argument.
  *
  * This bundle root IS the agent's spawn cwd and IS its L2 memory dir (there is
- * no `.silverhand/agents/<id>` sub-path any more): MEMORY.md sits at the root,
+ * no `.ateam/agents/<id>` sub-path any more): MEMORY.md sits at the root,
  * notes/ beside it. It is the SOLE runtime path authority for regular
  * workspaces (relocation-v1 §7 task 1/4 — the registry is no longer a runtime
  * path source). As the sole path authority it self-validates the id before

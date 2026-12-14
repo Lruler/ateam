@@ -16,7 +16,7 @@ import type {
   AttachmentSnapshot,
   AttentionBadgeRollupDto,
   SavedMessageDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type { ConversationPanesModel } from "./pane-render-models";
 
 export interface ConversationShellSignals {

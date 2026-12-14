@@ -58,7 +58,7 @@ pub enum ComputerAccessRefused {
 /// coordinate — which is closed here, structurally.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::identity_access::capability::computer_access::ComputerAccessHeld;
+/// use ateam_backend_core::identity_access::capability::computer_access::ComputerAccessHeld;
 /// // Assembled from parts, this would authorize a requester no rule matched.
 /// let _: ComputerAccessHeld = ComputerAccessHeld {
 ///     computer: unimplemented!(),
@@ -71,7 +71,7 @@ pub enum ComputerAccessRefused {
 /// gate above would also pass on a renamed type.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::{
 ///         ComputerAccess, ComputerAccessHeld, ComputerOwnershipFacts, can_access_computer,
 ///     },

@@ -6,7 +6,7 @@ Run `./scripts/build-rust-linux.sh` from the repository. Docker must be running;
 the current Docker context is used (OrbStack works). No macOS Rust target
 installation, Node build, Desktop packaging or ECS deployment is performed.
 
-This builds only `silverhand-backend` for `x86_64-unknown-linux-gnu` inside a
+This builds only `ateam-backend` for `x86_64-unknown-linux-gnu` inside a
 `linux/amd64` container. On Apple Silicon this uses OrbStack's architecture
 emulation, not a macOS linker. The Debian bullseye `rust` image is pinned by
 digest and supplies only the glibc floor and rustup; the compiler is the exact
@@ -64,8 +64,8 @@ checks the session-touch connections too. Run these on dependency upgrades:
 
 ```sh
 cd rust
-cargo test -p silverhand-backend-sqlite --lib every_pool_connection_carries_the_durability_configuration
-cargo test -p silverhand-backend-sqlite --lib session_pool_retains_full_durability
+cargo test -p ateam-backend-sqlite --lib every_pool_connection_carries_the_durability_configuration
+cargo test -p ateam-backend-sqlite --lib session_pool_retains_full_durability
 ```
 
 Tests must use the project's workspace-local isolated test directories. Release
@@ -81,7 +81,7 @@ and audits persisted conversation-title/workspace-name keys. Its migration
 connection is closed before application adapters open. There is no runtime Node,
 TS migration subprocess, Cargo invocation or fallback in that path.
 
-`SILVERHAND_MIGRATE` accepts `0` or `1` (trimmed); unset/empty defaults to `1` for
+`ATEAM_MIGRATE` accepts `0` or `1` (trimmed); unset/empty defaults to `1` for
 the embedded profile and `0` for remote-only. Empty initialization does not require
 upgrade permission. Existing unsupported, newer, gapped or malformed ledgers fail
 visibly; the executable never discards them to recreate an empty store. Migration
@@ -90,11 +90,11 @@ epoch69 plan; the deployed step87 plan previously reported epoch69 with its own
 shorter manifest.
 
 Desktop remains the path authority (`resolveDesktopAppPaths`). Starting a newly
-built Desktop with `SILVERHAND_DIR` set to an existing app root upgrades that root
+built Desktop with `ATEAM_DIR` set to an existing app root upgrades that root
 in place without a TS initialization command. Stop the old instance first. For
 standalone use, supply the explicit database/blob/log/listen/origin/profile
 environment inputs listed in `backend-app/src/lib.rs`; Rust does not infer an
-alternative `~/.silverhand` layout.
+alternative `~/.ateam` layout.
 
 The preparation connection retains SQLite EXCLUSIVE locking mode across backup
 and step commits, and closes before ordinary runtime connections open. Process
@@ -140,6 +140,6 @@ Desktop bundles the shared `node-file-logger` subpath rather than a server barre
 Neither package profile includes a TS server/backend or native SQLite/argon2
 runtime. Development and packaging no longer swap the workspace SQLite ABI.
 `scripts/package.sh` accepts Cargo's `CARGO_TARGET_DIR` and an optional absolute
-`SILVERHAND_BACKEND_STAGE` for isolated build artifacts; its normal defaults stay
+`ATEAM_BACKEND_STAGE` for isolated build artifacts; its normal defaults stay
 under `rust/target`. Existing app packages need not be overwritten to validate a
 new build (`--output-dir <name>`).

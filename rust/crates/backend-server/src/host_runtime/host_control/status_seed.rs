@@ -50,7 +50,7 @@ use std::{
     time::Duration,
 };
 
-use silverhand_backend_core::foundation::identity::{AgentId, DaemonInstanceId, HostId};
+use ateam_backend_core::foundation::identity::{AgentId, DaemonInstanceId, HostId};
 use tokio::time::Instant;
 
 use crate::{
@@ -434,8 +434,8 @@ enum Admission {
 /// because either one alone would make the other look load-bearing when it is not.
 ///
 /// ```
-/// use silverhand_backend_core::foundation::identity::HostId;
-/// use silverhand_backend_server::{
+/// use ateam_backend_core::foundation::identity::HostId;
+/// use ateam_backend_server::{
 ///     application_orchestration::daemon_delivery::DaemonDeliveryController,
 ///     host_runtime::host_control::status_seed::{HostStatusSeeds, SeedFailure, SeedRead},
 /// };
@@ -450,7 +450,7 @@ enum Admission {
 /// cannot be produced outside. The adapter is wired in this crate, never handed in.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::host_control::status_seed::DaemonCustody;
+/// use ateam_backend_server::host_runtime::host_control::status_seed::DaemonCustody;
 /// ```
 ///
 /// Second, and what still holds if the line above is ever deliberately relaxed: the
@@ -459,7 +459,7 @@ enum Admission {
 /// store is the only thing it would build.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::host_control::status_seed::HostStatusSeeds;
+/// use ateam_backend_server::host_runtime::host_control::status_seed::HostStatusSeeds;
 ///
 /// fn second_store() {
 ///     let _ = HostStatusSeeds::new;

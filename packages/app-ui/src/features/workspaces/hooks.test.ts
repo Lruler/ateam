@@ -9,7 +9,7 @@ import type {
   ViewerSortStateDto,
   WorkspaceHumanMemberDto,
   WorkspaceMembersResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   applyOrderToViewerSort,
   decideViewerSyncInvalidations,

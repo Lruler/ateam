@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { MemberDto } from "@silverhand/shared";
+import type { MemberDto } from "@ateam/shared";
 import { ChannelMembersPreview } from "./channel-members-preview";
 import { UserAvatar } from "@/components/user-avatar";
 import { AgentAvatar } from "@/components/agent-avatar";

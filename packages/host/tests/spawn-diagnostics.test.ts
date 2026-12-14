@@ -4,7 +4,7 @@ import {
   redactSpawnArgs,
   summarizeSpawnEnv,
   summarizeSpawnPath,
-  summarizeSilverhandEnvPresence,
+  summarizeAteamEnvPresence,
 } from '../src/daemon/spawn-diagnostics.js';
 
 describe('redactSpawnArgs', () => {
@@ -106,7 +106,7 @@ describe('redactSpawnArgs', () => {
 describe('summarizeSpawnEnv', () => {
   it('never emits sensitive values, only their key names', () => {
     const summary = summarizeSpawnEnv({
-      SILVERHAND_AUTH_TOKEN: 'tok_super_secret',
+      ATEAM_AUTH_TOKEN: 'tok_super_secret',
       OPENAI_API_KEY: 'sk-do-not-leak',
       ANTHROPIC_API_KEY: 'ant-do-not-leak',
       MY_SESSION_COOKIE: 'cookie-do-not-leak',
@@ -123,7 +123,7 @@ describe('summarizeSpawnEnv', () => {
         'ANTHROPIC_API_KEY',
         'MY_SESSION_COOKIE',
         'OPENAI_API_KEY',
-        'SILVERHAND_AUTH_TOKEN',
+        'ATEAM_AUTH_TOKEN',
         'SOME_PRIVATE_KEY',
       ].sort(),
     );
@@ -230,22 +230,22 @@ describe('summarizeSpawnEnv', () => {
   });
 });
 
-describe('summarizeSilverhandEnvPresence', () => {
+describe('summarizeAteamEnvPresence', () => {
   it('reports required key presence without returning any values', () => {
-    const summary = summarizeSilverhandEnvPresence({
-      SILVERHAND_CONVERSATION_ID: 'conversation-secret-ish',
-      SILVERHAND_AGENT_ID: 'agent-secret-ish',
-      SILVERHAND_SERVER_URL: 'https://internal.example.test',
-      SILVERHAND_AUTH_TOKEN: 'tok-must-never-leak',
+    const summary = summarizeAteamEnvPresence({
+      ATEAM_CONVERSATION_ID: 'conversation-secret-ish',
+      ATEAM_AGENT_ID: 'agent-secret-ish',
+      ATEAM_SERVER_URL: 'https://internal.example.test',
+      ATEAM_AUTH_TOKEN: 'tok-must-never-leak',
     });
 
     expect(summary).toEqual({
       all_present: true,
       present_keys: [
-        'SILVERHAND_CONVERSATION_ID',
-        'SILVERHAND_AGENT_ID',
-        'SILVERHAND_SERVER_URL',
-        'SILVERHAND_AUTH_TOKEN',
+        'ATEAM_CONVERSATION_ID',
+        'ATEAM_AGENT_ID',
+        'ATEAM_SERVER_URL',
+        'ATEAM_AUTH_TOKEN',
       ],
       missing_keys: [],
     });
@@ -253,14 +253,14 @@ describe('summarizeSilverhandEnvPresence', () => {
 
   it('treats missing and empty values as absent', () => {
     expect(
-      summarizeSilverhandEnvPresence({
-        SILVERHAND_CONVERSATION_ID: 'conv',
-        SILVERHAND_AGENT_ID: '',
+      summarizeAteamEnvPresence({
+        ATEAM_CONVERSATION_ID: 'conv',
+        ATEAM_AGENT_ID: '',
       }),
     ).toEqual({
       all_present: false,
-      present_keys: ['SILVERHAND_CONVERSATION_ID'],
-      missing_keys: ['SILVERHAND_AGENT_ID', 'SILVERHAND_SERVER_URL', 'SILVERHAND_AUTH_TOKEN'],
+      present_keys: ['ATEAM_CONVERSATION_ID'],
+      missing_keys: ['ATEAM_AGENT_ID', 'ATEAM_SERVER_URL', 'ATEAM_AUTH_TOKEN'],
     });
   });
 });

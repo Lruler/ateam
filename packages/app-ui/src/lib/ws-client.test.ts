@@ -23,7 +23,7 @@ vi.mock("./api", () => ({
 }));
 
 import { EventWsClient, type WsScopeSubscription } from "./ws-client";
-import { decodeTransportSeq, decodeTransportEpoch } from "@silverhand/shared";
+import { decodeTransportSeq, decodeTransportEpoch } from "@ateam/shared";
 
 const ts = (n: number) => decodeTransportSeq(n);
 const te = (s: string) => decodeTransportEpoch(s);

@@ -29,7 +29,7 @@ import {
 } from "@/features/app-shell/chat-place-restore";
 import { type ConversationPointer } from "@/features/conversation-shell/model/secondary-pane";
 import { useRouteState } from "@/router";
-import { isWorkspacePlaced } from "@silverhand/shared";
+import { isWorkspacePlaced } from "@ateam/shared";
 import { useCallback, useDeferredValue, useMemo } from "react";
 import { useCompactLayout } from "@/navigation/layout";
 

@@ -20,7 +20,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, WorkspaceId},
     host_runtime::runtime_credential::RuntimePrincipal,
     identity_access::agent_workspace_list::{AgentListedWorkspace, AgentWorkspaceListRead},

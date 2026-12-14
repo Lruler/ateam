@@ -1,4 +1,4 @@
-import type { AgentDto, ProjectWork } from "@silverhand/shared";
+import type { AgentDto, ProjectWork } from "@ateam/shared";
 
 export type WorkStatus = NonNullable<ProjectWork["agents"]>[number]["status"];
 export type WorkRun = ProjectWork["runs"][number];

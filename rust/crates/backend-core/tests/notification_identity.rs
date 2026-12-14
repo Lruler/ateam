@@ -10,7 +10,7 @@
 //! WITHOUT re-parsing it anywhere. Every station below takes the value by move, so a
 //! second definition cannot come back without breaking this build.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         EnvironmentUnavailable, MessageId, NotificationId, ParticipantHandle, SendEntropy,
         collaboration::{

@@ -1,6 +1,6 @@
 //! SQLite conversation-membership unit of work.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::MessageSeq,
     conversation_messaging::messaging::collaboration::membership::{
         AmbiguousMemberCandidate, ChannelMembershipOutcome, ChannelMembershipRefusal,
@@ -19,7 +19,7 @@ use silverhand_backend_core::{
 };
 use sqlx::{Row, Sqlite, SqliteConnection, Transaction};
 
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelDetailFact;
+use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelDetailFact;
 
 use super::super::{MessagingStore, MessagingStoreError, bump_stream_head_on};
 
@@ -215,7 +215,7 @@ async fn audit(
     Ok(CommittedMembershipNotice {
         conversation_id: id.clone(),
         workspace_id: workspace,
-        message_id: silverhand_backend_core::conversation_messaging::messaging::MessageId::parse(
+        message_id: ateam_backend_core::conversation_messaging::messaging::MessageId::parse(
             message,
         )
         .map_err(PersistenceFailure::from_source)?,
@@ -710,8 +710,8 @@ impl<E: Clone + Send + Sync + 'static> ConversationMembershipPort for MessagingS
         }
         if let Some(reason) = before.leave().blocked_reason() {
             let refusal = match reason {
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLeaveBlockedReason::ChannelArchived => ChannelMembershipRefusal::ChannelArchived,
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLeaveBlockedReason::ChannelOwner => ChannelMembershipRefusal::ChannelOwner,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLeaveBlockedReason::ChannelArchived => ChannelMembershipRefusal::ChannelArchived,
+                ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLeaveBlockedReason::ChannelOwner => ChannelMembershipRefusal::ChannelOwner,
                 _ => ChannelMembershipRefusal::LastHumanMember,
             };
             return Ok(ChannelMembershipOutcome::Refused(refusal));
@@ -1250,7 +1250,7 @@ mod tests {
         let notice = sqlx::query("SELECT content,json_extract(metadata,'$.actor_kind') actor_kind,json_extract(metadata,'$.member_kind') member_kind,json_extract(metadata,'$.member_id') member_id FROM messages WHERE conversation_id='public' AND json_extract(metadata,'$.subtype')='conversation_member_added'").fetch_one(&mut db).await.unwrap();
         assert_eq!(
             notice.get::<String, _>("content"),
-            "<silverhand://human/member> added <silverhand://agent/agent> to this conversation."
+            "<ateam://human/member> added <ateam://agent/agent> to this conversation."
         );
         assert_eq!(notice.get::<String, _>("actor_kind"), "user");
         assert_eq!(notice.get::<String, _>("member_kind"), "agent");
@@ -1294,7 +1294,7 @@ mod tests {
         let store = MessagingStore::open(&path).await.unwrap();
         let handle = || {
             ConversationMemberCandidate::Handle(
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::membership::NormalizedMemberHandle::try_from("same".to_owned()).unwrap(),
+                ateam_backend_core::conversation_messaging::messaging::collaboration::membership::NormalizedMemberHandle::try_from("same".to_owned()).unwrap(),
             )
         };
         let owner_result = store

@@ -1,5 +1,5 @@
-import type { UserDto } from "@silverhand/shared";
-import { UserDtoSchema } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
+import { UserDtoSchema } from "@ateam/shared";
 
 /**
  * Three-arm classification of a `/api/me` validation attempt

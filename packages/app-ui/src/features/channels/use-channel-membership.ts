@@ -1,4 +1,4 @@
-import type { ConversationVisibility } from "@silverhand/shared";
+import type { ConversationVisibility } from "@ateam/shared";
 import { useChannelDetail } from "@/features/workspaces/hooks";
 import {
   channelGateFor,

@@ -509,9 +509,9 @@ mod tests {
         assert_eq!(intent.id().as_str(), "msg-1");
         assert_eq!(
             intent.content(),
-            "You (<silverhand://agent/Alice>) have just been created as an agent-scoped agent: one \
+            "You (<ateam://agent/Alice>) have just been created as an agent-scoped agent: one \
              session of you serves every conversation you are in, and this stream is your direct \
-             line with the person who created you (<silverhand://human/shiki>) — they are the only \
+             line with the person who created you (<ateam://human/shiki>) — they are the only \
              other participant here.\nSend one short greeting in THIS conversation: say hi by name, \
              state your current global role briefly (or say it is not defined yet), and ask what \
              role they would like you to play.\nWrite global identity / role / working-style \
@@ -644,7 +644,7 @@ mod tests {
         );
         assert_eq!(
             intent.content(),
-            "You (<silverhand://agent/Alice>) are now in your personal DM with the user.\nYour \
+            "You (<ateam://agent/Alice>) are now in your personal DM with the user.\nYour \
              role contract lives at L1 `system_prompt.md`, this computer's authority on who you \
              are; it applies in every workspace on this computer, and edits take effect on the \
              agent's next spawn. This DM also has its own L2 `MEMORY.md` / `notes/` for memory \

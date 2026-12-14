@@ -17,7 +17,7 @@
  * pure so the precedence is unit-tested independent of React/nav wiring.
  */
 
-import type { MessageUnreadPointerDto, MessageSeq } from "@silverhand/shared";
+import type { MessageUnreadPointerDto, MessageSeq } from "@ateam/shared";
 import type { ChannelLayout } from "@/router";
 
 export type ChannelOpenIntent =

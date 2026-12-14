@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `silverhand-daemon` process entry. Thinnest possible argv shim
+ * `ateam-daemon` process entry. Thinnest possible argv shim
  * around `runDaemon`. Spawned by Electron main (and `dev:headless`)
  * before the backend boots; can also be invoked directly by an
  * operator for diagnostics.
@@ -19,7 +19,7 @@
  *                         outbound server.
  *   --runtime-pid-root-dir <abs>
  *                         optional; root for runtime child pidfiles.
- *                         Desktop passes a DONE_DATA_DIR-scoped path
+ *                         Desktop passes a ATEAM_DATA_DIR-scoped path
  *                         so two app instances cannot reap each other's
  *                         runtime children.
  *   --computers-root-dir <abs>
@@ -38,7 +38,7 @@
  *                         optional; persistent daemon identity file.
  *                         Desktop passes the resolver's
  *                         `localComputer.run.identity`; omitted → the
- *                         bare-daemon default under `~/.silverhand/daemon`.
+ *                         bare-daemon default under `~/.ateam/daemon`.
  *   --stderr              optional; mirror log lines to stderr too
  *
  * Stdout:
@@ -76,7 +76,7 @@ interface ParsedArgv {
   localOutboundSocketPath: string | null;
   runtimePidRootDir: string | null;
   computersRootDir: string | null;
-  silverhandStateRootDir: string | null;
+  ateamStateRootDir: string | null;
   daemonIdentityPath: string | null;
   proxyConfigPath: string | null;
   controlPlaneServerUrlPath: string | null;
@@ -91,7 +91,7 @@ function parseArgv(argv: readonly string[]): ParsedArgv | { error: string } {
   let localOutboundSocketPath: string | null = null;
   let runtimePidRootDir: string | null = null;
   let computersRootDir: string | null = null;
-  let silverhandStateRootDir: string | null = null;
+  let ateamStateRootDir: string | null = null;
   let daemonIdentityPath: string | null = null;
   let proxyConfigPath: string | null = null;
   let controlPlaneServerUrlPath: string | null = null;
@@ -120,8 +120,8 @@ function parseArgv(argv: readonly string[]): ParsedArgv | { error: string } {
       case '--computers-root-dir':
         computersRootDir = argv[++i] ?? null;
         break;
-      case '--silverhand-state-root-dir':
-        silverhandStateRootDir = argv[++i] ?? null;
+      case '--ateam-state-root-dir':
+        ateamStateRootDir = argv[++i] ?? null;
         break;
       case '--daemon-identity-path':
         daemonIdentityPath = argv[++i] ?? null;
@@ -157,8 +157,8 @@ function parseArgv(argv: readonly string[]): ParsedArgv | { error: string } {
   if (computersRootDir !== null && !computersRootDir.startsWith('/')) {
     return { error: '--computers-root-dir must be absolute' };
   }
-  if (silverhandStateRootDir !== null && !silverhandStateRootDir.startsWith('/')) {
-    return { error: '--silverhand-state-root-dir must be absolute' };
+  if (ateamStateRootDir !== null && !ateamStateRootDir.startsWith('/')) {
+    return { error: '--ateam-state-root-dir must be absolute' };
   }
   if (daemonIdentityPath !== null && !daemonIdentityPath.startsWith('/')) {
     return { error: '--daemon-identity-path must be absolute' };
@@ -177,7 +177,7 @@ function parseArgv(argv: readonly string[]): ParsedArgv | { error: string } {
     localOutboundSocketPath,
     runtimePidRootDir,
     computersRootDir,
-    silverhandStateRootDir,
+    ateamStateRootDir,
     daemonIdentityPath,
     proxyConfigPath,
     controlPlaneServerUrlPath,
@@ -198,7 +198,7 @@ async function main(): Promise<void> {
   }
   const parsed = parseArgv(argv);
   if ('error' in parsed) {
-    process.stderr.write(`maestro-daemon: ${parsed.error}\n`);
+    process.stderr.write(`ateam-daemon: ${parsed.error}\n`);
     process.exit(1);
   }
   const handleAgentPreview = connectDesktopPreview();
@@ -211,7 +211,7 @@ async function main(): Promise<void> {
       localOutboundSocketPath: parsed.localOutboundSocketPath,
       runtimePidRootDir: parsed.runtimePidRootDir ?? undefined,
       computersRootDir: parsed.computersRootDir ?? undefined,
-      silverhandStateRootDir: parsed.silverhandStateRootDir ?? undefined,
+      ateamStateRootDir: parsed.ateamStateRootDir ?? undefined,
       daemonIdentityPath: parsed.daemonIdentityPath ?? undefined,
       proxyConfigPath: parsed.proxyConfigPath ?? undefined,
       controlPlaneServerUrlPath: parsed.controlPlaneServerUrlPath ?? undefined,
@@ -230,7 +230,7 @@ async function main(): Promise<void> {
     });
   } catch (err) {
     const e = err as NodeJS.ErrnoException;
-    process.stderr.write(`maestro-daemon: ${e.message}\n`);
+    process.stderr.write(`ateam-daemon: ${e.message}\n`);
     process.exit(e.code === 'EALREADY' ? 2 : 1);
   }
   // We deliberately do NOT call process.stdin.resume() here — the

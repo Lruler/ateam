@@ -37,10 +37,10 @@ pub struct InvalidUnreadCount;
 /// `count == 0` with non-null first-unread coordinates.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
 ///     StreamUnread, UnreadCount,
 /// };
-/// use silverhand_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq};
+/// use ateam_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq};
 ///
 /// let mut payload = match StreamUnread::unread(
 ///     UnreadCount::new(1).unwrap(),
@@ -56,10 +56,10 @@ pub struct InvalidUnreadCount;
 /// The supported construction path remains public:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
 ///     StreamUnread, UnreadCount,
 /// };
-/// use silverhand_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq};
+/// use ateam_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq};
 ///
 /// let unread = StreamUnread::unread(
 ///     UnreadCount::new(1).unwrap(),

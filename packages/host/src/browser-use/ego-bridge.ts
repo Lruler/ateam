@@ -396,7 +396,7 @@ export class EgoBrowserBridge {
     args: Record<string, unknown>,
     signal?: AbortSignal,
   ): Promise<CallToolResult> {
-    const scope = this.source.SILVERHAND_BROWSER_SCOPE;
+    const scope = this.source.ATEAM_BROWSER_SCOPE;
     let taskId: string | undefined;
     try {
       if (!scope) throw new Error('Missing Ateam browser session.');

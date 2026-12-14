@@ -1,6 +1,6 @@
 import { lstat, opendir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import type { LocalWorkbenchDirectory } from "@silverhand/client";
+import type { LocalWorkbenchDirectory } from "@ateam/client";
 
 const DIRECTORY_LIMIT = 1000;
 

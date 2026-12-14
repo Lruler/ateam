@@ -7,7 +7,7 @@ import {
   AgentPreviewResultSchema,
   type AgentPreviewHandler,
   type AgentPreviewResult,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { z } from 'zod';
 
 const requestFrame = z

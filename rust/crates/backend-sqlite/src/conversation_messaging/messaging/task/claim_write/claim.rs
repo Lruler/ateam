@@ -1,11 +1,11 @@
 //! Agent self-claim: assign-if-free (or already the actor's) and start the task.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentClaimOutcome, AgentEventNames, AssignmentRefusal, TaskEventKind, TaskId, TaskStatus,
     TaskSystemActor, assignment_open, claim_status_change, compose_claim_event,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 
 use super::super::driver;
 use super::super::write_gate::{AgentTaskCapabilityGate, GateVerdict, agent_task_gate};

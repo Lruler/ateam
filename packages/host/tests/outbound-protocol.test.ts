@@ -188,9 +188,9 @@ describe('outbound protocol — command catalogue', () => {
       kind: 'agent_materialize',
       result: {
         ok: true,
-        agent_dir: '/Users/test/.silverhand/agents/AbCdEfGhIjKlMnOp',
+        agent_dir: '/Users/test/.ateam/agents/AbCdEfGhIjKlMnOp',
         // §6.5 invariant: agent_home_workspace_path === agent_dir.
-        agent_home_workspace_path: '/Users/test/.silverhand/agents/AbCdEfGhIjKlMnOp',
+        agent_home_workspace_path: '/Users/test/.ateam/agents/AbCdEfGhIjKlMnOp',
         materialized_at: 1_700_000_000_000,
       },
     });

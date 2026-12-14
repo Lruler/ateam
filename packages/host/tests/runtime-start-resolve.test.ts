@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 import {
   resolveAuthenticatedComputerId,
   resolveRuntimeStartPaths,
@@ -125,8 +125,8 @@ describe('resolveRuntimeStartPaths — regular workspace', () => {
       ...base,
       workspace_memory_index: [{ id: 'ws_half', name: 'half' }],
     };
-    const testRoot = process.env.DONE_DATA_DIR;
-    if (!testRoot) throw new Error('This filesystem test requires isolated DONE_DATA_DIR');
+    const testRoot = process.env.ATEAM_DATA_DIR;
+    if (!testRoot) throw new Error('This filesystem test requires isolated ATEAM_DATA_DIR');
     mkdirSync(testRoot, { recursive: true });
     const agentHomeRootDir = mkdtempSync(join(testRoot, 'runtime-paths-'));
     try {
@@ -187,7 +187,7 @@ describe('resolveRuntimeStartPaths — agent_home workspace', () => {
   });
 
   it('joins agent.home_dir and agent_home workspace paths onto the caller-supplied agents root', async () => {
-    const agentHomeRootDir = '/tmp/isolated-silverhand/agents';
+    const agentHomeRootDir = '/tmp/isolated-ateam/agents';
     const options = testStartOptions({
       agentId: 'a9',
       workspaceKind: 'agent_home',

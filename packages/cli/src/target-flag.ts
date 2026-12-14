@@ -1,7 +1,7 @@
 /**
  * The CLI half of `--target`: the POLICY axis of #task:2021 P4-4.
  *
- * Grammar lives in `@silverhand/shared` and resolution lives in the backend. What
+ * Grammar lives in `@ateam/shared` and resolution lives in the backend. What
  * belongs here is the third axis and nothing else — whether a door needs an
  * address at all, and what a missing one says. It is one module rather than a
  * helper per command because the ANSWER must not vary: every single-stream door
@@ -13,7 +13,7 @@ import {
   NAMED_STREAM_ADDRESS_PREFIX,
   formatUntrustedConversationAddress,
   parseDeliveryTargetInput,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { CliError } from './errors.js';
 import type { CliEnv } from './env.js';
 

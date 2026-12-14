@@ -16,7 +16,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         collaboration::channel_directory::{
             BoundHumanChannelCreation, ChannelVisibility, HumanChannelCreateAftermath,

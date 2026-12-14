@@ -12,8 +12,8 @@ import {
   MessageResultIcon,
   SearchIcon,
 } from "@/icons";
-import type { TitlebarCapability } from "@silverhand/client";
-import type { AgentDto, SearchIdentity, SearchResultDto } from "@silverhand/shared";
+import type { TitlebarCapability } from "@ateam/client";
+import type { AgentDto, SearchIdentity, SearchResultDto } from "@ateam/shared";
 
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

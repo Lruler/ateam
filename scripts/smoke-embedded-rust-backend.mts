@@ -10,10 +10,10 @@ import type { EmbeddedRustBackendHandle, EmbeddedRustBackendConfig } from '../ap
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const root = join(repo, '.cache/embedded-smoke', randomUUID());
-for (const name of ['home', 'tmp', 'app-data', 'done-data']) mkdirSync(join(root, name), { recursive: true });
+for (const name of ['home', 'tmp', 'app-data', 'ateam-data']) mkdirSync(join(root, name), { recursive: true });
 // Set isolation before importing modules that can resolve app data at initialization.
-process.env.DONE_DATA_DIR = join(root, 'done-data');
-process.env.SILVERHAND_MIGRATE = '1';
+process.env.ATEAM_DATA_DIR = join(root, 'ateam-data');
+process.env.ATEAM_MIGRATE = '1';
 process.env.HOME = join(root, 'home');
 process.env.USERPROFILE = process.env.HOME;
 process.env.XDG_DATA_HOME = join(root, 'app-data');
@@ -31,7 +31,7 @@ let resources = process.argv[2];
 if (resources === '--sidecar-stage') {
   const stage = process.argv[3];
   assert.ok(stage, '--sidecar-stage requires the independently built stage directory');
-  symlinkSync(stage, join(root, 'done-backend'), 'dir');
+  symlinkSync(stage, join(root, 'ateam-backend'), 'dir');
   resources = root;
 }
 let handle: EmbeddedRustBackendHandle | undefined;
@@ -79,7 +79,7 @@ try {
   });
   socket.terminate();
   await handle.close();
-  console.error('[smoke] expected bad-config rejection follows: empty allowedOrigins; the missing SILVERHAND_ALLOWED_ORIGINS diagnostic is intentional');
+  console.error('[smoke] expected bad-config rejection follows: empty allowedOrigins; the missing ATEAM_ALLOWED_ORIGINS diagnostic is intentional');
   await assert.rejects(startDesktopEmbeddedBackend(location, { ...config, allowedOrigins: [] }, undefined),
     (error: unknown) => typeof error === 'object' && error !== null && 'kind' in error &&
       ['child-exited-early', 'eof-before-frame'].includes(String(error.kind)),

@@ -9,12 +9,12 @@
 //! the create path stores and the partial unique index
 //! `idx_workspaces_name_key ... WHERE owner_agent_id IS NULL` enforces. The
 //! adapter returns the row's OWN stored key rather than a boolean, so the
-//! driver-free [`probe_workspace_name`](silverhand_backend_core::identity_access::workspace_name_availability::probe_workspace_name)
+//! driver-free [`probe_workspace_name`](ateam_backend_core::identity_access::workspace_name_availability::probe_workspace_name)
 //! can bind a positive answer against the key it asked about.
 
 use std::path::Path;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::persistence::PersistenceFailure,
     identity_access::workspace_name::CanonicalWorkspaceName,
     identity_access::workspace_name_availability::{HeldName, RegularWorkspaceNamespace},

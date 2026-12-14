@@ -6,7 +6,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::task::TaskId,
     foundation::identity::{UserId, WorkspaceId},
     identity_access::{

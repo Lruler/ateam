@@ -1,4 +1,4 @@
-import type { AvatarDesign, RuntimeKind } from "@silverhand/shared";
+import type { AvatarDesign, RuntimeKind } from "@ateam/shared";
 import {
   defaultPortraitAvatar,
   normalizePortraitAvatar,

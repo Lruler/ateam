@@ -6,7 +6,7 @@ import {
   CLIENT_INFO_HEADER,
   DESKTOP_API_EPOCH_HEADER,
   DESKTOP_SERVER_API_EPOCH,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { fetchBackendWithNetworkPolicy } from "./client/renderer-backend-network";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");

@@ -8,7 +8,7 @@ import {
   type AgentDto,
   type AgentPublicDto,
   type UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { AgentProfileCard } from "./agent-profile-card";
 import { setCurrentUserId } from "@/features/session/current-user";
 import type { WorkspaceListItem } from "@/features/workspaces/hooks";

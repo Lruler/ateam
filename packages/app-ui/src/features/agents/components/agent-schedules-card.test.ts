@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleDto } from "@silverhand/shared";
+import type { ScheduleDto } from "@ateam/shared";
 import { formatFiredCount } from "./agent-schedules-card";
 
 function makeSchedule(overrides: Partial<ScheduleDto> = {}): ScheduleDto {

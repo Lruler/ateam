@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { ConversationActivityEvent } from "@silverhand/shared";
+import type { ConversationActivityEvent } from "@ateam/shared";
 import {
   agentActivityKey,
   appendAgentActivityToCache,

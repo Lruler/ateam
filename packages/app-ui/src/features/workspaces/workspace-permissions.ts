@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from "@silverhand/shared";
+import type { WorkspaceRole } from "@ateam/shared";
 
 /**
  * Renderer mirror of the backend workspace-governance gate (`canGovernWorkspace`

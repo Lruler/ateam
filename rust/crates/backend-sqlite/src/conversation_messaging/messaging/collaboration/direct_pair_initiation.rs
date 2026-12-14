@@ -6,7 +6,7 @@
 
 use std::{error::Error, future::Future};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         DirectPairOpenedPort, PrincipalIdentity, SendClock, SendEntropy,
         collaboration::direct_pair_initiation::{
@@ -155,14 +155,14 @@ where
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::AgentId;
+    use ateam_backend_core::foundation::identity::AgentId;
     use std::{
         convert::Infallible,
         error::Error,
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         DirectPairOpenedFact,
         collaboration::direct_pair_initiation::{
             DirectPairInitiationRefusal, authorize_direct_pair_initiation,

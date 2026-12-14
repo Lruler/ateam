@@ -1,4 +1,4 @@
-import type { ProfileSaveWithTestResult } from "@silverhand/client";
+import type { ProfileSaveWithTestResult } from "@ateam/client";
 
 export const SETTINGS_SERVER_URL_SAVE_MAX_ATTEMPTS = 3;
 const SETTINGS_SERVER_URL_SAVE_RETRY_DELAYS_MS = [250, 750] as const;

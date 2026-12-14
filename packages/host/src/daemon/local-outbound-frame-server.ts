@@ -64,11 +64,11 @@ import {
   unixSocketFrameWriter,
   type OutboundWriteBufferOptions,
 } from './outbound-write-buffer.js';
-import { resolveDesktopAppPaths, defaultAppRoot } from '@silverhand/shared/app-data-layout';
+import { resolveDesktopAppPaths, defaultAppRoot } from '@ateam/shared/app-data-layout';
 import { resolveDeliveryOwner } from './supervisor-contract.js';
 
 /**
- * Default local outbound socket path: `~/.silverhand/run/daemon-outbound.sock`
+ * Default local outbound socket path: `~/.ateam/run/daemon-outbound.sock`
  * (design §4.1). Kept separate from the control socket so local-control
  * IPC and the formal outbound envelope are physically isolated.
  */

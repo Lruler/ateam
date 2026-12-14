@@ -5,15 +5,15 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use futures_util::{SinkExt, StreamExt};
 use log_capture::LogBuffer;
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_core::identity_access::auth::{
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_core::identity_access::auth::{
     HumanSessionAuthenticator, SessionClock, SessionTtl,
 };
-use silverhand_backend_server::foundation::scope_event_transport::{
+use ateam_backend_server::foundation::scope_event_transport::{
     AllowedOrigin, ConnectionLifecycle, DESKTOP_API_EPOCH_HEADER, EVENT_WEBSOCKET_PATH,
     EVENT_WS_SESSION_COOKIE, EventWebSocketConfig, ScopeEventHub, router,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     foundation::scope_event::SqliteEventScopeAuthority, identity_access::auth::SqliteSessionStore,
 };
 use sqlx::{Connection, SqliteConnection};
@@ -111,7 +111,7 @@ async fn running(
     path: &std::path::Path,
 ) -> (
     std::net::SocketAddr,
-    silverhand_backend_server::foundation::scope_event_transport::EventWebSocketController,
+    ateam_backend_server::foundation::scope_event_transport::EventWebSocketController,
     tokio::task::JoinHandle<()>,
 ) {
     let sessions = HumanSessionAuthenticator::new(
@@ -387,14 +387,14 @@ async fn sidebar_http_and_ws(
 ) -> (
     axum::Router,
     std::net::SocketAddr,
-    silverhand_backend_server::foundation::scope_event_transport::EventWebSocketController,
+    ateam_backend_server::foundation::scope_event_transport::EventWebSocketController,
     tokio::task::JoinHandle<()>,
 ) {
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
         viewer_read_model::viewer_sort::{SortMutationState, sort_mutation_router},
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 
     let mut db = SqliteConnection::connect(&format!("sqlite:{}", path.display()))
         .await

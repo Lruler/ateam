@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ServerFrame } from "@silverhand/shared";
-import type { TransportEpoch, TransportSeq } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
+import type { TransportEpoch, TransportSeq } from "@ateam/shared";
 import { savedWorkspaceFrameInvalidates } from "./saved";
 
 // The workspace-scope subscriptions the Saved list holds (mirrors every

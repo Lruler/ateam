@@ -1,5 +1,5 @@
 // Bounded context: favorites (a read-side projection over the `sort` context).
-// Re-exported via api/index.ts → @silverhand/shared.
+// Re-exported via api/index.ts → @ateam/shared.
 //
 // Favorites is the sidebar's STARRED section as a GLOBAL list (#task:1252,
 // re-scoped by #task:1888): a viewer-scoped, FLAT list of the viewer's starred

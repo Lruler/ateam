@@ -14,7 +14,7 @@ import {
 } from "./thread-mark-read";
 import { clusterFetchEpochKey } from "@/features/channels/hooks";
 import type { CachedMessage } from "@/features/channels/pending-message";
-import { decodeMessageSeq, type MessageDto } from "@silverhand/shared";
+import { decodeMessageSeq, type MessageDto } from "@ateam/shared";
 
 /** A committed reply/root row for the cursor-domain fixtures below. */
 function message(overrides: Partial<Omit<MessageDto, "seq">> & { seq?: number } = {}): MessageDto {

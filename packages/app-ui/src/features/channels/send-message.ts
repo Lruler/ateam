@@ -18,13 +18,13 @@ import type {
   MessageEventPayload,
   MessageQuote,
   MessageSendAck,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   apiPaths,
   MAX_MESSAGE_ATTACHMENTS,
   MAX_MESSAGE_CONTENT_LABEL,
   messageContentExceedsLimit,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   type PendingMessage,
   isCommittedMessage,

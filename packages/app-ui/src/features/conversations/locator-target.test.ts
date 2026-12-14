@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLocator, type DirectPairListItem, type Locator } from "@silverhand/shared";
+import { parseLocator, type DirectPairListItem, type Locator } from "@ateam/shared";
 import {
   locatorChannelListWorkspaceId,
   locatorCounterpartHandle,
@@ -82,11 +82,11 @@ function agentSpace(id: string, name: string) {
 
 describe("resolveLocatorWorkspaceId", () => {
   it("matches a row whose stored name only folds to the locator segment", () => {
-    // The store enforces workspace-name uniqueness on the fold key, so `Silverhand`
-    // and `silverhand` ARE one name and a locator written either way must arrive.
+    // The store enforces workspace-name uniqueness on the fold key, so `Ateam`
+    // and `ateam` ARE one name and a locator written either way must arrive.
     expect(
-      resolveLocatorWorkspaceId(loc("silverhand://workspace/silverhand"), [
-        regular("w1", "Silverhand"),
+      resolveLocatorWorkspaceId(loc("ateam://workspace/ateam"), [
+        regular("w1", "Ateam"),
       ]),
     ).toBe("w1");
   });
@@ -96,7 +96,7 @@ describe("resolveLocatorWorkspaceId", () => {
     // not in this namespace: a coordinate spelling its name names nothing, and making
     // it navigable would send the reader into a container the author never wrote.
     expect(
-      resolveLocatorWorkspaceId(loc("silverhand://workspace/norman"), [
+      resolveLocatorWorkspaceId(loc("ateam://workspace/norman"), [
         agentSpace("w_agent", "Norman"),
       ]),
     ).toBe(null);
@@ -106,10 +106,10 @@ describe("resolveLocatorWorkspaceId", () => {
     // The pairing that made the omission visible: with the Agent Space counted, this
     // list read as ambiguous and demoted the ONE legitimate target to inert.
     for (const rows of [
-      [regular("w1", "Silverhand"), agentSpace("w_agent", "silverhand")],
-      [agentSpace("w_agent", "silverhand"), regular("w1", "Silverhand")],
+      [regular("w1", "Ateam"), agentSpace("w_agent", "ateam")],
+      [agentSpace("w_agent", "ateam"), regular("w1", "Ateam")],
     ]) {
-      expect(resolveLocatorWorkspaceId(loc("silverhand://workspace/silverhand"), rows)).toBe("w1");
+      expect(resolveLocatorWorkspaceId(loc("ateam://workspace/ateam"), rows)).toBe("w1");
     }
   });
 
@@ -118,9 +118,9 @@ describe("resolveLocatorWorkspaceId", () => {
     // namespace, so reaching it means the fold no longer decides what a name is —
     // and picking either row would send the reader somewhere nobody named.
     expect(
-      resolveLocatorWorkspaceId(loc("silverhand://workspace/silverhand"), [
-        regular("w1", "Silverhand"),
-        regular("w2", "silverhand"),
+      resolveLocatorWorkspaceId(loc("ateam://workspace/ateam"), [
+        regular("w1", "Ateam"),
+        regular("w2", "ateam"),
       ]),
     ).toBe(null);
   });
@@ -129,13 +129,13 @@ describe("resolveLocatorWorkspaceId", () => {
     // The single-outcome ruling in its smallest form: absent and ambiguous are the
     // same answer here, so no caller can tell them apart downstream.
     expect(
-      resolveLocatorWorkspaceId(loc("silverhand://workspace/other"), [regular("w1", "Silverhand")]),
+      resolveLocatorWorkspaceId(loc("ateam://workspace/other"), [regular("w1", "Ateam")]),
     ).toBe(null);
   });
 
   it("is null for a DM locator, which spells no workspace", () => {
     expect(
-      resolveLocatorWorkspaceId(loc("silverhand://dm/Cindy/shiki"), [regular("w1", "Silverhand")]),
+      resolveLocatorWorkspaceId(loc("ateam://dm/Cindy/shiki"), [regular("w1", "Ateam")]),
     ).toBe(null);
   });
 });
@@ -145,13 +145,13 @@ describe("locatorChannelListWorkspaceId", () => {
     // The cost fence: every other combination must not mount a query at all, and
     // getting it wrong is silent — the chip still renders, it just pays for a list
     // it never reads.
-    const channel = loc("silverhand://workspace/silverhand/design");
+    const channel = loc("ateam://workspace/ateam/design");
     expect(locatorChannelListWorkspaceId(channel, "w1")).toBe("w1");
     expect(locatorChannelListWorkspaceId(channel, null)).toBe(null);
-    expect(locatorChannelListWorkspaceId(loc("silverhand://workspace/silverhand"), "w1")).toBe(
+    expect(locatorChannelListWorkspaceId(loc("ateam://workspace/ateam"), "w1")).toBe(
       null,
     );
-    expect(locatorChannelListWorkspaceId(loc("silverhand://dm/Cindy/shiki"), "w1")).toBe(null);
+    expect(locatorChannelListWorkspaceId(loc("ateam://dm/Cindy/shiki"), "w1")).toBe(null);
   });
 });
 
@@ -159,7 +159,7 @@ describe("locatorCounterpartHandle", () => {
   it("finds the viewer in either position", () => {
     // The parsed pair is sorted by handle, never by viewer, so both positions have
     // to be checked — the grammar has no "me" slot.
-    const pair = loc("silverhand://dm/Cindy/shiki");
+    const pair = loc("ateam://dm/Cindy/shiki");
     expect(locatorCounterpartHandle(pair, "shiki")).toBe("Cindy");
     expect(locatorCounterpartHandle(pair, "Cindy")).toBe("shiki");
   });
@@ -168,23 +168,23 @@ describe("locatorCounterpartHandle", () => {
     // A line between two other principals is not a container this viewer has a door
     // to — and refusing it is also what keeps a DM locator posted in a public
     // channel from reporting whether those two have ever talked.
-    expect(locatorCounterpartHandle(loc("silverhand://dm/Cindy/Alice"), "shiki")).toBe(null);
+    expect(locatorCounterpartHandle(loc("ateam://dm/Cindy/Alice"), "shiki")).toBe(null);
   });
 
   it("is null while the viewer record is cold, and for a non-DM locator", () => {
-    expect(locatorCounterpartHandle(loc("silverhand://dm/Cindy/shiki"), null)).toBe(null);
-    expect(locatorCounterpartHandle(loc("silverhand://workspace/silverhand"), "shiki")).toBe(null);
+    expect(locatorCounterpartHandle(loc("ateam://dm/Cindy/shiki"), null)).toBe(null);
+    expect(locatorCounterpartHandle(loc("ateam://workspace/ateam"), "shiki")).toBe(null);
   });
 
   it("compares handles byte-for-byte, as the grammar does", () => {
     // No fold: the product stores no fold key for participant handles, so inventing
     // one here would be a second authority on who a name is.
-    expect(locatorCounterpartHandle(loc("silverhand://dm/Cindy/shiki"), "Shiki")).toBe(null);
+    expect(locatorCounterpartHandle(loc("ateam://dm/Cindy/shiki"), "Shiki")).toBe(null);
   });
 });
 
 describe("resolveLocatorPairConversationId", () => {
-  const pair = loc("silverhand://dm/Cindy/shiki");
+  const pair = loc("ateam://dm/Cindy/shiki");
 
   it("returns the existing line with the other endpoint", () => {
     expect(
@@ -214,7 +214,7 @@ describe("resolveLocatorPairConversationId", () => {
 describe("resolveLocatorTarget", () => {
   it("opens a workspace once its name resolved", () => {
     expect(
-      resolveLocatorTarget(loc("silverhand://workspace/silverhand"), {
+      resolveLocatorTarget(loc("ateam://workspace/ateam"), {
         ...NO_FACTS,
         workspaceId: "w1",
       }),
@@ -227,7 +227,7 @@ describe("resolveLocatorTarget", () => {
     // exists would be one request per chip to answer a question the destination
     // already answers.
     expect(
-      resolveLocatorTarget(loc(`silverhand://workspace/silverhand/UI%2FUX%20优化/${THREAD_ROOT}`), {
+      resolveLocatorTarget(loc(`ateam://workspace/ateam/UI%2FUX%20优化/${THREAD_ROOT}`), {
         ...NO_FACTS,
         workspaceId: "w1",
         channels: [{ id: "c1", title: "ui/ux 优化" }],
@@ -250,7 +250,7 @@ describe("resolveLocatorTarget", () => {
       { id: "c1", title: "design", archived_at: 5 },
     ]) {
       expect(
-        resolveLocatorTarget(loc("silverhand://workspace/silverhand/design"), {
+        resolveLocatorTarget(loc("ateam://workspace/ateam/design"), {
           ...NO_FACTS,
           workspaceId: "w1",
           channels: [row],
@@ -263,7 +263,7 @@ describe("resolveLocatorTarget", () => {
     // Ordering matters: without the workspace there is no list to have read, so a
     // title match here would be a match against some OTHER workspace's channels.
     expect(
-      resolveLocatorTarget(loc("silverhand://workspace/silverhand/design"), {
+      resolveLocatorTarget(loc("ateam://workspace/ateam/design"), {
         ...NO_FACTS,
         channels: [{ id: "c1", title: "design" }],
       }),
@@ -271,7 +271,7 @@ describe("resolveLocatorTarget", () => {
   });
 
   it("is null for a channel title no row bears, and for two that do", () => {
-    const locator = loc("silverhand://workspace/silverhand/design");
+    const locator = loc("ateam://workspace/ateam/design");
     expect(
       resolveLocatorTarget(locator, {
         ...NO_FACTS,
@@ -293,7 +293,7 @@ describe("resolveLocatorTarget", () => {
 
   it("opens a DM the viewer is an endpoint of, thread root and all", () => {
     expect(
-      resolveLocatorTarget(loc(`silverhand://dm/Cindy/shiki/${THREAD_ROOT}`), {
+      resolveLocatorTarget(loc(`ateam://dm/Cindy/shiki/${THREAD_ROOT}`), {
         ...NO_FACTS,
         viewerHandle: "shiki",
         pairs: [activePair("c_cindy", "Cindy")],
@@ -307,7 +307,7 @@ describe("resolveLocatorTarget", () => {
 
   it("is null for a DM between two other principals", () => {
     expect(
-      resolveLocatorTarget(loc("silverhand://dm/Cindy/Alice"), {
+      resolveLocatorTarget(loc("ateam://dm/Cindy/Alice"), {
         ...NO_FACTS,
         viewerHandle: "shiki",
         pairs: [activePair("c_cindy", "Cindy")],
@@ -319,9 +319,9 @@ describe("resolveLocatorTarget", () => {
     // The cold-read direction is fail-CLOSED: an inert sigil that becomes a chip is
     // an ordinary reveal; a chip that navigates nowhere is a broken control.
     for (const href of [
-      "silverhand://workspace/silverhand",
-      "silverhand://workspace/silverhand/design",
-      "silverhand://dm/Cindy/shiki",
+      "ateam://workspace/ateam",
+      "ateam://workspace/ateam/design",
+      "ateam://dm/Cindy/shiki",
     ]) {
       expect(resolveLocatorTarget(loc(href), NO_FACTS), href).toBe(null);
     }

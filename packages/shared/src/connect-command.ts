@@ -1,4 +1,6 @@
-// Single source of truth for the `maestro-daemon connect` command shape.
+import { LEGACY_BUNDLED_DAEMON_RECIPES, LEGACY_DAEMON_NPM_SPEC } from './legacy-brand.js';
+
+// Single source of truth for the `ateam-daemon connect` command shape.
 //
 // The connect command is assembled at the EDGE (the desktop that knows which
 // server URL it is actually connected to), never minted by the server from its
@@ -11,9 +13,9 @@
 // a STATIC property of the daemon CLI surface — it does not vary per invite.
 // Both sides consume these constants:
 //   - `assembleConnectCommand` / `buildConnectArgv` (edge, this file), and
-//   - `parseConnectArgv` (daemon, `@silverhand/host`),
+//   - `parseConnectArgv` (daemon, `@ateam/host`),
 // so the produce/parse pair can never drift. A round-trip test
-// (`parseConnectArgv(buildConnectArgv(x)) === x`) lives in `@silverhand/host`
+// (`parseConnectArgv(buildConnectArgv(x)) === x`) lives in `@ateam/host`
 // (the only package that can import both) and locks that symmetry.
 
 /** Canonical flag names for the daemon `connect` subcommand. */
@@ -33,14 +35,20 @@ export const CONNECT_ARG_STDERR = '--stderr';
 export const CONNECT_SUBCOMMAND = 'connect';
 export const STOP_SUBCOMMAND = 'stop';
 
-// Keep accepting the former backend's default without resolving it through public npm.
+/** Whether the spec resolves to the daemon bundled with this release. Older
+ *  servers still return their pre-rename recipe, which names the same bundle. */
 export function usesBundledDaemon(spec: string): boolean {
-  return spec === 'file:./maestro-daemon.tgz' || spec === '@silverhand-ai/daemon@latest';
+  return (
+    spec === 'file:./ateam-daemon.tgz' ||
+    spec === '@ateam-ai/daemon@latest' ||
+    LEGACY_BUNDLED_DAEMON_RECIPES.some((recipe) => recipe === spec) ||
+    spec === LEGACY_DAEMON_NPM_SPEC
+  );
 }
 
 export interface ConnectCommandParams {
   /** The npm spec the operator wants the daemon launched from (e.g.
-   *  `@company/maestro-daemon@1.0.0`). Server-owned recipe — travels on the
+   *  `@company/ateam-daemon@1.0.0`). Server-owned recipe — travels on the
    *  bootstrap payload because it is per-deploy configurable. */
   daemonNpmSpec: string;
   /** The URL the daemon must dial back to reach this server. Supplied by the
@@ -70,7 +78,7 @@ export function buildConnectArgv(params: { serverUrl: string; connectToken: stri
 export function assembleConnectCommand(params: ConnectCommandParams): string {
   return [
     ...(usesBundledDaemon(params.daemonNpmSpec)
-      ? ['maestro-daemon']
+      ? ['ateam-daemon']
       : ['npx', '--', shellQuoteConnectArg(params.daemonNpmSpec)]),
     CONNECT_SUBCOMMAND,
     ...buildConnectArgv({

@@ -6,7 +6,7 @@ use std::{
     },
 };
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock, SendEntropy,
         collaboration::workspace_rename_messaging::{
@@ -19,7 +19,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::workspace_rename_messaging::WorkspaceRenameMessagingStoreError,
 };
 use sqlx::{Connection, Executor, Row};

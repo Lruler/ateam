@@ -13,7 +13,7 @@ use axum::{
     body::{Body, Bytes, to_bytes},
     response::Response,
 };
-use silverhand_backend_core::host_runtime::{
+use ateam_backend_core::host_runtime::{
     computer::ComputerRecord,
     read::ComputerReadModel,
     status::HostStatusStoredReadModel,

@@ -4,12 +4,12 @@
 //! before the batch UoW, while the UNIQUE source constraint and destination
 //! read-only predicate are replayed inside the reserved writer.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     ExistingSourceTask, SourceMessageId, TaskCreateAdmissionReads, TaskCreateConversationState,
     TaskCreateSourceRef, TaskId, TaskNumber, TaskStatus,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::Row;
 
 use super::{corrupt, driver};

@@ -8,7 +8,7 @@ import goldenSnapshot from './api-barrel-export-snapshot.json' with { type: 'jso
 /**
  * Export-drift guard for the #task:963 DTO/context split. `api/dto.ts` was
  * a 2398-line monolith; it is now ~14 per-context modules re-exported through
- * `api/index.ts` → `@silverhand/shared`. The one real risk of a re-export
+ * `api/index.ts` → `@ateam/shared`. The one real risk of a re-export
  * split is *stranding a symbol*: a schema defined in a new module but never
  * re-added to the barrel, or a name typo'd on the way out.
  *

@@ -1,6 +1,6 @@
 //! Typed scope-event publishers owned by identity and workspace capabilities.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId, WorkspaceId},
     foundation::scope_event::EventScope,
     identity_access::access::{
@@ -34,7 +34,7 @@ impl ScopeEventHub {
     /// constructed across crates with an independently chosen hub.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_server::{
+    /// use ateam_backend_server::{
     ///     foundation::scope_event_transport::ScopeEventHub,
     ///     identity_access::scope_event_publishers::HubWorkspaceMetadataPublisher,
     /// };
@@ -44,7 +44,7 @@ impl ScopeEventHub {
     /// ```
     ///
     /// ```
-    /// use silverhand_backend_server::foundation::scope_event_transport::ScopeEventHub;
+    /// use ateam_backend_server::foundation::scope_event_transport::ScopeEventHub;
     ///
     /// let hub = ScopeEventHub::production().unwrap();
     /// let _ = hub.workspace_metadata_changed_sink(());
@@ -63,7 +63,7 @@ impl ScopeEventHub {
     /// Builds the agent-change sink over this hub; its raw constructor remains private.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_server::{
+    /// use ateam_backend_server::{
     ///     foundation::scope_event_transport::ScopeEventHub,
     ///     identity_access::scope_event_publishers::HubAgentChangedSink,
     /// };
@@ -73,7 +73,7 @@ impl ScopeEventHub {
     /// ```
     ///
     /// ```
-    /// use silverhand_backend_server::foundation::scope_event_transport::ScopeEventHub;
+    /// use ateam_backend_server::foundation::scope_event_transport::ScopeEventHub;
     ///
     /// let hub = ScopeEventHub::production().unwrap();
     /// let _ = hub.agent_changed_sink();

@@ -1,4 +1,4 @@
-import type { EventSocket } from "@silverhand/client";
+import type { EventSocket } from "@ateam/client";
 import { getPlatform } from "@/platform";
 import type {
   ClientFrame,
@@ -9,8 +9,8 @@ import type {
   SubscribeFrame,
   TransportEpoch,
   TransportSeq,
-} from "@silverhand/shared";
-import { advanceTransportSeq, parseConversationScope } from "@silverhand/shared";
+} from "@ateam/shared";
+import { advanceTransportSeq, parseConversationScope } from "@ateam/shared";
 import { getBackendInfo } from "./api";
 
 const EVENT_WS_PATH = "/api/ws/events";

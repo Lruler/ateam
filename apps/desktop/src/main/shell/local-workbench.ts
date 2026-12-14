@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, type WebContents } from "electron";
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { z } from "zod";
-import type { LocalWorkbenchFile } from "@silverhand/client";
+import type { LocalWorkbenchFile } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "../ipc/guarded-ipc.js";
 import { PreviewFileTooLargeError, readPreviewFile } from "./preview-file.js";
 import {

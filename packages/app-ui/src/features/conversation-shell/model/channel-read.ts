@@ -19,7 +19,7 @@
  * streamSourceAtSeq builder is the sole MessageSeq → ReadSeq bridge; retries
  * must not resolve a newer, unseen server head.
  */
-import type { MessageSeq } from "@silverhand/shared";
+import type { MessageSeq } from "@ateam/shared";
 import { ApiError } from "../../../lib/api";
 
 export interface TailReadMark {

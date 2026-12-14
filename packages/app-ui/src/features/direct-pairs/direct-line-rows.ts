@@ -1,5 +1,5 @@
 import type { DirectMessageTarget } from "./target";
-import type { DirectPairCounterpart, DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairCounterpart, DirectPairListItem } from "@ateam/shared";
 
 /** The open pre-mint line: route state, not a stored conversation. */
 export interface DirectLineDraft {

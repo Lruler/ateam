@@ -1,11 +1,11 @@
 //! SQLx statement-count proof through the public thread follower state boundary.
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         ThreadRootId, collaboration::thread_follow::ThreadFollowPort,
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
 #[path = "support/statement_log.rs"]
 mod statement_log;

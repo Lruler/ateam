@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import type { TaskSummaryDto } from "@silverhand/shared";
+import type { TaskSummaryDto } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 import type { BoardColumnRead } from "../hooks/use-board";
 import { FIRST_COLUMN_WINDOW } from "../model/column-window";

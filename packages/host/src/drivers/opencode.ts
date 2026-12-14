@@ -1,10 +1,10 @@
-import { SILVERHAND_OPENCODE_AGENT } from '@silverhand/shared';
+import { ATEAM_OPENCODE_AGENT } from '@ateam/shared';
 import { AcpClient, type AcpPermissionPolicy, type AcpRuntimeAdapter } from './acp.js';
 import { type Driver, type DriverIO, type DriverSpawnContext, type ParsedEvent } from './index.js';
 
 const OPENCODE_PERMISSION_POLICY: AcpPermissionPolicy = {
-  // Match the rest of Silverhand's agent runtimes: the runtime process is
-  // trusted with machine access, while Silverhand's own capability buckets stay
+  // Match the rest of Ateam's agent runtimes: the runtime process is
+  // trusted with machine access, while Ateam's own capability buckets stay
   // the authorization boundary.
   shouldAllow: () => true,
 };
@@ -24,7 +24,7 @@ class OpenCodeAcpAdapter implements AcpRuntimeAdapter {
         terminal: false,
       },
       clientInfo: {
-        name: 'silverhand',
+        name: 'ateam',
         version: '1.0.0',
       },
     };
@@ -46,7 +46,7 @@ class OpenCodeAcpAdapter implements AcpRuntimeAdapter {
       {
         sessionId,
         configId: 'mode',
-        value: SILVERHAND_OPENCODE_AGENT,
+        value: ATEAM_OPENCODE_AGENT,
       },
     ];
     if (ctx.model) {

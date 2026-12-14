@@ -1,6 +1,6 @@
 //! One-snapshot SQLite projection for `GET /api/conversations/:id/ref`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_ref::{
         ConversationRefReadPort, ConversationRefRefusal, ConversationRosterPolicy,
         WorkspaceConversationRef,

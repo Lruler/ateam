@@ -5,7 +5,7 @@
 //! system-message insert. Delivery and publication deliberately remain outside
 //! this adapter.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, MessageSeq, SendClock, SendEntropy,
         collaboration::workspace_rename_messaging::{

@@ -10,7 +10,7 @@
 //! it returns is the canonical one every consumer binds — there is no local
 //! source type to translate.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::stale_message_resolution::{
         StaleMessageResolutionAdmissionFact, StaleMessageResolutionAdmissionPort,
         StaleMessageResolutionAdmissionRefusal,

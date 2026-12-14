@@ -5,12 +5,12 @@ import ts from 'typescript';
 
 /**
  * #task:1596 round 3 (Cindy) — test-isolation wiring guard. The acceptance
- * target is that daemon fixtures CANNOT address the real `~/.silverhand`.
+ * target is that daemon fixtures CANNOT address the real `~/.ateam`.
  *
  * The protected axis is what `runDaemon` can actually write: the durable agent
  * tree, including agent L1 and the per-agent L2 bundles under it. The agents
  * root is a required explicit coordinate, so an un-rooted daemon refuses
- * agent-file work instead of resolving `~/.silverhand/agents`. This
+ * agent-file work instead of resolving `~/.ateam/agents`. This
  * guard therefore pins the POSITIVE requirement — a fixture states where the
  * durable tree lives rather than relying on that refusal — via either of the
  * two remaining seams, any ONE of which is sufficient: `agentHomeRootDir`
@@ -18,7 +18,7 @@ import ts from 'typescript';
  * derives the agents root from). There is deliberately no home-dir test hook
  * left to sandbox. #task:1598 round 4's rule still holds for `daemonIdentityPath`: with
  * the sibling derivation gone, an omitted identity coordinate falls back to
- * `~/.silverhand/daemon/identity.json`.
+ * `~/.ateam/daemon/identity.json`.
  *
  * So this guard statically requires every `runDaemon(`/`runDaemon({` call in
  * host test sources, including subprocess fixtures, to pass an explicit durable agent
@@ -92,7 +92,7 @@ function isolationViolations(source: string, filename: string): string[] {
   return violations;
 }
 
-describe('daemon test fixtures cannot address the real ~/.silverhand', () => {
+describe('daemon test fixtures cannot address the real ~/.ateam', () => {
   it.each([
     ['runDaemon ( { computersRootDir, daemonIdentityPath } )', 0],
     [
@@ -120,7 +120,7 @@ describe('daemon test fixtures cannot address the real ~/.silverhand', () => {
     );
     expect(
       violations,
-      `daemon fixtures must state the durable agent tree (agentHomeRootDir | computersRootDir) + pass daemonIdentityPath (whose omission still falls back to the real ~/.silverhand):\n${violations.join('\n')}`,
+      `daemon fixtures must state the durable agent tree (agentHomeRootDir | computersRootDir) + pass daemonIdentityPath (whose omission still falls back to the real ~/.ateam):\n${violations.join('\n')}`,
     ).toEqual([]);
   });
 });

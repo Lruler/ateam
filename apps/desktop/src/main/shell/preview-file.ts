@@ -2,9 +2,9 @@ import { dialog, protocol, type BrowserWindow, type Session } from "electron";
 import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import { basename, isAbsolute } from "node:path";
-import { isPreviewFilePath, PREVIEW_FILE_BYTE_LIMIT } from "@silverhand/shared";
+import { isPreviewFilePath, PREVIEW_FILE_BYTE_LIMIT } from "@ateam/shared";
 
-export const PREVIEW_FILE_SCHEME = "done-preview";
+export const PREVIEW_FILE_SCHEME = "ateam-preview";
 
 export class PreviewFileTooLargeError extends Error {}
 

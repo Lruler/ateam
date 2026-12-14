@@ -12,7 +12,7 @@ test('both extension bundles replace the complete previous tree and ignore unlis
     mkdirSync(src);
     for (const name of extensionFiles) writeFileSync(join(src, name), name);
     writeFileSync(join(src, 'developer-notes.md'), 'private');
-    for (const pkg of ['cli', 'silverhand-daemon']) {
+    for (const pkg of ['cli', 'ateam-daemon']) {
       const dest = join(root, pkg, 'dist/chrome-extension');
       mkdirSync(join(dest, 'stale'), { recursive: true });
       writeFileSync(join(dest, 'stale/debug.txt'), 'private');

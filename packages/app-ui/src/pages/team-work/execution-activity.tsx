@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 import { ArrowUpRightIcon } from "@/icons";
 import { t, useLocale } from "@/lib/i18n";
 import { executionBuckets, groupExecutionActivity, type ExecutionActivity, type ExecutionBucket, type ExecutionRange } from "./execution-activity-model";

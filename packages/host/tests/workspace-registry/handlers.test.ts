@@ -9,7 +9,7 @@ import {
   AgentFilesPurgeError,
   purgeAgentFiles,
 } from '../../src/daemon/workspace-registry/index.js';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 import {
   bundleL2Present,
   resolveAgentDir,
@@ -41,7 +41,7 @@ afterEach(() => {
 /**
  * The deterministic agent-centric L2 bundle dir a regular workspace resolves
  * to now (relocation-v1 §3.2): `<agent home>/workspaces/<workspace_id>`, no
- * longer `<registry ws path>/.silverhand/agents/<agent>`. Pinned against the
+ * longer `<registry ws path>/.ateam/agents/<agent>`. Pinned against the
  * real resolver so a layout change is caught here. `agentHomeRootDir` — the
  * EXPLICIT agents root (#task:1813) — is read at call time (set per-test in
  * beforeEach).

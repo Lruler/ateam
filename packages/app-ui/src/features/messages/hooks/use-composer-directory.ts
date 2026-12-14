@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { isGeneratedAgentHandle } from "../model/composer-mentions";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useUserAvatarObjectUrls } from "@/features/users/avatar-hooks";

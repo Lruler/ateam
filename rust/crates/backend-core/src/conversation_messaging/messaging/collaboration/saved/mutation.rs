@@ -167,7 +167,7 @@ pub enum SavedExecutionError<E: Error + 'static> {
 /// A port cannot bypass the request/source bind and publish an arbitrary fact.
 ///
 /// ```compile_fail
-/// # use silverhand_backend_core::conversation_messaging::messaging::collaboration::saved::SavedChangeFact;
+/// # use ateam_backend_core::conversation_messaging::messaging::collaboration::saved::SavedChangeFact;
 /// fn forge() {
 ///     let _ = SavedChangeFact { viewer: todo!(), message: todo!(), action: todo!() };
 /// }

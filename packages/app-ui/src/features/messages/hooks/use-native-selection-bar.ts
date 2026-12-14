@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { SelectionBarState } from "@silverhand/client";
+import type { SelectionBarState } from "@ateam/client";
 import { useCompactLayout } from "@/navigation/layout";
 import { usePageLive } from "@/navigation/page-stack";
 import { getPlatform } from "@/platform";

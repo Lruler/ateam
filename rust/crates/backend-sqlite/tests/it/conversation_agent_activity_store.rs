@@ -1,10 +1,10 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_activity::{
         ActivityPageRequest, ConversationAgentActivityReadPort, ConversationAgentActivityRefusal,
     },
     foundation::identity::{AgentId, ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::conversation_agent_activity::ConversationAgentActivityStoreError,
 };
 use sqlx::{Connection, Executor};
@@ -53,14 +53,14 @@ async fn read(
     before: Option<i64>,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ConversationAgentActivityPage,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ConversationAgentActivityPage,
         ConversationAgentActivityRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     let before = before.map(|value| {
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ActivityBefore::Persisted(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ActivityEventId::new(value)
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ActivityBefore::Persisted(
+            ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ActivityEventId::new(value)
                 .unwrap(),
         )
     });
@@ -78,7 +78,7 @@ async fn read(
 }
 
 fn storage_source(
-    error: &silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    error: &ateam_backend_core::foundation::persistence::PersistenceFailure,
 ) -> &ConversationAgentActivityStoreError {
     std::error::Error::source(error)
         .and_then(|source| source.downcast_ref())
@@ -221,13 +221,13 @@ async fn lookahead_rows_are_fully_decoded_before_page_slicing() {
 
 #[tokio::test]
 async fn agent_stream_uses_existing_viewer_arms_without_channel_slicing_and_rechecks_revocation() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::conversation_agent_activity::{
             ActivityBefore, AgentActivityReadPort,
         },
         foundation::scope_event::{AuthorizeEventScope, EventScope},
     };
-    use silverhand_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority;
+    use ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("agent-stream.sqlite");
     seed(&path).await;
@@ -364,7 +364,7 @@ async fn agent_stream_uses_existing_viewer_arms_without_channel_slicing_and_rech
 
 #[tokio::test]
 async fn retention_seven_day_boundary_shared_stream_and_expired_page_cursor() {
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::{
         ActivityBefore, ActivityEventId, AgentActivityReadPort,
     };
     let dir = tempfile::tempdir().unwrap();

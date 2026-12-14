@@ -66,7 +66,7 @@ pub trait ComputerReadModel: Clone + Send + Sync + 'static {
 /// Assembling one from parts would manufacture exactly that:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::read::OwnedComputer;
+/// use ateam_backend_core::host_runtime::read::OwnedComputer;
 /// let _: OwnedComputer = OwnedComputer {
 ///     access: unimplemented!(),
 ///     record: unimplemented!(),
@@ -78,7 +78,7 @@ pub trait ComputerReadModel: Clone + Send + Sync + 'static {
 /// above would also pass on a renamed type.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     host_runtime::{
 ///         computer::{ComputerRecord, HostKind, ProvisioningSource},
 ///         read::{OwnedComputer, find_owned_computer},

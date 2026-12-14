@@ -6,7 +6,7 @@ import {
   HostAgentLivenessChangedEventSchema,
   HostConnectionChangedEventSchema,
   type ServerFrame,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { isCurrentViewerScope, onWsFrame, subscribeViewerScope } from "@/lib/ws-client";
 import { backendInfoKey, hostsKey, hostStatusKey } from "../hooks/hooks";
 

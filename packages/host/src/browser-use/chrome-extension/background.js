@@ -1,4 +1,4 @@
-const HOST = 'internal.maestro.browser';
+const HOST = 'internal.ateam.browser';
 const tabCommands = new Set([
   'Page.captureScreenshot',
   'Runtime.evaluate',
@@ -221,7 +221,7 @@ chrome.action.onClicked.addListener(() => {
       pending = detach();
       return;
     }
-    if (message.method === 'maestro.release') {
+    if (message.method === 'ateam.release') {
       if (!active || active.targetId === message.params.targetId) {
         revision++;
         pending = detach(message.params.targetId);

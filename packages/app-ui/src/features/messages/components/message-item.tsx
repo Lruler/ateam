@@ -14,7 +14,7 @@ import type {
   StreamUnreadDto,
   ThreadReplyPreviewRow,
   UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { useNavActions } from "@/router";
 import { isCurrentUserId, type UserNameResolver } from "@/features/session/current-user";
 import { Markdown } from "./markdown";

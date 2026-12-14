@@ -215,8 +215,8 @@ pub trait AgentBoardResolver {
 /// authorized board.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{AuthorizedAgentBoard, BoardKey};
-/// use silverhand_backend_core::foundation::identity::{AgentId, WorkspaceId};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{AuthorizedAgentBoard, BoardKey};
+/// use ateam_backend_core::foundation::identity::{AgentId, WorkspaceId};
 ///
 /// // Both fields are private — no external crate can pair an agent with a board to
 /// // fabricate an "authorized" one; it can only come from `authorize_agent_board`.
@@ -433,8 +433,8 @@ struct AddressProvenanceViolation;
 /// [`AgentId`] with self-chosen labels is no usable API.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{GlobalAgentRead, TaskId};
-/// use silverhand_backend_core::foundation::identity::AgentId;
+/// use ateam_backend_core::conversation_messaging::messaging::task::{GlobalAgentRead, TaskId};
+/// use ateam_backend_core::foundation::identity::AgentId;
 ///
 /// // The fields are private — no caller can assert "coordinate-less for this id"
 /// // from bare parts; it can only come from `authorize_global_by_id`'s bind.
@@ -622,7 +622,7 @@ pub enum ReadViewer {
 ///
 /// ```compile_fail
 /// // Borrowing degradation exit: a bare `&TaskAggregate` with no viewer presented.
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskAggregate, VisibleTask};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, VisibleTask};
 ///
 /// fn borrow_bare(visible: &VisibleTask) -> &TaskAggregate {
 ///     visible.task()
@@ -631,7 +631,7 @@ pub enum ReadViewer {
 ///
 /// ```compile_fail
 /// // Consuming degradation exit: an owned `TaskAggregate` with no viewer presented.
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskAggregate, VisibleTask};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, VisibleTask};
 ///
 /// fn consume_bare(visible: VisibleTask) -> TaskAggregate {
 ///     visible.into_task()

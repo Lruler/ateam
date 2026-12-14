@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { PageBarItem } from "@silverhand/client";
+import type { PageBarItem } from "@ateam/client";
 import type { NativeBarAction } from "./native-page-bar";
 
 /*

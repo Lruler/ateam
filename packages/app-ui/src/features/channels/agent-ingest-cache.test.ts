@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { ConversationAgentRuntimeDto } from "@silverhand/shared";
+import type { ConversationAgentRuntimeDto } from "@ateam/shared";
 import {
   applyAgentStatusToCache,
   clearPendingAgentStatusPatches,

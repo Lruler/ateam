@@ -6,7 +6,7 @@
 //! capture the same C2-owned projection inside its existing write transaction;
 //! it never opens, begins, commits, or rolls back a transaction itself.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::facts::AgentRuntimeSessionFacts,
     foundation::identity::{AgentId, HostId},
     foundation::persistence::PersistenceFailure,
@@ -177,7 +177,7 @@ mod tests {
         assert_eq!(snapshot.host, host("h-good"));
         assert_eq!(
             snapshot.sessions[0].status,
-            silverhand_backend_core::host_runtime::runtime_event::RuntimeObservedStatus::Active
+            ateam_backend_core::host_runtime::runtime_event::RuntimeObservedStatus::Active
         );
         assert_eq!(snapshot.sessions[0].generation.as_i64(), 1);
         assert!(matches!(
@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(conversation.host, host("h-good"));
         assert_eq!(
             conversation.sessions[0].status,
-            silverhand_backend_core::host_runtime::runtime_event::RuntimeObservedStatus::Starting
+            ateam_backend_core::host_runtime::runtime_event::RuntimeObservedStatus::Starting
         );
         assert_eq!(conversation.sessions[0].generation.as_i64(), 2);
         assert!(matches!(

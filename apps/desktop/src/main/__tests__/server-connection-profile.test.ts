@@ -23,8 +23,8 @@ vi.mock("node:fs", async (original) => {
   const fs = await original<typeof import("node:fs")>();
   return { ...fs, renameSync: vi.fn(fs.renameSync) };
 });
-const fixtureParent = process.env.DONE_DATA_DIR;
-if (!fixtureParent) throw new Error("profile tests require an isolated DONE_DATA_DIR");
+const fixtureParent = process.env.ATEAM_DATA_DIR;
+if (!fixtureParent) throw new Error("profile tests require an isolated ATEAM_DATA_DIR");
 
 describe("server profile storage", () => {
   let root: string;

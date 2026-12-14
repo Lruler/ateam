@@ -1,4 +1,4 @@
-import type { AppUpdateState } from "@silverhand/client";
+import type { AppUpdateState } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "../ipc/guarded-ipc.js";
 import type { AppUpdateController } from "./app-update-controller.js";
 

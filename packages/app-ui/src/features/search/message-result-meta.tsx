@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { ClockIcon } from "@/icons";
-import type { SearchResultDto } from "@silverhand/shared";
+import type { SearchResultDto } from "@ateam/shared";
 
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { ChannelIcon } from "@/components/channel-icon";

@@ -73,8 +73,8 @@ describe('parseMcpConfig', () => {
 
 describe('runtimeMcpServerName', () => {
   it('prefixes with the scope domain', () => {
-    expect(runtimeMcpServerName('profile', 'github')).toBe('silverhand_profile__github');
-    expect(runtimeMcpServerName('workspace', 'github')).toBe('silverhand_workspace__github');
+    expect(runtimeMcpServerName('profile', 'github')).toBe('ateam_profile__github');
+    expect(runtimeMcpServerName('workspace', 'github')).toBe('ateam_workspace__github');
   });
 });
 
@@ -85,7 +85,7 @@ describe('toClaudeMcpConfig', () => {
     };
     expect(toClaudeMcpConfig(config)).toEqual({
       mcpServers: {
-        silverhand_profile__github: { command: 'npx', args: ['srv'] },
+        ateam_profile__github: { command: 'npx', args: ['srv'] },
       },
     });
   });
@@ -103,7 +103,7 @@ describe('toCodexMcpOverrides', () => {
       },
     };
     expect(toCodexMcpOverrides(config)).toEqual([
-      'mcp_servers.silverhand_profile__github={command = "npx", args = ["-y", "srv"], env = {TOK = "v"}}',
+      'mcp_servers.ateam_profile__github={command = "npx", args = ["-y", "srv"], env = {TOK = "v"}}',
     ]);
   });
 
@@ -113,7 +113,7 @@ describe('toCodexMcpOverrides', () => {
     };
     // `type` is a canonical marker, NOT a Codex key — it must not appear.
     expect(toCodexMcpOverrides(config)).toEqual([
-      'mcp_servers.silverhand_profile__fs={command = "npx"}',
+      'mcp_servers.ateam_profile__fs={command = "npx"}',
     ]);
   });
 
@@ -131,7 +131,7 @@ describe('toCodexMcpOverrides', () => {
       },
     };
     expect(toCodexMcpOverrides(config)).toEqual([
-      'mcp_servers.silverhand_profile__remote={url = "https://example.com/mcp", http_headers = {Authorization = "Bearer x"}}',
+      'mcp_servers.ateam_profile__remote={url = "https://example.com/mcp", http_headers = {Authorization = "Bearer x"}}',
     ]);
   });
 
@@ -142,7 +142,7 @@ describe('toCodexMcpOverrides', () => {
       },
     };
     expect(toCodexMcpOverrides(config)).toEqual([
-      'mcp_servers.silverhand_profile__stream={url = "https://example.com/sse"}',
+      'mcp_servers.ateam_profile__stream={url = "https://example.com/sse"}',
     ]);
   });
 
@@ -160,7 +160,7 @@ describe('toOpencodeMcpConfig', () => {
     };
     expect(toOpencodeMcpConfig(config)).toEqual({
       mcp: {
-        silverhand_profile__fs: {
+        ateam_profile__fs: {
           type: 'local',
           command: ['npx', '-y', 'server-fs'],
           environment: { TOK: 'v' },
@@ -174,7 +174,7 @@ describe('toOpencodeMcpConfig', () => {
       mcpServers: { fs: { type: 'stdio' as const, command: 'npx' } },
     };
     expect(toOpencodeMcpConfig(config)).toEqual({
-      mcp: { silverhand_profile__fs: { type: 'local', command: ['npx'] } },
+      mcp: { ateam_profile__fs: { type: 'local', command: ['npx'] } },
     });
   });
 
@@ -191,12 +191,12 @@ describe('toOpencodeMcpConfig', () => {
     };
     expect(toOpencodeMcpConfig(config)).toEqual({
       mcp: {
-        silverhand_profile__remote: {
+        ateam_profile__remote: {
           type: 'remote',
           url: 'https://example.com/mcp',
           headers: { Authorization: 'Bearer x' },
         },
-        silverhand_profile__stream: {
+        ateam_profile__stream: {
           type: 'remote',
           url: 'https://example.com/sse',
         },

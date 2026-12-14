@@ -1,9 +1,14 @@
-import type { PreviewElementInspection } from "@silverhand/client";
+import type { PreviewElementInspection } from "@ateam/client";
 import { z } from "zod";
 
-export const previewElementFence = "done-preview-element:v1";
-const prefix = "\n\n```" + previewElementFence + "\n";
+export const previewElementFence = "ateam-preview-element:v1";
+/** Fence written by releases before the rename. Stored messages still carry it. */
+const legacyPreviewElementFence = "done-preview-element:v1";
 const suffix = "\n```";
+
+function fencePrefix(fence: string): string {
+  return "\n\n```" + fence + "\n";
+}
 
 const reference = z.object({
   page: z.string().min(1).max(512),
@@ -36,9 +41,9 @@ export function encodePreviewElement(reference: PreviewElementReference): string
   // Element text is page data. Escape internal mention syntax before putting it
   // in the message body, while keeping it reversible for the reference chip.
   const json = JSON.stringify(reference)
-    .replace(/(?:silverhand|maestro):\/\//gi, (prefix) => prefix.replaceAll("/", "\\u002f"))
+    .replace(/(?:ateam|silverhand|maestro):\/\//gi, (scheme) => scheme.replaceAll("/", "\\u002f"))
     .replaceAll("@", "\\u0040");
-  return prefix + json + suffix;
+  return fencePrefix(previewElementFence) + json + suffix;
 }
 
 export function splitPreviewElementMessage(content: string): {
@@ -46,10 +51,15 @@ export function splitPreviewElementMessage(content: string): {
   element: PreviewElementReference | null;
 } {
   const ending = content.trimEnd();
-  const start = ending.lastIndexOf(prefix);
-  if (start <= 0 || !ending.endsWith(suffix)) return { body: content, element: null };
-  const element = readPreviewElement(ending.slice(start + prefix.length, -suffix.length));
-  return element ? { body: content.slice(0, start), element } : { body: content, element: null };
+  if (!ending.endsWith(suffix)) return { body: content, element: null };
+  for (const fence of [previewElementFence, legacyPreviewElementFence]) {
+    const prefix = fencePrefix(fence);
+    const start = ending.lastIndexOf(prefix);
+    if (start <= 0) continue;
+    const element = readPreviewElement(ending.slice(start + prefix.length, -suffix.length));
+    if (element) return { body: content.slice(0, start), element };
+  }
+  return { body: content, element: null };
 }
 
 export function readPreviewElement(source: string): PreviewElementReference | null {

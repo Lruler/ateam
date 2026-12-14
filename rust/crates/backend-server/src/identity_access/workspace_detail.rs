@@ -10,9 +10,9 @@
 //! ## The `200` path is identity-sealed at the wire
 //!
 //! The wire projector accepts NOTHING but an
-//! [`AuthorizedWorkspaceFace`](silverhand_backend_core::identity_access::workspace_detail_read::AuthorizedWorkspaceFace),
+//! [`AuthorizedWorkspaceFace`](ateam_backend_core::identity_access::workspace_detail_read::AuthorizedWorkspaceFace),
 //! whose sole minter is
-//! [`classify_workspace_view`](silverhand_backend_core::identity_access::workspace_detail_read::classify_workspace_view).
+//! [`classify_workspace_view`](ateam_backend_core::identity_access::workspace_detail_read::classify_workspace_view).
 //! The handler cannot fabricate a `200` from a raw read fact: it hands the read
 //! fact to the classifier with the request's OWN `(viewer, workspace_id)`, and only
 //! a [`WorkspaceView::Visible`] yields the sealed face the response constructor
@@ -29,7 +29,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::workspace_detail_read::{
         AuthorizedWorkspaceFace, WorkspaceDetailReadUnitOfWork, WorkspaceView,
@@ -178,7 +178,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         identity_access::workspace_detail_read::WorkspaceDetailForViewer,
         identity_access::workspace_face::WorkspaceFace,
@@ -308,8 +308,8 @@ mod tests {
         use crate::identity_access::workspace_name_availability::{
             self as name_availability, WORKSPACE_NAME_AVAILABILITY_PATH,
         };
-        use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
-        use silverhand_backend_core::identity_access::workspace_name_availability::{
+        use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+        use ateam_backend_core::identity_access::workspace_name_availability::{
             HeldName, RegularWorkspaceNamespace,
         };
 

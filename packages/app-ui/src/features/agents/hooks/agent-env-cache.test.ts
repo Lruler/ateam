@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MutationObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { AgentEnvResponse } from "@silverhand/shared";
+import type { AgentEnvResponse } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { agentEnvQueryOptions, updateAgentEnvMutationOptions } from "./hooks";
 

@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, identity_access::user_identity::RelatedUserDirectoryRead,
 };
 

@@ -18,7 +18,7 @@ use axum::{
     routing::{get, post, put},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     viewer_read_model::viewer_sort_state::{
         SortGroup, SortListKey, SortMode, SortMutation, SortMutationRefusal, ViewerSidebarRead,
@@ -252,7 +252,7 @@ where
         Ok(Ok(projection)) => {
             if matches!(list_key, SortListKey::Sidebar) {
                 use crate::foundation::scope_event_wire::ProductEvent;
-                use silverhand_backend_core::foundation::scope_event::EventScope;
+                use ateam_backend_core::foundation::scope_event::EventScope;
                 if let Err(error) = state.0.hub.publish(
                     EventScope::Viewer(viewer.clone()),
                     ProductEvent::SidebarSortChanged {},

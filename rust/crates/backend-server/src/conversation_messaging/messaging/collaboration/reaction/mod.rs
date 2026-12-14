@@ -19,7 +19,7 @@ use axum::{
     routing::post,
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::MessageId,
     conversation_messaging::messaging::collaboration::reaction::{
         ReactionAftermath, ReactionChange, ReactionEmoji, ReactionMutation, ReactionMutationPort,
@@ -301,7 +301,7 @@ where
 async fn mutate_agent<M, R, A>(
     state: &Inner<M, R, A>,
     actor: AgentId,
-    source: Option<silverhand_backend_core::foundation::identity::ConversationId>,
+    source: Option<ateam_backend_core::foundation::identity::ConversationId>,
     message: MessageId,
     raw_emoji: String,
     change: ReactionChange,

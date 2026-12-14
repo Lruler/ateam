@@ -84,7 +84,7 @@
 //! The public door resolves at this path:
 //!
 //! ```
-//! use silverhand_backend_core::identity_access::workspace_metadata_write::{
+//! use ateam_backend_core::identity_access::workspace_metadata_write::{
 //!     AnnouncedWorkspaceMetadata, WorkspaceMetadataUpdateWithAnnounce,
 //! };
 //! ```
@@ -94,7 +94,7 @@
 //! the announce obligation unskippable:
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::identity_access::workspace_metadata_write::{
+//! use ateam_backend_core::identity_access::workspace_metadata_write::{
 //!     CommittedWorkspaceMetadata, update_workspace_metadata,
 //! };
 //! ```

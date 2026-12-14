@@ -1,6 +1,6 @@
 use futures_util::TryStreamExt;
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::project_work::{ProjectTaskEvent, ProjectTaskEventKind, ProjectTaskHandoff},
 };

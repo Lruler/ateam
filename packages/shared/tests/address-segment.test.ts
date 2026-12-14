@@ -170,7 +170,7 @@ describe('address token budget (#task:2016)', () => {
 
   it('admits the names people actually type, envelope and thread suffix included', () => {
     const token =
-      `${ENVELOPE}${TARGET_SEGMENT_CODEC.encode('silverhand 工作区')}` +
+      `${ENVELOPE}${TARGET_SEGMENT_CODEC.encode('ateam 工作区')}` +
       `/${TARGET_SEGMENT_CODEC.encode('UI/UX 优化')}` +
       '/thread:lHtaFjNlIiZNGk_J';
     expect(addressTokenByteLength(token)).toBeLessThanOrEqual(ADDRESS_TOKEN_MAX_BYTES);

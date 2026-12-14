@@ -1,6 +1,6 @@
 /**
  * opencode spawn-time config assembly — the single owner of the
- * `OPENCODE_CONFIG_CONTENT` env value Silverhand injects at spawn.
+ * `OPENCODE_CONFIG_CONTENT` env value Ateam injects at spawn.
  *
  * Why an env var: opencode has no additive `--mcp-config` / system-prompt flag
  * the way claude (`--append-system-prompt-file`) or codex
@@ -12,9 +12,9 @@
  * module:
  *  - We inject ONLY our own keys; the user's settings / hooks / plugins / MCP
  *    are inherited automatically (no need to read + re-merge the user config).
- *  - Standing prompt rides a dedicated custom agent (`agent.<SILVERHAND_OPENCODE_AGENT>.prompt`);
+ *  - Standing prompt rides a dedicated custom agent (`agent.<ATEAM_OPENCODE_AGENT>.prompt`);
  *    the ACP driver then selects it (`session` config `mode` →
- *    {@link SILVERHAND_OPENCODE_AGENT}) so the agent runs under our manual.
+ *    {@link ATEAM_OPENCODE_AGENT}) so the agent runs under our manual.
  *  - Profile MCP servers (already domain-prefixed) deep-merge alongside the
  *    user's own under `mcp`.
  *
@@ -31,7 +31,7 @@ import type { OpencodeMcpServer } from './mcp-config.js';
  * constant so the env-seam producer (writes `agent.<name>.prompt`) and the
  * driver (sets `mode = <name>`) can never drift.
  */
-export const SILVERHAND_OPENCODE_AGENT = 'silverhand';
+export const ATEAM_OPENCODE_AGENT = 'ateam';
 
 export interface OpencodeConfigContentInput {
   /**
@@ -62,7 +62,7 @@ export function buildOpencodeConfigContent(input: OpencodeConfigContentInput): s
 
   if (input.standingPrompt && input.standingPrompt.trim().length > 0) {
     config.agent = {
-      [SILVERHAND_OPENCODE_AGENT]: { prompt: input.standingPrompt },
+      [ATEAM_OPENCODE_AGENT]: { prompt: input.standingPrompt },
     };
   }
 

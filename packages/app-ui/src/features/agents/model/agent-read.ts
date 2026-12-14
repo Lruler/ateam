@@ -1,4 +1,4 @@
-import type { AgentDto, AgentPublicDto } from "@silverhand/shared";
+import type { AgentDto, AgentPublicDto } from "@ateam/shared";
 
 /** True when the viewer read the full record. The public tier omits the
  *  restricted keys entirely, so their absence is the tier. */

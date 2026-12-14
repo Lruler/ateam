@@ -1,6 +1,6 @@
 //! Reaction detail and message-window aggregate read models.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::reaction::{
         ReactionAggregate, ReactionDetail, ReactionEmoji, ReactionReactor, ReactionReadPort,
         ReactionReadRefusal, Reactor,
@@ -125,7 +125,7 @@ pub(in crate::conversation_messaging::messaging::collaboration) async fn aggrega
         let emoji = ReactionEmoji::parse(&row.try_get::<String, _>("emoji")?)
             .map_err(|_| ReactionStoreError::MalformedEmoji)?;
         let count =
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionCount::new(
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionCount::new(
                 row.try_get("count")?,
             )
             .map_err(|_| ReactionStoreError::InvalidCount)?;
@@ -149,7 +149,7 @@ pub(in crate::conversation_messaging::messaging::collaboration) async fn aggrega
 async fn may_view_human(
     tx: &mut Transaction<'_, Sqlite>,
     viewer: &UserId,
-    conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+    conversation: &ateam_backend_core::foundation::identity::ConversationId,
     facts: &ConversationFacts,
 ) -> Result<bool, ReactionStoreError> {
     match facts.placement.as_str() {
@@ -183,7 +183,7 @@ fn decode_reactor(kind: String, id: String) -> Result<Reactor, ReactionStoreErro
             UserId::parse(id).map_err(|_| ReactionStoreError::MalformedIdentity)?,
         )),
         "agent" => Ok(Reactor::Agent(
-            silverhand_backend_core::foundation::identity::AgentId::parse(id)
+            ateam_backend_core::foundation::identity::AgentId::parse(id)
                 .map_err(|_| ReactionStoreError::MalformedIdentity)?,
         )),
         _ => Err(ReactionStoreError::MalformedIdentity),

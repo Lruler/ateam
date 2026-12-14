@@ -2,7 +2,7 @@ import { DEFAULT_TASK_FILTERS, type TaskFilters } from "../../features/tasks/mod
 import { SectionLayer } from "@/components/layout/section-layer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import type { DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairListItem } from "@ateam/shared";
 import { PaneHeader, PaneShell } from "@/components/layout/pane-shell";
 import { SplitPane } from "@/components/layout/split-pane";
 import { useDirectPairPane } from "@/features/direct-pairs/hooks";

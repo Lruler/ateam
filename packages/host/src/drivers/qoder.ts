@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { toClaudeMcpConfig } from '@silverhand/shared';
+import { toClaudeMcpConfig } from '@ateam/shared';
 import { type Driver, type DriverIO, type DriverSpawnContext, type ParsedEvent } from './index.js';
 import {
   classifyStreamJsonInitProgress,
@@ -39,11 +39,11 @@ const SDK_REQUIRED_DAEMON_CAPABILITY = 'multi_session_v2';
 const SDK_REQUIRED_SESSION_CAPABILITY = 'msg_lifecycle_v1';
 
 /**
- * Qoder tools that clash with Silverhand's own contracts and must be
+ * Qoder tools that clash with Ateam's own contracts and must be
  * denied so the agent can't run a parallel, invisible control plane:
- *  - plan mode (Silverhand has no plan/exit-plan affordance);
- *  - cron / scheduling (Silverhand owns schedules via the CLI);
- *  - goals (Silverhand owns work tracking via tasks);
+ *  - plan mode (Ateam has no plan/exit-plan affordance);
+ *  - cron / scheduling (Ateam owns schedules via the CLI);
+ *  - goals (Ateam owns work tracking via tasks);
  *  - AskUserQuestion (headless runs have no one to answer; 1.1.81 exposes it).
  * Mirrors the Claude driver's disallow rationale, extended for Qoder's
  * native goal tools (`{Create,Get,Update}Goal`), which Claude lacks.
@@ -156,7 +156,7 @@ function queueStatusEvent(line: string): ParsedEvent | null {
  *    config/hooks/skills by default (visible as `hook_started` /
  *    `hook_response` frames + auto-triggered skills). shiki explicitly
  *    chose this over a hermetic config root so existing user habits carry
- *    into Silverhand. A future hermetic mode would be a product decision,
+ *    into Ateam. A future hermetic mode would be a product decision,
  *    not a driver-default cleanup.
  *  - Profile MCP arrives as `ctx.profileMcp` and is written next to the
  *    standing prompt as a Claude-shaped `--mcp-config <file>` worker arg:
@@ -274,7 +274,7 @@ export class QoderDriver implements Driver {
     this.control('daemon', {
       type: 'daemon.initialize',
       daemon_protocol_version: SDK_DAEMON_PROTOCOL,
-      sdk_version: 'silverhand',
+      sdk_version: 'ateam',
       capabilities: [SDK_REQUIRED_DAEMON_CAPABILITY],
       auth: { type: 'qodercli' },
     });

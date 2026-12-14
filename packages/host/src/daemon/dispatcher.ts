@@ -1,4 +1,4 @@
-import { expandProxyEnv } from '@silverhand/shared';
+import { expandProxyEnv } from '@ateam/shared';
 import { getDriver } from '../drivers/index.js';
 /**
  * In-memory intent dispatcher.
@@ -96,7 +96,7 @@ import {
   isAgentHomeMutatorEffect,
 } from '../agent-home-command-effect.js';
 import { AgentHomeMutationCoordinator } from './agent-home-mutation-coordinator.js';
-import type { AgentPreviewCall } from '@silverhand/shared';
+import type { AgentPreviewCall } from '@ateam/shared';
 
 export interface DispatcherOptions {
   logger: DaemonLogger;
@@ -243,7 +243,7 @@ export interface DispatcherOptions {
   /**
    * #task:1135 — handlers for `agent_profile_mcp_read` /
    * `agent_profile_mcp_write` (the host-local truth behind
-   * `silverhand profile mcp get|set`). Production wiring:
+   * `ateam profile mcp get|set`). Production wiring:
    * `readAgentProfileMcp` / `writeAgentProfileMcp`. Typed errors
    * (`AgentProfileMcpError`) are projected with their code by the
    * DaemonTypedError catch arm.
@@ -256,7 +256,7 @@ export interface DispatcherOptions {
   ) => AgentProfileMcpWriteResult | Promise<AgentProfileMcpWriteResult>;
   /**
    * #task:1137 — handler for `mcp_probe` (the live MCP diagnostic behind
-   * `silverhand profile mcp probe` and the agent-pane Test connection / List
+   * `ateam profile mcp probe` and the agent-pane Test connection / List
    * tools buttons). Production wiring: `probeMcpServer`. Connection/handshake/
    * tools failures come back INSIDE the result (`ok:false` + phase); only a
    * host-local fault throws a typed `McpProbeError`.

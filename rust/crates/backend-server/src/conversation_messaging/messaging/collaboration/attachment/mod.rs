@@ -42,7 +42,7 @@ use axum::{
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, SendClock, SendEntropy,
         collaboration::attachment::{
@@ -65,7 +65,7 @@ use silverhand_backend_core::{
     foundation::wire_number::JsSafeInteger,
     foundation::wire_text,
 };
-use silverhand_backend_filesystem::foundation::blob_store::{
+use ateam_backend_filesystem::foundation::blob_store::{
     LocalBlobAliasOutcome, LocalBlobAliasStore,
 };
 
@@ -947,9 +947,9 @@ where
 
     async fn updated(
         &self,
-        before: &silverhand_backend_core::foundation::blob_store::StoredBlob,
-        after: &silverhand_backend_core::foundation::blob_store::StoredBlob,
-        alias: &silverhand_backend_core::foundation::blob_store::BlobAliasId,
+        before: &ateam_backend_core::foundation::blob_store::StoredBlob,
+        after: &ateam_backend_core::foundation::blob_store::StoredBlob,
+        alias: &ateam_backend_core::foundation::blob_store::BlobAliasId,
     ) -> Result<(), Self::Error> {
         match self
             .0
@@ -974,8 +974,8 @@ where
 
     async fn deleted(
         &self,
-        deleted: &silverhand_backend_core::foundation::blob_store::StoredBlob,
-        alias: &silverhand_backend_core::foundation::blob_store::BlobAliasId,
+        deleted: &ateam_backend_core::foundation::blob_store::StoredBlob,
+        alias: &ateam_backend_core::foundation::blob_store::BlobAliasId,
     ) -> Result<(), Self::Error> {
         let physical =
             self.0.delete(deleted).await.map_err(|error| {
@@ -1062,7 +1062,7 @@ impl Error for BlobMaintenanceError {
 
 async fn cleanup_uncommitted<B: BlobStore>(
     blobs: &B,
-    blob: &silverhand_backend_core::foundation::blob_store::StoredBlob,
+    blob: &ateam_backend_core::foundation::blob_store::StoredBlob,
     cause: &'static str,
 ) {
     if let Err(error) = blobs.delete(blob).await {
@@ -1256,7 +1256,7 @@ fn list_success(page: &BoundAttachmentListPage) -> Response {
 }
 
 fn list_item_json(
-    item: &silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentListItem,
+    item: &ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentListItem,
 ) -> Value {
     let source = item.source();
     let (from_kind, from_user_id, from_agent_id) = actor_wire(source.actor());

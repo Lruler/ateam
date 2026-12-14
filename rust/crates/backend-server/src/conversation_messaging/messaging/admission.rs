@@ -35,15 +35,15 @@
 
 use garde::Validate;
 use serde::Deserialize;
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::{
     MessageOptions, OptionMode,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     AttachmentId, ClientMessageId, MessageContent, MessageId,
     attachments::{AttachmentLabel, AttachmentRef},
     task::TaskId,
 };
-use silverhand_backend_core::foundation::cli_invoke_audit::CliStaleResolutionReason;
+use ateam_backend_core::foundation::cli_invoke_audit::CliStaleResolutionReason;
 
 use crate::foundation::wire_patch::RequiredPatchField;
 
@@ -601,7 +601,7 @@ fn seal(unsealed: UnsealedSendPayload) -> Result<ValidatedSendPayload, PayloadRe
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::conversation_messaging::messaging::MAX_MESSAGE_CONTENT_BYTES;
+    use ateam_backend_core::conversation_messaging::messaging::MAX_MESSAGE_CONTENT_BYTES;
 
     use super::*;
 

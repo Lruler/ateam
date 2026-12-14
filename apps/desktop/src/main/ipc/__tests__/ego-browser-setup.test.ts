@@ -3,7 +3,7 @@ import type { GuardedIpcRegistrar } from "../guarded-ipc.js";
 import { registerEgoBrowserSetupIpc } from "../ego-browser-setup.js";
 
 const { runEgoBrowserSetup } = vi.hoisted(() => ({ runEgoBrowserSetup: vi.fn() }));
-vi.mock("@silverhand/host/ego-browser-setup", () => ({ runEgoBrowserSetup }));
+vi.mock("@ateam/host/ego-browser-setup", () => ({ runEgoBrowserSetup }));
 
 function register(hasSession: () => boolean) {
   const handle = vi.fn();

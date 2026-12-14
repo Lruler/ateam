@@ -1,14 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, realpath, rename, writeFile, rm, stat, lstat } from "node:fs/promises";
 import path from "node:path";
-import { ProjectRepositorySchema, type ProjectRepository } from "@silverhand/shared";
+import { ProjectRepositorySchema, type ProjectRepository } from "@ateam/shared";
 import type {
   GitWorktreeFile,
   GitPatch,
   GitWorktree,
   GitBranches,
   GitBranchChange,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { git, gitBytes, utf8 } from "./project-git-command";
 import { readBranches, changeBranch } from "./project-git-branches";
 const oid = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;

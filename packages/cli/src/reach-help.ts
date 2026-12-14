@@ -24,7 +24,7 @@ import {
   DELIVERY_REACH,
   SLOT_REACH_REFUSAL_CODE,
   type AddressedOperation,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 /**
  * What an agent-scoped session does with the stream it reaches, per door.

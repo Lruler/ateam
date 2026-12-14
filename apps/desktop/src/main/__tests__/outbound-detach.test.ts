@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HostClientError, type HostClient } from "@silverhand/host";
+import { HostClientError, type HostClient } from "@ateam/host";
 import { gracefullyDetachOutbound } from "../local-host/outbound-detach.js";
 
 const stale = { connectionId: "old" };

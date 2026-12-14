@@ -4,8 +4,8 @@ import type {
   DriverPromptContext,
   InjectedFileContent,
   WorkspaceMemoryIndexEntry,
-} from '@silverhand/shared';
-import { isAgentHomeWorkspaceId } from '@silverhand/shared';
+} from '@ateam/shared';
+import { isAgentHomeWorkspaceId } from '@ateam/shared';
 import type { ResolvedStartOptions, ResolvedWorkspaceRef } from './runtime-start-resolve.js';
 import { isResolvedAgentStartOptions } from './runtime-start-resolve.js';
 import { readMemoryNotesCatalog } from './memory-notes-catalog.js';
@@ -139,7 +139,7 @@ function activeProfilePromptDir(workspace: ResolvedWorkspaceRef | undefined): st
   // relocation-v1 §7 task 1 — the agent cwd IS its L2 root for BOTH kinds now
   // (regular = the workspace bundle root; agent_home = the L1 home), so the
   // prompt's profile dir is always `.` (MEMORY.md at `./MEMORY.md`, notes at
-  // `./notes/`). The old `./.silverhand/agents/<id>` sub-path is gone.
+  // `./notes/`). The old `./.ateam/agents/<id>` sub-path is gone.
   void workspace;
   return '.';
 }
@@ -147,6 +147,6 @@ function activeProfilePromptDir(workspace: ResolvedWorkspaceRef | undefined): st
 function memoryDirFor(workspace: ResolvedWorkspaceRef): string {
   // The absolute L2 memory dir == the resolved cwd for both kinds (see
   // `activeProfilePromptDir`): the regular workspace bundle root or the
-  // agent_home L1 home. No per-agent `.silverhand/agents/<id>` sub-path.
+  // agent_home L1 home. No per-agent `.ateam/agents/<id>` sub-path.
   return workspace.path;
 }

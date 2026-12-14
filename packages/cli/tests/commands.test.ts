@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { AVATAR_MAX_BYTES, parseDeliveryTarget } from '@silverhand/shared';
+import { AVATAR_MAX_BYTES, parseDeliveryTarget } from '@ateam/shared';
 import {
   COMMAND_GROUPS,
   findCommand,
@@ -160,15 +160,15 @@ describe('command catalogue', () => {
 
   it('command help blocks do not leak transport/credential semantics to agents', () => {
     // The CLI is already configured for the current session by the
-    // backend. Help text the agent reads must not mention SILVERHAND_*
+    // backend. Help text the agent reads must not mention ATEAM_*
     // env vars, AUTH_TOKEN, or "auth"-flavored exit-code descriptions —
     // the prompt explicitly keeps these layers transparent. We match
-    // the four known env vars by name (rather than `SILVERHAND_` as a
+    // the four known env vars by name (rather than `ATEAM_` as a
     // bare prefix) so unrelated tokens like the heredoc delimiter
-    // `SILVERHAND_EOF` recommended in `ateam message send` help
+    // `ATEAM_EOF` recommended in `ateam message send` help
     // are not falsely flagged.
     const forbidden = [
-      /SILVERHAND_(?:AUTH_TOKEN|CONVERSATION_ID|AGENT_ID|SERVER_URL)\b/,
+      /ATEAM_(?:AUTH_TOKEN|CONVERSATION_ID|AGENT_ID|SERVER_URL)\b/,
       /AUTH_TOKEN/,
       /\bauth failure\b/i,
     ];
@@ -445,7 +445,7 @@ describe('profile update behavior (#task:1178)', () => {
   });
 
   it('--avatar-file sends text + sniffed avatar bytes in one update', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'silverhand-avatar-file-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-avatar-file-'));
     try {
       const p = join(dir, 'a.png');
       await writeFile(p, PNG_BYTES);
@@ -599,7 +599,7 @@ describe('file view command', () => {
   it('returns the zero-copy local path when the loopback backend path is readable', async () => {
     const cmd = findCommand('file', 'view');
     expect(cmd).toBeDefined();
-    const dir = await mkdtemp(join(tmpdir(), 'silverhand-file-view-local-'));
+    const dir = await mkdtemp(join(tmpdir(), 'ateam-file-view-local-'));
     try {
       const localPath = join(dir, 'shot.png');
       await writeFile(localPath, Buffer.from('local-bytes'));
@@ -647,10 +647,10 @@ describe('file view command', () => {
   it('downloads remote-backend attachments into a local cache path', async () => {
     const cmd = findCommand('file', 'view');
     expect(cmd).toBeDefined();
-    const silverhandDir = await mkdtemp(join(tmpdir(), 'silverhand-file-view-cache-'));
-    const previousDataDir = process.env.DONE_DATA_DIR;
+    const ateamDir = await mkdtemp(join(tmpdir(), 'ateam-file-view-cache-'));
+    const previousDataDir = process.env.ATEAM_DATA_DIR;
     try {
-      process.env.DONE_DATA_DIR = `  ${silverhandDir}  `;
+      process.env.ATEAM_DATA_DIR = `  ${ateamDir}  `;
       const result = (await cmd!.run({
         env: {
           slot: 'agent',
@@ -685,15 +685,15 @@ describe('file view command', () => {
 
       expect(result.storage).toBe('local');
       expect(result.local_path).toBe(
-        join(silverhandDir, 'attachments-cache', 'agent', 'att-remote', 'shot.png'),
+        join(ateamDir, 'attachments-cache', 'agent', 'att-remote', 'shot.png'),
       );
       expect(result.filename).toBe('shot.png');
       expect(result.content_type).toBe('image/png');
       expect(await readFile(result.local_path, 'utf8')).toBe('remote-bytes');
     } finally {
-      if (previousDataDir === undefined) delete process.env.DONE_DATA_DIR;
-      else process.env.DONE_DATA_DIR = previousDataDir;
-      await rm(silverhandDir, { recursive: true, force: true });
+      if (previousDataDir === undefined) delete process.env.ATEAM_DATA_DIR;
+      else process.env.ATEAM_DATA_DIR = previousDataDir;
+      await rm(ateamDir, { recursive: true, force: true });
     }
   });
 });
@@ -780,7 +780,7 @@ describe('task create --target <address>', () => {
   });
 
   it.each([
-    ['the readable name form', '#silverhand/roadmap'],
+    ['the readable name form', '#ateam/roadmap'],
     ['the direct-pair shorthand', 'dm:@norman'],
   ])(
     'forwards %s verbatim too — the CLI has no opinion on which spelling',

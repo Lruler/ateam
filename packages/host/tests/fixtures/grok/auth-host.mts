@@ -35,7 +35,7 @@ const supervisor = new Supervisor({
   spawnFn: (bin, args, options) => spawn(bin, args, options),
   runtimeStartResolveDeps: testRuntimeStartResolveDeps({ agentHomeRootDir: join(root, 'agents') }),
   controlPlaneServerUrl: () => 'http://127.0.0.1:1',
-  localSilverhandCliLauncher: { command: '/usr/bin/false', args: [] },
+  localAteamCliLauncher: { command: '/usr/bin/false', args: [] },
   emitRawRuntimeOutput: false,
   runtimePidRootDir: join(root, 'pids'),
   sigtermToSigkillMs: 100,

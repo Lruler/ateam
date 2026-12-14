@@ -34,7 +34,7 @@ import {
   useThreadRoot,
   useUnfollowThread,
 } from "@/features/channels/hooks";
-import type { AttachmentSnapshot } from "@silverhand/shared";
+import type { AttachmentSnapshot } from "@ateam/shared";
 import type { ComposerDirectory } from "@/features/conversations/pane-mode";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";

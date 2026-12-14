@@ -18,7 +18,7 @@ import {
   safeParseServerConnectionProfile,
   type ServerConnectionProfile,
   type ServerConnectionProfileView,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 /**
  * Logger seam — production callers pass the pino `FileLogger` instance;

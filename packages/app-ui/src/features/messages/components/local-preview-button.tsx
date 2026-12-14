@@ -1,4 +1,4 @@
-import { isPreviewFilePath, parseLocalPreviewUrl } from "@silverhand/shared";
+import { isPreviewFilePath, parseLocalPreviewUrl } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 import { useLocalPreview } from "@/features/local-preview/local-preview-context";
 

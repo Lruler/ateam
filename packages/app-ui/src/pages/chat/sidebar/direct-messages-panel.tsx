@@ -1,6 +1,6 @@
 import { SidebarRowsSkeleton } from "@/components/layout/sidebar-skeleton";
 import { forwardRef, useMemo, type HTMLAttributes, type MouseEvent } from "react";
-import type { AgentDto, DirectPairCounterpart } from "@silverhand/shared";
+import type { AgentDto, DirectPairCounterpart } from "@ateam/shared";
 import { DirectMessageIcon, PlusIcon, StarIcon, TaskIcon } from "@/icons";
 import { AppContextMenu, AppContextMenuItem } from "@/components/menus/app-context-menu";
 import {

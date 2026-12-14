@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX } from "react";
 import { CheckIcon, CopyIcon, TerminalIcon, ViewIcon, ViewOffIcon } from "@/icons";
-import { assembleConnectCommand, usesBundledDaemon } from "@silverhand/shared";
+import { assembleConnectCommand, usesBundledDaemon } from "@ateam/shared";
 import { computerCopy } from "../../../features/computers/model/computer-copy";
 
 interface ConnectionCommandCardProps {

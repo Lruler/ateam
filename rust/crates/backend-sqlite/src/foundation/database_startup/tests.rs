@@ -499,7 +499,7 @@ async fn step87_upgrade_requires_permission_and_restorable_database_backup() {
     );
     // Optional export for the real-process smoke; fixture generation remains a
     // test-only activity, never a production startup fallback.
-    if let Some(output) = std::env::var_os("SILVERHAND_STARTUP_FIXTURE_EXPORT") {
+    if let Some(output) = std::env::var_os("ATEAM_STARTUP_FIXTURE_EXPORT") {
         let output = PathBuf::from(output);
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../..")
@@ -586,7 +586,7 @@ async fn retired_workspace_starred_mode_upgrades_from_87_and_88_without_losing_o
                 .is_empty()
         );
 
-        use silverhand_backend_core::{
+        use ateam_backend_core::{
             foundation::identity::UserId,
             identity_access::workspace_cold_read::WorkspaceColdReadUnitOfWork,
         };

@@ -1,4 +1,4 @@
-import { apiPaths, type AgentDto } from "@silverhand/shared";
+import { apiPaths, type AgentDto } from "@ateam/shared";
 
 /** Select the public clear-session address from immutable runtime ownership.
  * AgentSlot deliberately ignores the currently rendered conversation; a

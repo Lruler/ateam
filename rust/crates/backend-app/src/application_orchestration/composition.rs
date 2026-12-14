@@ -379,7 +379,7 @@ pub(super) async fn compose_after_audit(
     // daemon delivery/start seams as workspace-create onboarding (fresh cheap handles).
     let agent_create_channel_message_ensure = messaging_store.committed_message_inbox_ensure();
     let profile_message_counts =
-        silverhand_backend_server::identity_access::profile_message_counts::router(
+        ateam_backend_server::identity_access::profile_message_counts::router(
             messaging_store.clone(),
             user_store.clone(),
             agent_detail_cold_read.clone(),
@@ -634,7 +634,7 @@ pub(super) async fn compose_after_audit(
     // trio would be gated before a session can exist. It is handed the SAME session-read
     // authority the outer perimeter uses.
     let embedded_profile_router =
-        silverhand_backend_server::identity_access::embedded_profile::router(
+        ateam_backend_server::identity_access::embedded_profile::router(
             user_store.clone(),
             hub.user_changed_sink(),
             SystemSessionClock,
@@ -643,7 +643,7 @@ pub(super) async fn compose_after_audit(
         );
     let password_hasher = SpawnBlockingHasher::new(Argon2idPasswordHasher::production(OsEntropy));
     let password_change_router =
-        silverhand_backend_server::identity_access::password_change::router(
+        ateam_backend_server::identity_access::password_change::router(
             credential_store.clone(),
             password_hasher.clone(),
             SystemSessionClock,
@@ -652,8 +652,8 @@ pub(super) async fn compose_after_audit(
     let recovery_mailer = config.recovery_mailer();
     let password_recovery_enabled = recovery_mailer.is_some();
     let password_recovery_router =
-        silverhand_backend_server::identity_access::password_recovery::router(
-            silverhand_backend_server::identity_access::password_recovery::PasswordRecoveryDeps {
+        ateam_backend_server::identity_access::password_recovery::router(
+            ateam_backend_server::identity_access::password_recovery::PasswordRecoveryDeps {
                 store: credential_store.clone(),
                 hasher: password_hasher.clone(),
                 clock: SystemSessionClock,
@@ -704,10 +704,10 @@ pub(super) async fn compose_after_audit(
     // serve below, which reads blobs directly, NOT through the avatar single-kind wrapper.
     let agent_avatar_blobs = SingleKindAvatarBlobs::new(blob_store.clone(), StorageKind::Local);
     let related_users =
-        silverhand_backend_server::identity_access::related_users::router(user_store.clone());
+        ateam_backend_server::identity_access::related_users::router(user_store.clone());
     let account_deletion_router =
-        silverhand_backend_server::identity_access::account_deletion::router(
-            silverhand_backend_server::identity_access::account_deletion::AccountDeletionDeps {
+        ateam_backend_server::identity_access::account_deletion::router(
+            ateam_backend_server::identity_access::account_deletion::AccountDeletionDeps {
                 store: user_store.clone(),
                 hasher: password_hasher.clone(),
                 avatars: avatar_blobs.clone(),
@@ -891,7 +891,7 @@ pub(super) async fn compose_after_audit(
             write: task_edit_write.clone(),
             aftermath: PublishingTaskAftermath::new(lane_effects.clone()),
         }))
-        .merge(silverhand_backend_server::conversation_messaging::messaging::task::delegation::message_delegation_router(task_create_write.clone(), PublishingTaskAftermath::new(lane_effects.clone())))
+        .merge(ateam_backend_server::conversation_messaging::messaging::task::delegation::message_delegation_router(task_create_write.clone(), PublishingTaskAftermath::new(lane_effects.clone())))
         .merge(human_create_router(HumanCreateState {
             post: lane_human_post,
             boards: lane_task_boards.clone(),
@@ -975,7 +975,7 @@ pub(super) async fn compose_after_audit(
     );
     let archive_cleanup = super::archive_cleanup::ArchiveCleanup::new(workspace_delete_writes.clone(), blob_store.clone());
     {
-        use silverhand_backend_server::application_orchestration::agent_create::AftermathDispatch;
+        use ateam_backend_server::application_orchestration::agent_create::AftermathDispatch;
         // Recover after a crash, an interrupted HTTP request, or a temporarily busy disk.
         create_aftermath.dispatch(Box::pin(archive_cleanup.clone().recover_until_shutdown()));
     }
@@ -1273,7 +1273,7 @@ pub(super) async fn compose_after_audit(
             // the SHARED `lane_effects` (runtime stop per torn-down conversation's
             // seats + `viewer_workspaces_changed { removed }` fan-out), never a
             // second effect owner.
-            .merge(silverhand_backend_server::identity_access::archive_purge::router(
+            .merge(ateam_backend_server::identity_access::archive_purge::router(
                 workspace_delete_writes.clone(), deletion_aftermath.clone(), archive_cleanup, hub.clone(),
             ))
             .merge(workspace_delete_router(WorkspaceDeleteState {
@@ -1286,10 +1286,10 @@ pub(super) async fn compose_after_audit(
             // 403 gate + per-agent enrollment), durable create writer + member-display
             // read, process entropy for id minting, and the SAME onboarding
             // deliver+start the agent-create saga uses — never a second authority.
-            .merge(silverhand_backend_server::identity_access::project_work::router(
+            .merge(ateam_backend_server::identity_access::project_work::router(
                 projects.clone(), daemon_runtime.project_run_source(), SystemCreationClock,
             ))
-            .merge(silverhand_backend_server::identity_access::project::router(projects, SystemCreationClock))
+            .merge(ateam_backend_server::identity_access::project::router(projects, SystemCreationClock))
             .merge(workspace_create_router(WorkspaceCreateState {
                 membership_events: hub.workspace_membership_publisher(),
                 writer: workspace_create_writer,
@@ -1489,7 +1489,7 @@ pub(super) async fn compose_after_audit(
         source: Box::new(source),
     })?;
     let (event_router, event_controller) =
-        silverhand_backend_server::foundation::scope_event_transport::router(
+        ateam_backend_server::foundation::scope_event_transport::router(
             hub,
             sessions,
             scope_authority,
@@ -1516,7 +1516,7 @@ pub(super) async fn compose_after_audit(
         signup_enabled: config.signup_enabled,
         password_recovery_enabled,
         account_deletion_enabled:
-            silverhand_backend_server::identity_access::account_deletion::offered(
+            ateam_backend_server::identity_access::account_deletion::offered(
                 config.deployment_profile,
             ),
         bind_address_scope: classify_bind_address_scope(&bound_listener_addr.ip().to_string()),
@@ -1658,7 +1658,7 @@ pub(super) async fn compose_after_audit(
 
 /// #task:2343 — the event-WS origin allowlist for the composed backend.
 ///
-/// The launcher-provided `SILVERHAND_ALLOWED_ORIGINS` are honored verbatim. For the
+/// The launcher-provided `ATEAM_ALLOWED_ORIGINS` are honored verbatim. For the
 /// EMBEDDED profile bound to a LOOPBACK address, the finalized bound loopback origin
 /// (`http://127.0.0.1:<port>` / `http://[::1]:<port>`) is ADDED to the allowlist —
 /// mirroring the TypeScript embedded backend, which pins the event-WS allowlist to the
@@ -1671,11 +1671,11 @@ fn embedded_event_ws_allowed_origins(
     config: &crate::AppConfig,
     bound_listener_addr: std::net::SocketAddr,
 ) -> Result<
-    Vec<silverhand_backend_server::foundation::scope_event_transport::AllowedOrigin>,
+    Vec<ateam_backend_server::foundation::scope_event_transport::AllowedOrigin>,
     StartupError,
 > {
-    use silverhand_backend_server::embedded_bootstrap::is_loopback_ip;
-    use silverhand_backend_server::foundation::scope_event_transport::AllowedOrigin;
+    use ateam_backend_server::embedded_bootstrap::is_loopback_ip;
+    use ateam_backend_server::foundation::scope_event_transport::AllowedOrigin;
 
     let mut origins = config.allowed_origins().to_vec();
     let is_embedded_loopback = matches!(config.deployment_profile(), DeploymentProfile::Embedded)
@@ -1703,8 +1703,8 @@ fn embedded_event_ws_allowed_origins(
 mod event_ws_origin_tests {
     use super::embedded_event_ws_allowed_origins;
     use crate::AppConfig;
-    use silverhand_backend_server::foundation::deployment_profile::DeploymentProfile;
-    use silverhand_backend_server::foundation::scope_event_transport::AllowedOrigin;
+    use ateam_backend_server::foundation::deployment_profile::DeploymentProfile;
+    use ateam_backend_server::foundation::scope_event_transport::AllowedOrigin;
     use std::net::SocketAddr;
 
     fn config(profile: DeploymentProfile, origins: &[&str]) -> AppConfig {
@@ -1766,13 +1766,13 @@ mod event_ws_origin_tests {
     fn remote_only_bind_adds_nothing() {
         let cfg = config(
             DeploymentProfile::RemoteOnly,
-            &["https://silverhand.example"],
+            &["https://ateam.example"],
         );
         let bound: SocketAddr = "127.0.0.1:51763".parse().unwrap();
         let origins = embedded_event_ws_allowed_origins(&cfg, bound).unwrap();
         assert_eq!(
             origins,
-            vec![origin("https://silverhand.example")],
+            vec![origin("https://ateam.example")],
             "standalone/remote declares its own allowlist; the bound origin is not injected"
         );
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MessageAuthorDto, MessageDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageAuthorDto, MessageDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import {
   buildMarkdownTranscript,
   formatSenderLabel,

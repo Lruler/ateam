@@ -7,7 +7,7 @@
 //! that vocabulary so neither router re-declares it and neither copies the grammar.
 //!
 //! It owns ONLY the HTTP wire. The transport-neutral domain (the
-//! [`AgentProfileMcpDataPlane`](silverhand_backend_core::identity_access::agent_profile_mcp) port, the
+//! [`AgentProfileMcpDataPlane`](ateam_backend_core::identity_access::agent_profile_mcp) port, the
 //! probe command/outcome, the closed fault taxonomy) stays in `backend-core`, and the
 //! data-plane authority, placement, and transport keep their existing owners — nothing
 //! here dispatches or resolves a host.
@@ -19,7 +19,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::identity_access::agent_profile_mcp::{
+use ateam_backend_core::identity_access::agent_profile_mcp::{
     McpDataPlaneFault, McpDataPlaneFaultCode, McpProbeCommand, McpProbeOutcome, McpProbePhase,
     McpProbeServerInfo, McpProbeTool,
 };
@@ -50,7 +50,7 @@ pub(crate) struct WriteConfigResponse {
 // ===========================================================================
 
 /// The probe request: `{ server_name, include_tools? }`, strict. `server_name` is the
-/// RAW user-visible name (never the `silverhand_<scope>__` runtime spelling).
+/// RAW user-visible name (never the `ateam_<scope>__` runtime spelling).
 ///
 /// Admission rides the frozen [`ValidatedJson`](crate::foundation::wire_admission::ValidatedJson)
 /// model: a malformed body is a native `400`; a missing/duplicate/unknown key, a

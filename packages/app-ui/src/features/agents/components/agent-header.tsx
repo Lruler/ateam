@@ -1,7 +1,7 @@
 import { ProfileHeaderContent } from "@/features/profile/profile-header-content";
 import { useState } from "react";
 import { ChatsIcon, DeleteIcon, EditIcon, MoreIcon } from "@/icons";
-import { runtimeCliLabel, type AgentDto, type AgentPublicDto, type AgentRuntimeStateDto } from "@silverhand/shared";
+import { runtimeCliLabel, type AgentDto, type AgentPublicDto, type AgentRuntimeStateDto } from "@ateam/shared";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar } from "@/components/agent-avatar";

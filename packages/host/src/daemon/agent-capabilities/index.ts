@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { parseMcpConfig, PROFILE_FILE_EDIT_LIMIT } from '@silverhand/shared';
+import { parseMcpConfig, PROFILE_FILE_EDIT_LIMIT } from '@ateam/shared';
 import type {
   AgentCapabilitiesApplyParams,
   AgentCapabilitiesGetParams,

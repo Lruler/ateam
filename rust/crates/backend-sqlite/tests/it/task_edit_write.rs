@@ -6,12 +6,12 @@
 //! kind. Edit has no
 //! assignee gate — participation + read-only + the canonical no-op decision.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, ReadViewer, TaskContent, TaskEditWrite, TaskEditWriteOutcome, TaskEditor,
     TaskId, TaskTitle,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, UserId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskEditWrite;
+use ateam_backend_core::foundation::identity::{AgentId, UserId};
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskEditWrite;
 use sqlx::{Connection, Row, SqliteConnection};
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;

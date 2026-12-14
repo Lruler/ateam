@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe('detached connect logging', () => {
   it('disables duplicate stderr logs and retains only the latest launch fallback output', async () => {
-    const root = process.env.DONE_DATA_DIR;
-    if (!root) throw new Error('Tests require an isolated DONE_DATA_DIR');
+    const root = process.env.ATEAM_DATA_DIR;
+    if (!root) throw new Error('Tests require an isolated ATEAM_DATA_DIR');
     mkdirSync(root, { recursive: true });
     dir = mkdtempSync(join(root, 'connect-logs-'));
     const paths = explicitConnectRuntimePaths(dir);

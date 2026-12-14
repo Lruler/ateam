@@ -5,10 +5,10 @@ use axum::{
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
-use silverhand_backend_core::identity_access::auth::{AuthenticateHumanSession, SessionBearer};
+use ateam_backend_core::identity_access::auth::{AuthenticateHumanSession, SessionBearer};
 
 use crate::{foundation::bearer::strict_bearer_credential, foundation::error};
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 
 pub trait HumanSessionRejection: Clone + Send + Sync + 'static {
     fn unauthorized_response(&self) -> Response;
@@ -36,7 +36,7 @@ struct HumanSessionState<A, R> {
 
 /// Adds human-session authentication to an already constructed product router.
 /// Successful requests carry the sole core-wide
-/// [`UserId`](silverhand_backend_core::foundation::identity::UserId) in their extensions;
+/// [`UserId`](ateam_backend_core::foundation::identity::UserId) in their extensions;
 /// handlers never receive a bearer or a storage row.
 pub fn require_human_session<A, R>(router: Router, authority: A, rejection: R) -> Router
 where
@@ -67,7 +67,7 @@ where
     match state
         .authority
         .authenticate_session(bearer)
-        .observe(silverhand_backend_observability::operation_span!(
+        .observe(ateam_backend_observability::operation_span!(
             "auth.human_session"
         ))
         .await

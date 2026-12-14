@@ -7,8 +7,8 @@ import type {
   UpdateWorkspaceHumanMemberRoleResponse,
   WorkspaceMembersResponse,
   WorkspaceRole,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { capabilitiesKey, membersKey, workspacesKey } from "./query-keys";
 

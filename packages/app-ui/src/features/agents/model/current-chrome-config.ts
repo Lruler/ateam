@@ -1,4 +1,4 @@
-import { apiPaths, parseMcpConfig, setCurrentChromeMcpEnabled } from "@silverhand/shared";
+import { apiPaths, parseMcpConfig, setCurrentChromeMcpEnabled } from "@ateam/shared";
 import { api } from "@/lib/api";
 
 export class CurrentChromeConfigError extends Error {

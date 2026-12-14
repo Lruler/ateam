@@ -9,7 +9,7 @@ import {
 } from "./workbench-files.js";
 
 async function fixture<T>(run: (base: string) => Promise<T>): Promise<T> {
-  const base = await mkdtemp(join(tmpdir(), "done-workbench-"));
+  const base = await mkdtemp(join(tmpdir(), "ateam-workbench-"));
   try {
     return await run(base);
   } finally {

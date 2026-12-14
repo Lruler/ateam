@@ -1,6 +1,6 @@
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::{
@@ -687,7 +687,7 @@ impl ClaimLocalComputerUnitOfWork for SqliteHostRuntimeStore {
     }
 }
 
-impl silverhand_backend_core::host_runtime::lifecycle::HostActivationPort
+impl ateam_backend_core::host_runtime::lifecycle::HostActivationPort
     for SqliteHostRuntimeStore
 {
     async fn activate_attachment(
@@ -726,8 +726,8 @@ impl silverhand_backend_core::host_runtime::lifecycle::HostActivationPort
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::UserId;
-    use silverhand_backend_core::host_runtime::{
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_core::host_runtime::{
         claim::{ClaimLocalComputer, LocalClaimRequest},
         computer::ComputerDisplayLabel,
         custody::{HostTokenRejection, VerifyHostTokenFact, mint_credential, verify_host_token},
@@ -760,7 +760,7 @@ mod tests {
 
     #[tokio::test]
     async fn attachment_activation_matches_credential_authority_and_never_finalizes() {
-        use silverhand_backend_core::host_runtime::lifecycle::HostActivationPort;
+        use ateam_backend_core::host_runtime::lifecycle::HostActivationPort;
         for mutation in [
             "UPDATE host_credentials SET expires_at=100 WHERE host_id=?",
             "UPDATE host_credentials SET revoked_at=100 WHERE host_id=?",
@@ -813,7 +813,7 @@ mod tests {
 
     #[tokio::test]
     async fn activation_is_idempotent_under_concurrency_and_does_not_recreate_deleted_hosts() {
-        use silverhand_backend_core::host_runtime::lifecycle::HostActivationPort;
+        use ateam_backend_core::host_runtime::lifecycle::HostActivationPort;
         let (_directory, store) = fixture().await;
         let owner = UserId::parse("user-1").unwrap();
         let invite = CreateHostInvite::new(store.clone(), OsEntropy, SystemClock)

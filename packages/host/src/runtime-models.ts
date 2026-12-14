@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { RuntimeModelNameSchema, type RuntimeModelsResponse } from '@silverhand/shared';
+import { RuntimeModelNameSchema, type RuntimeModelsResponse } from '@ateam/shared';
 import { resolveRuntimeBinary } from './runtimes.js';
 import { probeNativeRuntimeModels } from './native-runtime-models.js';
 import { queryClaudeModels, type ClaudeModelsOptions } from './claude-models.js';

@@ -5,17 +5,17 @@ use axum::{
     http::Request,
 };
 use serde_json::Value;
-use silverhand_backend_core::identity_access::auth::{
+use ateam_backend_core::identity_access::auth::{
     HumanSessionAuthenticator, SessionClock, SessionTtl,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     foundation::clock::ProcessClock,
     identity_access::{
         auth::{PublicJsonUnauthorized, require_human_session},
         profile_message_counts,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::messaging::MessagingStore,
     identity_access::{
         agent_detail_read::SqliteAgentDetailColdRead, auth::SqliteSessionStore,

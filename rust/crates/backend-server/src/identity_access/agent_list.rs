@@ -27,7 +27,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::agent_lifecycle::MaterializationStatus,
     identity_access::agent_list_read::{AgentListReadModel, ListScope, visible_agents},
@@ -175,7 +175,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, UserId},
         foundation::persistence::PersistenceFailure,
         identity_access::agent_detail_read::{AgentDetailFacts, AgentDetailProjection},

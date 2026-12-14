@@ -1,5 +1,5 @@
 // Channel/favorites sorting over their sparse viewer-sort entries.
-import type { ViewerSortStateDto } from "@silverhand/shared";
+import type { ViewerSortStateDto } from "@ateam/shared";
 import { sortByMode, type ListSortMode, type SortableEntry } from "./list-sort";
 
 export type SortEntryLookup = (id: string) => {

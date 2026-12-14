@@ -1,7 +1,7 @@
 import { CpuIcon, DeleteIcon, RefreshIcon, ShieldOffIcon, SpinnerIcon, SuccessIcon } from "@/icons";
 import { useState, type JSX } from "react";
-import type { HostAgentResource, HostDto, RuntimeKind } from "@silverhand/shared";
-import { RuntimeKindSchema } from "@silverhand/shared";
+import type { HostAgentResource, HostDto, RuntimeKind } from "@ateam/shared";
+import { RuntimeKindSchema } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

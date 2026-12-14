@@ -5,7 +5,7 @@
 //! TypeScript `UserRepo.touchLastSeen` exactly — `UPDATE users SET last_seen_at =
 //! ? WHERE id = ?` — so the two implementations write the same column with the
 //! same single statement. The value is a sealed
-//! [`silverhand_backend_core::viewer_read_model::presence::LastSeenAt`] whose range was
+//! [`ateam_backend_core::viewer_read_model::presence::LastSeenAt`] whose range was
 //! enforced once, where the disconnect clock entered the domain, so this adapter
 //! binds it verbatim and never re-validates.
 //!
@@ -19,7 +19,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, foundation::persistence::PersistenceFailure,
     viewer_read_model::presence::LastSeenAt,
     viewer_read_model::user_presence_last_seen::LastSeenSink,
@@ -90,7 +90,7 @@ impl LastSeenSink for SqliteLastSeenSink {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::viewer_read_model::presence::MAX_SAFE_INTEGER;
+    use ateam_backend_core::viewer_read_model::presence::MAX_SAFE_INTEGER;
     use sqlx::sqlite::SqliteConnectOptions;
     use sqlx::{Connection, Executor, Row, SqliteConnection};
 

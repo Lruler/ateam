@@ -1,4 +1,4 @@
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

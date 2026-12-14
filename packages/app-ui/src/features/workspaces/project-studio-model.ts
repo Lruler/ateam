@@ -1,4 +1,4 @@
-import type { ProjectSummary } from "@silverhand/shared";
+import type { ProjectSummary } from "@ateam/shared";
 
 export function activeProjects(projects: readonly ProjectSummary[]) {
   return projects

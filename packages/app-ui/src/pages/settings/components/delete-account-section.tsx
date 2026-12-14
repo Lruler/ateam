@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type JSX } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths } from "@silverhand/shared";
+import { apiPaths } from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 import { useLogout } from "@/features/session/hooks";
 import { useServerFeature } from "@/features/session/server-environment";

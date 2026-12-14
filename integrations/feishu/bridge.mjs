@@ -341,7 +341,7 @@ export class FeishuBridge {
         await this.ateam.send(actor, binding, {
           client_message_id: requestId('feishu.dispatch', event.key),
           content:
-            '<silverhand://agent/' +
+            '<ateam://agent/' +
             encodeURIComponent(handle) +
             '> 请处理本话题关联的任务 #task:' +
             task.task_number +
@@ -362,7 +362,7 @@ export class FeishuBridge {
       client_message_id: requestId('feishu.answer.dispatch', event.key),
       reply_to_message_id: topic.messageId,
       content:
-        '<silverhand://agent/' +
+        '<ateam://agent/' +
         encodeURIComponent(handle) +
         '> 请处理 #task:' +
         task.task_number +

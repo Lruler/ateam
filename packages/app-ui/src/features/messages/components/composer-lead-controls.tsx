@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";

@@ -6,12 +6,12 @@
 //! A duplicate source inside one batch exercises rollback of its earlier task/event;
 //! this suite does not inject a message-insert or backfill failure.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     BoardKey, PairKey, TaskContent, TaskCreateBatch, TaskCreateOutcome, TaskCreatePlan,
     TaskCreateWrite, TaskCreator, TaskTitle,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskCreateWrite;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskCreateWrite;
 use sqlx::{Connection, Row, SqliteConnection};
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
@@ -62,17 +62,17 @@ fn plan(source: Option<&str>) -> TaskCreatePlan {
         claim_by: None,
         source_message_id: source
             .map(|s| {
-                silverhand_backend_core::conversation_messaging::messaging::task::SourceMessageId::parse(s)
+                ateam_backend_core::conversation_messaging::messaging::task::SourceMessageId::parse(s)
                     .unwrap()
             }),
         event_actor:
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskSystemActor::Agent {
+            ateam_backend_core::conversation_messaging::messaging::task::TaskSystemActor::Agent {
                 id: AgentId::parse(CREATOR).unwrap(),
-                names: silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("agent", "Agent"),
+                names: ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("agent", "Agent"),
             },
         event_assignee: None,
         event_placement:
-            silverhand_backend_core::conversation_messaging::messaging::task::CreatePlacement::Filed,
+            ateam_backend_core::conversation_messaging::messaging::task::CreatePlacement::Filed,
     }
 }
 
@@ -266,7 +266,7 @@ async fn workspace_capabilities_are_replayed_under_the_batch_writer_with_whole_b
     assert!(matches!(
         outcome,
         TaskCreateOutcome::CapabilityDenied(
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskWriteCapability::Create
+            ateam_backend_core::conversation_messaging::messaging::task::TaskWriteCapability::Create
         )
     ));
 
@@ -288,9 +288,9 @@ async fn workspace_capabilities_are_replayed_under_the_batch_writer_with_whole_b
     let mut claimed = plan(None);
     claimed.claim_by = Some(AgentId::parse(CREATOR).unwrap());
     claimed.event_assignee = Some(
-        silverhand_backend_core::conversation_messaging::messaging::task::TaskEventAssignee::Agent {
+        ateam_backend_core::conversation_messaging::messaging::task::TaskEventAssignee::Agent {
             id: AgentId::parse(CREATOR).unwrap(),
-            names: silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("agent", "Agent"),
+            names: ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("agent", "Agent"),
         },
     );
     let outcome = writer
@@ -300,7 +300,7 @@ async fn workspace_capabilities_are_replayed_under_the_batch_writer_with_whole_b
     assert!(matches!(
         outcome,
         TaskCreateOutcome::CapabilityDenied(
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskWriteCapability::Write
+            ateam_backend_core::conversation_messaging::messaging::task::TaskWriteCapability::Write
         )
     ));
     let mut c = conn(&path).await;
@@ -477,7 +477,7 @@ async fn concurrent_creates_on_one_board_get_distinct_consecutive_numbers() {
 
 #[tokio::test]
 async fn sourced_tasks_keep_the_explicit_target_instead_of_forcing_a_source_thread() {
-    use silverhand_backend_core::conversation_messaging::messaging::task::ThreadRootId;
+    use ateam_backend_core::conversation_messaging::messaging::task::ThreadRootId;
     for source in ["src-main", "src-reply"] {
         for target in [None, Some("target-root")] {
             let (_dir, path) = open_db().await;

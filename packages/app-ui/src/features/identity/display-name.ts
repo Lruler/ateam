@@ -1,4 +1,4 @@
-import { DISPLAY_NAME_MAX_LENGTH, DisplayNameSchema } from "@silverhand/shared";
+import { DISPLAY_NAME_MAX_LENGTH, DisplayNameSchema } from "@ateam/shared";
 import type { ZodError } from "zod";
 import { t } from "@/lib/i18n";
 

@@ -7,7 +7,7 @@ import {
   type HostDiagnosticsInput,
   type HostDto,
   type HostStatusResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { computerCopy } from "../../../features/computers/model/computer-copy";

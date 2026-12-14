@@ -6,7 +6,7 @@ import {
   AgentWorkspaceFsError,
   readAgentWorkspaceFile,
 } from '../../src/daemon/agent-workspace-fs/index.js';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 import { AgentWorkspaceFileReadParamsSchema, encodeFrame } from '../../src/protocol.js';
 
 /**

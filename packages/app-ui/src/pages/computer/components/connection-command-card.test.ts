@@ -3,7 +3,7 @@ import { maskToken } from "./connection-command-card";
 
 describe("maskToken", () => {
   const command =
-    "maestro-daemon connect --server-url https://hub.example --connect-token ct_live_SECRET123";
+    "ateam-daemon connect --server-url https://hub.example --connect-token ct_live_SECRET123";
   const token = "ct_live_SECRET123";
 
   it("hides the token in the masked display", () => {
@@ -11,7 +11,7 @@ describe("maskToken", () => {
     expect(masked).not.toContain(token);
     expect(masked).toContain("****");
     // Everything around the token stays verbatim.
-    expect(masked.startsWith("maestro-daemon connect")).toBe(true);
+    expect(masked.startsWith("ateam-daemon connect")).toBe(true);
     expect(masked).toContain("--connect-token ");
   });
 

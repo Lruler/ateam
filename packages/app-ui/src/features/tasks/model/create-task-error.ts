@@ -1,4 +1,4 @@
-import { HumanCreateTaskErrorCodeSchema, type HumanCreateTaskErrorCode } from "@silverhand/shared";
+import { HumanCreateTaskErrorCodeSchema, type HumanCreateTaskErrorCode } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { t } from "@/lib/i18n";
 

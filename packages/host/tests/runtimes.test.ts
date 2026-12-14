@@ -8,7 +8,7 @@ import { detectRuntimeCatalog, platformBinaryCandidates } from '../src/runtimes.
 const roots: string[] = [];
 
 function makeBin(name: string, body: string): string {
-  const root = mkdtempSync(join(tmpdir(), 'silverhand-runtime-'));
+  const root = mkdtempSync(join(tmpdir(), 'ateam-runtime-'));
   roots.push(root);
   const binDir = join(root, 'bin');
   mkdirSync(binDir, { recursive: true });

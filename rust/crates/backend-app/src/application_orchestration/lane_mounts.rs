@@ -7,16 +7,16 @@
 use std::{error::Error, fmt, time::Duration};
 
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort;
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort;
+use ateam_backend_core::conversation_messaging::messaging::{
     AddressRefusal, ChannelAccess, DeliveryIntent, DirectPairAllocation, MessageId, TargetAddress,
     task::{
         ExistingSourceTask, SourceMessageId, TaskConversationBoardRead, TaskCreateAdmissionReads,
         TaskCreateConversationState, TaskCreateSourceRef, TaskParticipationReads,
     },
 };
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         collaboration::{
             activity::observe::{
@@ -57,7 +57,7 @@ use silverhand_backend_core::{
         WorkspaceViewerMembershipChangeKind, WorkspaceViewerMembershipChanged,
     },
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     conversation_messaging::messaging::{
         collaboration::conversation_log_debug::{
             ConversationLogDebugAdmissionFact, ConversationLogDebugAdmissionPort,
@@ -79,11 +79,11 @@ use silverhand_backend_server::{
         ScheduleTargetResolver,
     },
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::schedule::{
+use ateam_backend_sqlite::conversation_messaging::messaging::schedule::{
     CommittedScheduleWake, ProductionCronEvaluator, ScheduleWakePlacement, ScheduleWakeWriteError,
     SqliteScheduleStore, SqliteScheduleWakeWrite, SystemClock as ScheduleSystemClock,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore,
     collaboration::conversation_participation::{
         ConversationParticipationRefusal, SqliteConversationParticipationRead,
@@ -183,11 +183,11 @@ where
     }
 }
 
-impl<E, U, D> silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleWake
+impl<E, U, D> ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleWake
     for ProductionScheduleWake<E, U, D>
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
-        + silverhand_backend_core::conversation_messaging::messaging::environment::SendClock
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
+        + ateam_backend_core::conversation_messaging::messaging::environment::SendClock
         + Clone
         + Send
         + Sync
@@ -197,10 +197,10 @@ where
 {
     async fn deliver(
         &self,
-        ctx: silverhand_backend_core::conversation_messaging::messaging::schedule::WakeContext<'_>,
-    ) -> Result<(), silverhand_backend_core::conversation_messaging::messaging::schedule::WakeFailed>
+        ctx: ateam_backend_core::conversation_messaging::messaging::schedule::WakeContext<'_>,
+    ) -> Result<(), ateam_backend_core::conversation_messaging::messaging::schedule::WakeFailed>
     {
-        use silverhand_backend_core::conversation_messaging::messaging::schedule::WakeFailed;
+        use ateam_backend_core::conversation_messaging::messaging::schedule::WakeFailed;
         let wake = match self.writer.write(ctx).await {
             Ok(wake) => wake,
             Err(ScheduleWakeWriteError::TargetUnavailable(reason)) => {
@@ -208,7 +208,7 @@ where
                     Ok(Some(notice)) => {
                         for failure in self.announce(&notice).await {
                             tracing::warn!(
-                                failure = silverhand_backend_server::foundation::safe_log_field::safe_display(&failure),
+                                failure = ateam_backend_server::foundation::safe_log_field::safe_display(&failure),
                                 "schedule dead-target owner notice effect failed"
                             );
                         }
@@ -217,7 +217,7 @@ where
                     Err(error) => {
                         tracing::warn!(
                             error =
-                                silverhand_backend_server::foundation::safe_log_field::safe_display(
+                                ateam_backend_server::foundation::safe_log_field::safe_display(
                                     &error
                                 ),
                             "schedule dead-target owner notice write failed"
@@ -250,7 +250,7 @@ pub(super) struct ScheduleDriverHandle {
     rearm: tokio::sync::watch::Sender<u64>,
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateCommittedEffect
+impl ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateCommittedEffect
     for ScheduleDriverHandle
 {
     async fn rearm_near_timer(&self) -> Result<(), PersistenceFailure> {
@@ -265,8 +265,8 @@ impl ScheduleDriverHandle {
         wake: ProductionScheduleWake<E, U, D>,
     ) -> Result<Self, PersistenceFailure>
     where
-        E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
-            + silverhand_backend_core::conversation_messaging::messaging::environment::SendClock
+        E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
+            + ateam_backend_core::conversation_messaging::messaging::environment::SendClock
             + Clone
             + Send
             + Sync
@@ -274,7 +274,7 @@ impl ScheduleDriverHandle {
         U: UnreadReadModel + Clone + Send + Sync + 'static,
         D: SealedConversationRuntimeDelivery,
     {
-        use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+        use ateam_backend_core::conversation_messaging::messaging::schedule::{
             Clock, process_one,
         };
         let recovered = store.reset_stale_firing().await?;
@@ -298,7 +298,7 @@ impl ScheduleDriverHandle {
                             .await
                             {
                                 tracing::error!(
-                                    error = silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                                    error = ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                                     schedule_id = candidate.id.as_str(),
                                     "schedule fire failed before settlement"
                                 );
@@ -306,7 +306,7 @@ impl ScheduleDriverHandle {
                         }
                     }
                     Err(error) => tracing::error!(
-                        error = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                        error = ateam_backend_server::foundation::safe_log_field::safe_display(
                             &error
                         ),
                         "schedule due-row sweep failed"
@@ -321,7 +321,7 @@ impl ScheduleDriverHandle {
                     Err(error) => {
                         tracing::error!(
                             error =
-                                silverhand_backend_server::foundation::safe_log_field::safe_display(
+                                ateam_backend_server::foundation::safe_log_field::safe_display(
                                     &error
                                 ),
                             "schedule next-fire read failed"
@@ -409,7 +409,7 @@ where
             thread_root: resolved
                 .thread_root
                 .map(|root| {
-                    silverhand_backend_core::conversation_messaging::messaging::task::ThreadRootId::parse(
+                    ateam_backend_core::conversation_messaging::messaging::task::ThreadRootId::parse(
                         root.as_str().to_owned(),
                     )
                     .expect("canonical target resolver never returns an empty thread root")
@@ -506,7 +506,7 @@ impl TaskConversationBoardRead for TaskBoards {
         &self,
         conversation: &ConversationId,
     ) -> Result<Option<BoardKey>, PersistenceFailure> {
-        use silverhand_backend_core::conversation_messaging::messaging::task::TaskWriteDoorReads;
+        use ateam_backend_core::conversation_messaging::messaging::task::TaskWriteDoorReads;
         let mut store = self.0.clone();
         store.conversation_board(conversation).await
     }
@@ -904,7 +904,7 @@ where
                     for agent in recipients {
                         if let Err(error) = stop.stop(&conversation, &agent).await {
                             tracing::warn!(
-                                error = silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                                error = ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                                 conversation_id = conversation.as_str(),
                                 agent_id = agent.as_str(),
                                 "archived-channel runtime stop failed"
@@ -914,7 +914,7 @@ where
                 }
                 Err(error) => {
                     tracing::warn!(
-                        error = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                        error = ateam_backend_server::foundation::safe_log_field::safe_display(
                             &error
                         ),
                         conversation_id = conversation.as_str(),
@@ -1391,17 +1391,17 @@ impl<S, B, T, X> ProductionWorkspaceDeletionAftermath<S, B, T, X> {
 /// narrow port lives in backend-server (orphan rule). See
 /// `identity_access::workspace_deletion`.
 impl<S, B, T, X>
-    silverhand_backend_server::identity_access::workspace_deletion::WorkspaceDeletionAftermath
+    ateam_backend_server::identity_access::workspace_deletion::WorkspaceDeletionAftermath
     for ProductionWorkspaceDeletionAftermath<S, B, T, X>
 where
     S: MembershipRuntimeStop + Clone + Send + Sync + 'static,
-    B: silverhand_backend_core::foundation::blob_store::BlobStore,
-    T: silverhand_backend_server::identity_access::workspace_deletion::ConversationRunTerminalization,
-    X: silverhand_backend_server::application_orchestration::agent_create::AftermathDispatch,
+    B: ateam_backend_core::foundation::blob_store::BlobStore,
+    T: ateam_backend_server::identity_access::workspace_deletion::ConversationRunTerminalization,
+    X: ateam_backend_server::application_orchestration::agent_create::AftermathDispatch,
 {
     async fn terminalize_and_sweep(
         &self,
-        plan: &silverhand_backend_core::identity_access::workspace_deletion::WorkspaceTeardownPlan,
+        plan: &ateam_backend_core::identity_access::workspace_deletion::WorkspaceTeardownPlan,
     ) {
         // Runs ONLY after phase 2 returned `Committed`: this call is the
         // authoritative deleter, so the destructive legs cannot affect a workspace it
@@ -1442,7 +1442,7 @@ where
             self.dispatch.dispatch(Box::pin(async move {
                 if let Err(error) = runtime_stop.stop(&conversation, &agent).await {
                     tracing::warn!(
-                        error = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                        error = ateam_backend_server::foundation::safe_log_field::safe_display(
                             &error
                         ),
                         conversation_id = conversation.as_str(),
@@ -1459,7 +1459,7 @@ where
             if let Err(error) = self.blobs.delete(blob).await {
                 tracing::warn!(
                     error =
-                        silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                        ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                     workspace_id = plan.workspace.as_str(),
                     "workspace-delete attachment blob sweep failed"
                 );
@@ -1469,7 +1469,7 @@ where
 
     async fn announce_removed(
         &self,
-        plan: &silverhand_backend_core::identity_access::workspace_deletion::WorkspaceTeardownPlan,
+        plan: &ateam_backend_core::identity_access::workspace_deletion::WorkspaceTeardownPlan,
     ) {
         // Runs AFTER the row cascade: `viewer_workspaces_changed { removed }` per
         // captured member. A per-viewer failure is observable and does not abort the
@@ -1479,7 +1479,7 @@ where
             if let Err(error) = publisher.publish_workspace_removed(viewer, &plan.workspace) {
                 tracing::warn!(
                     error =
-                        silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                        ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                     workspace_id = plan.workspace.as_str(),
                     "workspace-delete viewer fan-out failed"
                 );
@@ -1511,42 +1511,42 @@ impl<OD, RS, X> ProductionWorkspaceCreationAftermath<OD, RS, X> {
 }
 
 impl<OD, RS, X>
-    silverhand_backend_server::identity_access::workspace_creation::WorkspaceCreationAftermath
+    ateam_backend_server::identity_access::workspace_creation::WorkspaceCreationAftermath
     for ProductionWorkspaceCreationAftermath<OD, RS, X>
 where
-    OD: silverhand_backend_server::application_orchestration::agent_create::OnboardingDelivery,
-    RS: silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
+    OD: ateam_backend_server::application_orchestration::agent_create::OnboardingDelivery,
+    RS: ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
         + Clone
         + Send
         + Sync
         + 'static,
-    X: silverhand_backend_server::application_orchestration::agent_create::AftermathDispatch,
+    X: ateam_backend_server::application_orchestration::agent_create::AftermathDispatch,
 {
     async fn deliver(
         &self,
-        target: &silverhand_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
-        onboarding_message: &silverhand_backend_core::conversation_messaging::messaging::MessageId,
+        target: &ateam_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
+        onboarding_message: &ateam_backend_core::conversation_messaging::messaging::MessageId,
     ) -> Result<
         (),
-        silverhand_backend_server::identity_access::workspace_creation::OnboardingDeliverFailed,
+        ateam_backend_server::identity_access::workspace_creation::OnboardingDeliverFailed,
     > {
         self.deliver
             .deliver(&target.conversation, &target.agent, onboarding_message)
             .await
             .map_err(|error| {
                 tracing::warn!(
-                    error = silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                    error = ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                     conversation_id = target.conversation.as_str(),
                     agent_id = target.agent.as_str(),
                     "workspace-create onboarding deliver failed"
                 );
-                silverhand_backend_server::identity_access::workspace_creation::OnboardingDeliverFailed
+                ateam_backend_server::identity_access::workspace_creation::OnboardingDeliverFailed
             })
     }
 
     fn start(
         &self,
-        target: &silverhand_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
+        target: &ateam_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
     ) {
         // Fire-and-forget through the OWNED executor (not a bare `tokio::spawn`): the
         // leg is tracked and cancellation-completed at shutdown. `start` returns the
@@ -1557,10 +1557,10 @@ where
         let agent = target.agent.clone();
         self.dispatch.dispatch(Box::pin(async move {
             if let Err(error) =
-                silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart::start(&start, &conversation, &agent).await
+                ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart::start(&start, &conversation, &agent).await
             {
                 tracing::warn!(
-                    error = silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                    error = ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                     conversation_id = conversation.as_str(),
                     agent_id = agent.as_str(),
                     "workspace-create onboarding start failed"
@@ -1610,18 +1610,18 @@ impl<D, RS, G> ProductionChannelForkAftermath<D, RS, G> {
 }
 
 impl<D, RS, G>
-    silverhand_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath
+    ateam_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath
     for ProductionChannelForkAftermath<D, RS, G>
 where
-    D: silverhand_backend_server::conversation_messaging::LiveConversationRuntimeDelivery
+    D: ateam_backend_server::conversation_messaging::LiveConversationRuntimeDelivery
         + Send
         + Sync
         + 'static,
-    RS: silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
+    RS: ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
         + Send
         + Sync
         + 'static,
-    G: silverhand_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::ConversationAgentsReadPort
+    G: ateam_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::ConversationAgentsReadPort
         + Send
         + Sync
         + 'static,
@@ -1629,9 +1629,9 @@ where
     async fn channel_forked(
         &self,
         workspace: &WorkspaceId,
-        committed: &silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork,
+        committed: &ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork,
     ) {
-        use silverhand_backend_server::foundation::safe_log_field::safe_display;
+        use ateam_backend_server::foundation::safe_log_field::safe_display;
 
         let channel = &committed.channel;
 
@@ -1708,7 +1708,7 @@ where
             Ok(start_audience) => {
                 for agent in &start_audience {
                     if let Err(error) =
-                        silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart::start(
+                        ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart::start(
                             &self.start, channel, agent,
                         )
                         .await
@@ -1737,23 +1737,23 @@ where
 #[derive(Clone, Copy)]
 pub(super) struct SystemCreationClock;
 
-impl silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
+impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
     for SystemCreationClock
 {
     fn now_ms(&self) -> i64 {
         // The one process wall-clock owner, mirroring every other signed-millis
         // consumer; `SystemProcessClock` reads it once per call.
-        use silverhand_backend_server::foundation::clock::ProcessClock;
-        silverhand_backend_server::foundation::clock::SystemProcessClock.now_unix_millis()
+        use ateam_backend_server::foundation::clock::ProcessClock;
+        ateam_backend_server::foundation::clock::SystemProcessClock.now_unix_millis()
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
     for SystemCreationClock
 {
     fn now_ms(&self) -> i64 {
-        use silverhand_backend_server::foundation::clock::ProcessClock;
-        silverhand_backend_server::foundation::clock::SystemProcessClock.now_unix_millis()
+        use ateam_backend_server::foundation::clock::ProcessClock;
+        ateam_backend_server::foundation::clock::SystemProcessClock.now_unix_millis()
     }
 }
 
@@ -1765,11 +1765,11 @@ where
     /// the question's author when it is an agent.
     async fn answer_event_effects(
         &self,
-        question: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::QuestionCoordinates,
-        state: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState,
-        event: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::AnswerEventMessage,
+        question: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::QuestionCoordinates,
+        state: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState,
+        event: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::AnswerEventMessage,
     ) -> Vec<String> {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::message_options as wire;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::message_options as wire;
         let mut failures = Vec::new();
         let conversation = &question.conversation;
         match wire::answer_event_message(question, event) {
@@ -1786,7 +1786,7 @@ where
         {
             failures.push(error.to_string());
         }
-        if let silverhand_backend_core::conversation_messaging::messaging::PrincipalIdentity::Agent(
+        if let ateam_backend_core::conversation_messaging::messaging::PrincipalIdentity::Agent(
             agent,
         ) = &question.author
             && let Err(error) = self
@@ -1801,7 +1801,7 @@ where
 }
 
 /// Answer options post-commit effects.
-impl<U, A, G, D, S> silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsAftermath
+impl<U, A, G, D, S> ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsAftermath
     for LaneEffects<U, A, G, D, S>
 where
     U: Send + Sync,
@@ -1812,23 +1812,23 @@ where
 {
     async fn answered(
         &self,
-        fact: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::AnsweredFact,
+        fact: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::AnsweredFact,
     ) -> Vec<String> {
         self.answer_event_effects(&fact.question, &fact.state, &fact.event).await
     }
 
     async fn answer_withdrawn(
         &self,
-        fact: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::AnswerWithdrawnFact,
+        fact: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::AnswerWithdrawnFact,
     ) -> Vec<String> {
         self.answer_event_effects(&fact.question, &fact.state, &fact.event).await
     }
 
     async fn options_updated(
         &self,
-        fact: &silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::OptionsUpdatedFact,
+        fact: &ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::OptionsUpdatedFact,
     ) -> Vec<String> {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::message_options as wire;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::message_options as wire;
         match self.hub.publish_message_options_changed(
             &fact.question.conversation,
             wire::changed_payload(&fact.question, &fact.state),
@@ -1849,7 +1849,7 @@ mod tests {
         },
     };
 
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         MessageId,
         collaboration::workspace_rename_messaging::ConversationAgentsReadPort,
         post_commit::EffectFailure,
@@ -1993,11 +1993,11 @@ mod tests {
     }
 
     // ── Phase B P0: workspace-delete aftermath consumes the committed plan ────────
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::blob_store::{BlobNamespace, BlobStore},
         identity_access::workspace_deletion::{WorkspaceRuntimeSeat, WorkspaceTeardownPlan},
     };
-    use silverhand_backend_server::identity_access::workspace_deletion::WorkspaceDeletionAftermath;
+    use ateam_backend_server::identity_access::workspace_deletion::WorkspaceDeletionAftermath;
 
     /// A runtime stop that records every `(conversation, agent)` it is asked to stop
     /// and fails for one configured seat — proving a single failed leg is observable
@@ -2033,7 +2033,7 @@ mod tests {
         closed: Arc<std::sync::Mutex<Vec<String>>>,
     }
 
-    impl silverhand_backend_server::identity_access::workspace_deletion::ConversationRunTerminalization
+    impl ateam_backend_server::identity_access::workspace_deletion::ConversationRunTerminalization
         for RecordingTerminalizer
     {
         fn terminalize_conversations_closed(
@@ -2041,7 +2041,7 @@ mod tests {
             conversations: &std::collections::HashSet<ConversationId>,
         ) -> Result<
             (),
-            silverhand_backend_server::identity_access::workspace_deletion::ConversationRunTerminalizeError,
+            ateam_backend_server::identity_access::workspace_deletion::ConversationRunTerminalizeError,
         > {
             let mut seen: Vec<String> =
                 conversations.iter().map(|c| c.as_str().to_owned()).collect();
@@ -2059,18 +2059,18 @@ mod tests {
         legs: Arc<
             std::sync::Mutex<
                 Vec<
-                    silverhand_backend_server::application_orchestration::agent_create::AftermathLeg,
+                    ateam_backend_server::application_orchestration::agent_create::AftermathLeg,
                 >,
             >,
         >,
     }
 
-    impl silverhand_backend_server::application_orchestration::agent_create::AftermathDispatch
+    impl ateam_backend_server::application_orchestration::agent_create::AftermathDispatch
         for CollectingDispatch
     {
         fn dispatch(
             &self,
-            leg: silverhand_backend_server::application_orchestration::agent_create::AftermathLeg,
+            leg: ateam_backend_server::application_orchestration::agent_create::AftermathLeg,
         ) {
             self.legs.lock().unwrap().push(leg);
         }
@@ -2081,7 +2081,7 @@ mod tests {
         // A real local blob store with two live blobs; the plan references both.
         let dir = tempfile::tempdir().unwrap();
         let blobs =
-            silverhand_backend_filesystem::foundation::blob_store::LocalBlobStore::open(dir.path())
+            ateam_backend_filesystem::foundation::blob_store::LocalBlobStore::open(dir.path())
                 .await
                 .unwrap();
         let namespace = BlobNamespace::from_segments(["attachments"]).unwrap();
@@ -2096,11 +2096,11 @@ mod tests {
         // Prove both files exist before the sweep.
         assert!(matches!(
             blobs.read(&kept).await.unwrap(),
-            silverhand_backend_core::foundation::blob_store::BlobReadOutcome::Found(_)
+            ateam_backend_core::foundation::blob_store::BlobReadOutcome::Found(_)
         ));
         assert!(matches!(
             blobs.read(&swept).await.unwrap(),
-            silverhand_backend_core::foundation::blob_store::BlobReadOutcome::Found(_)
+            ateam_backend_core::foundation::blob_store::BlobReadOutcome::Found(_)
         ));
 
         let stopped = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -2182,11 +2182,11 @@ mod tests {
         // Both blobs were swept from the one blob store — physical files gone.
         assert!(matches!(
             blobs.read(&kept).await.unwrap(),
-            silverhand_backend_core::foundation::blob_store::BlobReadOutcome::Missing
+            ateam_backend_core::foundation::blob_store::BlobReadOutcome::Missing
         ));
         assert!(matches!(
             blobs.read(&swept).await.unwrap(),
-            silverhand_backend_core::foundation::blob_store::BlobReadOutcome::Missing
+            ateam_backend_core::foundation::blob_store::BlobReadOutcome::Missing
         ));
     }
 
@@ -2203,7 +2203,7 @@ mod tests {
         fail_agent: Option<String>,
     }
 
-    impl silverhand_backend_server::conversation_messaging::LiveConversationRuntimeDelivery
+    impl ateam_backend_server::conversation_messaging::LiveConversationRuntimeDelivery
         for RecordingDelivery
     {
         async fn deliver_to_live_recipient(
@@ -2229,7 +2229,7 @@ mod tests {
         fail_agent: Option<String>,
     }
 
-    impl silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
+    impl ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
         for RecordingStart
     {
         async fn start(
@@ -2274,7 +2274,7 @@ mod tests {
         }
     }
 
-    impl silverhand_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::ConversationAgentsReadPort
+    impl ateam_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::ConversationAgentsReadPort
         for RecordingAgents
     {
         type Error = std::io::Error;
@@ -2305,8 +2305,8 @@ mod tests {
         channel: &str,
         actor: &str,
         others: &[&str],
-    ) -> silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork{
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::{
+    ) -> ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::{
             CommittedChannelFork, SealedSeedMessage,
         };
         let chan = ConversationId::parse(channel).unwrap();
@@ -2334,7 +2334,7 @@ mod tests {
 
     #[tokio::test]
     async fn channel_fork_aftermath_delivers_context_to_actor_prompt_to_others_and_starts_all() {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
         use tokio::sync::oneshot;
 
         // These gates suspend real dependency futures after entry. Only the actual
@@ -2370,7 +2370,7 @@ mod tests {
             recorded: RecordingStart,
             last: std::sync::Mutex<Option<oneshot::Receiver<()>>>,
         }
-        impl silverhand_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
+        impl ateam_backend_core::conversation_messaging::messaging::post_commit::RuntimeStart
             for GatedStart
         {
             async fn start(
@@ -2474,7 +2474,7 @@ mod tests {
 
     #[tokio::test]
     async fn channel_fork_aftermath_one_leg_failure_does_not_block_siblings() {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
 
         // The actor's context deliver fails AND agent-b's start fails: the remaining
         // deliver + start legs must still all run (best-effort, non-blocking).
@@ -2531,7 +2531,7 @@ mod tests {
     // ===================================================================
     #[tokio::test]
     async fn channel_fork_prompt_and_start_each_use_their_own_live_roster_not_committed() {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
 
         let delivery = RecordingDelivery::default();
         let start = RecordingStart::default();
@@ -2591,7 +2591,7 @@ mod tests {
     // ===================================================================
     #[tokio::test]
     async fn channel_fork_roster_read_failure_does_not_fall_back_to_committed() {
-        use silverhand_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
+        use ateam_backend_server::conversation_messaging::messaging::collaboration::agent_create_channel::ChannelForkAftermath;
 
         let delivery = RecordingDelivery::default();
         let start = RecordingStart::default();

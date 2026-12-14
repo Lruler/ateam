@@ -10,7 +10,7 @@
 //! the marker's timestamp is the token it matches on, so another attempt taking the
 //! row is `AttemptLost`, not a second teardown.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         contract::TeardownFailure,
         eligibility::{AgentTeardownEligibility, EligibilityVerdict, hold_eligibility},
@@ -217,7 +217,7 @@ impl AgentDeletionLifecyclePort for SqliteHostAgentStore {
 mod tests {
     use std::{path::PathBuf, time::Duration};
 
-    use silverhand_backend_core::application_orchestration::teardown::intent::{
+    use ateam_backend_core::application_orchestration::teardown::intent::{
         BeginDeletion, begin_agent_deletion, pending_agent_deletions,
     };
     use sqlx::Connection;

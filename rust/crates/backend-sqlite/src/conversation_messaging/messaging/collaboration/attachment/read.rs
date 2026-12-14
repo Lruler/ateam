@@ -5,7 +5,7 @@
 //! page trimming happen only after every selected row has been strictly decoded,
 //! so a malformed row cannot disappear behind a product predicate.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, FromKind, MessageId, MessageSeq, PrincipalIdentity, ThreadRootId,
         collaboration::{
@@ -439,7 +439,7 @@ struct DecodedListRow {
 impl DecodedListRow {
     fn project(
         self,
-        author: Option<silverhand_backend_core::conversation_messaging::messaging::MessageAuthor>,
+        author: Option<ateam_backend_core::conversation_messaging::messaging::MessageAuthor>,
         requested: &ConversationId,
     ) -> Result<AttachmentListItem, AttachmentReadStoreError> {
         let source = AttachmentListSource::projected_safe(

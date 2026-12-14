@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::project_work::{
         ProjectAgent, ProjectAgentStatus, ProjectHostState, ProjectRun, ProjectRuntimeSnapshot,

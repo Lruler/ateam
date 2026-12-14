@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, FromKind, MessageAuthor, MessageId, MessageSeq, PrincipalIdentity,
         ThreadRootId,
@@ -41,7 +41,7 @@ use super::{
     message_options::load_states,
     reaction::aggregate_facts_in_snapshot,
 };
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState;
+use ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::MessageOptionsState;
 
 // `pub(crate)`: the message column list and its linked-task joins are reused verbatim
 // by the agent-audit read adapter, which selects rows in `mode=all` (no mainline/thread
@@ -123,7 +123,7 @@ impl ConversationMessageWindowReadPort for SqliteConversationMessageWindowRead {
 
 impl SqliteConversationMessageWindowRead {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.messages.read_inner",
         skip_all,
         fields(
@@ -141,7 +141,7 @@ impl SqliteConversationMessageWindowRead {
         Result<ConversationMessageWindow, MessageWindowRefusal>,
         ConversationMessageWindowStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -426,7 +426,7 @@ async fn load_stream_head(
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "db.messages.select_window",
     skip_all,
     fields(
@@ -440,7 +440,7 @@ async fn select_window(
     stream: &ResolvedMessageWindowStream,
     request: &ConversationMessageWindowRequest,
 ) -> Result<Option<Vec<RawMessage>>, ConversationMessageWindowStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let limit = usize::from(request.query().limit());
         match request.query().anchor() {

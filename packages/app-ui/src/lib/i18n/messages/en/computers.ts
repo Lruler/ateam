@@ -7,7 +7,7 @@ export const computers = {
   addAComputer: "Add a computer",
   runThisCommandOn: "Run this command on the computer you want to add.",
   bundledInstallHint:
-    "First connection: install maestro-daemon.tgz from the desktop app on the target computer.",
+    "First connection: install ateam-daemon.tgz from the desktop app on the target computer.",
   connectionCommand: "Connection command",
   reveal: "Reveal",
   hide: "Hide",
@@ -17,7 +17,7 @@ export const computers = {
     "This command is shown once and cannot be retrieved later. Copy it before closing.",
   waitingForConnection: "Waiting for connection",
   computerName: "Computer name",
-  done: "Ateam",
+  done: "Done",
   couldntStartAddingThis: "Couldn't start adding this computer. Please try again.",
   couldntFinishSettingUp: "Couldn't finish setting up this computer. Please try again.",
   revoked: "Revoked",
@@ -116,7 +116,7 @@ export const computers = {
   theComputerTookToo: "The computer took too long to answer. Try refreshing.",
   couldNotReachThis: "Could not reach this computer. Make sure it is connected.",
   thisComputerSentAn: "This computer sent an unexpected response.",
-  silverhandOnThisComputer: "Ateam on this computer",
+  ateamOnThisComputer: "Ateam on this computer",
   thisComputerIsNot:
     "This computer is not connected right now. Registered agents are shown but cannot run.",
   thisComputerHasBeen: "This computer has been revoked. Re-add it to use it again.",

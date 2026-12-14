@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 
-import { classifyDesktopServerApiCompatibility } from "@silverhand/shared";
+import { classifyDesktopServerApiCompatibility } from "@ateam/shared";
 
 import { BoundFrameReader } from "./rust-backend-frame.js";
 import type { VerifiedSidecar } from "./rust-backend-sidecar.js";
@@ -244,18 +244,18 @@ function buildChildEnv(
   generation: string,
 ): Record<string, string> {
   const env: Record<string, string> = {
-    SILVERHAND_DATABASE_PATH: config.databasePath,
-    SILVERHAND_BLOBS_ROOT: config.blobsRoot,
-    SILVERHAND_LOG_DIR: config.logDir,
-    SILVERHAND_BOOTSTRAP_TOKEN_PATH: config.bootstrapTokenPath,
-    SILVERHAND_LISTEN_ADDR: `${config.listen.hostname}:${config.listen.port}`,
-    SILVERHAND_ALLOWED_ORIGINS: config.allowedOrigins.join(","),
-    SILVERHAND_DEPLOYMENT_PROFILE: "embedded",
-    SILVERHAND_STARTUP_GENERATION: generation,
+    ATEAM_DATABASE_PATH: config.databasePath,
+    ATEAM_BLOBS_ROOT: config.blobsRoot,
+    ATEAM_LOG_DIR: config.logDir,
+    ATEAM_BOOTSTRAP_TOKEN_PATH: config.bootstrapTokenPath,
+    ATEAM_LISTEN_ADDR: `${config.listen.hostname}:${config.listen.port}`,
+    ATEAM_ALLOWED_ORIGINS: config.allowedOrigins.join(","),
+    ATEAM_DEPLOYMENT_PROFILE: "embedded",
+    ATEAM_STARTUP_GENERATION: generation,
   };
-  if (config.daemonNpmSpec) env.SILVERHAND_DAEMON_NPM_SPEC = config.daemonNpmSpec;
-  if (config.disableSignup) env.SILVERHAND_DISABLE_SIGNUP = "1";
-  if (config.migrationPermission !== undefined) env.SILVERHAND_MIGRATE = config.migrationPermission;
+  if (config.daemonNpmSpec) env.ATEAM_DAEMON_NPM_SPEC = config.daemonNpmSpec;
+  if (config.disableSignup) env.ATEAM_DISABLE_SIGNUP = "1";
+  if (config.migrationPermission !== undefined) env.ATEAM_MIGRATE = config.migrationPermission;
   return env;
 }
 
@@ -785,7 +785,7 @@ export function composeRustBackendChildEnv(
 
 /** The fixed set of inherited OS-runtime env keys the child may see. Deliberately narrow:
  * process/loader essentials + locale + temp/home; NOTHING that could carry a credential,
- * a launcher secret, an unmodelled `SILVERHAND_*` input, or a code-injection vector. */
+ * a launcher secret, an unmodelled `ATEAM_*` input, or a code-injection vector. */
 const INHERITED_ENV_ALLOWLIST: readonly string[] = [
   "PATH",
   "HOME",

@@ -22,7 +22,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId},
     host_runtime::agent_availability_read::{AgentAvailabilityReadModel, AgentViewFacts},
     host_runtime::availability::{
@@ -218,7 +218,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, HostId, UserId},
         foundation::persistence::PersistenceFailure,
         host_runtime::agent_availability_read::{AgentAvailabilityReadModel, AgentViewFacts},

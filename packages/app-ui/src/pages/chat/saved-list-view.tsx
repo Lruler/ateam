@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { BookmarkIcon, ClockIcon, LayersIcon } from "@/icons";
 import dayjs from "dayjs";
-import type { AgentDto, SavedMessageDto } from "@silverhand/shared";
+import type { AgentDto, SavedMessageDto } from "@ateam/shared";
 import { Markdown } from "@/features/messages/components/markdown";
 import { CollectionItemCard } from "@/components/layout/collection-item-card";
 import { ChannelIcon } from "@/components/channel-icon";

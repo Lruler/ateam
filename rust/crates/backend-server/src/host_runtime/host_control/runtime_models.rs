@@ -85,7 +85,7 @@ impl RuntimeModelsResponse {
                 !response.models.contains(id) || name.trim().is_empty() || name.encode_utf16().count() > 256))
             || response.reasoning_by_model.as_ref().is_some_and(|rows| rows.len() > 512 || rows.iter().any(|(id, config)|
                 !response.models.contains(id) || config.supported_efforts.len() > 32 || config.supported_efforts.iter().any(|v|
-                    !silverhand_backend_core::identity_access::agents::runtime_capability::valid_antigravity_effort(v))))
+                    !ateam_backend_core::identity_access::agents::runtime_capability::valid_antigravity_effort(v))))
             || response.models.len() > 512
             || response.models.iter().any(|name| {
                 name.trim().is_empty() || name.trim() != name || name.encode_utf16().count() > 256

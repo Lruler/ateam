@@ -10,12 +10,12 @@ export function desktopDaemonLauncher(input: {
   execPath: string;
 }): { command: string; args: string[]; argv0: string; env: Record<string, string> } {
   const entry = input.isPackaged
-    ? join(input.resourcesPath, "done-daemon", "daemon.mjs")
-    : join(resolve(input.appPath, "../.."), "packages/silverhand-daemon/dist/daemon.js");
+    ? join(input.resourcesPath, "ateam-daemon", "daemon.mjs")
+    : join(resolve(input.appPath, "../.."), "packages/ateam-daemon/dist/daemon.js");
   return {
     command: input.execPath,
     args: [entry],
-    argv0: "done-daemon",
+    argv0: "ateam-daemon",
     env: { ELECTRON_RUN_AS_NODE: "1" },
   };
 }

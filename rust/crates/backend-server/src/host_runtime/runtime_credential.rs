@@ -18,7 +18,7 @@ use axum::{
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
     foundation::persistence::PersistenceFailure,
     host_runtime::runtime_credential::{
@@ -42,7 +42,7 @@ use crate::{
 
 const TOKEN_BYTES: usize = 32;
 const TOKEN_GENERATION_ATTEMPTS: usize = 8;
-const LEGACY_PRINCIPAL_HEADER: &str = "x-silverhand-principal";
+const LEGACY_PRINCIPAL_HEADER: &str = "x-ateam-principal";
 
 /// A bearer presented by one runtime child.
 ///
@@ -51,13 +51,13 @@ const LEGACY_PRINCIPAL_HEADER: &str = "x-silverhand-principal";
 /// transport consumes it for one child start.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::runtime_credential::RuntimeBearer;
+/// use ateam_backend_server::host_runtime::runtime_credential::RuntimeBearer;
 /// let token = RuntimeBearer::parse("secret").unwrap();
 /// let _ = token.clone();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::runtime_credential::RuntimeBearer;
+/// use ateam_backend_server::host_runtime::runtime_credential::RuntimeBearer;
 /// let left = RuntimeBearer::parse("secret").unwrap();
 /// let right = RuntimeBearer::parse("secret").unwrap();
 /// let _ = left == right;
@@ -65,19 +65,19 @@ const LEGACY_PRINCIPAL_HEADER: &str = "x-silverhand-principal";
 ///
 /// ```compile_fail
 /// use std::ops::Deref;
-/// use silverhand_backend_server::host_runtime::runtime_credential::RuntimeBearer;
+/// use ateam_backend_server::host_runtime::runtime_credential::RuntimeBearer;
 /// let token = RuntimeBearer::parse("secret").unwrap();
 /// let _: &str = Deref::deref(&token);
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::runtime_credential::RuntimeBearer;
+/// use ateam_backend_server::host_runtime::runtime_credential::RuntimeBearer;
 /// let token = RuntimeBearer::parse("secret").unwrap();
 /// let _: &str = token.as_ref();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::host_runtime::runtime_credential::RuntimeBearer;
+/// use ateam_backend_server::host_runtime::runtime_credential::RuntimeBearer;
 /// let token = RuntimeBearer::parse("secret").unwrap();
 /// let _ = serde_json::to_string(&token).unwrap();
 /// ```
@@ -911,7 +911,7 @@ mod tests {
         task::Poll,
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::ConversationId,
         host_runtime::runtime_credential::{ClaimedRuntime, RuntimeCustody, RuntimeGeneration},
     };

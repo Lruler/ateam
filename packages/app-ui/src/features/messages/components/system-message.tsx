@@ -4,7 +4,7 @@ import {
   type SystemSubtype,
   type UserDto,
   resolveSubtype,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type { ChannelReference } from "./channel-ref";
 import type { WorkspaceChannelReference } from "./conversation-ref";
 import { type SystemMessageRenderer, GenericNarrationFallback } from "./system-message/shared";
@@ -38,7 +38,7 @@ interface SystemMessageProps {
 /**
  * System messages render via a per-subtype registry. The registry is typed
  * `Record<SystemSubtype, SystemMessageRenderer | null>` — missing entries fail
- * typecheck, so adding a new subtype to `@silverhand/shared` forces a
+ * typecheck, so adding a new subtype to `@ateam/shared` forces a
  * matching renderer here.
  *
  * Resolution is two-state (`resolveSubtype`):
@@ -156,7 +156,7 @@ const systemMessageRenderers: Record<SystemSubtype, SystemMessageRenderer | null
  * content column (default behavior of `.system-message-row`).
  *
  * Drift guard: every entry here must be a `SystemSubtype`; new
- * subtypes added to `@silverhand/shared` won't auto-join — author
+ * subtypes added to `@ateam/shared` won't auto-join — author
  * gets to decide which lane the new subtype belongs in.
  */
 const INFO_BLOCK_SUBTYPES: ReadonlySet<SystemSubtype> = new Set<SystemSubtype>([

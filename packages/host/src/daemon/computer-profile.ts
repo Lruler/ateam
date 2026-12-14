@@ -1,12 +1,12 @@
-import { defaultAppRoot, resolveComputerSlotPaths } from '@silverhand/shared/app-data-layout';
+import { defaultAppRoot, resolveComputerSlotPaths } from '@ateam/shared/app-data-layout';
 
 export interface ComputerProfileBinding {
   host_id: string;
 }
 
-export function defaultSilverhandStateRoot(): string {
+export function defaultAteamStateRoot(): string {
   // #task:1603 — env-AWARE since the v2 cutover: connect profile roots
-  // follow DONE_DATA_DIR like every other default (contract §8). An
+  // follow ATEAM_DATA_DIR like every other default (contract §8). An
   // explicit --data-root always wins over this default.
   return defaultAppRoot();
 }
@@ -16,21 +16,21 @@ export function defaultSilverhandStateRoot(): string {
 
 export function computerProfileDir(
   binding: ComputerProfileBinding,
-  silverhandStateRoot = defaultSilverhandStateRoot(),
+  ateamStateRoot = defaultAteamStateRoot(),
 ): string {
-  return resolveComputerSlotPaths(silverhandStateRoot, binding.host_id).root;
+  return resolveComputerSlotPaths(ateamStateRoot, binding.host_id).root;
 }
 
 export function computerProxyConfigPath(
   binding: ComputerProfileBinding,
-  silverhandStateRoot = defaultSilverhandStateRoot(),
+  ateamStateRoot = defaultAteamStateRoot(),
 ): string {
-  return resolveComputerSlotPaths(silverhandStateRoot, binding.host_id).proxyConfig;
+  return resolveComputerSlotPaths(ateamStateRoot, binding.host_id).proxyConfig;
 }
 
 export function defaultConnectDataRoot(
   hostId: string,
-  silverhandStateRoot = defaultSilverhandStateRoot(),
+  ateamStateRoot = defaultAteamStateRoot(),
 ): string {
-  return computerProfileDir({ host_id: hostId }, silverhandStateRoot);
+  return computerProfileDir({ host_id: hostId }, ateamStateRoot);
 }

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { EgoBrowserSetupResult } from "@silverhand/client";
+import type { EgoBrowserSetupResult } from "@ateam/client";
 import { t } from "@/lib/i18n";
 import { EgoBrowserCard, profilePickerOptions } from "./ego-browser-card";
 

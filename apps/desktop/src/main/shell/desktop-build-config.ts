@@ -1,4 +1,4 @@
-import { classifyServerUrl, type ServerConnectionProfileView } from "@silverhand/shared";
+import { classifyServerUrl, type ServerConnectionProfileView } from "@ateam/shared";
 
 export type EffectiveBootProfileSource = "saved_profile" | "packaged_default" | "none";
 

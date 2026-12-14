@@ -1,11 +1,11 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_directory::{
         ActiveChannelDirectoryPort, ArchivedSince, ArchivedWorkspaceChannelDirectoryPort,
         GlobalArchivedChannelDirectoryPort, GlobalArchivedDirectoryRefusal,
     },
     foundation::identity::{UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 
 use crate::current_schema;
@@ -50,7 +50,7 @@ async fn seed(path: &std::path::Path) {
 }
 
 fn ids(
-    rows: &[silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::ChannelDirectoryRow],
+    rows: &[ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::ChannelDirectoryRow],
 ) -> Vec<&str> {
     rows.iter().map(|row| row.conversation().as_str()).collect()
 }

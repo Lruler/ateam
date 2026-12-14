@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::task::TaskStatus,
     foundation::identity::{AgentId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,

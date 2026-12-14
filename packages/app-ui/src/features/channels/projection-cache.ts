@@ -12,8 +12,8 @@ import type {
   ReactionAggregateDto,
   TaskChangedEvent,
   ThreadReplyPreviewRow,
-} from "@silverhand/shared";
-import { normalizeThreadPreviewExcerpt, resolveAttachmentLabels } from "@silverhand/shared";
+} from "@ateam/shared";
+import { normalizeThreadPreviewExcerpt, resolveAttachmentLabels } from "@ateam/shared";
 import { isCommittedMessage } from "@/features/channels/pending-message";
 import {
   type MessagesCache,

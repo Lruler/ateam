@@ -18,7 +18,7 @@ if (!origin || !/^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(origin)) {
 }
 const daemon =
   process.env.ATEAM_FEISHU_TEST_DAEMON ??
-  fileURLToPath(new URL('../../packages/silverhand-daemon/dist/daemon.js', import.meta.url));
+  fileURLToPath(new URL('../../packages/ateam-daemon/dist/daemon.js', import.meta.url));
 
 async function request(
   path,
@@ -78,7 +78,7 @@ async function agent(t, actor, name, fixtureDir) {
       stdio: 'ignore',
       env: {
         PATH: [fixtureDir, dirname(process.execPath), '/usr/bin', '/bin'].join(':'),
-        DONE_DATA_DIR: root,
+        ATEAM_DATA_DIR: root,
         ATEAM_FEISHU_TEST_CONNECT_TOKEN: host.connect_token,
       },
     },
@@ -271,7 +271,7 @@ test('real Ateam backend deduplicates Feishu tasks and reports a two-member hand
       ),
     );
     assert(
-      thread.messages.some((message) => message.content.includes('<silverhand://agent/frontend-')),
+      thread.messages.some((message) => message.content.includes('<ateam://agent/frontend-')),
     );
 
     let completed = false;

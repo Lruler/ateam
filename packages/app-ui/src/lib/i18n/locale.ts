@@ -5,9 +5,9 @@ export type LocalePreference = "system" | Locale;
 
 export const LOCALE_PREFERENCES: ReadonlyArray<LocalePreference> = ["system", "en", "zh"];
 
-const STORAGE_KEY = "silverhand:locale";
+const STORAGE_KEY = "ateam:locale";
 
-/** The first system language Silverhand speaks decides; anything else reads English. */
+/** The first system language Ateam speaks decides; anything else reads English. */
 export function systemLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const tag = language.toLowerCase();

@@ -54,7 +54,7 @@ describe("release package CLI admission, before any build", () => {
   ])("refuses invalid remote-only destination %j", (...args) => {
     const result = spawnSync("bash", [packageScript, "--remote-only", ...args], {
       encoding: "utf8",
-      env: { ...process.env, SILVERHAND_ALLOW_INSECURE_REMOTE: "0" },
+      env: { ...process.env, ATEAM_ALLOW_INSECURE_REMOTE: "0" },
     });
     expect(result.status, result.stdout).toBe(2);
     expect(result.stderr).toMatch(/requires --server-url|invalid --server-url/);

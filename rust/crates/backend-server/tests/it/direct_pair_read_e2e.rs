@@ -12,17 +12,17 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::{DirectPairList, DirectPairReadModel},
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     identity_access::auth::{HumanSessionAuthenticator, SessionClock, SessionTtl},
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     conversation_messaging::direct_pairs::{self, DIRECT_PAIRS_PATH},
     identity_access::auth::{PublicJsonUnauthorized, require_human_session},
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::direct_pair_read::SqliteDirectPairReadModel,
     identity_access::auth::SqliteSessionStore,
 };

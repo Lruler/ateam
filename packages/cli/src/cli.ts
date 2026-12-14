@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * `silverhand` CLI entry. Dispatch is fixed two-level:
+ * `ateam` CLI entry. Dispatch is fixed two-level:
  *   ateam <noun> <verb> [flags...]
  *
  * Boundary: this CLI never touches SQLite (no native deps, no ABI swap)
  * and does not serve as a long-lived process. In spawned runtimes,
- * freshness-sensitive message sends route through silverhand-daemon
+ * freshness-sensitive message sends route through ateam-daemon
  * so the host-owned runtime coordinator stamps the observed boundary;
  * other commands still call backend internal routes directly.
  */
@@ -23,7 +23,7 @@ import { ensureSystemCaTrusted } from './system-ca.js';
 async function main(argv: string[]): Promise<number> {
   // Top-level help / version handling. These never need env, so they
   // run before `loadEnv` to keep `ateam --help` usable in any
-  // shell, regardless of whether the SILVERHAND_* vars are set.
+  // shell, regardless of whether the ATEAM_* vars are set.
   if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
     process.stdout.write(
       topLevelHelp() + '\n  browser    Local Browser Use tools (ateam browser --help)\n',
@@ -38,7 +38,7 @@ async function main(argv: string[]): Promise<number> {
   // Host-local browser tools share this packaged executable, but have no backend
   // route or auth dependency. MCP owns stdout and lives until stdin disconnects.
   if (argv[0] === 'browser') {
-    const { runBrowserCommand } = await import('@silverhand/host/browser-use');
+    const { runBrowserCommand } = await import('@ateam/host/browser-use');
     return runBrowserCommand(argv.slice(1));
   }
 

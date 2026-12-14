@@ -16,7 +16,7 @@
 use std::{future::Future, sync::Arc};
 
 use axum::Router;
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     ChannelAccess, DirectLineAuthority, DirectPairOpenedFact, DirectPairOpenedPort, SendCapability,
     SendMessageOutcome, SendMessageUnitOfWork, TargetAddress,
     collaboration::{
@@ -94,7 +94,7 @@ impl<M: SendAftermath + Sync, A: TaskMutationAftermath> SendAftermath for SendWi
 /// review-visible assembly rather than a swapped argument:
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::conversation_messaging::messaging::aftermath::MessagingAftermath;
+/// use ateam_backend_server::conversation_messaging::messaging::aftermath::MessagingAftermath;
 ///
 /// // Crate-private: a composition root cannot assemble a fan-out component by component.
 /// let _ = MessagingAftermath::new((), (), (), ());
@@ -106,7 +106,7 @@ impl<M: SendAftermath + Sync, A: TaskMutationAftermath> SendAftermath for SendWi
 /// `#[derive(Clone)]` reddens here:
 ///
 /// ```
-/// use silverhand_backend_server::conversation_messaging::messaging::aftermath::MessagingAftermath;
+/// use ateam_backend_server::conversation_messaging::messaging::aftermath::MessagingAftermath;
 ///
 /// // Deliberately not `Clone`: a `Mutex` cannot be duplicated.
 /// struct ByValue(std::sync::Mutex<u8>);
@@ -343,7 +343,7 @@ impl MentionSkipRecord for MentionSkipLog {
         skipped: &SkippedMention<'_>,
     ) -> Result<
         (),
-        silverhand_backend_core::conversation_messaging::messaging::post_commit::EffectFailure,
+        ateam_backend_core::conversation_messaging::messaging::post_commit::EffectFailure,
     > {
         tracing::info!(
             event = "mention_cc.skip",
@@ -386,7 +386,7 @@ mod tests {
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             MessageId, ParticipantHandle, post_commit::EffectStep,
         },
@@ -547,7 +547,7 @@ mod tests {
             failed: vec![(
                 message,
                 EffectStep::MessagePublished,
-                silverhand_backend_core::conversation_messaging::messaging::post_commit::EffectFailure::from_source(
+                ateam_backend_core::conversation_messaging::messaging::post_commit::EffectFailure::from_source(
                     TransportFailure {
                         source: io::Error::other("socket closed"),
                     },

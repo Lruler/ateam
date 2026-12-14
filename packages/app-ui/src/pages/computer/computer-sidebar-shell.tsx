@@ -4,7 +4,7 @@ import { DirectorySidebar } from "@/components/layout/directory-shell";
 import { MobileHeaderAction } from "@/components/layout/mobile-header-slot";
 import { iconMarkup, nativeActionBar, useNativeBar } from "@/components/layout/native-page-bar";
 import { ComputerIcon, PlusIcon } from "@/icons";
-import type { HostDto } from "@silverhand/shared";
+import type { HostDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { computerCopy } from "@/features/computers/model/computer-copy";
 import { useHostStatusQuery } from "@/features/computers/hooks/hooks";

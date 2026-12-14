@@ -6,7 +6,7 @@
 //! workspace, workspace seat and conversation seat; direct-pair participation
 //! comes only from its committed endpoints.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::PrincipalIdentity,
     foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,

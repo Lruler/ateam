@@ -12,7 +12,7 @@
 //! It cannot see a principal or the resolved destination — the address the wire
 //! carries (`target_conversation`) rides through as the RAW STRING, because its
 //! grammar has exactly one authority (the shared
-//! [`TargetAddress`](silverhand_backend_core::conversation_messaging::messaging::pre_send::TargetAddress)
+//! [`TargetAddress`](ateam_backend_core::conversation_messaging::messaging::pre_send::TargetAddress)
 //! resolver the send door uses) and restating any of it here would give the system
 //! two answers to "is this a legal address". The DTO's only rule for it is
 //! non-emptiness, so an empty string never reaches resolution.
@@ -20,17 +20,17 @@
 //! What comes out is a [`ValidatedScheduleDefinition`]: the delivery payload as
 //! value objects, the pre-canonical [`ScheduleSpecInput`], and the two caps + the
 //! `allow_unbounded` opt-in — everything the core
-//! [`ScheduleCreateRequest`](silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateRequest)
+//! [`ScheduleCreateRequest`](ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateRequest)
 //! needs EXCEPT the owner (from the principal) and the resolved target (from the
 //! resolver). The Zod schema strips unknown keys (`z.object` without `.strict()`),
 //! so the DTO does NOT `deny_unknown_fields`.
 
 use garde::Validate;
 use serde::Deserialize;
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     OnceWhen, ScheduleMessage, ScheduleSpecInput, ScheduleTitle,
 };
-use silverhand_backend_core::foundation::wire_number::JsSafeInteger;
+use ateam_backend_core::foundation::wire_number::JsSafeInteger;
 
 use crate::conversation_messaging::messaging::admission::ecmascript_trim;
 use crate::foundation::wire_patch::RequiredPatchField;

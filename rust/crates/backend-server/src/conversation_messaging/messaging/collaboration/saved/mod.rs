@@ -16,7 +16,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId,
         collaboration::saved::{

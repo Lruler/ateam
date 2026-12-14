@@ -70,14 +70,14 @@ describe('runtime delivery presentation authority', () => {
   });
 
   it('keeps multi-row order and novel-remainder composition deterministic', () => {
-    expect(composeRuntimeDeliveryPresentation(presentations, 'silverhand message send')).toBe(
+    expect(composeRuntimeDeliveryPresentation(presentations, 'ateam message send')).toBe(
       fixture.expectedBatch,
     );
     expect(
-      composeRuntimeDeliveryPresentation(presentations.slice(1), 'silverhand message send'),
+      composeRuntimeDeliveryPresentation(presentations.slice(1), 'ateam message send'),
     ).toContain('You have 2 messages waiting since you were last active (oldest first):');
     expect(
-      composeRuntimeDeliveryPresentation(presentations.slice(1), 'silverhand message send'),
-    ).toContain('Respond as appropriate — call `silverhand message send` before stopping.');
+      composeRuntimeDeliveryPresentation(presentations.slice(1), 'ateam message send'),
+    ).toContain('Respond as appropriate — call `ateam message send` before stopping.');
   });
 });

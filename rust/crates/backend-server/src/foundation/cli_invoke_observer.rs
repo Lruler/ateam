@@ -18,7 +18,7 @@ use axum::{
     response::Response,
 };
 use futures_util::FutureExt;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::cli_invoke_audit::{
         CliInvoke, CliInvokeAuditSink, CliInvokeErrorCode, CliInvokeErrorKind, CliInvokeIssue,
         CliInvokeIssueCode, CliInvokeIssues, CliInvokeMethod, CliInvokeRoute, CliRefusalCode,
@@ -799,7 +799,7 @@ mod tests {
     };
     use garde::Validate;
     use serde::Deserialize;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, DaemonInstanceId},
         host_runtime::runtime_credential::{
             RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
@@ -882,7 +882,7 @@ mod tests {
                 left.path
             );
         }
-        assert_eq!(ROUTES.len(), 36);
+        assert_eq!(ROUTES.len(), 37);
         let mut accounted: Vec<_> = ROUTES
             .iter()
             .map(|route| (route.method, route.path))

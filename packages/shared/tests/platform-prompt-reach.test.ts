@@ -73,14 +73,14 @@ const SCOPES: ReadonlyArray<{
 
 const EXPECTED_REACH = {
   conversation: [
-    '`maestro message send`, `maestro channel create`, `maestro file upload`, `maestro member add`',
+    '`ateam message send`, `ateam channel create`, `ateam file upload`, `ateam member add`',
     'are limited to this conversation (`slot_out_of_scope` elsewhere).',
-    '`maestro message history`, `maestro task create`, `maestro schedule create`',
+    '`ateam message history`, `ateam task create`, `ateam schedule create`',
     'may target any conversation you participate in.',
   ].join(' '),
   agent: [
-    '`maestro message send`, `maestro message history`, `maestro task create`,',
-    '`maestro schedule create`, `maestro channel create`, `maestro file upload`, `maestro member add`',
+    '`ateam message send`, `ateam message history`, `ateam task create`,',
+    '`ateam schedule create`, `ateam channel create`, `ateam file upload`, `ateam member add`',
     'may target any conversation you participate in.',
   ].join(' '),
 } as const;

@@ -6,7 +6,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_directory::{
         ActiveChannelDirectoryPort, ActiveWorkspaceChannelDirectory, ArchivedSince,
         ArchivedWorkspaceChannelDirectory, ArchivedWorkspaceChannelDirectoryPort, ChannelSortState,
@@ -15,7 +15,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::{UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 

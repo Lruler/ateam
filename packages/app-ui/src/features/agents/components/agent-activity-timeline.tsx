@@ -23,7 +23,7 @@ import {
   WarningIcon,
 } from "@/icons";
 import dayjs from "dayjs";
-import type { ConversationEventKind, ToolOutcome } from "@silverhand/shared";
+import type { ConversationEventKind, ToolOutcome } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { Markdown } from "@/features/messages/components/markdown";
 import {

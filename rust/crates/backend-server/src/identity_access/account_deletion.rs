@@ -13,7 +13,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     host_runtime::aftermath::DaemonConnectionControl,
     identity_access::{

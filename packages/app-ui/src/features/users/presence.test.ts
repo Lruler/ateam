@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PresenceResponse, ServerFrame, UserPresenceDto } from "@silverhand/shared";
+import type { PresenceResponse, ServerFrame, UserPresenceDto } from "@ateam/shared";
 import {
   decidePresenceFrameAction,
   humanPresenceText,

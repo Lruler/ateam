@@ -28,13 +28,13 @@ describe('bounded stale-daemon reclaim', () => {
   let deps: ReclaimDeps;
 
   beforeEach(() => {
-    const root = process.env.DONE_DATA_DIR;
-    if (!root) throw new Error('Set an isolated DONE_DATA_DIR for reclaim tests');
+    const root = process.env.ATEAM_DATA_DIR;
+    if (!root) throw new Error('Set an isolated ATEAM_DATA_DIR for reclaim tests');
     mkdirSync(root, { recursive: true });
     dir = mkdtempSync(join(root, 'reclaim-'));
     pidFilePath = join(dir, 'daemon.pid');
     socketPath = join(dir, 'daemon.sock');
-    cmdline = `silverhand-daemon --socket-path ${socketPath} --pid-file ${pidFilePath}`;
+    cmdline = `ateam-daemon --socket-path ${socketPath} --pid-file ${pidFilePath}`;
     writeFileSync(pidFilePath, '1234\n', { mode: 0o600 });
     deps = {
       runPs: vi.fn(async () => cmdline),
@@ -94,13 +94,13 @@ describe('bounded stale-daemon reclaim', () => {
         vi.mocked(deps.signalPid).mockReturnValue('eperm');
         break;
       case 'missing socket':
-        cmdline = `silverhand-daemon --pid-file ${pidFilePath}`;
+        cmdline = `ateam-daemon --pid-file ${pidFilePath}`;
         break;
       case 'missing pid':
-        cmdline = `silverhand-daemon --socket-path ${socketPath}`;
+        cmdline = `ateam-daemon --socket-path ${socketPath}`;
         break;
       case 'sibling directory':
-        cmdline = `silverhand-daemon --socket-path ${join(dir, 'other.sock')} --pid-file ${join(dir, 'other.pid')}`;
+        cmdline = `ateam-daemon --socket-path ${join(dir, 'other.sock')} --pid-file ${join(dir, 'other.pid')}`;
         break;
       case 'ping pid mismatch':
         vi.mocked(deps.pingDaemon).mockResolvedValue({ ok: true, daemon_pid: 9999 });

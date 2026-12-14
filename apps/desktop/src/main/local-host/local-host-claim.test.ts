@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 
 import { join } from "node:path";
-import { HOST_DISPLAY_LABEL_MAX_LENGTH, apiPaths } from "@silverhand/shared";
+import { HOST_DISPLAY_LABEL_MAX_LENGTH, apiPaths } from "@ateam/shared";
 import {
   applyRevokeSideEffects,
   applyRotateSideEffects,
@@ -308,8 +308,8 @@ describe("desktop local host claim helpers", () => {
   });
 
   function tempDir(): string {
-    const root = process.env.DONE_DATA_DIR;
-    if (!root) throw new Error("local-host-claim test requires isolated DONE_DATA_DIR");
+    const root = process.env.ATEAM_DATA_DIR;
+    if (!root) throw new Error("local-host-claim test requires isolated ATEAM_DATA_DIR");
     mkdirSync(root, { recursive: true });
     const dir = mkdtempSync(join(root, "desktop-host-claim-"));
     cleanup.push(dir);

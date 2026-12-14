@@ -13,13 +13,13 @@
 //!    `Option<AvatarRevision>` by truthiness (empty/NULL → none), carrying this
 //!    row's own `updated_at` as the cache-buster and never the storage locator.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::AvatarRevision,
     foundation::identity::AgentId,
     foundation::persistence::PersistenceFailure,
     identity_access::agent_profile_read::{AgentProfileFact, AgentProfileReadModel},
 };
-use silverhand_backend_sqlite::identity_access::agent_profile_read::SqliteAgentProfileRead;
+use ateam_backend_sqlite::identity_access::agent_profile_read::SqliteAgentProfileRead;
 use sqlx::Connection;
 
 use crate::current_schema;

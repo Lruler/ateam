@@ -15,7 +15,7 @@
 //! `ON DELETE RESTRICT`, so the host cannot go first. A full-teardown dependent has
 //! its post-commit work captured before its delete erases the rows that work reads.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         cascade::{
             CascadeAdmission, CascadeConsent, ComputerLifecycle, admit_cascade,
@@ -127,7 +127,7 @@ pub(super) async fn cascade_computer(
 mod tests {
     use std::{path::PathBuf, time::Duration};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::teardown::cascade::CascadeRefused,
         foundation::identity::{HostId, UserId},
     };

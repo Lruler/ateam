@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 import { executionBuckets, groupExecutionActivity } from "./execution-activity-model";
 
 const day = new Date(2026, 11, 10, 16).getTime();

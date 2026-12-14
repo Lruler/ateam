@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { delimiter } from 'node:path';
 import {
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_SERVER_URL_ENV,
-} from '@silverhand/shared';
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_SERVER_URL_ENV,
+} from '@ateam/shared';
 
 /**
  * Secret-safe diagnostics for runtime child spawns.
@@ -173,14 +173,14 @@ export interface SpawnEnvSummary {
   other_keys: string[];
 }
 
-const REQUIRED_SILVERHAND_ENV_KEYS = [
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_SERVER_URL_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
+const REQUIRED_ATEAM_ENV_KEYS = [
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_SERVER_URL_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
 ] as const;
 
-export interface SilverhandEnvPresenceSummary {
+export interface AteamEnvPresenceSummary {
   all_present: boolean;
   present_keys: string[];
   missing_keys: string[];
@@ -191,14 +191,14 @@ export interface SilverhandEnvPresenceSummary {
  * are deliberately never returned: in particular, AUTH_TOKEN and SERVER_URL
  * must not become log payloads merely to prove that wiring is present.
  */
-export function summarizeSilverhandEnvPresence(
+export function summarizeAteamEnvPresence(
   env: Readonly<Record<string, string | undefined>>,
   options: { conversationIdRequired?: boolean } = {},
-): SilverhandEnvPresenceSummary {
+): AteamEnvPresenceSummary {
   const presentKeys: string[] = [];
   const missingKeys: string[] = [];
-  for (const key of REQUIRED_SILVERHAND_ENV_KEYS) {
-    if (key === SILVERHAND_CONVERSATION_ID_ENV && options.conversationIdRequired === false)
+  for (const key of REQUIRED_ATEAM_ENV_KEYS) {
+    if (key === ATEAM_CONVERSATION_ID_ENV && options.conversationIdRequired === false)
       continue;
     const value = env[key];
     if (typeof value === 'string' && value.length > 0) {

@@ -148,8 +148,8 @@ async fn the_entitlement_decision_cannot_be_taken_without_the_writer() {
 /// grammar for `(conversation, ordinal)` or for the stream head.
 #[tokio::test]
 async fn the_onboarding_writer_appends_one_complete_system_cluster() {
-    use silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle;
-    use silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::OnboardingSystemMessage;
+    use ateam_backend_core::conversation_messaging::messaging::ParticipantHandle;
+    use ateam_backend_core::conversation_messaging::messaging::agent_onboarding::OnboardingSystemMessage;
 
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("onboarding.sqlite");
@@ -675,7 +675,7 @@ async fn the_batch_author_lookups_are_bounded_by_the_requested_ids() {
 /// touches the loader or the discriminator directly, only `resolve_authors`.
 #[tokio::test]
 async fn a_mixed_page_resolves_every_arm_through_one_batch_authority() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::PrincipalIdentity,
         identity_access::agents::runtime::RuntimeKind,
     };
@@ -992,7 +992,7 @@ async fn every_pool_connection_carries_the_durability_configuration() {
 /// about, and it cannot be shown by reading the wiring.
 #[tokio::test]
 async fn the_probe_this_store_mints_dies_with_the_store() {
-    use silverhand_backend_core::foundation::persistence::WriteProbe;
+    use ateam_backend_core::foundation::persistence::WriteProbe;
 
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("readiness-handle.db");

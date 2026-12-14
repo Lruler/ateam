@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NotificationDto } from "@silverhand/shared";
+import type { NotificationDto } from "@ateam/shared";
 import { systemNoticeOf } from "./system-notice";
 
 const notification = (over: Partial<NotificationDto>): NotificationDto => ({
@@ -26,7 +26,7 @@ describe("systemNoticeOf", () => {
         payload: {
           trigger_name: "alice",
           conversation_title: "design",
-          mention_excerpt: "<silverhand://human/bob> take a look",
+          mention_excerpt: "<ateam://human/bob> take a look",
         },
         sender: {
           kind: "user",

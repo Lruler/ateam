@@ -1,7 +1,7 @@
-use silverhand_backend_core::foundation::blob_store::BlobStore;
-use silverhand_backend_filesystem::foundation::blob_store::LocalBlobAliasStore;
-use silverhand_backend_server::identity_access::archive_purge::ArchiveDiskCleanup;
-use silverhand_backend_sqlite::identity_access::workspace_deletion::SqliteWorkspaceDeletion;
+use ateam_backend_core::foundation::blob_store::BlobStore;
+use ateam_backend_filesystem::foundation::blob_store::LocalBlobAliasStore;
+use ateam_backend_server::identity_access::archive_purge::ArchiveDiskCleanup;
+use ateam_backend_sqlite::identity_access::workspace_deletion::SqliteWorkspaceDeletion;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 

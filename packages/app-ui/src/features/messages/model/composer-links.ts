@@ -1,7 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
-import { ADDRESSABLE_ID_PATTERN, parseLocator } from "@silverhand/shared";
+import { ADDRESSABLE_ID_PATTERN, parseLocator } from "@ateam/shared";
 
 // The same Markdown dialect as messages: code, images and escaped syntax must
 // not acquire link affordances just because their source contains a URL.
@@ -16,7 +16,7 @@ type ScanNode = {
 export type ComposerLinkRange = { start: number; end: number; kind: "link" | "channel" };
 
 export function findComposerLinks(source: string): ComposerLinkRange[] {
-  if (!/(?:https?:|mailto:|www\.|<silverhand:|<maestro:|#conv:)/i.test(source)) return [];
+  if (!/(?:https?:|mailto:|www\.|<ateam:|<ateam:|#conv:)/i.test(source)) return [];
   const tree: ScanNode = parser.parse(source);
   const offset = source.charCodeAt(0) === 0xfeff ? 1 : 0;
   const definitions = new Map<string, string>();

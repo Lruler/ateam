@@ -9,7 +9,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::attention_projection::{
         AttentionBadgeRollup, AttentionModesRefusal, AttentionProjectionPort,
         WorkspaceAttentionModes,

@@ -77,7 +77,7 @@
  *    lifecycle are still exercised end-to-end in the test.
  */
 import { spawn as nodeSpawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
-import { AGENT_PREVIEW_IPC_ENV, type AgentPreviewHandler } from '@silverhand/shared';
+import { AGENT_PREVIEW_IPC_ENV, type AgentPreviewHandler } from '@ateam/shared';
 import { serveAgentPreview } from './agent-preview-ipc.js';
 import {
   EventFrameSchema,
@@ -198,7 +198,7 @@ export interface SpawnDaemonOptions {
    * `--local-outbound-socket-path` to the daemon entry. */
   localOutboundSocketPath?: string | null;
   /** Root for runtime pidfiles owned by this daemon. Desktop passes a
-   *  path under DONE_DATA_DIR so parallel isolated apps do not reap
+   *  path under ATEAM_DATA_DIR so parallel isolated apps do not reap
    *  each other's runtime children. Omit to let daemon entry use its
    *  legacy default. */
   runtimePidRootDir?: string | null;
@@ -207,13 +207,13 @@ export interface SpawnDaemonOptions {
    *  (`--computers-root-dir`). The daemon freezes the actual
    *  `computers/<computer_id>` slot per accepted binding generation. */
   computersRootDir?: string | null;
-  /** #task:1598 — explicit global silverhand root (guard root) forwarded
-   *  to the daemon child (`--silverhand-state-root-dir`). */
-  silverhandStateRootDir?: string | null;
+  /** #task:1598 — explicit global ateam root (guard root) forwarded
+   *  to the daemon child (`--ateam-state-root-dir`). */
+  ateamStateRootDir?: string | null;
   /** #task:1598 round 4 — explicit persistent identity file forwarded to
    *  the daemon child (`--daemon-identity-path`). Desktop passes the
    *  resolver's `localComputer.run.identity`; omitting it makes the child
-   *  fall back to the bare-daemon default (`~/.silverhand/daemon/identity.json`),
+   *  fall back to the bare-daemon default (`~/.ateam/daemon/identity.json`),
    *  NOT to a sibling of the runtime-pid root. */
   daemonIdentityPath?: string | null;
   /** Daemon-local runtime proxy config file. */
@@ -235,7 +235,7 @@ export interface SpawnDaemonOptions {
   /**
    * Stale-daemon reclaim toggle. When true (default), the parent
    * inspects the pid file before spawning and, if it points at a
-   * still-live silverhand-daemon of *this* silverhand-dir,
+   * still-live ateam-daemon of *this* ateam-dir,
    * SIGTERM/SIGKILLs it before launching a fresh one. Disable for
    * tests that want to assert raw behaviour against an already-
    * running fixture.
@@ -359,7 +359,7 @@ export async function spawnDaemonChild(opts: SpawnDaemonOptions): Promise<Daemon
     const reclaimLogger = createDaemonLogger({
       dir: opts.logDir,
       alsoStderr,
-      base: { component: 'silverhand-spawn-reclaim' },
+      base: { component: 'ateam-spawn-reclaim' },
     });
     try {
       const r = await reclaimStaleDaemonIfPresent({
@@ -393,8 +393,8 @@ export async function spawnDaemonChild(opts: SpawnDaemonOptions): Promise<Daemon
         : []),
       ...(opts.runtimePidRootDir ? ['--runtime-pid-root-dir', opts.runtimePidRootDir] : []),
       ...(opts.computersRootDir ? ['--computers-root-dir', opts.computersRootDir] : []),
-      ...(opts.silverhandStateRootDir
-        ? ['--silverhand-state-root-dir', opts.silverhandStateRootDir]
+      ...(opts.ateamStateRootDir
+        ? ['--ateam-state-root-dir', opts.ateamStateRootDir]
         : []),
       ...(opts.daemonIdentityPath ? ['--daemon-identity-path', opts.daemonIdentityPath] : []),
 
@@ -474,7 +474,7 @@ export async function spawnDaemonChild(opts: SpawnDaemonOptions): Promise<Daemon
                   `daemon stdout ready speaks host protocol_version=${validated.data.protocol_version}; ` +
                     `client expects ${HOST_PROTOCOL_VERSION}. ` +
                     `Daemon version=${validated.data.daemon_version}. ` +
-                    'Recovery: stop the stale silverhand-daemon and restart the app/CLI so client and daemon come from the same checkout/build.',
+                    'Recovery: stop the stale ateam-daemon and restart the app/CLI so client and daemon come from the same checkout/build.',
                 ),
               );
               return;

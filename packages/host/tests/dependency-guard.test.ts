@@ -5,13 +5,13 @@
  * agent CLIs, owns process lifecycle, and exposes the runtime_*
  * protocol. It MUST NOT import:
  *
- *   - `@silverhand/backend`   — backend is the control plane (DB,
+ *   - `@ateam/backend`   — backend is the control plane (DB,
  *                               services, routes, drivers' prompt
  *                               assembly). Pulling it into host
  *                               would re-couple the two planes and
  *                               defeat the whole PR-2 step 2
  *                               execution-plane migration.
- *   - `@silverhand/cli`       — CLI is an agent-facing client.
+ *   - `@ateam/cli`       — CLI is an agent-facing client.
  *   - `better-sqlite3`        — host has no DB ownership. Inboxes,
  *                               agent_runtime projection, schedules
  *                               all stay backend-owned. Letting host
@@ -25,7 +25,7 @@
  *     only cover the `src/index.ts` depth and missed every nested
  *     file (`src/daemon/foo.ts` → `../../../backend` etc.).
  *
- * The shared package (`@silverhand/shared`) and `zod` ARE allowed —
+ * The shared package (`@ateam/shared`) and `zod` ARE allowed —
  * they're declared in host's `dependencies` and are zero-side-effect
  * type / schema modules.
  *
@@ -55,7 +55,7 @@ const CLI_ROOT = resolve(REPO_ROOT, 'packages/cli');
  * `packages/shared` is intentionally NOT here — it's a legitimate
  * dep, and intra-monorepo relative paths that traverse into shared
  * (`../../shared/...`) would just be redirecting around the
- * `@silverhand/shared` package import. The package-name rule
+ * `@ateam/shared` package import. The package-name rule
  * (workspace dep enforcement) covers the spec'd import form;
  * relative escape into shared is a code-smell but not a host
  * boundary violation.
@@ -84,12 +84,12 @@ interface Rule {
 
 const RULES: Rule[] = [
   {
-    name: 'forbidden package import: @silverhand/backend',
-    test: (spec) => spec === '@silverhand/backend' || spec.startsWith('@silverhand/backend/'),
+    name: 'forbidden package import: @ateam/backend',
+    test: (spec) => spec === '@ateam/backend' || spec.startsWith('@ateam/backend/'),
   },
   {
-    name: 'forbidden package import: @silverhand/cli',
-    test: (spec) => spec === '@silverhand/cli' || spec.startsWith('@silverhand/cli/'),
+    name: 'forbidden package import: @ateam/cli',
+    test: (spec) => spec === '@ateam/cli' || spec.startsWith('@ateam/cli/'),
   },
   {
     name: 'forbidden package import: better-sqlite3',
@@ -117,8 +117,8 @@ const RULES: Rule[] = [
 
 const CLI_RULES: Rule[] = [
   {
-    name: 'forbidden CLI package import: @silverhand/backend',
-    test: (spec) => spec === '@silverhand/backend' || spec.startsWith('@silverhand/backend/'),
+    name: 'forbidden CLI package import: @ateam/backend',
+    test: (spec) => spec === '@ateam/backend' || spec.startsWith('@ateam/backend/'),
   },
   {
     name: 'forbidden CLI package import: better-sqlite3',
@@ -245,30 +245,30 @@ describe('host package dependency guard (Cindy `vqDWkLFF6pAeIE5t` + `ecQq2DydBJG
   });
 
   it.each([
-    "import x from '@silverhand/backend';",
-    "import * as x from '@silverhand/backend';",
-    "import { x } from '@silverhand/backend';",
-    "import type { x } from '@silverhand/backend';",
-    "import '@silverhand/backend';",
-    "export { x } from '@silverhand/backend';",
-    "export * from '@silverhand/backend';",
-    "export type { x } from '@silverhand/backend';",
-    "const x = import('@silverhand/backend');",
-    "const x = require ( '@silverhand/backend' );",
-    "import x = require('@silverhand/backend');",
-    "type X = import('@silverhand/backend').X;",
-    "import {\n x,\n y,\n} from '@silverhand/backend';",
-    "export {\n x\n} from '@silverhand/backend';",
-    "const url = 'https://example.test'; import '@silverhand/backend';",
+    "import x from '@ateam/backend';",
+    "import * as x from '@ateam/backend';",
+    "import { x } from '@ateam/backend';",
+    "import type { x } from '@ateam/backend';",
+    "import '@ateam/backend';",
+    "export { x } from '@ateam/backend';",
+    "export * from '@ateam/backend';",
+    "export type { x } from '@ateam/backend';",
+    "const x = import('@ateam/backend');",
+    "const x = require ( '@ateam/backend' );",
+    "import x = require('@ateam/backend');",
+    "type X = import('@ateam/backend').X;",
+    "import {\n x,\n y,\n} from '@ateam/backend';",
+    "export {\n x\n} from '@ateam/backend';",
+    "const url = 'https://example.test'; import '@ateam/backend';",
   ])('source scanner detects forbidden import syntax: %s', (source) => {
     const file = resolve(HOST_ROOT, 'src/daemon/whatever.ts');
     expect(scanSource(source, file, RULES)).toEqual([
       {
         file: 'packages/host/src/daemon/whatever.ts',
-        line: source.slice(0, source.indexOf('@silverhand/backend')).split('\n').length,
+        line: source.slice(0, source.indexOf('@ateam/backend')).split('\n').length,
         text: source.split('\n').at(-1)!.trim(),
-        matchedRule: 'forbidden package import: @silverhand/backend',
-        specifier: '@silverhand/backend',
+        matchedRule: 'forbidden package import: @ateam/backend',
+        specifier: '@ateam/backend',
       },
     ]);
   });
@@ -281,17 +281,17 @@ describe('host package dependency guard (Cindy `vqDWkLFF6pAeIE5t` + `ecQq2DydBJG
     ['src/daemon/whatever.ts', "import x from '../../backend/src/foo.js';", false],
     ['src/index.ts', "import x from '../../backend/src/foo.js';", true],
     ['src/index.ts', "import 'better-sqlite3';", true],
-    ['src/index.ts', "import x from '@silverhand/cli';", true],
-    ['src/index.ts', "import x from '@silverhand/backend/services/foo.js';", true],
+    ['src/index.ts', "import x from '@ateam/cli';", true],
+    ['src/index.ts', "import x from '@ateam/backend/services/foo.js';", true],
     ['src/index.ts', "import { z } from 'zod';", false],
-    ['src/index.ts', "import type { RuntimeKind } from '@silverhand/shared';", false],
-    ['src/index.ts', "import { foo } from '@silverhand/shared/driver';", false],
+    ['src/index.ts', "import type { RuntimeKind } from '@ateam/shared';", false],
+    ['src/index.ts', "import { foo } from '@ateam/shared/driver';", false],
     ['src/index.ts', "import { foo } from './drivers/index.js';", false],
     ['src/daemon/whatever.ts', "import { bar } from '../client/index.js';", false],
     ['tests/foo.ts', "import { baz } from '../src/protocol.js';", false],
     ['src/index.ts', "import 'node:fs'; const fs = require('node:fs');", false],
-    ['src/index.ts', "// import '@silverhand/backend';\n/* require('better-sqlite3') */", false],
-    ['tests/foo.ts', `const fixture = "import '@silverhand/backend';";`, false],
+    ['src/index.ts', "// import '@ateam/backend';\n/* require('better-sqlite3') */", false],
+    ['tests/foo.ts', `const fixture = "import '@ateam/backend';";`, false],
   ] as const)('applies architecture rules from %s: %s', (file, source, forbidden) => {
     expect(scanSource(source, resolve(HOST_ROOT, file), RULES).length).toBe(forbidden ? 1 : 0);
   });

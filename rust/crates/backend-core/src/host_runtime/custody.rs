@@ -53,13 +53,13 @@ pub const ROTATION_GRACE_MS: i64 = 60_000;
 /// active, long-lived and unconsumed; no caller can construct another state.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::NewLongLivedCredential;
+/// use ateam_backend_core::host_runtime::custody::NewLongLivedCredential;
 /// fn requires_debug<T: std::fmt::Debug>() {}
 /// requires_debug::<NewLongLivedCredential>();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::NewLongLivedCredential;
+/// use ateam_backend_core::host_runtime::custody::NewLongLivedCredential;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<NewLongLivedCredential>();
 /// ```
@@ -69,7 +69,7 @@ pub const ROTATION_GRACE_MS: i64 = 60_000;
 /// the request:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::NewLongLivedCredential;
+/// use ateam_backend_core::host_runtime::custody::NewLongLivedCredential;
 /// let _ = NewLongLivedCredential {
 ///     id: "c1".to_owned(),
 ///     host_id: "h1".to_owned(),
@@ -98,31 +98,31 @@ impl NewLongLivedCredential {
 /// `Display`, `Deref`, serialization, or equality implementation.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::ConnectToken;
+/// use ateam_backend_core::host_runtime::custody::ConnectToken;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<ConnectToken>();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::ConnectToken;
+/// use ateam_backend_core::host_runtime::custody::ConnectToken;
 /// fn requires_display<T: std::fmt::Display>() {}
 /// requires_display::<ConnectToken>();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::ConnectToken;
+/// use ateam_backend_core::host_runtime::custody::ConnectToken;
 /// fn requires_equality<T: PartialEq>() {}
 /// requires_equality::<ConnectToken>();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::ConnectToken;
+/// use ateam_backend_core::host_runtime::custody::ConnectToken;
 /// fn requires_deref<T: std::ops::Deref<Target = str>>() {}
 /// requires_deref::<ConnectToken>();
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::ConnectToken;
+/// use ateam_backend_core::host_runtime::custody::ConnectToken;
 /// fn requires_as_ref<T: AsRef<str>>() {}
 /// requires_as_ref::<ConnectToken>();
 /// ```
@@ -149,7 +149,7 @@ impl fmt::Debug for ConnectToken {
 /// cannot verify, with no failing request to point at.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::custody::MintedCredential;
+/// use ateam_backend_core::host_runtime::custody::MintedCredential;
 /// let _ = MintedCredential { credential: unimplemented!(), token: unimplemented!() };
 /// ```
 pub struct MintedCredential {

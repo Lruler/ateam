@@ -23,10 +23,10 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
 };
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use crate::foundation::wire_admission::{ValidatedJson, ValidatedJsonRejection};
 use crate::foundation::wire_patch::RequiredPatchField;
@@ -168,10 +168,10 @@ mod tests {
     use axum::extract::Extension;
     use axum::http::Request;
     use serde_json::Value;
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleView;
-    use silverhand_backend_core::foundation::identity::{AgentId, DaemonInstanceId};
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleView;
+    use ateam_backend_core::foundation::identity::{AgentId, DaemonInstanceId};
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     };
     use std::sync::Arc;
@@ -262,8 +262,8 @@ mod tests {
         assert_eq!(
             query.statuses,
             Some(vec![
-                silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Pending,
-                silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Firing,
+                ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Pending,
+                ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleStatus::Firing,
             ])
         );
         assert_eq!(query.limit.get(), 1);

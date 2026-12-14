@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_AGENT_ENV_VARS, UpdateAgentEnvInputSchema } from "@silverhand/shared";
+import { MAX_AGENT_ENV_VARS, UpdateAgentEnvInputSchema } from "@ateam/shared";
 import {
   envDraftFromVars,
   envDraftIsDirty,

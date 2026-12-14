@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import type { MessageUnreadByConversationDto } from "@silverhand/shared";
+import type { MessageUnreadByConversationDto } from "@ateam/shared";
 import { hasCollapsibleSidebar } from "@/components/layout/sidebar-slot";
 import { useCompactLayout } from "@/navigation/layout";
 import { getPlatform } from "@/platform";

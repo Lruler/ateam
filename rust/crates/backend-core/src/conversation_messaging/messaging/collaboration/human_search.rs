@@ -65,7 +65,7 @@ enum HumanSearchMillisKind {
 /// callers cannot bypass finite/integer/nonnegative classification.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchMillis;
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchMillis;
 ///
 /// let _forged = HumanSearchMillis::Persisted(-1);
 /// ```

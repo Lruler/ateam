@@ -42,7 +42,7 @@ use axum::{
 };
 use serde::Serialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     host_runtime::{
         custody::{CredentialIssueRefusal, CredentialIssueUnitOfWork},
@@ -572,7 +572,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         host_runtime::{
             computer::{ComputerRecord, HostKind, ProvisioningSource},

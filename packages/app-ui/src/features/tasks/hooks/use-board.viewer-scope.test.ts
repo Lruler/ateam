@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { decodeTransportEpoch, decodeTransportSeq, type ServerFrame } from "@silverhand/shared";
+import { decodeTransportEpoch, decodeTransportSeq, type ServerFrame } from "@ateam/shared";
 import { useTaskBoardRealtime } from "./use-board";
 
 const harness = vi.hoisted(() => ({

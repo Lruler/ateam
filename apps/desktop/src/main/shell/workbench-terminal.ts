@@ -1,6 +1,6 @@
 import { userInfo } from "node:os";
 import type { IPty } from "node-pty";
-import type { LocalTerminalEvent } from "@silverhand/client";
+import type { LocalTerminalEvent } from "@ateam/client";
 
 const OUTPUT_CHUNK = 32 * 1024;
 const OUTPUT_PAUSE = 2 * OUTPUT_CHUNK;
@@ -21,7 +21,7 @@ export function terminalEnvironment(): NodeJS.ProcessEnv {
   // variables and Electron/Node loader configuration belong to its own process.
   return Object.fromEntries(
     Object.entries(process.env).filter(
-      ([name]) => !/^(?:SILVERHAND_|ELECTRON_|NODE_OPTIONS$)/i.test(name),
+      ([name]) => !/^(?:ATEAM_|ELECTRON_|NODE_OPTIONS$)/i.test(name),
     ),
   );
 }

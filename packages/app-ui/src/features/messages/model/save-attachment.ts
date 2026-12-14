@@ -1,6 +1,6 @@
 import { getPlatform } from "@/platform";
 import { toast } from "@/lib/toast";
-import type { AttachmentSnapshot } from "@silverhand/shared";
+import type { AttachmentSnapshot } from "@ateam/shared";
 import { fetchAttachmentBytes } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { runAttachmentTask } from "./attachment-busy";

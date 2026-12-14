@@ -1,4 +1,4 @@
-import type { MessageSeq } from "@silverhand/shared";
+import type { MessageSeq } from "@ateam/shared";
 import type { JumpPhase } from "@/features/channels/message-jump-phase";
 import { lastCommittedSeq, type CachedMessage } from "@/features/channels/pending-message";
 

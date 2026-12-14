@@ -12,7 +12,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { formatAttachmentLabel, attachmentLabelKind } from "@silverhand/shared";
+import { formatAttachmentLabel, attachmentLabelKind } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { AttachFileIcon } from "@/icons";
 import {

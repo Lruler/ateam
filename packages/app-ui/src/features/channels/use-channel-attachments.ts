@@ -11,7 +11,7 @@ import {
   type AttachmentListPage,
   type AttachmentSenderFacet,
   type AttachmentSenderFacets,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { dateFilterSince, type DateFilterValue } from "@/components/ui/date-filter-select";
 import { wsConversationScope } from "@/features/realtime/conversation-scope";

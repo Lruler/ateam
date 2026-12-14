@@ -12,13 +12,13 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::saved::{
         SavedAftermath, SavedChangeFact, SavedListQuery, SavedPublicationFailure, SavedSender,
     },
     foundation::identity::UserId,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 use tower::ServiceExt;
 use tracing_subscriber::fmt::MakeWriter;

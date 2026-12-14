@@ -14,10 +14,10 @@
  * Drivers no longer implement `buildSystemPrompt`. Backend calls the
  * driver to spawn AFTER it has assembled the prompt text and written
  * it to `spawnCtx.systemPromptPath`. This keeps the host package free
- * of `@silverhand/backend` / `better-sqlite3` dependencies (enforced
+ * of `@ateam/backend` / `better-sqlite3` dependencies (enforced
  * by `tests/dependency-guard.test.ts`).
  */
-import type { McpConfig, ParsedEvent, RuntimeKind, ToolOutcome } from '@silverhand/shared';
+import type { McpConfig, ParsedEvent, RuntimeKind, ToolOutcome } from '@ateam/shared';
 
 export type { ParsedEvent, ToolOutcome };
 

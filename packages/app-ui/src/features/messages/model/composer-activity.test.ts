@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentRunState } from "@silverhand/shared";
+import type { AgentRunState } from "@ateam/shared";
 import {
   activityLineOf,
   activitySnippetKindLabel,

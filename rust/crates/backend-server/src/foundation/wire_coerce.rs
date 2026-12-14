@@ -4,7 +4,7 @@
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
-use silverhand_backend_core::viewer_read_model::presence::MAX_SAFE_INTEGER;
+use ateam_backend_core::viewer_read_model::presence::MAX_SAFE_INTEGER;
 
 #[derive(Clone, Debug, Default)]
 pub enum CoercedNumber {

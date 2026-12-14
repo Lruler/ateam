@@ -9,11 +9,11 @@ use std::{
     },
 };
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentBoardResolver, AgentReadableBoards, BoardKey, BoardResolution, BoardScopeRequest,
     BoardScopeSource, PairKey, ResolvedBoard, TaskParticipationReads, TaskReadCapability,
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, ChannelAccess, ChannelAccessRefusal, DeliveryIntent, DirectPairAllocation,
         DirectPairOpenedFact, DirectPairOpenedPort, EnvironmentUnavailable, MessageContent,
@@ -23,7 +23,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::SqliteConnection;
 use tempfile::TempDir;
 
@@ -639,7 +639,7 @@ async fn direct_line_authority_is_active_agent_scoped_and_uses_the_real_viewer_a
             source_conversation: channel(),
             target_conversation: channel(),
             actor: SendActor::User(user()),
-            content: MessageContent::parse("<silverhand://agent/peer> <silverhand://agent/hidden>")
+            content: MessageContent::parse("<ateam://agent/peer> <ateam://agent/hidden>")
                 .unwrap(),
             destination: SendDestination::MainLine,
             attachment_refs: Vec::new(),
@@ -666,7 +666,7 @@ async fn direct_line_authority_is_active_agent_scoped_and_uses_the_real_viewer_a
             source_conversation: channel(),
             target_conversation: channel(),
             actor: SendActor::User(user()),
-            content: MessageContent::parse("<silverhand://agent/peer>").unwrap(),
+            content: MessageContent::parse("<ateam://agent/peer>").unwrap(),
             destination: SendDestination::MainLine,
             attachment_refs: Vec::new(),
             freshness_bypass: false,
@@ -1605,7 +1605,7 @@ async fn dm_scope_hint_requires_the_existing_peer_read_horizon_and_capability() 
 
 #[tokio::test]
 async fn lead_request_keeps_the_group_record_and_targets_only_the_selected_agent() {
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         ClientMessageId, SendMessageError,
     };
 

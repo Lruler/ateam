@@ -1,7 +1,7 @@
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DirectPairListItem, UserDto } from "@silverhand/shared";
+import type { DirectPairListItem, UserDto } from "@ateam/shared";
 import { HumanHeader } from "./human-header";
 import { HumanView } from "./human-view";
 

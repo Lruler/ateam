@@ -6,7 +6,7 @@ import type {
   TaskDetailDto,
   TaskStatus,
   TaskSummaryDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { boardColumnKey, boardCountsKey, boardFacetsKey } from "./board-query";
 import { taskDetailKey, taskHistoryKey } from "./task-detail";
 import { taskBoardCacheScope, taskByNumberKey } from "../hooks/use-task-by-number";

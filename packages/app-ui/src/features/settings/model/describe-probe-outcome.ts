@@ -1,4 +1,4 @@
-import type { ProbeServerInfoResult } from "@silverhand/client";
+import type { ProbeServerInfoResult } from "@ateam/client";
 import { t } from "@/lib/i18n";
 
 export interface ProbeBanner {
@@ -47,7 +47,7 @@ export function describeProbeOutcome(result: ProbeServerInfoResult): ProbeBanner
   switch (result.kind) {
     case "classify_rejected":
       // Per-reason copy. Keep the reason strings synced with
-      // `ServerUrlRejectionReason` in `@silverhand/shared`.
+      // `ServerUrlRejectionReason` in `@ateam/shared`.
       switch (result.reason) {
         case "malformed_url":
           return {
@@ -72,7 +72,7 @@ export function describeProbeOutcome(result: ProbeServerInfoResult): ProbeBanner
             tone: "error",
             title: "Use https:// for non-local backends.",
             description:
-              "http:// to a non-loopback host is rejected. For local dev you can set SILVERHAND_ALLOW_INSECURE_REMOTE=1 before launching; for production, use https://.",
+              "http:// to a non-loopback host is rejected. For local dev you can set ATEAM_ALLOW_INSECURE_REMOTE=1 before launching; for production, use https://.",
           };
         case "obfuscated_loopback_disallowed":
           return {
@@ -137,7 +137,7 @@ export function describeProbeOutcome(result: ProbeServerInfoResult): ProbeBanner
     case "invalid_response":
       return {
         tone: "error",
-        title: t("settings.probe.notSilverhand"),
+        title: t("settings.probe.notAteam"),
         description: result.message,
       };
   }

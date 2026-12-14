@@ -21,10 +21,10 @@
 //! (`reads_for_one > 0`) makes a broken counter fail LOUD rather than pass green: if sqlx
 //! emitted nothing we would otherwise "prove" boundedness by counting zero against zero.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, identity_access::agent_list_read::AgentListReadModel,
 };
-use silverhand_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
+use ateam_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
 use sqlx::Connection;
 
 #[path = "support/current_schema_snapshot.rs"]

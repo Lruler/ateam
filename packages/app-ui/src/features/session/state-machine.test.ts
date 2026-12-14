@@ -2,7 +2,7 @@
  * D4.a Commit 6 (2) — renderer state-machine tests.
  *
  * Cindy `MqA4uoNcRByKcf9E` boundary lock: "Renderer state-machine
- * tests, mocked silverhand — `useViewerUser` three arms, app.tsx gate
+ * tests, mocked ateam — `useViewerUser` three arms, app.tsx gate
  * order".
  *
  * Two layers tested here:
@@ -28,7 +28,7 @@
  *      level error handler can branch on it identically to the
  *      boot-time gate.
  *
- * The silverhand IPC is mocked via `vi.stubGlobal('window', ...)` —
+ * The ateam IPC is mocked via `vi.stubGlobal('window', ...)` —
  * the same pattern as `apps/desktop/src/renderer/lib/api.test.ts`.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +46,7 @@ import {
   type ViewerState,
 } from "./hooks";
 import { ApiError } from "@/lib/api";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 
 function userDto(overrides: Partial<UserDto> = {}): UserDto {
   return {
@@ -312,13 +312,13 @@ describe("authResultToUser — signup/login result → ApiError kind mapping", (
 
 describe("useViewerUser ← mapAuthStateToViewer wiring (end-to-end through React Query queryFn)", () => {
   // We don't render the hook in a DOM here — instead we exercise
-  // the queryFn body indirectly by invoking the silverhand mock and
+  // the queryFn body indirectly by invoking the ateam mock and
   // feeding its result through `mapAuthStateToViewer`. The
   // `useViewerUser` body in `hooks.ts` is now a one-liner around
   // the mapper, so this is a faithful end-to-end pin without the
   // React-DOM weight.
 
-  const silverhand = {
+  const ateam = {
     getAuthState: vi.fn(),
     signup: vi.fn(),
     login: vi.fn(),
@@ -326,10 +326,10 @@ describe("useViewerUser ← mapAuthStateToViewer wiring (end-to-end through Reac
   };
 
   beforeEach(() => {
-    silverhand.getAuthState.mockReset();
-    silverhand.signup.mockReset();
-    silverhand.login.mockReset();
-    silverhand.logout.mockReset();
+    ateam.getAuthState.mockReset();
+    ateam.signup.mockReset();
+    ateam.login.mockReset();
+    ateam.logout.mockReset();
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -337,21 +337,21 @@ describe("useViewerUser ← mapAuthStateToViewer wiring (end-to-end through Reac
 
   it("IPC authenticated → ViewerState carries the user", async () => {
     const user = userDto({ id: "u-wire", display_name: "Wire" });
-    silverhand.getAuthState.mockResolvedValueOnce({
+    ateam.getAuthState.mockResolvedValueOnce({
       status: "authenticated",
       user,
     });
-    const viewer = mapAuthStateToViewer(await silverhand.getAuthState());
+    const viewer = mapAuthStateToViewer(await ateam.getAuthState());
     expect(viewer).toBe(user);
   });
 
   it("IPC backend_unreachable → ViewerState carries server_url + message, no signup_enabled", async () => {
-    silverhand.getAuthState.mockResolvedValueOnce({
+    ateam.getAuthState.mockResolvedValueOnce({
       status: "backend_unreachable",
       server_url: "https://down.example.test",
       message: "connect ECONNREFUSED 127.0.0.1:443",
     });
-    const viewer = mapAuthStateToViewer(await silverhand.getAuthState());
+    const viewer = mapAuthStateToViewer(await ateam.getAuthState());
     expect(isBackendUnreachable(viewer)).toBe(true);
     if (!isBackendUnreachable(viewer)) throw new Error("unreachable");
     expect(viewer.server_url).toBe("https://down.example.test");
@@ -359,8 +359,8 @@ describe("useViewerUser ← mapAuthStateToViewer wiring (end-to-end through Reac
   });
 
   it("IPC unauthenticated → ViewerState is SetupRequired", async () => {
-    silverhand.getAuthState.mockResolvedValueOnce({ status: "unauthenticated" });
-    const viewer = mapAuthStateToViewer(await silverhand.getAuthState());
+    ateam.getAuthState.mockResolvedValueOnce({ status: "unauthenticated" });
+    const viewer = mapAuthStateToViewer(await ateam.getAuthState());
     expect(isRegistrationRequired(viewer)).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { isGenericMimeHint, mimeFromFilename, type MessageDto, type MessageQuote } from "@silverhand/shared";
+import { isGenericMimeHint, mimeFromFilename, type MessageDto, type MessageQuote } from "@ateam/shared";
 import {
   createLogicalSend,
   resetUnavailablePreparedAttachment,

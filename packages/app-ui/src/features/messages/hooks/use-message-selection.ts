@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 
 /**
  * Multi-select selection state for the message list.

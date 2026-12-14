@@ -5,8 +5,8 @@ import type {
   AttachmentListItem,
   AttachmentListItemSource,
   UserDto,
-} from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+} from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { groupAttachmentsByDay, resolveSenderIdentity } from "./attachments-view-model";
 import { t } from "@/lib/i18n";
 

@@ -13,8 +13,8 @@ import {
   parseLocalPreviewUrl,
   PREVIEW_FILE_BYTE_LIMIT,
   type AgentPreviewHandler,
-} from "@silverhand/shared";
-import type { LocalPreviewBounds, LocalPreviewRequest } from "@silverhand/client";
+} from "@ateam/shared";
+import type { LocalPreviewBounds, LocalPreviewRequest } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "../ipc/guarded-ipc.js";
 import {
   pickPreviewFile,

@@ -1,10 +1,10 @@
 /**
- * Thin HTTP client to the Silverhand backend's canonical
+ * Thin HTTP client to the Ateam backend's canonical
  * `/internal/agents/:aid/...` route family.
  *
  * All failures funnel through `errors.mapHttpError` so the agent sees
  * stable codes instead of raw HTTP. Bearer auth uses the
- * `SILVERHAND_AUTH_TOKEN` value loaded from env; the complete runtime
+ * `ATEAM_AUTH_TOKEN` value loaded from env; the complete runtime
  * principal and its live target policy are enforced server-side.
  */
 import {
@@ -50,7 +50,7 @@ import {
   type AssignTaskInput,
   type TaskStatus,
   type TaskSummaryDto,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { readFile } from 'node:fs/promises';
 import { basename, isAbsolute } from 'node:path';
 import { CliError, fromNetworkError, mapHttpError } from './errors.js';
@@ -62,7 +62,7 @@ export class BackendClient {
   private headers(): Record<string, string> {
     return {
       [AUTH_TOKEN_HEADER]: `Bearer ${this.env.authToken}`,
-      'X-Agent-Hub-Caller': 'silverhand-cli',
+      'X-Agent-Hub-Caller': 'ateam-cli',
       'Content-Type': 'application/json',
     };
   }
@@ -433,7 +433,7 @@ export class BackendClient {
         // No Content-Type — fetch sets the multipart boundary itself.
         headers: {
           [AUTH_TOKEN_HEADER]: `Bearer ${this.env.authToken}`,
-          'X-Agent-Hub-Caller': 'silverhand-cli',
+          'X-Agent-Hub-Caller': 'ateam-cli',
         },
         body: form,
       });
@@ -503,7 +503,7 @@ export class BackendClient {
         method: 'POST',
         headers: {
           [AUTH_TOKEN_HEADER]: `Bearer ${this.env.authToken}`,
-          'X-Agent-Hub-Caller': 'silverhand-cli',
+          'X-Agent-Hub-Caller': 'ateam-cli',
         },
         body: form,
       });
@@ -557,7 +557,7 @@ export class BackendClient {
         method: 'PATCH',
         headers: {
           [AUTH_TOKEN_HEADER]: `Bearer ${this.env.authToken}`,
-          'X-Agent-Hub-Caller': 'silverhand-cli',
+          'X-Agent-Hub-Caller': 'ateam-cli',
         },
         body: form,
       });

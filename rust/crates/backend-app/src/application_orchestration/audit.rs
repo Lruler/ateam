@@ -1,9 +1,9 @@
 use crate::{AppConfig, StartupError, open};
-use silverhand_backend_core::identity_access::agent_audit_read::{AgentAuditEvent, AgentAuditSink};
-use silverhand_backend_filesystem::foundation::audit_sink::{
+use ateam_backend_core::identity_access::agent_audit_read::{AgentAuditEvent, AgentAuditSink};
+use ateam_backend_filesystem::foundation::audit_sink::{
     AgentAuditFileSink, AppTag, CliAuditFile, CliInvokeFileSink, CliPreflightFileSink, WriterState,
 };
-use silverhand_backend_server::foundation::{
+use ateam_backend_server::foundation::{
     clock::SystemProcessClock, deployment_profile::DeploymentProfile,
 };
 
@@ -68,10 +68,10 @@ impl AuditWriters {
                 if cli.state() == WriterState::Failed {
                     tracing::warn!(
                         original =
-                            silverhand_backend_server::foundation::safe_log_field::safe_display(
+                            ateam_backend_server::foundation::safe_log_field::safe_display(
                                 &crate::describe(&original)
                             ),
-                        cli = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                        cli = ateam_backend_server::foundation::safe_log_field::safe_display(
                             &format!("{:?}", cli.state())
                         ),
                         "backend startup audit rollback observed a failed CLI writer"
@@ -101,13 +101,13 @@ impl AuditWriters {
         };
         if outcome.cli == WriterState::Failed || outcome.agent == WriterState::Failed {
             tracing::warn!(
-                original = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                original = ateam_backend_server::foundation::safe_log_field::safe_display(
                     &crate::describe(&original)
                 ),
-                cli = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                cli = ateam_backend_server::foundation::safe_log_field::safe_display(
                     &format!("{:?}", outcome.cli)
                 ),
-                agent = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                agent = ateam_backend_server::foundation::safe_log_field::safe_display(
                     &format!("{:?}", outcome.agent)
                 ),
                 "backend startup audit rollback observed writer failure"

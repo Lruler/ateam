@@ -8,7 +8,7 @@ import {
   type RuntimeCatalogResponse,
   type RuntimeInfo,
   type RuntimeKind,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 const DETECT_BINARIES: Record<RuntimeKind, string> = {
   claude: 'claude',
@@ -195,8 +195,8 @@ async function pathHelperDirs(pathHelperPath: string | null): Promise<string[]> 
 
 async function loginShellDirs(shellPath: string | null): Promise<string[]> {
   if (!shellPath) return [];
-  const markerStart = '__silverhand_path_start__';
-  const markerEnd = '__silverhand_path_end__';
+  const markerStart = '__ateam_path_start__';
+  const markerEnd = '__ateam_path_end__';
   const script = [
     `printf '%s\\n' ${markerStart}`,
     `printf '%s\\n' "$PATH"`,

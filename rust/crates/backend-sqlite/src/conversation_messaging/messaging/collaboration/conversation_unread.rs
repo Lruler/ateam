@@ -1,6 +1,6 @@
 //! One-snapshot SQLite projection for `GET /api/conversations/:id/unread`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_unread::{
         ConversationUnread, ConversationUnreadReadPort, ConversationUnreadRefusal, StreamUnread,
         ThreadUnread, UnreadCount,

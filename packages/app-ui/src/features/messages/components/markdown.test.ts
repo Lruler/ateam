@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AgentDto, TaskSummaryDto, UserDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { AgentDto, TaskSummaryDto, UserDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { Markdown } from "./markdown";
 import { encodePreviewElement } from "../model/preview-element-reference";
 import { MESSAGE_RENDER_BUDGET_BYTES } from "../model/markdown-render-budget";
@@ -87,7 +87,7 @@ describe("element references in chat", () => {
   });
 
   it("keeps an ordinary code block when the element reference is malformed", () => {
-    const html = render("message\n\n```done-preview-element:v1\ninvalid\n```");
+    const html = render("message\n\n```ateam-preview-element:v1\ninvalid\n```");
     expect(html).not.toContain("data-message-element-reference");
     expect(html).toContain("invalid");
   });
@@ -246,7 +246,7 @@ describe("SystemMessage channel refs", () => {
     subtype: string,
     metadata: Record<string, unknown>,
     content = "",
-  ): import("@silverhand/shared").MessageDto {
+  ): import("@ateam/shared").MessageDto {
     return {
       id: "sys-1",
       conversation_id: "conv-1",
@@ -266,7 +266,7 @@ describe("SystemMessage channel refs", () => {
   }
 
   function renderSystem(
-    msg: import("@silverhand/shared").MessageDto,
+    msg: import("@ateam/shared").MessageDto,
     channelsByName: Map<string, ChannelReference | null>,
     conversationRefsById?: Map<string, WorkspaceChannelReference>,
     humansByName?: Map<string, UserDto>,
@@ -695,7 +695,7 @@ describe("SystemMessage task event rows (PR-2)", () => {
     subtype: string,
     metadata: Record<string, unknown>,
     content = "",
-  ): import("@silverhand/shared").MessageDto {
+  ): import("@ateam/shared").MessageDto {
     return {
       id: "sys-task-1",
       conversation_id: "conv-1",
@@ -715,7 +715,7 @@ describe("SystemMessage task event rows (PR-2)", () => {
   }
 
   function renderTaskEvent(
-    msg: import("@silverhand/shared").MessageDto,
+    msg: import("@ateam/shared").MessageDto,
     onOpenTask?: (taskId: string) => void,
     seededTasks: TaskSummaryDto[] = [],
   ): string {
@@ -1067,7 +1067,7 @@ describe("Markdown human mentions", () => {
 /**
  * #task:2001 — the canonical reference arm. A mechanical fence, not a painting
  * test: the `a` override's LAST arm renders a real `<a>` whose click handler
- * calls `window.silverhand.openExternal(href)`, so it is the only arm that can
+ * calls `window.ateam.openExternal(href)`, so it is the only arm that can
  * produce an `<a>` element. Asserting no `<a>` for a rejected destination
  * therefore proves the destination never reached the OS opener — the one failure
  * this design must not have, and one that would otherwise only show up as a
@@ -1134,12 +1134,12 @@ describe("Markdown canonical references (#task:2000)", () => {
     const branch = interactive ? "live" : "export";
 
     it(`resolves an agent reference autolink to an agent chip (${branch})`, () => {
-      const html = renderRef("cc <silverhand://agent/Alice> please", interactive);
+      const html = renderRef("cc <ateam://agent/Alice> please", interactive);
 
       expect(html).toContain('data-mention-kind="agent"');
       expect(html).toContain("Alice L");
       // The destination is consumed, never emitted.
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
@@ -1152,7 +1152,7 @@ describe("Markdown canonical references (#task:2000)", () => {
 
     it(`shows a short agent mention as the same named chip as a human-authored mention (${branch})`, () => {
       const alias = renderRef("@agent-d50e8515 请确认", interactive, [backend]);
-      const canonical = renderRef(`<silverhand://agent/${backend.name}> 请确认`, interactive, [
+      const canonical = renderRef(`<ateam://agent/${backend.name}> 请确认`, interactive, [
         backend,
       ]);
       expect(alias).toBe(canonical);
@@ -1185,7 +1185,7 @@ describe("Markdown canonical references (#task:2000)", () => {
     });
 
     it(`keeps canonical references exact and short handles inside code literal (${branch})`, () => {
-      const html = renderRef("<silverhand://agent/agent-d50e8515> `@agent-d50e8515`", interactive, [
+      const html = renderRef("<ateam://agent/agent-d50e8515> `@agent-d50e8515`", interactive, [
         backend,
       ]);
       expect(html).not.toContain("Be CRUD 专业户");
@@ -1194,18 +1194,18 @@ describe("Markdown canonical references (#task:2000)", () => {
     });
 
     it(`resolves a human reference autolink to a human chip (${branch})`, () => {
-      const html = renderRef("cc <silverhand://human/shiki> please", interactive);
+      const html = renderRef("cc <ateam://human/shiki> please", interactive);
 
       expect(html).toContain('data-mention-kind="human"');
       expect(html).toContain('data-mention-id="user-shiki"');
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
     it(`resolves Unicode aliases and canonical autolinks to the same human chip (${branch})`, () => {
       const human = { ...REF_HUMAN, name: "小满", display_name: "小满" };
       const alias = renderRef("请@小满 看一下", interactive, [], [human]);
-      const canonical = renderRef("请<silverhand://human/小满> 看一下", interactive, [], [human]);
+      const canonical = renderRef("请<ateam://human/小满> 看一下", interactive, [], [human]);
       expect(alias).toBe(canonical);
       expect(alias).toContain('data-mention-id="user-shiki"');
       expect(alias).toContain("@小满");
@@ -1227,18 +1227,18 @@ describe("Markdown canonical references (#task:2000)", () => {
       // `Alice` is an agent here. An `human/Alice` reference names a human by
       // that name, and there is none — so it stays an unresolved chip and must
       // not borrow the agent's identity.
-      const html = renderRef("cc <silverhand://human/Alice>", interactive);
+      const html = renderRef("cc <ateam://human/Alice>", interactive);
 
       expect(html).not.toContain('data-mention-id="agent-alice"');
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
     it(`renders a reference to a non-member as an unresolved chip (${branch})`, () => {
-      const html = renderRef("cc <silverhand://agent/Nobody>", interactive);
+      const html = renderRef("cc <ateam://agent/Nobody>", interactive);
 
       expect(html).toContain("Nobody");
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
@@ -1247,14 +1247,14 @@ describe("Markdown canonical references (#task:2000)", () => {
       // reference (so the strict parser refuses it). The arm must show the
       // authored text and stop there.
       for (const href of [
-        "silverhand://",
-        "silverhand://agent",
-        "silverhand://agent/",
-        "silverhand://team/Alice",
-        "silverhand://agent/Alice/extra",
-        "silverhand://agent/Alice?x=1",
-        "silverhand://app",
-        "SILVERHAND://agent/Alice",
+        "ateam://",
+        "ateam://agent",
+        "ateam://agent/",
+        "ateam://team/Alice",
+        "ateam://agent/Alice/extra",
+        "ateam://agent/Alice?x=1",
+        "ateam://app",
+        "ATEAM://agent/Alice",
       ]) {
         const html = renderRef(`see <${href}> here`, interactive);
         expect(html, href).not.toContain("<a ");
@@ -1268,11 +1268,11 @@ describe("Markdown canonical references (#task:2000)", () => {
       // its own: the chip REPLACES the label, so chipping this would drop "Alice"
       // from the rendered message while the raw body — CLI history, export, agent
       // stdin — still shows it. Same body, two readings.
-      const html = renderRef("[Alice](silverhand://human/shiki) wrote it", interactive);
+      const html = renderRef("[Alice](ateam://human/shiki) wrote it", interactive);
 
       expect(html).toContain("Alice");
       expect(html).not.toContain("data-mention-kind=");
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
@@ -1281,12 +1281,12 @@ describe("Markdown canonical references (#task:2000)", () => {
       // side admits — bare autolinks — so this spelling, which yields no
       // reference, must not look addressed. It renders as its own authored text
       // and nothing else.
-      const html = renderRef("[silverhand://agent/Alice](silverhand://agent/Alice)", interactive);
+      const html = renderRef("[ateam://agent/Alice](ateam://agent/Alice)", interactive);
 
       expect(html).not.toContain("data-mention-kind=");
       // The authored text survives, and stays unclickable: an internal scheme
       // must never reach `openExternal`.
-      expect(html).toContain("silverhand://agent/Alice");
+      expect(html).toContain("ateam://agent/Alice");
       expect(html).not.toContain("<a ");
     });
 
@@ -1295,7 +1295,7 @@ describe("Markdown canonical references (#task:2000)", () => {
       // message must keep looking like the message, so the chip stays; nobody is
       // addressed by it, which the addressing side decides and is not visible
       // here.
-      const html = renderRef("> cc <silverhand://agent/Alice>", interactive);
+      const html = renderRef("> cc <ateam://agent/Alice>", interactive);
 
       expect(html).toContain('data-mention-kind="agent"');
       expect(html).not.toContain("<a ");
@@ -1304,9 +1304,9 @@ describe("Markdown canonical references (#task:2000)", () => {
     it(`does not chip a reference written inside a code span (${branch})`, () => {
       // Documentation and agent prose quote the syntax constantly; a chip there
       // would make the example unreadable.
-      const html = renderRef("write `<silverhand://agent/Alice>`", interactive);
+      const html = renderRef("write `<ateam://agent/Alice>`", interactive);
 
-      expect(html).toContain("silverhand://agent/Alice");
+      expect(html).toContain("ateam://agent/Alice");
       expect(html).not.toContain("data-mention-kind=");
       expect(html).not.toContain("<a ");
     });
@@ -1323,16 +1323,16 @@ describe("Markdown canonical references (#task:2000)", () => {
       // adjustment, so this passes with no renderer change: one authority, and the
       // fanout and the chip cannot disagree about a body's bytes again.
       for (const body of [
-        "\ufeff<silverhand://agent/Alice>",
-        "\ufeffcc <silverhand://agent/Alice> please",
+        "\ufeff<ateam://agent/Alice>",
+        "\ufeffcc <ateam://agent/Alice> please",
         // Every link in the document was affected, not only one against the prefix.
-        "\ufeffline one\n\nline two <silverhand://agent/Alice>",
+        "\ufeffline one\n\nline two <ateam://agent/Alice>",
       ]) {
         const html = renderRef(body, interactive);
 
         expect(html, body).toContain('data-mention-kind="agent"');
         expect(html, body).toContain("Alice L");
-        expect(html, body).not.toContain("silverhand://");
+        expect(html, body).not.toContain("ateam://");
       }
     });
 
@@ -1340,11 +1340,11 @@ describe("Markdown canonical references (#task:2000)", () => {
       // The prefix is a coordinate origin, not a licence: what the syntax test
       // admits is unchanged, so the spelling that must never look addressed still
       // does not chip, and its authored label just renders.
-      const html = renderRef("\ufeff[Alice](silverhand://human/shiki) wrote it", interactive);
+      const html = renderRef("\ufeff[Alice](ateam://human/shiki) wrote it", interactive);
 
       expect(html).toContain("Alice");
       expect(html).not.toContain("data-mention-kind=");
-      expect(html).not.toContain("silverhand://");
+      expect(html).not.toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
   }
@@ -1369,7 +1369,7 @@ describe("Markdown canonical references (#task:2000)", () => {
     // Both spellings draw the same chip (shiki, 2026-08-13): the alias is a
     // permanent display affordance and addresses nobody — it yields no canonical
     // reference, so no notification, no follow / CC, no directed framing.
-    const html = renderRef("cc @Alice and <silverhand://agent/Alice>", true);
+    const html = renderRef("cc @Alice and <ateam://agent/Alice>", true);
 
     expect(html.match(/data-mention-kind="agent"/g)).toHaveLength(2);
   });
@@ -1386,16 +1386,16 @@ describe("Markdown canonical references (#task:2000)", () => {
     // internal destination back into the document as an attribute — the one place
     // this design keeps it out of.
     for (const body of [
-      "cc <silverhand://agent/Alice>",
-      "cc <silverhand://agent/Nobody>",
-      "cc <silverhand://team/Alice>",
-      "[Alice](silverhand://human/shiki)",
+      "cc <ateam://agent/Alice>",
+      "cc <ateam://agent/Nobody>",
+      "cc <ateam://team/Alice>",
+      "[Alice](ateam://human/shiki)",
       "cc @Alice and #task:12 and #conv:AbC123_-xyZ789qR",
       "see <https://example.com/x>",
-      "in <silverhand://workspace/silverhand>",
-      "in <silverhand://workspace/silverhand/UI%2FUX%20优化>",
-      "in <silverhand://dm/Cindy/shiki>",
-      "[here](silverhand://workspace/silverhand)",
+      "in <ateam://workspace/ateam>",
+      "in <ateam://workspace/ateam/UI%2FUX%20优化>",
+      "in <ateam://dm/Cindy/shiki>",
+      "[here](ateam://workspace/ateam)",
     ]) {
       for (const interactive of [true, false]) {
         const html = renderRef(body, interactive);
@@ -1417,11 +1417,11 @@ describe("Markdown canonical references (#task:2000)", () => {
       // trusted the prefix alone. They render as their own text instead, and
       // never as a link: the plain-link arm hands its href to the OS opener.
       for (const body of [
-        "[anything](silverhand-mention:Alice)",
-        "<silverhand-mention:Alice>",
-        "[Bob](silverhand-task:12)",
-        "[Bob](silverhand-conversation:AbC123_-xyZ789qR)",
-        "[Bob](silverhand-channel:general)",
+        "[anything](ateam-mention:Alice)",
+        "<ateam-mention:Alice>",
+        "[Bob](ateam-task:12)",
+        "[Bob](ateam-conversation:AbC123_-xyZ789qR)",
+        "[Bob](ateam-channel:general)",
       ]) {
         const html = renderRef(body, interactive);
         expect(html, body).not.toContain("data-mention-kind=");
@@ -1429,22 +1429,22 @@ describe("Markdown canonical references (#task:2000)", () => {
         // The authored text stays visible (an autolink's text IS its
         // destination), but never as a destination: no arm turns it into an
         // href, so nothing can be handed to the OS opener.
-        expect(html, body).not.toContain('href="silverhand');
+        expect(html, body).not.toContain('href="ateam');
       }
     });
 
     it(`refuses a hand-written destination that mimics the old marker (${branch})`, () => {
       // The first implementation of ruling C carried provenance as an internal
-      // `silverhand-ref:` scheme wrapped around the destination, which any author
+      // `ateam-ref:` scheme wrapped around the destination, which any author
       // could type. It is not a scheme this renderer knows any more, so the
       // sanitizer empties the href and no arm claims it: no chip either way.
       for (const body of [
-        "[anything](silverhand-ref:silverhand://agent/Alice)",
-        "<silverhand-ref:silverhand://agent/Alice>",
+        "[anything](ateam-ref:ateam://agent/Alice)",
+        "<ateam-ref:ateam://agent/Alice>",
       ]) {
         const html = renderRef(body, interactive);
         expect(html, body).not.toContain("data-mention-kind=");
-        expect(html, body).not.toContain('href="silverhand');
+        expect(html, body).not.toContain('href="ateam');
       }
     });
   }
@@ -1564,7 +1564,7 @@ describe("Markdown task refs", () => {
   it("preserves explicit task text while metadata loads", () => {
     const html = renderWithTaskCtx("Working on #task:5 now.", "w-eng", () => {});
     expect(html).toContain("<p>Working on #task:5 now.</p>");
-    expect(html).not.toContain("silverhand-channel:task");
+    expect(html).not.toContain("ateam-channel:task");
   });
 
   it("parses slash-separated task refs as two live refs", () => {
@@ -1627,8 +1627,8 @@ describe("Markdown task refs", () => {
     expect(html).not.toContain('data-task-ref=\"2\"');
     expect(html).not.toContain('data-task-ref=\"99\"');
     expect(html).not.toContain('data-task-ref=\"7\"');
-    expect(html).not.toContain("silverhand-task:abc");
-    expect(html).not.toContain("silverhand-channel:task");
+    expect(html).not.toContain("ateam-task:abc");
+    expect(html).not.toContain("ateam-channel:task");
   });
 
   it("rejects #task:0 / leading-zero / mixed-suffix forms (Cindy review of 80f544e)", () => {
@@ -1640,8 +1640,8 @@ describe("Markdown task refs", () => {
     expect(html).not.toContain('data-task-ref=\"0\"');
     expect(html).not.toContain('data-task-ref=\"01\"');
     expect(html).not.toContain('data-task-ref=\"12\"');
-    expect(html).not.toContain("silverhand-task:0");
-    expect(html).not.toContain("silverhand-task:12");
+    expect(html).not.toContain("ateam-task:0");
+    expect(html).not.toContain("ateam-task:12");
     expect(html).toContain("#task:0");
   });
 
@@ -1730,7 +1730,7 @@ describe("Markdown bare task refs (#task:1430)", () => {
     const html = renderBare("We shipped #999 improvements.", "w-eng");
     expect(html).not.toContain('data-task-ref="999"');
     // The internal scheme must never leak into rendered HTML.
-    expect(html).not.toContain("silverhand-task-bare:999");
+    expect(html).not.toContain("ateam-task-bare:999");
     expect(html).toContain("#999");
   });
 
@@ -1780,7 +1780,7 @@ describe("Markdown bare task refs (#task:1430)", () => {
     // get chipped.
     const html = renderBare("#1 first, #2 next", "w-eng", [bareTask({ task_number: 1 })], () => {});
     expect(html).not.toContain('data-task-ref="1"');
-    expect(html).not.toContain("silverhand-task-bare:1");
+    expect(html).not.toContain("ateam-task-bare:1");
     expect(html).toContain("#1");
   });
 
@@ -1792,7 +1792,7 @@ describe("Markdown bare task refs (#task:1430)", () => {
       () => {},
     );
     expect(html).not.toContain('data-task-ref="10"');
-    expect(html).not.toContain("silverhand-task-bare:10");
+    expect(html).not.toContain("ateam-task-bare:10");
     expect(html).toContain("#10");
   });
 
@@ -2004,19 +2004,19 @@ describe("Markdown locators (#task:2120)", () => {
 
     it(`draws a channel coordinate whose name the href can no longer spell (${branch})`, () => {
       const html = renderLocator(
-        "see <silverhand://workspace/silverhand/UI%2FUX%20优化>",
+        "see <ateam://workspace/ateam/UI%2FUX%20优化>",
         interactive,
       );
 
       expect(html).not.toContain("data-locator-ref=");
       expect(html).toContain("UI%2FUX%20优化");
-      expect(html).toContain("silverhand");
-      expect(html).toContain("silverhand://");
+      expect(html).toContain("ateam");
+      expect(html).toContain("ateam://");
       expect(html).not.toContain("<a ");
     });
 
     it(`draws a coordinate for a name normalizeUri would escape (${branch})`, () => {
-      const html = renderLocator("see <silverhand://workspace/a^b>", interactive);
+      const html = renderLocator("see <ateam://workspace/a^b>", interactive);
 
       expect(html).not.toContain("data-locator-ref=");
       expect(html).toContain("a^b");
@@ -2024,16 +2024,16 @@ describe("Markdown locators (#task:2120)", () => {
     });
 
     it(`refuses the over-escaped spelling of that same name (${branch})`, () => {
-      const html = renderLocator("see <silverhand://workspace/a%5Eb>", interactive);
+      const html = renderLocator("see <ateam://workspace/a%5Eb>", interactive);
 
       expect(html).not.toContain("data-locator-ref=");
-      expect(html).toContain("silverhand://workspace/a%5Eb");
+      expect(html).toContain("ateam://workspace/a%5Eb");
       expect(html).not.toContain("<a ");
     });
 
     it(`draws every segment a thread coordinate spells, ending in the word (${branch})`, () => {
       const html = renderLocator(
-        "see <silverhand://workspace/silverhand/design/BmgJYofni2Q9Glth>",
+        "see <ateam://workspace/ateam/design/BmgJYofni2Q9Glth>",
         interactive,
       );
 
@@ -2044,15 +2044,15 @@ describe("Markdown locators (#task:2120)", () => {
     });
 
     it(`draws a DM coordinate with both handles, joined (${branch})`, () => {
-      const html = renderLocator("see <silverhand://dm/Cindy/shiki>", interactive);
+      const html = renderLocator("see <ateam://dm/Cindy/shiki>", interactive);
 
       expect(html).not.toContain("data-locator-ref=");
-      expect(html).toContain("silverhand://dm/Cindy/shiki");
+      expect(html).toContain("ateam://dm/Cindy/shiki");
       expect(html).not.toContain("<a ");
     });
 
     it(`ignores a label-carrying link to a locator (${branch})`, () => {
-      const html = renderLocator("[here](silverhand://workspace/silverhand)", interactive);
+      const html = renderLocator("[here](ateam://workspace/ateam)", interactive);
 
       expect(html).toContain("here");
       expect(html).not.toContain("data-locator-ref=");
@@ -2060,21 +2060,21 @@ describe("Markdown locators (#task:2120)", () => {
     });
 
     it(`does not draw a coordinate written inside a code span (${branch})`, () => {
-      const html = renderLocator("write `<silverhand://workspace/silverhand>`", interactive);
+      const html = renderLocator("write `<ateam://workspace/ateam>`", interactive);
 
-      expect(html).toContain("silverhand://workspace/silverhand");
+      expect(html).toContain("ateam://workspace/ateam");
       expect(html).not.toContain("data-locator-ref=");
     });
 
     it(`leaves a destination neither grammar accepts as its own text (${branch})`, () => {
       for (const href of [
-        "silverhand://workspace",
-        "silverhand://workspace/",
-        "silverhand://workspace/a/b/c/d",
-        "silverhand://dm/Cindy",
-        "silverhand://dm/shiki/shiki",
-        "silverhand://Workspace/x",
-        "silverhand://workspace/silverhand/design/short",
+        "ateam://workspace",
+        "ateam://workspace/",
+        "ateam://workspace/a/b/c/d",
+        "ateam://dm/Cindy",
+        "ateam://dm/shiki/shiki",
+        "ateam://Workspace/x",
+        "ateam://workspace/ateam/design/short",
       ]) {
         const html = renderLocator(`see <${href}> here`, interactive);
         expect(html, href).not.toContain("data-locator-ref=");
@@ -2084,7 +2084,7 @@ describe("Markdown locators (#task:2120)", () => {
     });
 
     it(`preserves an unresolvable coordinate as raw text (${branch})`, () => {
-      const html = renderLocator("see <silverhand://workspace/nobody>", interactive);
+      const html = renderLocator("see <ateam://workspace/nobody>", interactive);
 
       expect(html).not.toContain("data-locator-ref=");
       expect(html).toContain("nobody");

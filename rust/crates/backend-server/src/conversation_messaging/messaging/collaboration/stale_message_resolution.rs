@@ -17,7 +17,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         CapabilityDenied, SendCapability,
         collaboration::stale_message_resolution::{

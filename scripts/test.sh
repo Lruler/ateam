@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 # Suites that touch app data require an isolated root; separate from application data.
-export DONE_DATA_DIR="$ROOT_DIR/.cache/test-artifacts/done-data"
-mkdir -p "$DONE_DATA_DIR"
+export ATEAM_DATA_DIR="$ROOT_DIR/.cache/test-artifacts/ateam-data"
+mkdir -p "$ATEAM_DATA_DIR"
 PACKAGES=(shared host cli client app-ui desktop)
 scope=all
 case "${1:-}" in
@@ -15,8 +15,8 @@ esac
 if [[ "$scope" != all ]]; then
   for known in "${PACKAGES[@]}"; do
     if [[ "$known" == "$scope" ]]; then
-      pnpm --filter "@silverhand/$scope" fmt:check
-      exec pnpm --filter "@silverhand/$scope" test "$@"
+      pnpm --filter "@ateam/$scope" fmt:check
+      exec pnpm --filter "@ateam/$scope" test "$@"
     fi
   done
   echo "Unknown test scope: $scope (expected: ${PACKAGES[*]} all)" >&2
@@ -27,6 +27,6 @@ if [[ "$#" -gt 0 ]]; then
   exit 2
 fi
 for pkg in "${PACKAGES[@]}"; do
-  pnpm --filter "@silverhand/$pkg" fmt:check
-  pnpm --filter "@silverhand/$pkg" test
+  pnpm --filter "@ateam/$pkg" fmt:check
+  pnpm --filter "@ateam/$pkg" test
 done

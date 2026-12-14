@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AgentChangedEventSchema, type ServerFrame } from "@silverhand/shared";
+import { AgentChangedEventSchema, type ServerFrame } from "@ateam/shared";
 import { invalidateIdentityCarrierCaches } from "@/features/identity/identity-carrier-caches";
 import { onWsFrame, subscribeWsScope } from "@/lib/ws-client";
 
@@ -50,7 +50,7 @@ export function decideAgentSyncAction(frame: ServerFrame): AgentSyncAction | nul
  * `snapshot_required` recovery — see {@link decideAgentSyncAction}). **Mount
  * ONCE in the app shell** (next to {@link usePresenceSync}) — it must outlive
  * any single view so an agent edited from anywhere (this client's UI, another
- * window, or an agent's own `silverhand profile update`) refreshes everywhere.
+ * window, or an agent's own `ateam profile update`) refreshes everywhere.
  *
  * The `['agents']` prefix covers the directory and every per-agent subtree —
  * avatars included, since the object-url effect keys on the `?v=updated_at`

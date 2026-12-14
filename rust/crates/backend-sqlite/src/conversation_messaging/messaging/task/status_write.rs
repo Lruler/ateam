@@ -22,14 +22,14 @@
 
 use std::{path::Path, sync::Arc, time::Duration};
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, AgentStatusWriteOutcome, Assignee, Creator, HumanStatusWriteOutcome,
     HumanTaskStatusWrite, TaskEventAssignee, TaskEventFacts, TaskId, TaskMutationWitness,
     TaskStatus, TaskStatusWrite, TaskSystemActor, TaskWriteClock, agent_status_write_decision,
     compose_status_event, human_status_change,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Row, Sqlite};
 
 use super::event_append::append_task_event;
@@ -297,7 +297,7 @@ async fn append_status_event(
     .await?;
     Ok(TaskMutationWitness {
         kind:
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
+            ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
         task_id: task_id.clone(),
         task_number: aggregate.task_number(),
         event_message,

@@ -6,8 +6,8 @@ import { piTool } from './tools.js';
 
 type Frame = Record<string, any>;
 
-const DELIVER_COMMAND = 'silverhand-deliver';
-const DELIVERY_TYPE = 'silverhand_delivery';
+const DELIVER_COMMAND = 'ateam-deliver';
+const DELIVERY_TYPE = 'ateam_delivery';
 // Extension commands dispatch before input handlers, so other extensions cannot
 // rewrite the payload; Pi echoes `details` on the custom message it injects.
 const DELIVERY_EXTENSION = `export default function (pi) {
@@ -60,9 +60,9 @@ export class PiDriver implements Driver {
       throw new Error('Invalid Pi session identity.');
     }
     // Daemons before Pi's default store kept sessions under the workspace; resume those in place.
-    const legacy = join(ctx.workspacePath, '.silverhand', 'pi-sessions', ctx.agentId);
+    const legacy = join(ctx.workspacePath, '.ateam', 'pi-sessions', ctx.agentId);
     const legacySessionDir = ctx.cliSessionId && hasSession(legacy, this.sessionId) ? legacy : null;
-    this.extensionPath = join(dirname(ctx.systemPromptPath), 'silverhand-pi-delivery.mjs');
+    this.extensionPath = join(dirname(ctx.systemPromptPath), 'ateam-pi-delivery.mjs');
     writeFileSync(this.extensionPath, DELIVERY_EXTENSION, { mode: 0o600 });
     return [
       '--mode',
@@ -88,7 +88,7 @@ export class PiDriver implements Driver {
   private frame(type: string, fields: Frame = {}, purpose = type): string {
     // Bound diagnostic correlation; eviction never triggers retries or settlement.
     if (this.pending.size >= 256) this.pending.delete(this.pending.keys().next().value!);
-    const id = `silverhand-${++this.serial}`;
+    const id = `ateam-${++this.serial}`;
     this.pending.set(id, purpose);
     return JSON.stringify({ id, type, ...fields });
   }

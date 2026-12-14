@@ -1,6 +1,6 @@
 import { taskWorkspaceId } from "../model/task-place.js";
 import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { apiPaths, type TaskChangedEvent, type TaskSummaryDto } from "@silverhand/shared";
+import { apiPaths, type TaskChangedEvent, type TaskSummaryDto } from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 import { restartRacingRead } from "../model/racing-read";
 

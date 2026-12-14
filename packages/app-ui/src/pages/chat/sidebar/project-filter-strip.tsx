@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { ChevronDownIcon, SearchIcon } from "@/icons";
 import { Button } from "@/components/ui/button";

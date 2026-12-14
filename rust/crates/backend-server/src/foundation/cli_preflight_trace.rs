@@ -15,7 +15,7 @@
 //! (absent is fine — a half-formed CLI invocation still reports) but NON-NULL when present
 //! ([`RequiredPatchField`]: a present `null` is refused for every field). Named string
 //! bounds are UTF-16 code units delegated to the sole primitive
-//! [`within_utf16_max`](silverhand_backend_core::foundation::wire_text::within_utf16_max); `duration_ms`
+//! [`within_utf16_max`](ateam_backend_core::foundation::wire_text::within_utf16_max); `duration_ms`
 //! is a nonnegative JS `number` (f64). The only effect is ONE
 //! [`CliPreflightAuditSink::record`] call carrying a typed [`CliPreflightFailure`]; nothing is
 //! persisted by this crate; the response is always `{ "ok": true }`.
@@ -54,7 +54,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::cli_preflight_audit::{
         CliPreflightAuditSink, CliPreflightFailure, NonNegativeFiniteF64,
     },
@@ -262,13 +262,13 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::{Request as HttpRequest, StatusCode, header::CONTENT_TYPE};
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::{
             RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
         },
     };
-    use silverhand_backend_filesystem::foundation::audit_sink::{AppTag, AuditClock, CliAuditFile};
+    use ateam_backend_filesystem::foundation::audit_sink::{AppTag, AuditClock, CliAuditFile};
     use std::sync::{Arc, Mutex};
     use tower::ServiceExt;
 
@@ -600,7 +600,7 @@ mod tests {
             route_agent: AgentId,
         ) -> Result<
             Option<RuntimePrincipal>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             if route_agent == self.enrolled {
                 Ok(Some(agent_principal(self.enrolled.as_str())))

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { validateAvatarFile } from "@silverhand/shared";
+import { validateAvatarFile } from "@ateam/shared";
 import { avatarDesignField } from "../model/avatar-design-wire";
 import {
   defaultPortraitAvatar,

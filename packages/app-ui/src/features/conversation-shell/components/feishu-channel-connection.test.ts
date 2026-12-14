@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { FeishuOnboardingSnapshot } from "@silverhand/client";
+import type { FeishuOnboardingSnapshot } from "@ateam/client";
 import { FeishuConnectionStatus, trackPendingScan } from "./feishu-channel-connection";
 
 function render(snapshot: FeishuOnboardingSnapshot) {

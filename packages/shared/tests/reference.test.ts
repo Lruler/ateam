@@ -22,11 +22,11 @@ import { extractMessageReferences, isAutolink } from '../src/reference-markdown.
 
 describe('reference destination grammar', () => {
   it('accepts each kind with an exact-case handle', () => {
-    expect(parseReference('silverhand://agent/Alice')).toEqual({
+    expect(parseReference('ateam://agent/Alice')).toEqual({
       kind: 'agent',
       handle: 'Alice',
     });
-    expect(parseReference('silverhand://human/shiki')).toEqual({
+    expect(parseReference('ateam://human/shiki')).toEqual({
       kind: 'human',
       handle: 'shiki',
     });
@@ -36,31 +36,31 @@ describe('reference destination grammar', () => {
     // Handles are exact-case everywhere in the product; a case-folding parser
     // would resolve a DIFFERENT principal than the author addressed, and the
     // cross-namespace uniqueness triggers are case-sensitive too.
-    expect(parseReference('silverhand://agent/Alice')?.handle).toBe('Alice');
-    expect(parseReference('silverhand://agent/alice')?.handle).toBe('alice');
+    expect(parseReference('ateam://agent/Alice')?.handle).toBe('Alice');
+    expect(parseReference('ateam://agent/alice')?.handle).toBe('alice');
   });
 
   it('refuses anything but the exact canonical shape', () => {
     for (const href of [
-      'SILVERHAND://agent/Alice', // scheme is lowercase-only
-      'Silverhand://agent/Alice',
-      'silverhand://Agent/Alice', // kind is a closed lowercase vocabulary
-      'silverhand://user/shiki', // `user` is the DB spelling, not a reference kind
-      'silverhand://task/2000', // no typed kind exists for these yet
-      'silverhand://conv/abc',
-      'silverhand://agent/', // handle is mandatory
-      'silverhand://agent/Alice/', // nothing may follow the handle
-      'silverhand://agent/Alice/profile',
-      'silverhand://agent/Alice?x=1',
-      'silverhand://agent/Alice#top',
-      'silverhand://agent/2b', // handle must start with a letter
-      'silverhand://agent/al ice',
-      'silverhand://agent/al%20ice', // percent-escapes are not decoded into legality
-      'silverhand:/agent/Alice',
-      'silverhand://agent/张三',
-      'xsilverhand://agent/Alice',
-      ' silverhand://agent/Alice',
-      'silverhand://agent/Alice ',
+      'ATEAM://agent/Alice', // scheme is lowercase-only
+      'Ateam://agent/Alice',
+      'ateam://Agent/Alice', // kind is a closed lowercase vocabulary
+      'ateam://user/shiki', // `user` is the DB spelling, not a reference kind
+      'ateam://task/2000', // no typed kind exists for these yet
+      'ateam://conv/abc',
+      'ateam://agent/', // handle is mandatory
+      'ateam://agent/Alice/', // nothing may follow the handle
+      'ateam://agent/Alice/profile',
+      'ateam://agent/Alice?x=1',
+      'ateam://agent/Alice#top',
+      'ateam://agent/2b', // handle must start with a letter
+      'ateam://agent/al ice',
+      'ateam://agent/al%20ice', // percent-escapes are not decoded into legality
+      'ateam:/agent/Alice',
+      'ateam://agent/张三',
+      'xateam://agent/Alice',
+      ' ateam://agent/Alice',
+      'ateam://agent/Alice ',
       '',
     ]) {
       expect(parseReference(href), href).toBeNull();
@@ -69,8 +69,8 @@ describe('reference destination grammar', () => {
 
   it('applies the stored length bound, not just the character grammar', () => {
     const max = 'a'.repeat(ENTITY_NAME_MAX_LENGTH);
-    expect(parseReference(`silverhand://agent/${max}`)?.handle).toBe(max);
-    expect(parseReference(`silverhand://agent/${max}a`)).toBeNull();
+    expect(parseReference(`ateam://agent/${max}`)?.handle).toBe(max);
+    expect(parseReference(`ateam://agent/${max}a`)).toBeNull();
   });
 
   it('agrees with the stored-name domain in both directions', () => {
@@ -120,7 +120,7 @@ describe('reference destination grammar', () => {
     expect(parseReference(formatReference(ref))).toBeNull();
     const valid = { kind: 'human', handle: '𠮷小满２' } as const;
     expect(extractMessageReferences(`请${formatReferenceToken(valid)}看一下`)).toEqual([valid]);
-    expect(extractMessageReferences(`<silverhand://human/${encodeURIComponent(valid.handle)}>`)).toEqual([]);
+    expect(extractMessageReferences(`<ateam://human/${encodeURIComponent(valid.handle)}>`)).toEqual([]);
   });
 
   it('keeps the fast path sound: whatever parses is admitted by it', () => {
@@ -142,13 +142,13 @@ describe('reference delivery predicate', () => {
 
   it('delivers a canonical autolink anywhere in prose', () => {
     for (const body of [
-      '<silverhand://agent/Alice>',
-      `mid sentence <silverhand://agent/Alice> and more`,
-      `- <silverhand://agent/Alice>`,
-      `# <silverhand://agent/Alice>`,
-      `**<silverhand://agent/Alice>**`,
-      `| a | <silverhand://agent/Alice> |`,
-      `line one\nline two <silverhand://agent/Alice>`,
+      '<ateam://agent/Alice>',
+      `mid sentence <ateam://agent/Alice> and more`,
+      `- <ateam://agent/Alice>`,
+      `# <ateam://agent/Alice>`,
+      `**<ateam://agent/Alice>**`,
+      `| a | <ateam://agent/Alice> |`,
+      `line one\nline two <ateam://agent/Alice>`,
     ]) {
       expect(extractMessageReferences(body), body).toEqual([alice]);
     }
@@ -159,12 +159,12 @@ describe('reference delivery predicate', () => {
     // reader sees on the raw-body surfaces (agent stdin, `message history`,
     // export) and the destination is what would have delivered.
     for (const body of [
-      '[Alice](silverhand://human/shiki)',
-      '[silverhand://agent/Alice](silverhand://agent/Alice)',
-      '[<silverhand://agent/Alice>](silverhand://agent/Alice)',
-      '[Alice](<silverhand://agent/Alice>)',
-      '[Alice][a]\n\n[a]: silverhand://agent/Alice',
-      '[silverhand://agent/Alice]: https://example.com',
+      '[Alice](ateam://human/shiki)',
+      '[ateam://agent/Alice](ateam://agent/Alice)',
+      '[<ateam://agent/Alice>](ateam://agent/Alice)',
+      '[Alice](<ateam://agent/Alice>)',
+      '[Alice][a]\n\n[a]: ateam://agent/Alice',
+      '[ateam://agent/Alice]: https://example.com',
     ]) {
       expect(extractMessageReferences(body), body).toEqual([]);
     }
@@ -172,14 +172,14 @@ describe('reference delivery predicate', () => {
 
   it('refuses a reference that is quoted rather than written', () => {
     for (const body of [
-      '`<silverhand://agent/Alice>`',
-      '```\n<silverhand://agent/Alice>\n```',
-      '    <silverhand://agent/Alice>', // indented code block
-      '> <silverhand://agent/Alice>', // someone else's words
-      '> quoting a reply\n> <silverhand://agent/Alice>',
-      '<a href="silverhand://agent/Alice">Alice</a>', // raw HTML is never rendered
-      '![Alice](silverhand://agent/Alice)', // an image destination links to nobody
-      'bare silverhand://agent/Alice without brackets',
+      '`<ateam://agent/Alice>`',
+      '```\n<ateam://agent/Alice>\n```',
+      '    <ateam://agent/Alice>', // indented code block
+      '> <ateam://agent/Alice>', // someone else's words
+      '> quoting a reply\n> <ateam://agent/Alice>',
+      '<a href="ateam://agent/Alice">Alice</a>', // raw HTML is never rendered
+      '![Alice](ateam://agent/Alice)', // an image destination links to nobody
+      'bare ateam://agent/Alice without brackets',
     ]) {
       expect(extractMessageReferences(body), body).toEqual([]);
     }
@@ -187,11 +187,11 @@ describe('reference delivery predicate', () => {
 
   it('is a conjunction: an autolink whose destination is not canonical delivers nothing', () => {
     for (const body of [
-      '<SILVERHAND://agent/Alice>',
-      '<silverhand://user/shiki>',
-      '<silverhand://agent/Alice?x=1>',
-      '<silverhand://agent/al%20ice>',
-      '<https://example.com/silverhand://agent/Alice>',
+      '<ATEAM://agent/Alice>',
+      '<ateam://user/shiki>',
+      '<ateam://agent/Alice?x=1>',
+      '<ateam://agent/al%20ice>',
+      '<https://example.com/ateam://agent/Alice>',
     ]) {
       expect(extractMessageReferences(body), body).toEqual([]);
     }
@@ -208,8 +208,8 @@ describe('reference delivery predicate', () => {
   it('deduplicates by principal, in first-occurrence order', () => {
     expect(
       extractMessageReferences(
-        '<silverhand://human/shiki> then <silverhand://agent/Alice> ' +
-          'then <silverhand://human/shiki> again',
+        '<ateam://human/shiki> then <ateam://agent/Alice> ' +
+          'then <ateam://human/shiki> again',
       ),
     ).toEqual([{ kind: 'human', handle: 'shiki' }, alice]);
   });
@@ -218,7 +218,7 @@ describe('reference delivery predicate', () => {
     // A typed pointer that names the wrong kind is a wrong address, so the two
     // are different references even when one namespace guarantees one holder.
     expect(
-      extractMessageReferences('<silverhand://agent/shiki> <silverhand://human/shiki>'),
+      extractMessageReferences('<ateam://agent/shiki> <ateam://human/shiki>'),
     ).toEqual([
       { kind: 'agent', handle: 'shiki' },
       { kind: 'human', handle: 'shiki' },
@@ -229,8 +229,8 @@ describe('reference delivery predicate', () => {
     // The content cap admits thousands of container levels; a recursive walk
     // would overflow the stack on the send path.
     const depth = 2000;
-    expect(extractMessageReferences(`${'> '.repeat(depth)}<silverhand://agent/Alice>`)).toEqual([]); // quoted, at any depth
-    expect(extractMessageReferences(`${'- '.repeat(depth)}<silverhand://agent/Alice>`)).toEqual([
+    expect(extractMessageReferences(`${'> '.repeat(depth)}<ateam://agent/Alice>`)).toEqual([]); // quoted, at any depth
+    expect(extractMessageReferences(`${'- '.repeat(depth)}<ateam://agent/Alice>`)).toEqual([
       alice,
     ]); // nested lists are still prose, at any depth
   });
@@ -264,23 +264,23 @@ describe('isAutolink — the shared syntax layer', () => {
   };
 
   it('accepts a node whose source slice is exactly `<url>`', () => {
-    const source = 'cc <silverhand://agent/Alice> please';
-    expect(isAutolink(autoSpan(source, 'silverhand://agent/Alice'), source)).toBe(true);
+    const source = 'cc <ateam://agent/Alice> please';
+    expect(isAutolink(autoSpan(source, 'ateam://agent/Alice'), source)).toBe(true);
   });
 
   it('refuses a labelled link, whose slice carries a label', () => {
-    const source = '[Alice](silverhand://agent/Alice)';
-    expect(isAutolink(span(source, 'silverhand://agent/Alice'), source)).toBe(false);
+    const source = '[Alice](ateam://agent/Alice)';
+    expect(isAutolink(span(source, 'ateam://agent/Alice'), source)).toBe(false);
   });
 
   it('refuses a node whose offsets are missing', () => {
     // `fromMarkdown` always positions its nodes, so this is a synthetic tree —
     // not a body anyone sent. Refuse rather than guess.
-    expect(isAutolink({ url: 'silverhand://agent/Alice' }, 'x')).toBe(false);
+    expect(isAutolink({ url: 'ateam://agent/Alice' }, 'x')).toBe(false);
     expect(
       isAutolink(
         {
-          url: 'silverhand://agent/Alice',
+          url: 'ateam://agent/Alice',
           position: { start: {}, end: { offset: 3 } },
         },
         'x',
@@ -297,15 +297,15 @@ describe('isAutolink — the shared syntax layer', () => {
     // and the strict destination parser are separate gates, held by each caller.
     const external = '<https://example.com>';
     expect(isAutolink(span(external, 'https://example.com'), external)).toBe(true);
-    const malformed = '<silverhand://team/Alice>';
-    expect(isAutolink(span(malformed, 'silverhand://team/Alice'), malformed)).toBe(true);
+    const malformed = '<ateam://team/Alice>';
+    expect(isAutolink(span(malformed, 'ateam://team/Alice'), malformed)).toBe(true);
   });
 
   it('says nothing about position, which each axis names for itself', () => {
     // Inside a blockquote: delivery refuses this position, the renderer chips it.
     // The disagreement is legitimate and lives in the callers, not here.
-    const source = '> cc <silverhand://agent/Alice>';
-    expect(isAutolink(autoSpan(source, 'silverhand://agent/Alice'), source)).toBe(true);
+    const source = '> cc <ateam://agent/Alice>';
+    expect(isAutolink(autoSpan(source, 'ateam://agent/Alice'), source)).toBe(true);
   });
 });
 
@@ -326,22 +326,22 @@ describe('a body that begins with a BOM still addresses the people it names', ()
   it('reads an autolink at the very start and one further in', () => {
     // Both positions, because the shift applies document-wide rather than only to
     // whatever sits against the prefix.
-    expect(extractMessageReferences(`${bom}<silverhand://agent/Alice>`)).toEqual([alice]);
-    expect(extractMessageReferences(`${bom}hi <silverhand://agent/Alice>`)).toEqual([alice]);
+    expect(extractMessageReferences(`${bom}<ateam://agent/Alice>`)).toEqual([alice]);
+    expect(extractMessageReferences(`${bom}hi <ateam://agent/Alice>`)).toEqual([alice]);
     expect(
-      extractMessageReferences(`${bom}first line\n\nsecond <silverhand://agent/Alice> here`),
+      extractMessageReferences(`${bom}first line\n\nsecond <ateam://agent/Alice> here`),
     ).toEqual([alice]);
   });
 
   it('reads every reference in the body, in the usual order', () => {
     expect(
-      extractMessageReferences(`${bom}<silverhand://human/shiki> and <silverhand://agent/Alice>`),
+      extractMessageReferences(`${bom}<ateam://human/shiki> and <ateam://agent/Alice>`),
     ).toEqual([{ kind: 'human', handle: 'shiki' }, alice]);
   });
 
   it('reads through a repeated prefix', () => {
     for (const depth of [2, 3, 8]) {
-      const body = `${bom.repeat(depth)}<silverhand://agent/Alice>`;
+      const body = `${bom.repeat(depth)}<ateam://agent/Alice>`;
       expect(extractMessageReferences(body), `depth ${depth}`).toEqual([alice]);
     }
   });
@@ -358,17 +358,17 @@ describe('a body that begins with a BOM still addresses the people it names', ()
     // Opposite answers from the same four spaces. A coordinate rule that removed the
     // whole run would hand the parser `    <ref>` in both cases and lose the second
     // reference — which is why the run must stay in the body it was counted in.
-    expect(extractMessageReferences(`${bom}    <silverhand://agent/Alice>`)).toEqual([]);
-    expect(extractMessageReferences(`${bom}${bom}    <silverhand://agent/Alice>`)).toEqual([alice]);
+    expect(extractMessageReferences(`${bom}    <ateam://agent/Alice>`)).toEqual([]);
+    expect(extractMessageReferences(`${bom}${bom}    <ateam://agent/Alice>`)).toEqual([alice]);
   });
 
   it('keeps the position rules it always had', () => {
     // The prefix is a coordinate origin, not a licence: quoting and code still
     // address nobody, at the same positions as before.
     for (const body of [
-      `${bom}\`<silverhand://agent/Alice>\``,
-      `${bom}> <silverhand://agent/Alice>`,
-      `${bom}[Alice](silverhand://agent/Alice)`,
+      `${bom}\`<ateam://agent/Alice>\``,
+      `${bom}> <ateam://agent/Alice>`,
+      `${bom}[Alice](ateam://agent/Alice)`,
     ]) {
       expect(extractMessageReferences(body), body).toEqual([]);
     }
@@ -376,10 +376,10 @@ describe('a body that begins with a BOM still addresses the people it names', ()
 
   it('treats a BOM elsewhere as the content it already was', () => {
     // Nothing shifted for these, so nothing needed fixing — and nothing may change.
-    expect(extractMessageReferences(`hi ${bom}<silverhand://agent/Alice>`)).toEqual([alice]);
+    expect(extractMessageReferences(`hi ${bom}<ateam://agent/Alice>`)).toEqual([alice]);
     for (const invisible of ['\u200b', '\u00a0']) {
       expect(
-        extractMessageReferences(`${invisible}<silverhand://agent/Alice>`),
+        extractMessageReferences(`${invisible}<ateam://agent/Alice>`),
         JSON.stringify(invisible),
       ).toEqual([alice]);
     }

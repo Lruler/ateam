@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RUNTIME_CATALOG } from '@silverhand/shared';
+import { RUNTIME_CATALOG } from '@ateam/shared';
 import { describe, expect, it } from 'vitest';
 
 import { getDriver, hasDriver } from '../src/drivers/index.js';

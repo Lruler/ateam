@@ -29,7 +29,7 @@ describe('bundled Agent capability packages', () => {
   }
 
   beforeEach(() => {
-    sandbox = mkdtempSync(join(tmpdir(), 'done-capability-test-'));
+    sandbox = mkdtempSync(join(tmpdir(), 'ateam-capability-test-'));
     resourcesDir = join(sandbox, 'resources');
     agentHomeRootDir = join(sandbox, 'agents');
     home = join(agentHomeRootDir, agent.agent_id);
@@ -130,7 +130,7 @@ describe('bundled Agent capability packages', () => {
     });
     expect(existsSync(join(home, 'skills/qa/SKILL.md'))).toBe(true);
     expect(readFileSync(mcpPath, 'utf8')).toBe(custom);
-    expect(existsSync(join(home, '.done-promotion-e2e-sha256'))).toBe(false);
+    expect(existsSync(join(home, '.ateam-promotion-e2e-sha256'))).toBe(false);
     expect(await applyAgentCapabilities(input, getDeps())).toEqual(installed);
     expect((await getAgentCapabilities(input, getDeps('linux'))).packages.find(entry => entry.id === 'qa'))
       .toMatchObject({ status: 'installed', mcp_state: 'installed', conflicts: [] });
@@ -165,7 +165,7 @@ describe('bundled Agent capability packages', () => {
       .toMatchObject({ status: 'available', mcp_state: 'installed', conflicts: [] });
     await applyAgentCapabilities(input, getDeps());
     expect(readFileSync(mcpPath, 'utf8')).toBe(manual);
-    expect(existsSync(join(home, '.done-promotion-e2e-sha256'))).toBe(false);
+    expect(existsSync(join(home, '.ateam-promotion-e2e-sha256'))).toBe(false);
   });
 
   it.skipIf(process.getuid?.() === 0 || process.platform === 'win32')(
@@ -216,7 +216,7 @@ describe('bundled Agent capability packages', () => {
     expect(initial.packages.find(entry => entry.id === 'frontend')?.status).toBe('update_available');
     await applyAgentCapabilities(input, deps);
     expect(statSync(target).ino).toBe(inode);
-    expect(existsSync(join(home, 'skills/frontend/.done-skill-sha256'))).toBe(true);
+    expect(existsSync(join(home, 'skills/frontend/.ateam-skill-sha256'))).toBe(true);
     write(join(resourcesDir, 'skills/frontend/SKILL.md'), '# New frontend\n');
     const upgraded = await applyAgentCapabilities(input, deps);
     expect(readFileSync(target, 'utf8')).toBe('# New frontend\n');
@@ -234,7 +234,7 @@ describe('bundled Agent capability packages', () => {
     const before = await getAgentCapabilities(input, getDeps());
     expect(before.packages.find(entry => entry.id === 'frontend')?.status).toBe('available');
     await applyAgentCapabilities(input, getDeps());
-    expect(existsSync(join(skillDir, '.done-skill-sha256'))).toBe(false);
+    expect(existsSync(join(skillDir, '.ateam-skill-sha256'))).toBe(false);
     expect(readFileSync(join(home, 'skills/frontend/SKILL.md'), 'utf8')).toBe('# frontend\n');
   });
 

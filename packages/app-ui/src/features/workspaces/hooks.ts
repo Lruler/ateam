@@ -18,8 +18,8 @@ import type {
   SetSortModeInput,
   SortGroup,
   ViewerSortStateDto,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { favoritesKey } from "@/features/workspaces/favorites";
 import { attentionBadgesKey } from "@/features/attention/hooks";

@@ -13,16 +13,16 @@
 
 use std::{path::Path, sync::Arc, time::Duration};
 
-use silverhand_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, Assignee, CreatedEventMessageId, EditPlan, ReadViewer,
     TaskCommittedEventMessage, TaskContent, TaskEditSuccess, TaskEditWitness, TaskEditWrite,
     TaskEditWriteOutcome, TaskEditor, TaskEventAssignee, TaskEventFacts, TaskEventKind, TaskId,
     TaskReadAddress, TaskSystemActor, TaskTitle, TaskWriteClock, VisibleTaskPoint,
     compose_edit_event, plan_edit,
 };
-use silverhand_backend_core::foundation::identity::ConversationId;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::ConversationId;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Row, Sqlite};
 
 use super::super::{

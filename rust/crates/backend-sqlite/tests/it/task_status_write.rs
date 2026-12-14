@@ -6,12 +6,12 @@
 //! Revocations here complete before the write call; lock timing is exercised
 //! separately by task_write_clock.rs.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, AgentStatusRefusal, AgentStatusWriteOutcome, StatusTransitionRefusal, TaskId,
     TaskStatus, TaskStatusWrite,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStatusWrite;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStatusWrite;
 use sqlx::{Connection, Row, SqliteConnection};
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
@@ -389,10 +389,10 @@ async fn a_deleted_direct_pair_peer_is_conversation_readonly_with_zero_status_wr
 // The human door is an override: no transition table, no assignee gate; only
 // participation → read-only → same-status no-op.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     HumanStatusWriteOutcome, HumanTaskStatusWrite,
 };
-use silverhand_backend_core::foundation::identity::UserId;
+use ateam_backend_core::foundation::identity::UserId;
 
 const HUMAN: &str = "user-1";
 

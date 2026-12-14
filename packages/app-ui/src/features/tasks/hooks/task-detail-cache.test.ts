@@ -1,5 +1,5 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { type ServerFrame, type TaskDetailDto } from "@silverhand/shared";
+import { type ServerFrame, type TaskDetailDto } from "@ateam/shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api";
 import { taskDetailKey, taskHistoryKey } from "../model/task-detail";

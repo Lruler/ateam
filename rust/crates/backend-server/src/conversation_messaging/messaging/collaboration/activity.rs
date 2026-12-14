@@ -8,7 +8,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::activity::{
         ActivityItem, ActivityList, ActivityLocation, ActivityReadModel, ActivitySalience,
         ActivitySource,
@@ -162,7 +162,7 @@ mod tests {
         body::{Body, to_bytes},
         http::Request,
     };
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             NotificationId,
             collaboration::activity::{
@@ -171,7 +171,7 @@ mod tests {
         },
         foundation::identity::{ConversationId, WorkspaceId},
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
     use tower::ServiceExt;
 

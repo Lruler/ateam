@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import type { ConversationVisibility } from "@silverhand/shared";
+import type { ConversationVisibility } from "@ateam/shared";
 import { directPairsKey } from "@/features/direct-pairs/hooks";
 import { archivedChannelsKey, channelsKey, workspacesKey } from "@/features/workspaces/query-keys";
 import { agentAuditChatsKey } from "../hooks/audit-hooks";

@@ -58,7 +58,7 @@ use std::{
     time::Duration,
 };
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         agent_delete_resume::{
             AgentDeletionFence, AgentDeletionResidue, ResidueFault, ResumeOutcome, RetryReason,
@@ -772,7 +772,7 @@ mod tests {
         sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::teardown::{
             agent_delete_resume::QuiescePurgeFailure,
             contract::TeardownFailure,

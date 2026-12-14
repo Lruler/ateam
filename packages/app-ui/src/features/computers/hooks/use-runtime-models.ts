@@ -4,7 +4,7 @@ import {
   RuntimeModelsResponseSchema,
   runtimeCatalogEntry,
   type RuntimeKind,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 
 export const runtimeModelsKey = (hostId: string, runtime: RuntimeKind) =>

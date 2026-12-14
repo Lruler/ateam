@@ -3,7 +3,7 @@ import { createReadStream, constants as fsConstants } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
-/** The packaged sidecar manifest (`done-backend.manifest.json`). No build_id /
+/** The packaged sidecar manifest (`ateam-backend.manifest.json`). No build_id /
  * version — only artifact location + platform identity + integrity. */
 export interface SidecarManifest {
   /** The executable path, relative to the manifest's directory. #task:2343 P1-8: MUST be
@@ -286,15 +286,15 @@ export interface BackendSidecarLocation {
 }
 
 /** The manifest filename shipped alongside the sidecar executable. */
-export const SIDECAR_MANIFEST_FILENAME = "done-backend.manifest.json";
+export const SIDECAR_MANIFEST_FILENAME = "ateam-backend.manifest.json";
 
 /**
  * Resolve the absolute path to the sidecar MANIFEST for the current environment. The
  * executable path itself is derived from the manifest by `verifySidecar` (so the manifest
  * is the single source of the artifact location + integrity).
  *
- *  - packaged: `${resourcesPath}/done-backend/done-backend.manifest.json`
- *  - dev: `<repo>/rust/target/release/done-backend.manifest.json` — the dev build
+ *  - packaged: `${resourcesPath}/ateam-backend/ateam-backend.manifest.json`
+ *  - dev: `<repo>/rust/target/release/ateam-backend.manifest.json` — the dev build
  *    script stages the desktop executable and manifest together. `appPath` is
  *    `<repo>/apps/desktop`, so the repo root is two levels up.
  *
@@ -303,7 +303,7 @@ export const SIDECAR_MANIFEST_FILENAME = "done-backend.manifest.json";
  */
 export function resolveBackendSidecarManifestPath(location: BackendSidecarLocation): string {
   if (location.isPackaged) {
-    return resolve(location.resourcesPath, "done-backend", SIDECAR_MANIFEST_FILENAME);
+    return resolve(location.resourcesPath, "ateam-backend", SIDECAR_MANIFEST_FILENAME);
   }
   const repoRoot = resolve(location.appPath, "../..");
   return resolve(repoRoot, "rust/target/release", SIDECAR_MANIFEST_FILENAME);

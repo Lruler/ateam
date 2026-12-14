@@ -5,7 +5,7 @@ import type {
   ScheduleCreateInput,
   ScheduleListInput,
   ScheduleListStatusFilter,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { CliError } from '../errors.js';
 import { flagBool, flagNumber, flagString } from '../parse.js';
 import { requireTargetFlag } from '../target-flag.js';

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-shot dev launcher for Silverhand.
+# One-shot dev launcher for Ateam.
 # - installs deps if missing
 # - starts electron-vite dev
 #
@@ -59,14 +59,14 @@ if [[ -n "$ELECTRON_PKG_DIR" ]] && [[ ! -e "$ELECTRON_PKG_DIR/dist/Electron.app"
 fi
 
 echo "[dev] starting electron-vite"
-pnpm --filter @silverhand/cli build
-pnpm --filter @silverhand/host build
+pnpm --filter @ateam/cli build
+pnpm --filter @ateam/host build
 # Desktop and user-managed computers use the same daemon package, including
 # its sibling CLI bundle required by runtime_start.
-pnpm --filter maestro-daemon build
+pnpm --filter ateam-daemon build
 # #task:2343 — the embedded arm spawns the PREBUILT Rust backend; build it + write the
 # dev manifest the launcher (`resolveBackendSidecarManifestPath` dev path =
-# `rust/target/release/done-backend.manifest.json`) verifies. Cargo runs HERE, at
+# `rust/target/release/ateam-backend.manifest.json`) verifies. Cargo runs HERE, at
 # dev-launch time — never at app runtime. Dev/headless use the SAME app version implicitly
 # (there is no version compat gate; wire compat is api_epoch). A same-version local dirty
 # build is the explicitly-accepted dev trade-off.
@@ -85,29 +85,29 @@ CARGO_OUTPUT_DIR="${CARGO_TARGET_DIR:-$ROOT_DIR/rust/target}"
 if [[ "$CARGO_OUTPUT_DIR" != /* ]]; then
   CARGO_OUTPUT_DIR="$ROOT_DIR/rust/$CARGO_OUTPUT_DIR"
 fi
-( cd "$ROOT_DIR/rust" && cargo build --locked --release --bin silverhand-backend --target "$DEV_BACKEND_TARGET" )
+( cd "$ROOT_DIR/rust" && cargo build --locked --release --bin ateam-backend --target "$DEV_BACKEND_TARGET" )
 SIDECAR_STAGE="$ROOT_DIR/rust/target/release"
-SIDECAR_SRC="$CARGO_OUTPUT_DIR/$DEV_BACKEND_TARGET/release/silverhand-backend"
+SIDECAR_SRC="$CARGO_OUTPUT_DIR/$DEV_BACKEND_TARGET/release/ateam-backend"
 if [[ ! -x "$SIDECAR_SRC" ]]; then
   echo "[dev] embedded Rust backend sidecar not found at $SIDECAR_SRC" >&2
   exit 1
 fi
 mkdir -p "$SIDECAR_STAGE"
-DEV_STAGE="$(mktemp -d "$SIDECAR_STAGE/.done-backend.XXXXXX")"
+DEV_STAGE="$(mktemp -d "$SIDECAR_STAGE/.ateam-backend.XXXXXX")"
 trap 'rm -rf "$DEV_STAGE"' EXIT
-cp "$SIDECAR_SRC" "$DEV_STAGE/done-backend"
+cp "$SIDECAR_SRC" "$DEV_STAGE/ateam-backend"
 DEV_SIDECAR_ARCH="$(node -p 'process.arch')"
-DEV_SIDECAR_SHA256="$(shasum -a 256 "$DEV_STAGE/done-backend" | awk '{print $1}')"
-cat > "$DEV_STAGE/done-backend.manifest.json" <<MANIFEST
+DEV_SIDECAR_SHA256="$(shasum -a 256 "$DEV_STAGE/ateam-backend" | awk '{print $1}')"
+cat > "$DEV_STAGE/ateam-backend.manifest.json" <<MANIFEST
 {
-  "executable": "done-backend",
+  "executable": "ateam-backend",
   "target": "$DEV_BACKEND_TARGET",
   "arch": "$DEV_SIDECAR_ARCH",
   "sha256": "$DEV_SIDECAR_SHA256"
 }
 MANIFEST
-mv "$DEV_STAGE/done-backend" "$DEV_STAGE/done-backend.manifest.json" "$SIDECAR_STAGE/"
+mv "$DEV_STAGE/ateam-backend" "$DEV_STAGE/ateam-backend.manifest.json" "$SIDECAR_STAGE/"
 rmdir "$DEV_STAGE"
 trap - EXIT
 echo "[dev] embedded Rust backend sidecar target=$DEV_BACKEND_TARGET manifest written (sha256=${DEV_SIDECAR_SHA256:0:12})"
-exec pnpm --filter @silverhand/desktop dev
+exec pnpm --filter @ateam/desktop dev

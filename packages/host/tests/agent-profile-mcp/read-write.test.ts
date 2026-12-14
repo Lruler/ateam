@@ -18,7 +18,7 @@ import {
 
 /**
  * Daemon read/write handlers for `agent_profile_mcp_*` (#task:1135). These
- * are the host-local truth behind `silverhand profile mcp get|set`:
+ * are the host-local truth behind `ateam profile mcp get|set`:
  *  - read: raw text on present, `null` on absent (absent ≠ error).
  *  - write: re-validate fail-loud (`invalid_config`), then ATOMIC replace
  *    (tmp + rename) writing the raw bytes VERBATIM; bytes_written reported.

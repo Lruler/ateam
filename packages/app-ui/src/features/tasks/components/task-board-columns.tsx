@@ -12,7 +12,7 @@ import {
   ProgressIcon,
   ViewIcon,
 } from "@/icons";
-import type { TaskStatus, TaskSummaryDto } from "@silverhand/shared";
+import type { TaskStatus, TaskSummaryDto } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import {
   boardColumnTotal,

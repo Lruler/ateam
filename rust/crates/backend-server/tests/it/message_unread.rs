@@ -3,7 +3,7 @@ use axum::{
     http::Request,
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::message_unread::{
         ConversationMessageUnread, ConversationMessageUnreadReadPort,
         ConversationMessageUnreadRefusal, LatestUnreadPointer, NonZeroUnreadCount, UnreadCount,
@@ -14,8 +14,8 @@ use silverhand_backend_core::{
     conversation_messaging::messaging::{MessageId, MessageSeq},
     foundation::identity::{ConversationId, UserId, WorkspaceId},
 };
-use silverhand_backend_server::conversation_messaging::messaging::collaboration::message_unread::router;
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_server::conversation_messaging::messaging::collaboration::message_unread::router;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
 use tower::ServiceExt;
 
@@ -534,10 +534,10 @@ async fn aggregate_rollups_keep_sparse_ordinals_and_conversation_identity() {
 
 #[tokio::test]
 async fn publication_combines_workspace_counts_and_keeps_tier_rules() {
-    use silverhand_backend_core::conversation_messaging::messaging::unread::{
+    use ateam_backend_core::conversation_messaging::messaging::unread::{
         UnreadAudience, UnreadReadModel,
     };
-    use silverhand_backend_sqlite::viewer_read_model::unread_read::SqliteUnreadReadModel;
+    use ateam_backend_sqlite::viewer_read_model::unread_read::SqliteUnreadReadModel;
     let (dir, store) = store("workspace_member").await;
     let path = dir.path().join("message-unread.sqlite");
     let read = SqliteUnreadReadModel::open(&path).await.unwrap();

@@ -13,7 +13,7 @@
  *  - Additive only. We never emit `--strict-mcp-config`, never replace the
  *    user's own MCP, never touch the user's runtime config files.
  *  - The raw server name is the user-visible truth; the name handed to a
- *    runtime is private and ALWAYS domain-prefixed (`silverhand_<scope>__`)
+ *    runtime is private and ALWAYS domain-prefixed (`ateam_<scope>__`)
  *    from v1 so a future workspace layer can't shadow it or force a rename
  *    (which a runtime would read as a brand-new server, resetting OAuth/cache).
  */
@@ -137,10 +137,10 @@ export function parseMcpConfig(raw: string): ParseMcpResult {
 /**
  * The private, domain-scoped runtime server name. ALWAYS prefixed so profile
  * and (future) workspace layers never collide at the runtime and a later
- * rename is never forced. Example: `silverhand_profile__github`.
+ * rename is never forced. Example: `ateam_profile__github`.
  */
 export function runtimeMcpServerName(scope: McpScope, rawName: string): string {
-  return `silverhand_${scope}__${rawName}`;
+  return `ateam_${scope}__${rawName}`;
 }
 
 /**
@@ -390,7 +390,7 @@ export type McpProbeResult = z.infer<typeof McpProbeResultSchema>;
 
 /**
  * The public probe REQUEST body (CLI → backend route). The server is named by
- * its RAW name (the user-visible key, never the `silverhand_<scope>__` runtime
+ * its RAW name (the user-visible key, never the `ateam_<scope>__` runtime
  * name — a probe connects to the real endpoint). The subject/scope is resolved
  * server-side from the caller's identity, so it is NOT part of this body.
  */

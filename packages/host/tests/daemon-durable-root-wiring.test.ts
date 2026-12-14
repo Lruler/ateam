@@ -145,7 +145,7 @@ describe('runDaemon wiring — durable agent-tree placement', () => {
       },
       runtimePidRootDir: join(dir, 'runtime-pids'),
       computersRootDir: join(dir, 'computers'),
-      silverhandStateRootDir: dir,
+      ateamStateRootDir: dir,
       daemonIdentityPath: join(dir, 'identity.json'),
       installSignals: false,
       writeStdoutHandshake: false,
@@ -168,7 +168,7 @@ describe('runDaemon wiring — durable agent-tree placement', () => {
  * before the machine registers: an agent-file operation must fail closed
  * with the handler's OWN typed code. The regression these pin: the
  * handlers used to fall through to the helpers' legacy homedir default and
- * silently rebuild the retired top-level `~/.silverhand/agents/` authority.
+ * silently rebuild the retired top-level `~/.ateam/agents/` authority.
  * All three go through the real wiring — two via raw outbound frames on
  * the embedded socket, one via the runtime-spawn deps `runDaemon` hands
  * the supervisor.
@@ -203,7 +203,7 @@ describe('slot mode fails closed before registration (#task:1608 P0-2)', () => {
       logDir: join(dir, 'logs'),
       runtimePidRootDir: join(dir, 'runtime-pids'),
       computersRootDir: join(dir, 'computers'),
-      silverhandStateRootDir: dir,
+      ateamStateRootDir: dir,
       daemonIdentityPath: join(dir, 'identity.json'),
       localOutboundSocketPath: join(dir, 'daemon-outbound.sock'),
       installSignals: false,

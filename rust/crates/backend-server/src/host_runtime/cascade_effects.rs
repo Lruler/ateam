@@ -10,7 +10,7 @@ use std::{error::Error, fmt, future::Future, sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         agent_delete_resume::{AgentDeletionFence, AgentDeletionResidue, QuiescePurgeFailure},
         computer_delete::ComputerCascadeEffects,
@@ -21,7 +21,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, HostId},
     host_runtime::aftermath::CustodyEffectFailure,
 };
-use silverhand_backend_filesystem::foundation::blob_store::{LocalBlobStore, LocalBlobStoreError};
+use ateam_backend_filesystem::foundation::blob_store::{LocalBlobStore, LocalBlobStoreError};
 
 use crate::{
     application_orchestration::daemon_delivery::{
@@ -463,8 +463,8 @@ where
 
 #[derive(Debug)]
 enum BlobForgetError {
-    Storage(silverhand_backend_core::foundation::blob_store::UnknownStorageKind),
-    Key(silverhand_backend_core::foundation::blob_store::InvalidBlobStorageKey),
+    Storage(ateam_backend_core::foundation::blob_store::UnknownStorageKind),
+    Key(ateam_backend_core::foundation::blob_store::InvalidBlobStorageKey),
     Delete(LocalBlobStoreError),
 }
 

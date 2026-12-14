@@ -149,7 +149,7 @@ export const settings: Translation<typeof en> = {
     body: "响应内容:{body}",
     checkUrl: "请确认地址指向 Ateam 服务器，并且 /api/server/info 可以访问。",
     unreachable: "无法访问这个地址。",
-    notSilverhand: "这个地址有响应，但看起来不是 Ateam 服务器。",
+    notAteam: "这个地址有响应，但看起来不是 Ateam 服务器。",
   },
   save: {
     reconnected: "已保存，已重新连接服务器。",
@@ -164,7 +164,7 @@ export const settings: Translation<typeof en> = {
     malformed: "服务器地址无效。",
     scheme: "服务器地址必须以 http:// 或 https:// 开头。",
     origin: "服务器地址只能包含协议、主机和端口，请去掉路径、查询参数和片段。",
-    insecure: "非本机地址必须使用 https://(开发时可设置 SILVERHAND_ALLOW_INSECURE_REMOTE=1)。",
+    insecure: "非本机地址必须使用 https://(开发时可设置 ATEAM_ALLOW_INSECURE_REMOTE=1)。",
     obfuscated:
       "服务器地址看起来是变体写法的本机地址(如 0x7f000001 / [0:0:0:0:0:0:0:1])。如果要连接本机，请使用标准写法(127.0.0.1、localhost、[::1])。",
     notAttached: "这台电脑尚未连接，请先登录。",

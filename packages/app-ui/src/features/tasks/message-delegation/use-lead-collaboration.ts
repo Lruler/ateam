@@ -6,7 +6,7 @@ import {
   MessageDelegationResultSchema,
   type MessageEventPayload,
   type TaskChangedEvent,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { onWsFrame, subscribeWsScope } from "@/lib/ws-client";
 

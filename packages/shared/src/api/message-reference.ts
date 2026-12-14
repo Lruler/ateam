@@ -1,6 +1,6 @@
 // Bounded context: the WIRE shape of a message reference and of the sender-only
 // "addressed nobody" report (#task:2021 P4-5-b). Re-exported via api/index.ts →
-// @silverhand/shared.
+// @ateam/shared.
 //
 // Its own module, and deliberately a LEAF (zod + the reference domain + the name
 // grammar, nothing else): both send surfaces need this one declaration, and

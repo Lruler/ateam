@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: host. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: host. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { DAEMON_ADMISSION } from '../daemon-admission.generated.js';
 import {
@@ -226,7 +226,7 @@ export type HostUnreachableReason = z.infer<typeof HostUnreachableReasonSchema>;
  * offline state self-healing?". A daemon whose wire protocol the server
  * refuses will never come back on its own, so the renderer must not
  * render the generic "will appear when the host is back online" promise
- * for it — the only effective user action is upgrading Silverhand on
+ * for it — the only effective user action is upgrading Ateam on
  * that machine.
  *
  * Recorded only AFTER host-token authentication, so it is always
@@ -526,7 +526,7 @@ export const HostCreateResponseSchema = z.object({
   connect_token: z.string().min(1),
   /** Server-owned launch recipe (npm spec) the desktop passes to
    *  `assembleConnectCommand`. Per-deploy configurable via
-   *  `SILVERHAND_DAEMON_NPM_SPEC`. */
+   *  `ATEAM_DAEMON_NPM_SPEC`. */
   daemon_npm_spec: z.string().min(1),
 });
 export type HostCreateResponse = z.infer<typeof HostCreateResponseSchema>;

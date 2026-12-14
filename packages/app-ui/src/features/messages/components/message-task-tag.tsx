@@ -1,4 +1,4 @@
-import type { AgentDto, TaskAssigneeDto } from "@silverhand/shared";
+import type { AgentDto, TaskAssigneeDto } from "@ateam/shared";
 import { formatUserDisplayName, type UserNameResolver } from "@/features/session/current-user";
 import type { CachedMessage } from "@/features/channels/pending-message";
 import {

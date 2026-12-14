@@ -1,7 +1,7 @@
 import { ProfileMessageActivity } from "@/features/profile/profile-message-activity";
 import dayjs from "dayjs";
 import { ClockIcon, ProfileCardIcon } from "@/icons";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { ProfileFact, ProfileFactBand } from "@/features/profile/profile-summary-sections";
 import { useHumanAvatar } from "./use-human-avatar";
 import { UserAvatar } from "@/components/user-avatar";

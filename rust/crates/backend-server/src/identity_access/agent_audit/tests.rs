@@ -29,7 +29,7 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::DirectPairCounterpart,
     conversation_messaging::messaging::{
         AttachmentId,

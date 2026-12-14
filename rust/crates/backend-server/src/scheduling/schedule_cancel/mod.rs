@@ -3,6 +3,6 @@
 //! A thin adapter over the existing [`ScheduleCancelUnitOfWork`] authority, gated by
 //! the shared internal-scheduling identity binding. Backend-app composes/mounts it.
 //!
-//! [`ScheduleCancelUnitOfWork`]: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCancelUnitOfWork
+//! [`ScheduleCancelUnitOfWork`]: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCancelUnitOfWork
 
 pub mod route;

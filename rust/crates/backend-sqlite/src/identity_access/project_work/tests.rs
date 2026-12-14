@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, DaemonInstanceId},
     host_runtime::{
         runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope},
@@ -286,7 +286,7 @@ async fn overlapping_dm_work_is_scoped_to_its_task_request_and_dm_viewer() {
 
 #[tokio::test]
 async fn manual_dm_links_are_per_evidence_idempotent_and_private() {
-    use silverhand_backend_core::conversation_messaging::messaging::task::TaskId;
+    use ateam_backend_core::conversation_messaging::messaging::task::TaskId;
 
     let store = store().await;
     setup_dm_work(&store).await;
@@ -948,7 +948,7 @@ async fn task_history_uses_recorded_lifecycle_and_membership() {
 #[tokio::test]
 async fn actual_dispatch_records_prior_owner_even_without_history_and_distinguishes_release() {
     use crate::conversation_messaging::messaging::task::SqliteTaskClaimWrite;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         AssignOutcome, AssignTarget, TaskAssigner, TaskClaimWrite, TaskId, UnclaimOutcome,
     };
     let store = store().await;
@@ -1321,21 +1321,21 @@ async fn one_turn_groups_successful_tasks_edits_and_commits_across_stale_notific
     for (id, cmd, start, end, outcome) in [
         (
             "create",
-            "maestro task create --target '#P/C' --title 'Assigned' --body <<EOF\nbody\nEOF",
+            "ateam task create --target '#P/C' --title 'Assigned' --body <<EOF\nbody\nEOF",
             11,
             13,
             "success",
         ),
         (
             "claim",
-            "maestro task claim 1 --workspace-id p",
+            "ateam task claim 1 --workspace-id p",
             15,
             17,
             "success",
         ),
         (
             "review",
-            "maestro task status 1 --workspace 'P' --status in_review 2>&1",
+            "ateam task status 1 --workspace 'P' --status in_review 2>&1",
             21,
             24,
             "success",
@@ -1343,7 +1343,7 @@ async fn one_turn_groups_successful_tasks_edits_and_commits_across_stale_notific
         ("commit", "git commit -m 'test work'", 24, 25, "success"),
         (
             "unconfirmed",
-            "maestro task status 1 --status closed",
+            "ateam task status 1 --status closed",
             26,
             28,
             "failed",
@@ -1365,7 +1365,7 @@ async fn one_turn_groups_successful_tasks_edits_and_commits_across_stale_notific
         event(&store, "c", "tool_output", result(id, outcome), end).await;
     }
     event(&store, "c", "turn_end", Value::Null, 30).await;
-    event(&store, "c", "tool_call", json!({"name":"Bash","input":{"command":"echo 'maestro task status 1 --status in_progress'"},"tool_call_id":"echo"}), 31).await;
+    event(&store, "c", "tool_call", json!({"name":"Bash","input":{"command":"echo 'ateam task status 1 --status in_progress'"},"tool_call_id":"echo"}), 31).await;
     event(&store, "c", "tool_output", result("echo", "success"), 33).await;
 
     let work = store
@@ -1394,7 +1394,7 @@ async fn one_turn_groups_successful_tasks_edits_and_commits_across_stale_notific
 #[tokio::test]
 async fn first_agent_assignment_is_not_a_claim_or_handoff() {
     use crate::conversation_messaging::messaging::task::SqliteTaskClaimWrite;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         AgentEventNames, AssignOutcome, AssignTarget, TaskAssigner, TaskClaimWrite, TaskId,
     };
     let store = store().await;

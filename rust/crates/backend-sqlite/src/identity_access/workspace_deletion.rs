@@ -9,7 +9,7 @@
 //! transaction as the DELETE, just before the cascade erases it, and handed back
 //! inside the `Committed(plan)` verdict for the route's post-commit effects.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::blob_store::{BlobStorageKey, StorageKind, StoredBlob},
     foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
@@ -376,7 +376,7 @@ INSERT INTO attachments (id, channel_id, filename, size, content_type, storage, 
 
     #[tokio::test]
     async fn archive_purge_rechecks_owner_scope_and_keeps_sibling_files() {
-        use silverhand_backend_core::identity_access::archive_purge::{
+        use ateam_backend_core::identity_access::archive_purge::{
             ArchiveKind, ArchivePurgeStore,
         };
         let (_directory, store) = open_seeded().await;

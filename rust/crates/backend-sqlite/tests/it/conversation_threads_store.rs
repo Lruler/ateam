@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         PrincipalIdentity,
         collaboration::conversation_threads::{
@@ -7,7 +7,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::conversation_threads::ConversationThreadsStoreError,
 };
 use sqlx::{Connection, Executor};
@@ -66,10 +66,10 @@ async fn read(
     query: ThreadListQuery,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsPage,
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsPage,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     read_conversation(path, viewer, "c", query).await
 }
@@ -81,10 +81,10 @@ async fn read_conversation(
     query: ThreadListQuery,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsPage,
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsPage,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -99,7 +99,7 @@ async fn read_conversation(
 }
 
 fn source(
-    error: &silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    error: &ateam_backend_core::foundation::persistence::PersistenceFailure,
 ) -> &ConversationThreadsStoreError {
     std::error::Error::source(error)
         .and_then(|source| source.downcast_ref())
@@ -179,7 +179,7 @@ async fn total_order_cursor_repliers_and_followed_unread_share_the_product_autho
         )
         .await
         .unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::Forbidden)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::Forbidden)
     ));
 
     let empty_query = ThreadListQuery::new(30, None, ThreadListFilter::All).unwrap();
@@ -193,13 +193,13 @@ async fn total_order_cursor_repliers_and_followed_unread_share_the_product_autho
         read_conversation(&path, "outsider", "public", empty_query)
             .await
             .unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::Forbidden)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::Forbidden)
     ));
     assert!(matches!(
         read_conversation(&path, "viewer", "missing", empty_query)
             .await
             .unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::NotFound)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_threads::ConversationThreadsRefusal::NotFound)
     ));
 }
 

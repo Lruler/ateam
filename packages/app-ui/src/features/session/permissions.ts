@@ -1,4 +1,4 @@
-import type { MeResponse, RegistrationRequired, UserDto } from "@silverhand/shared";
+import type { MeResponse, RegistrationRequired, UserDto } from "@ateam/shared";
 
 /**
  * Local copy of the `isRegistrationRequired` type guard. Inlined so

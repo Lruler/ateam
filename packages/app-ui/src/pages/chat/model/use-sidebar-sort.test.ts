@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { apiPaths, SIDEBAR_FIXED_BRANCH_IDS, SIDEBAR_SORT_CHANGED_EVENT } from "@silverhand/shared";
+import { apiPaths, SIDEBAR_FIXED_BRANCH_IDS, SIDEBAR_SORT_CHANGED_EVENT } from "@ateam/shared";
 import { useSidebarSort } from "./use-sidebar-sort";
 
 const h = vi.hoisted(() => ({

@@ -1,8 +1,8 @@
 //! Task history: by-id gate parity, task/subtype filtering, and metadata passthrough.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{TaskHistoryRead, TaskId};
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
+use ateam_backend_core::conversation_messaging::messaging::task::{TaskHistoryRead, TaskId};
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
 use sqlx::{Connection, SqliteConnection};
 
 use crate::current_schema;

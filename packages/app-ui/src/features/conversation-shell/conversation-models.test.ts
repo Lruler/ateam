@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairListItem } from "@ateam/shared";
 import type { ChannelListItem, WorkspaceListItem } from "@/features/workspaces/hooks";
 import type { ConversationIdentityResolution } from "@/features/conversations/conversation-identity";
 import type { PaneJumpModel, PaneReadModel } from "./conversation-shell-models";

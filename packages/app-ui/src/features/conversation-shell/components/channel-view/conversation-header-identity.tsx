@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { BotIcon, DirectMessageIcon, UserIcon } from "@/icons";
 import { channelGlyph } from "@/components/channel-icon";
-import type { PageBarState } from "@silverhand/client";
+import type { PageBarState } from "@ateam/client";
 import { agentAvatarImage } from "@/components/agent-avatar";
 import { iconMarkup } from "@/components/layout/native-page-bar";
-import type { ConversationVisibility, DirectPairCounterpart } from "@silverhand/shared";
+import type { ConversationVisibility, DirectPairCounterpart } from "@ateam/shared";
 import {
   AuthorAvatarView,
   DeletedActorMarker,

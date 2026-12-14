@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{MessageContent, ReferencePositions},
     conversation_messaging::runtime_delivery::{
         ClaimPendingInbox, DeliveryLeaseOwner, InboxDeliveryId, InboxSettlementDisposition,
@@ -17,7 +17,7 @@ use silverhand_backend_core::{
         RuntimeExitDisposition, RuntimeObservedStatus,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
 };
@@ -45,7 +45,7 @@ impl ReferencePositions for FixtureReferences {
         let body = content.as_str();
         let mut spans = Vec::new();
         let mut offset = 0;
-        while let Some(start) = body[offset..].find("<silverhand://") {
+        while let Some(start) = body[offset..].find("<ateam://") {
             let start = offset + start;
             let Some(end) = body[start..].find('>') else {
                 break;
@@ -183,7 +183,7 @@ fn scope() -> RuntimeScope {
 async fn claim_runtime(
     fixture: &Fixture,
     daemon: &str,
-) -> silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal {
+) -> ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal {
     fixture
         .custody
         .claim_or_current(ClaimRuntimeCustody::new(
@@ -330,7 +330,7 @@ async fn direct_pair_and_thread_coordinates_are_projected_from_persisted_placeme
     sqlx::query(
         "UPDATE messages
             SET from_kind = 'agent', from_user_id = NULL, from_agent_id = ?,
-                content = '<silverhand://agent/agent-delivery> review'
+                content = '<ateam://agent/agent-delivery> review'
           WHERE id = 'message-2'",
     )
     .bind(AGENT)
@@ -390,7 +390,7 @@ async fn direct_pair_and_thread_coordinates_are_projected_from_persisted_placeme
     );
     assert_eq!(
         batch.deliveries()[1].instruction(),
-        silverhand_backend_core::conversation_messaging::runtime_delivery::DeliveryInstruction::NonSystemMention
+        ateam_backend_core::conversation_messaging::runtime_delivery::DeliveryInstruction::NonSystemMention
     );
     assert!(
         batch.deliveries()[2]
@@ -1574,7 +1574,7 @@ fn activity_out_of_range(error: &PersistenceFailure) -> Option<i64> {
 /// path; the fault path aborts before the activity is inserted.
 async fn record_presence(
     fixture: &Fixture,
-    principal: &silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal,
+    principal: &ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal,
     observed: i64,
 ) -> Result<Option<RuntimeActivityCommitResult>, PersistenceFailure> {
     fixture
@@ -1722,7 +1722,7 @@ async fn resolve_target(
     fixture: &Fixture,
 ) -> Result<
     Option<
-        silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeDispatchTarget,
+        ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeDispatchTarget,
     >,
     PersistenceFailure,
 > {
@@ -1808,7 +1808,7 @@ async fn a_stored_runtime_outside_the_closed_set_fails_both_decode_sites() {
 
 #[tokio::test]
 async fn tool_refinement_never_rewrites_previous_generation_or_legacy_rows() {
-    use silverhand_backend_core::host_runtime::{
+    use ateam_backend_core::host_runtime::{
         runtime_credential::{FinalizeRuntimeCustody, RuntimeFinalStatus},
         runtime_event::RefineRuntimeToolCallInput,
     };
@@ -2080,7 +2080,7 @@ async fn the_oldest_backfilled_reply_names_the_replies_omitted_before_it() {
         let note = batch.deliveries()[first_reply].presentation();
         assert!(
             note.ends_with(
-                "reply\n\n[3 earlier replies in this thread are not included. Read them with `silverhand message history --target '#Workspace%20One/it'\\''s%20#1/thread:rootmessage00001' --before-seq 14`.]"
+                "reply\n\n[3 earlier replies in this thread are not included. Read them with `ateam message history --target '#Workspace%20One/it'\\''s%20#1/thread:rootmessage00001' --before-seq 14`.]"
             ),
             "{root_case}: {note}"
         );
@@ -2130,14 +2130,14 @@ async fn pending_turn_is_reported_only_for_unclaimed_turn_rows_of_current_custod
 
 #[tokio::test]
 async fn lead_planning_claim_forces_the_selected_recipient_and_names_the_source_thread() {
-    use silverhand_backend_core::conversation_messaging::runtime_delivery::DeliveryInstruction;
+    use ateam_backend_core::conversation_messaging::runtime_delivery::DeliveryInstruction;
 
     let fixture = fixture().await;
     let mut db = SqliteConnection::connect_with(
         &SqliteConnectOptions::new().filename(&fixture.path),
     ).await.unwrap();
     sqlx::query("UPDATE messages SET content=?, metadata=? WHERE id='message-1'")
-        .bind("Plan with <silverhand://agent/someone-else> in mind.")
+        .bind("Plan with <ateam://agent/someone-else> in mind.")
         .bind(serde_json::json!({"lead_agent_id": AGENT}).to_string())
         .execute(&mut db).await.unwrap();
     db.close().await.unwrap();

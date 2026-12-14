@@ -6,7 +6,7 @@ import {
   ChangePasswordInputSchema,
   ChangePasswordResponseSchema,
   PasswordStatusResponseSchema,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -30,7 +30,7 @@ async function setupFixture(
     withLocalOutbound?: boolean;
   } = {},
 ): Promise<E2eFixture> {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-host-e2e-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-host-e2e-'));
   const socketPath = join(dir, 'daemon.sock');
   const pidFilePath = join(dir, 'daemon.pid');
   const logDir = join(dir, 'logs');

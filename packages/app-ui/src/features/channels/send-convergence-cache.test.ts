@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MessageAuthorDto, MessageDto, UserDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageAuthorDto, MessageDto, UserDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type { PendingMessage } from "./pending-message";
 import { optimisticSelfAuthor } from "./pending-message";
 import {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type { Tab } from "../conversation-shell/model/conversation-tabs";
 
 /**
@@ -381,7 +381,7 @@ describe("place-memory", () => {
       filename: "notes.md",
       contentType: "text/markdown",
     };
-    const legacyFunctionalTabsKey = "silverhand:layout.functional-tabs";
+    const legacyFunctionalTabsKey = "ateam:layout.functional-tabs";
 
     it("writes preview tabs to the conversation's own layout", () => {
       recordConversationTabs("a", [chat, preview]);

@@ -14,7 +14,7 @@
 //! `list_pending_for_agent_since` is the ConversationSlot's during-transition nudge
 //! (`created_at >= ?`, in-flight rows INCLUDED, distinct ids ordered by id).
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId},
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_runtime_switch::SwitchConversationCoordination,
@@ -116,7 +116,7 @@ impl SwitchConversationCoordination for SqliteSwitchConversationCoordination {
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
+    use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
     use sqlx::{Connection, Executor, SqliteConnection};
 
     use super::*;

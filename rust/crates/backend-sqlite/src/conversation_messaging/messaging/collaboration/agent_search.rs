@@ -8,7 +8,7 @@
 //! in-transaction author resolution, and per-hit placement coordinates, all on one
 //! `BEGIN DEFERRED` tx.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::FromKind,
     conversation_messaging::messaging::collaboration::agent_search::{
         AgentSearchHit, AgentSearchQuery, AgentSearchRead, AgentSearchResult, AgentSearchScope,
@@ -104,7 +104,7 @@ impl AgentSearchRead for SqliteAgentSearch {
         let ids = hits
             .iter()
             .filter_map(|hit| {
-                silverhand_backend_core::conversation_messaging::messaging::MessageId::parse(
+                ateam_backend_core::conversation_messaging::messaging::MessageId::parse(
                     hit.id.clone(),
                 )
                 .ok()
@@ -121,7 +121,7 @@ impl AgentSearchRead for SqliteAgentSearch {
         let mut projected = Vec::with_capacity(hits.len());
         for (hit, author) in hits.into_iter().zip(authors) {
             let hit_options =
-                silverhand_backend_core::conversation_messaging::messaging::MessageId::parse(
+                ateam_backend_core::conversation_messaging::messaging::MessageId::parse(
                     hit.id.clone(),
                 )
                 .ok()
@@ -366,7 +366,7 @@ const WS_NOSYS: &str = candidate_sql!("conv.workspace_id = ?2", "AND m.from_kind
 /// JS-safe integer gate at store→projection: a stored numeric JS can't
 /// represent exactly is a read error, not a truncated wire number.
 fn search_js_safe(value: i64, column: &'static str) -> Result<i64, PersistenceFailure> {
-    silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(value)
+    ateam_backend_core::foundation::wire_number::JsSafeInteger::new(value)
         .map(|v| v.get())
         .map_err(|_| PersistenceFailure::from_source(AgentSearchStoreError::CorruptRow(column)))
 }
@@ -562,7 +562,7 @@ fn decode_evidence(row: &sqlx::sqlite::SqliteRow) -> Result<AuthorEvidence, Agen
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::agent_search::AgentSearchScope;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::agent_search::AgentSearchScope;
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
     use sqlx::{Connection, Executor, SqliteConnection};
 

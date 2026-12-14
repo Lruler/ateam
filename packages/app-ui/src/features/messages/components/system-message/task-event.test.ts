@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { MessageDtoSchema } from "@silverhand/shared";
+import { MessageDtoSchema } from "@ateam/shared";
 import { CLUSTERABLE_SUBTYPES } from "@/features/messages/model/group-messages";
 import { TaskEventRow } from "./task-event";
 import { t } from "@/lib/i18n";

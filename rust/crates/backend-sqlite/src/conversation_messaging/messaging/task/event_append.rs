@@ -7,12 +7,12 @@
 //! that one append — it holds no policy, only the mechanical seq-reserve → insert →
 //! stream-head-advance the whole crate shares.
 
-use silverhand_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::ThreadRootId as MessagingThreadRootId;
+use ateam_backend_core::conversation_messaging::messaging::task::{
     CreatedEventMessageId, TaskCommittedEventMessage, TaskEventMessage,
 };
-use silverhand_backend_core::foundation::identity::ConversationId;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::ConversationId;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::Sqlite;
 
 use super::super::{
@@ -84,7 +84,7 @@ pub(super) async fn append_task_event(
             .map_err(|_| corrupt("task_event.message_id"))?,
         conversation_id: conversation.clone(),
         thread_root_id: thread_root
-            .map(silverhand_backend_core::conversation_messaging::messaging::task::ThreadRootId::parse)
+            .map(ateam_backend_core::conversation_messaging::messaging::task::ThreadRootId::parse)
             .transpose()
             .map_err(|_| corrupt("tasks.thread_root_id"))?,
         message: event.clone(),

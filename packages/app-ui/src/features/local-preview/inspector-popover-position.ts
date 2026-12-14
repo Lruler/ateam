@@ -1,4 +1,4 @@
-import type { LocalPreviewBounds } from "@silverhand/client";
+import type { LocalPreviewBounds } from "@ateam/client";
 
 export function inspectorPopoverPosition(
   anchor: LocalPreviewBounds,

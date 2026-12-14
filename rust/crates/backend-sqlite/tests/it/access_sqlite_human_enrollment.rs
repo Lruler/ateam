@@ -17,13 +17,13 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use silverhand_backend_core::foundation::identity::{Principal, UserId, WorkspaceId};
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{Principal, UserId, WorkspaceId};
+use ateam_backend_core::identity_access::access::{
     AddHumanMemberError, EnrollmentClock, HumanEnrollmentOutcome, HumanEnrollmentReadPort,
     ViewerAnnounce, ViewerAnnounceFailure, ViewerWorkspacesChangedSink, WorkspaceRole,
     add_workspace_human_member,
 };
-use silverhand_backend_sqlite::identity_access::access::SqliteAccessStore;
+use ateam_backend_sqlite::identity_access::access::SqliteAccessStore;
 use tempfile::TempDir;
 
 use crate::current_schema;
@@ -337,7 +337,7 @@ async fn an_agent_actor_is_refused_in_the_lock_and_writes_nothing() {
     let sink = CountingSink::default();
 
     let actor = Principal::Agent {
-        agent_id: silverhand_backend_core::foundation::identity::AgentId::parse("agent-x").unwrap(),
+        agent_id: ateam_backend_core::foundation::identity::AgentId::parse("agent-x").unwrap(),
     };
     let error = enroll(&store, &sink, actor, TARGET).await.unwrap_err();
 

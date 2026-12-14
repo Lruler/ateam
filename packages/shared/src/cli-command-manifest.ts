@@ -1,5 +1,5 @@
 /**
- * Agent-facing Silverhand command discovery surface.
+ * Agent-facing Ateam command discovery surface.
  *
  * This manifest is the single source of truth for the command tree that an
  * agent can discover. The CLI binds concrete implementations to every entry,
@@ -10,29 +10,29 @@
  * file only owns stable domain/noun/verb discovery metadata.
  */
 
-export interface SilverhandCommandFacetManifest {
+export interface AteamCommandFacetManifest {
   facet: string;
   summary: string;
   verbs: readonly string[];
 }
 
-export interface SilverhandCommandNounManifest {
+export interface AteamCommandNounManifest {
   noun: string;
   summary: string;
   /** Noun-level semantics shared by its verbs. Rendered by noun `--help`,
    *  never by the compact platform-prompt discovery index. */
   guidance?: string;
   verbs: readonly string[];
-  facets?: readonly SilverhandCommandFacetManifest[];
+  facets?: readonly AteamCommandFacetManifest[];
 }
 
-export interface SilverhandCommandDomainManifest {
+export interface AteamCommandDomainManifest {
   domain: string;
   when: string;
-  nouns: readonly SilverhandCommandNounManifest[];
+  nouns: readonly AteamCommandNounManifest[];
 }
 
-export const SILVERHAND_COMMAND_DOMAINS = [
+export const ATEAM_COMMAND_DOMAINS = [
   {
     domain: 'Messages',
     when: 'Communicate, inspect history, search prior decisions, react, or answer options.',
@@ -41,8 +41,8 @@ export const SILVERHAND_COMMAND_DOMAINS = [
         noun: 'message',
         summary: 'Send messages, read history, search visible text.',
         guidance:
-          'Chat references: <silverhand://agent/<name>> or ' +
-          '<silverhand://human/<name>> addresses a participant (bare @<name> is ' +
+          'Chat references: <ateam://agent/<name>> or ' +
+          '<ateam://human/<name>> addresses a participant (bare @<name> is ' +
           'display only); #<channel> or ' +
           '#conv:<id> names a place; #task:<n> names a task. These sigils belong ' +
           'in message TEXT, not inside code. CLI arguments take raw values, with ' +
@@ -156,14 +156,14 @@ export const SILVERHAND_COMMAND_DOMAINS = [
       },
     ],
   },
-] as const satisfies readonly SilverhandCommandDomainManifest[];
+] as const satisfies readonly AteamCommandDomainManifest[];
 
-export type SilverhandCommandDomain = (typeof SILVERHAND_COMMAND_DOMAINS)[number];
-export type SilverhandCommandNoun = SilverhandCommandDomain['nouns'][number]['noun'];
+export type AteamCommandDomain = (typeof ATEAM_COMMAND_DOMAINS)[number];
+export type AteamCommandNoun = AteamCommandDomain['nouns'][number]['noun'];
 
-export function silverhandCommandNouns(): readonly SilverhandCommandNounManifest[] {
-  const nouns: SilverhandCommandNounManifest[] = [];
-  for (const domain of SILVERHAND_COMMAND_DOMAINS) {
+export function ateamCommandNouns(): readonly AteamCommandNounManifest[] {
+  const nouns: AteamCommandNounManifest[] = [];
+  for (const domain of ATEAM_COMMAND_DOMAINS) {
     nouns.push(...domain.nouns);
   }
   return nouns;

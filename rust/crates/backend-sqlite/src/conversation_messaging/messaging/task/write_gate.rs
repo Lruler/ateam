@@ -8,8 +8,8 @@
 //! each membership rule and none is awaited as an external port under the write
 //! lock (only same-connection SQL).
 
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{Sqlite, Transaction};
 
 use super::super::authorities::{ConversationAuthorityReader, TaskWriteAuthorityReader};

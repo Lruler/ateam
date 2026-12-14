@@ -15,7 +15,7 @@
 //! error the INSERT itself raises after a clean preflight is a hard fault, not a product
 //! answer. There is no activate write here — see the core module docs.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::agent_materialization::{
         ActivationFlipRow, AgentArmProvisioningPort, AgentMaterializationLookup,
         AgentMaterializationWrite, DEPENDENT_GRAPH_FAILED_CODE, IdempotentReservationRow,
@@ -174,7 +174,7 @@ impl AgentMaterializationLookup for SqliteHostAgentStore {
     async fn find_by_idempotency(
         &self,
         creator: &UserId,
-        key: &silverhand_backend_core::application_orchestration::agent_materialization::IdempotencyKey,
+        key: &ateam_backend_core::application_orchestration::agent_materialization::IdempotencyKey,
     ) -> Result<Option<IdempotentReservationRow>, PersistenceFailure> {
         let row = sqlx::query(FIND_BY_IDEMPOTENCY)
             .bind(creator.as_str())
@@ -907,7 +907,7 @@ impl AgentArmProvisioningPort for SqliteHostAgentStore {
 mod tests {
     use std::path::PathBuf;
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::agent_materialization::{
             DEPENDENT_GRAPH_FAILED_CODE, FailOutcome, IdempotencyKey, MaterializationFault,
             ProvisionedActivation, ReopenOutcome, ReserveOutcome, fail_materialization,
@@ -991,7 +991,7 @@ mod tests {
             host_id: HostId::parse("h1").unwrap(),
             description: Some("d".to_string()),
             session_scope: AgentSessionScope::Conversation,
-            template_choice: silverhand_backend_core::host_runtime::agent_materialize::AgentMaterializeTemplate::Default,
+            template_choice: ateam_backend_core::host_runtime::agent_materialize::AgentMaterializeTemplate::Default,
             created_by_user_id: user("u1"),
             idempotency_key: idem(key),
         }
@@ -1052,7 +1052,7 @@ mod tests {
         let store = SqliteHostAgentStore::open(&path).await.unwrap();
         let mut request = input("agent-generated", "chinese-name");
         request.display_name = Some(
-            silverhand_backend_core::identity_access::user_identity::DisplayName::parse("Fe 前")
+            ateam_backend_core::identity_access::user_identity::DisplayName::parse("Fe 前")
                 .unwrap(),
         );
         let ReserveOutcome::Reserved(reserved) = reserve_agent(&store, &request, 42).await.unwrap()

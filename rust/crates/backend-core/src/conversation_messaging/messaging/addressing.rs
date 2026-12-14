@@ -35,14 +35,28 @@ impl MessageReference {
     }
 }
 
-/// The destination form a reference takes in a body: `silverhand://agent/Alice`.
-const REFERENCE_PREFIX: &str = "silverhand://";
+/// The destination form a reference takes in a body: `ateam://agent/Alice`.
+const REFERENCE_PREFIX: &str = "ateam://";
+/// Schemes earlier releases wrote into stored bodies. Read so an old message still
+/// addresses its author's intended recipient; every new body uses the current one.
+const LEGACY_REFERENCE_PREFIXES: [&str; 2] = ["silverhand://", "maestro://"];
+
+fn strip_reference_prefix(destination: &str) -> Option<&str> {
+    destination
+        .strip_prefix(REFERENCE_PREFIX)
+        .or_else(|| {
+            LEGACY_REFERENCE_PREFIXES
+                .iter()
+                .find_map(|prefix| destination.strip_prefix(prefix))
+        })
+}
+
 /// Reads one link destination. Nothing else is a reference: not a different
 /// scheme, not an extra path segment, not a query, not a handle outside the stored
 /// name grammar. Fail-closed, because the alternative is addressing someone the
 /// author did not name.
 fn parse_reference_destination(destination: &str) -> Option<MessageReference> {
-    let rest = destination.strip_prefix(REFERENCE_PREFIX)?;
+    let rest = strip_reference_prefix(destination)?;
     let (kind, handle) = rest.split_once('/')?;
     let kind = match kind {
         "agent" => PrincipalKind::Agent,
@@ -55,7 +69,7 @@ fn parse_reference_destination(destination: &str) -> Option<MessageReference> {
     })
 }
 
-/// The canonical prose form of a reference: `<silverhand://agent/Alice>`.
+/// The canonical prose form of a reference: `<ateam://agent/Alice>`.
 ///
 /// The brackets are what make a destination a destination — a bare one is plain
 /// text — so every producer of server-authored prose writes this form. Not public:
@@ -260,8 +274,8 @@ mod tests {
     /// nobody either: the derivation checks the bytes it was pointed at.
     #[test]
     fn a_span_that_is_not_a_destination_addresses_nobody() {
-        let body = "see <silverhand://agent/Alice> for details";
-        let inner = body.find("silverhand").unwrap();
+        let body = "see <ateam://agent/Alice> for details";
+        let inner = body.find("ateam").unwrap();
         let partial = std::iter::once(inner..inner + 4).collect();
         let out_of_range = std::iter::once(body.len()..body.len() + 40).collect();
 
@@ -272,7 +286,7 @@ mod tests {
     #[test]
     fn a_destination_is_read_as_kind_and_handle() {
         let addressed = addressed_of(
-            "<silverhand://agent/Alice> and <silverhand://human/shiki>",
+            "<ateam://agent/Alice> and <ateam://human/shiki>",
             &EveryBracketedRun,
         );
 
@@ -290,8 +304,8 @@ mod tests {
     #[test]
     fn repeats_collapse_and_the_first_position_decides_the_order() {
         let addressed = addressed_of(
-            "<silverhand://human/shiki> <silverhand://agent/Alice> <silverhand://human/shiki> \
-             <silverhand://agent/shiki>",
+            "<ateam://human/shiki> <ateam://agent/Alice> <ateam://human/shiki> \
+             <ateam://agent/shiki>",
             &EveryBracketedRun,
         );
 
@@ -310,8 +324,8 @@ mod tests {
     /// change of traversal cannot quietly reorder who a message addressed.
     #[test]
     fn the_body_decides_the_order_not_the_position_rule() {
-        let body = "<silverhand://agent/Alice> then <silverhand://human/shiki> then \
-                    <silverhand://agent/Alice>";
+        let body = "<ateam://agent/Alice> then <ateam://human/shiki> then \
+                    <ateam://agent/Alice>";
         let content = MessageContent::parse(body).unwrap();
         let mut reported = EveryBracketedRun.autolink_spans(&content);
         reported.reverse();
@@ -329,7 +343,7 @@ mod tests {
     /// derivation reads what is there or nothing at all.
     #[test]
     fn a_backwards_or_mid_character_span_addresses_nobody() {
-        let body = "汉<silverhand://agent/Alice>";
+        let body = "汉<ateam://agent/Alice>";
         let mid_character = std::iter::once(1..body.len()).collect();
         let backwards = std::iter::once(body.len()..0).collect();
 
@@ -343,20 +357,20 @@ mod tests {
     #[test]
     fn a_destination_outside_the_grammar_addresses_nobody() {
         for body in [
-            "<SILVERHAND://agent/Alice>",
-            "<silverhand://Agent/Alice>",
-            "<silverhand://agent/Alice/extra>",
-            "<silverhand://agent/Alice?x=1>",
-            "<silverhand://agent/>",
-            "<silverhand://agent/1Alice>",
-            "<silverhand://agent/Alice.Bob>",
-            "<silverhand://agent/小满>",
-            "<silverhand://human/小 满>",
-            "<silverhand://human/%E5%B0%8F%E6%BB%A1>",
-            "<silverhand://human/小满²>",
-            "<silverhand://human/小满\u{3164}>", // Invisible Hangul filler.
-            "<silverhand://human/\u{323B0}>", // First code point of CJK Extension J (Unicode 17).
-            "<silverhand://team/Alice>",
+            "<ATEAM://agent/Alice>",
+            "<ateam://Agent/Alice>",
+            "<ateam://agent/Alice/extra>",
+            "<ateam://agent/Alice?x=1>",
+            "<ateam://agent/>",
+            "<ateam://agent/1Alice>",
+            "<ateam://agent/Alice.Bob>",
+            "<ateam://agent/小满>",
+            "<ateam://human/小 满>",
+            "<ateam://human/%E5%B0%8F%E6%BB%A1>",
+            "<ateam://human/小满²>",
+            "<ateam://human/小满\u{3164}>", // Invisible Hangul filler.
+            "<ateam://human/\u{323B0}>", // First code point of CJK Extension J (Unicode 17).
+            "<ateam://team/Alice>",
             "<https://example.com/agent/Alice>",
         ] {
             assert!(
@@ -365,9 +379,9 @@ mod tests {
             );
         }
 
-        let too_long = format!("<silverhand://agent/a{}>", "b".repeat(64));
+        let too_long = format!("<ateam://agent/a{}>", "b".repeat(64));
         assert!(addressed_of(&too_long, &EveryBracketedRun).is_empty());
-        let longest_allowed = format!("<silverhand://agent/a{}>", "b".repeat(63));
+        let longest_allowed = format!("<ateam://agent/a{}>", "b".repeat(63));
         assert_eq!(addressed_of(&longest_allowed, &EveryBracketedRun).len(), 1);
     }
 
@@ -376,15 +390,15 @@ mod tests {
         let name = "小满-٣";
         let handle = ParticipantHandle::parse_for_kind(name, PrincipalKind::Human).unwrap();
         let body = format_reference_token(PrincipalKind::Human, &handle);
-        assert_eq!(body, "<silverhand://human/小满-٣>");
+        assert_eq!(body, "<ateam://human/小满-٣>");
         assert_eq!(
             addressed_of(&body, &EveryBracketedRun),
             vec![(PrincipalKind::Human, name.to_owned())]
         );
 
         let supplementary_letter = "𐐀";
-        let longest = format!("<silverhand://human/{}>", supplementary_letter.repeat(32));
-        let too_long = format!("<silverhand://human/{}>", supplementary_letter.repeat(33));
+        let longest = format!("<ateam://human/{}>", supplementary_letter.repeat(32));
+        let too_long = format!("<ateam://human/{}>", supplementary_letter.repeat(33));
         assert_eq!(addressed_of(&longest, &EveryBracketedRun).len(), 1);
         assert!(addressed_of(&too_long, &EveryBracketedRun).is_empty());
     }

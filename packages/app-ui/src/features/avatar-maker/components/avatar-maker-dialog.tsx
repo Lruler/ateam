@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { RuntimeKind } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
 import { RandomizeIcon, UndoIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";

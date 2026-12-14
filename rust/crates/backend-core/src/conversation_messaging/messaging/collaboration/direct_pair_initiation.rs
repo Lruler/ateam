@@ -14,7 +14,7 @@
 //! [`authorize_direct_pair_initiation`].
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::{
+//! use ateam_backend_core::{
 //!     foundation::identity::{AgentId, UserId},
 //!     conversation_messaging::messaging::PrincipalIdentity,
 //!     conversation_messaging::messaging::collaboration::direct_pair_initiation::AuthorizedDirectPairInitiation,

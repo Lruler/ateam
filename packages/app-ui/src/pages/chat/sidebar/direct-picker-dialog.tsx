@@ -1,5 +1,5 @@
 import { useDeferredValue, useRef, useState } from "react";
-import type { AgentDto, SearchIdentity } from "@silverhand/shared";
+import type { AgentDto, SearchIdentity } from "@ateam/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

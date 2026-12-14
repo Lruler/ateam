@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver, onlineManager } from "@tanstack/react-query";
-import type { ConversationRef } from "@silverhand/shared";
+import type { ConversationRef } from "@ateam/shared";
 import { ApiError, api } from "@/lib/api";
 import { conversationRefQueryOptions } from "./conversation-ref-query";
 import { mapConversationByIdResult } from "./use-conversation-by-id";

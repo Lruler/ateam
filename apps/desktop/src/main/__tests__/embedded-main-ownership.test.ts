@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import type { ChildProcess } from "node:child_process";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ServerConfig } from "@silverhand/shared";
+import type { ServerConfig } from "@ateam/shared";
 import { EmbeddedBackendOwner } from "../embedded/embedded-backend-owner.js";
 import {
   invalidateEmbeddedRuntime,
@@ -31,21 +31,21 @@ function handle(close: () => Promise<void>): EmbeddedRustBackendHandle {
   return { url: "http://127.0.0.1:1234", port: 1234, close, onTerminal: () => {} };
 }
 describe("embedded ownership and durable config integration", () => {
-  const originalRoot = process.env.DONE_DATA_DIR;
+  const originalRoot = process.env.ATEAM_DATA_DIR;
   let root: string | undefined;
   afterEach(async () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     if (root) await fs.rm(root, { recursive: true, force: true });
     root = undefined;
-    if (originalRoot === undefined) delete process.env.DONE_DATA_DIR;
-    else process.env.DONE_DATA_DIR = originalRoot;
+    if (originalRoot === undefined) delete process.env.ATEAM_DATA_DIR;
+    else process.env.ATEAM_DATA_DIR = originalRoot;
   });
   async function seed(): Promise<ServerConfig> {
-    if (!originalRoot) throw new Error("isolated DONE_DATA_DIR required");
+    if (!originalRoot) throw new Error("isolated ATEAM_DATA_DIR required");
     await fs.mkdir(originalRoot, { recursive: true });
     root = await fs.mkdtemp(join(originalRoot, "main-owner-"));
-    process.env.DONE_DATA_DIR = root;
+    process.env.ATEAM_DATA_DIR = root;
     const config: ServerConfig = {
       mode: "embedded",
       url: "http://127.0.0.1:1234",

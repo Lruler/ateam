@@ -3,7 +3,7 @@
 use crate::conversation_messaging::runtime_delivery::conversation_allows_delivery;
 use std::collections::HashSet;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         PrincipalIdentity, ThreadRootId,
         collaboration::thread_follow::{
@@ -540,7 +540,7 @@ async fn direct_pair_live_agent_rows(
     .await
 }
 
-impl<E> silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocate
+impl<E> ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocate
     for SqliteThreadFollow<E>
 where
     E: Send + Sync,
@@ -549,10 +549,10 @@ where
         &self,
         message_id: &str,
     ) -> Result<
-        Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocation>,
-        silverhand_backend_core::foundation::persistence::PersistenceFailure,
+        Option<ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocation>,
+        ateam_backend_core::foundation::persistence::PersistenceFailure,
     > {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocation;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::RootMessageLocation;
         let Some(row) = sqlx::query(
             "SELECT m.conversation_id AS conversation_id, c.workspace_id AS workspace_id \
                FROM messages m JOIN conversations c ON c.id = m.conversation_id \
@@ -568,7 +568,7 @@ where
         let conversation = ConversationId::parse(
             row.try_get::<String, _>("conversation_id").map_err(ThreadFollowStoreError::from)?,
         )
-        .map_err(|_| silverhand_backend_core::foundation::persistence::PersistenceFailure::from_source(
+        .map_err(|_| ateam_backend_core::foundation::persistence::PersistenceFailure::from_source(
             ThreadFollowStoreError::MalformedIdentity,
         ))?;
         let workspace = match row
@@ -577,8 +577,8 @@ where
         {
             None => None,
             Some(raw) => Some(
-                silverhand_backend_core::foundation::identity::WorkspaceId::parse(raw).map_err(|_| {
-                    silverhand_backend_core::foundation::persistence::PersistenceFailure::from_source(
+                ateam_backend_core::foundation::identity::WorkspaceId::parse(raw).map_err(|_| {
+                    ateam_backend_core::foundation::persistence::PersistenceFailure::from_source(
                         ThreadFollowStoreError::MalformedIdentity,
                     )
                 })?,
@@ -588,27 +588,27 @@ where
     }
 }
 
-impl<E> silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite
+impl<E> ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite
     for SqliteThreadFollow<E>
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendClock
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendClock
         + Clone
         + Send
         + Sync,
 {
     async fn follow(
         &self,
-        agent: silverhand_backend_core::foundation::identity::AgentId,
+        agent: ateam_backend_core::foundation::identity::AgentId,
         conversation: ConversationId,
         root_message: ThreadRootId,
     ) -> Result<
         Result<
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowChange,
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowChange,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal,
         >,
-        silverhand_backend_core::foundation::persistence::PersistenceFailure,
+        ateam_backend_core::foundation::persistence::PersistenceFailure,
     > {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
             AgentThreadFollowChange, AgentThreadFollowRefusal,
         };
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await.map_err(ThreadFollowStoreError::from)?;
@@ -627,12 +627,12 @@ where
         // Reserved-writer clock, validated through the shared FollowedAt value object
         // (#53): a domain-invalid instant fails closed, no follower/inbox write.
         let now = self.environment.now_unix_ms().map_err(|error| {
-            silverhand_backend_core::foundation::persistence::PersistenceFailure::from_source(
+            ateam_backend_core::foundation::persistence::PersistenceFailure::from_source(
                 ThreadFollowStoreError::from(error),
             )
         })?;
         let Ok(followed_at_value) =
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::FollowedAt::new(now)
+            ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::FollowedAt::new(now)
         else {
             tx.rollback().await.map_err(ThreadFollowStoreError::from)?;
             return Ok(Err(AgentThreadFollowRefusal::InvalidClock));
@@ -697,17 +697,17 @@ where
 
     async fn unfollow(
         &self,
-        agent: silverhand_backend_core::foundation::identity::AgentId,
+        agent: ateam_backend_core::foundation::identity::AgentId,
         conversation: ConversationId,
         root_message: ThreadRootId,
     ) -> Result<
         Result<
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowChange,
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowChange,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal,
         >,
-        silverhand_backend_core::foundation::persistence::PersistenceFailure,
+        ateam_backend_core::foundation::persistence::PersistenceFailure,
     > {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
             AgentThreadFollowChange, AgentThreadFollowRefusal,
         };
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await.map_err(ThreadFollowStoreError::from)?;
@@ -753,12 +753,12 @@ where
 async fn agent_follow_gates(
     tx: &mut Transaction<'_, Sqlite>,
     conversation: &ConversationId,
-    agent: &silverhand_backend_core::foundation::identity::AgentId,
+    agent: &ateam_backend_core::foundation::identity::AgentId,
 ) -> Result<
-    Result<(), silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal>,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    Result<(), ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal>,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowRefusal;
     // Placement + workspace of the conversation.
     let Some(row) = sqlx::query(
         "SELECT placement_kind, workspace_id, endpoint_a_kind, endpoint_a_id, endpoint_a_deleted_at, \
@@ -895,7 +895,7 @@ INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,crea
 
     #[tokio::test]
     async fn archived_thread_follow_keeps_follow_fact_without_backfill() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite;
 
         let (dir, store) = follow_store().await;
         let pool = SqlitePoolOptions::new()
@@ -959,7 +959,7 @@ INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,crea
 
     #[tokio::test]
     async fn agent_follow_backfills_only_the_most_recent_replies() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::AgentThreadFollowWrite;
 
         let (dir, store) = follow_store().await;
         let pool = SqlitePoolOptions::new()
@@ -1005,7 +1005,7 @@ INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,crea
 
     #[tokio::test]
     async fn agent_follow_backfills_then_revoke_flips_the_next_follow_closed() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
             AgentThreadFollowWrite, AgentThreadFollowRefusal,
         };
         let (dir, store) = follow_store().await;
@@ -1069,7 +1069,7 @@ INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,crea
 
     #[tokio::test]
     async fn agent_follow_refusal_order_and_gates() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::thread_follow::{
             AgentThreadFollowWrite, AgentThreadFollowRefusal,
         };
         let (_dir, store) = follow_store().await;

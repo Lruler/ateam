@@ -3,7 +3,7 @@
 // patch buffer singletons; the central ingestor writes them and useChannelAgentRuntime
 // (still in hooks.ts) drains them. Depends only on the core key builder.
 import type { QueryClient } from "@tanstack/react-query";
-import type { ConversationAgentRuntimeDto } from "@silverhand/shared";
+import type { ConversationAgentRuntimeDto } from "@ateam/shared";
 import { agentRuntimeKey } from "@/features/channels/message-cache-core";
 
 export type ConversationAgentStatusPatch = Pick<ConversationAgentRuntimeDto, "agent_id"> &

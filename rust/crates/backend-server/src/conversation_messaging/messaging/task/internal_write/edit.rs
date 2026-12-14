@@ -29,12 +29,12 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentDisplayNameReader, AgentExistenceReader, ReadViewer, TaskContent, TaskEditWrite,
     TaskEditWriteOutcome, TaskEditor, TaskTitle, TaskWriteDoorReads,
 };
-use silverhand_backend_core::foundation::identity::AgentId;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::foundation::identity::AgentId;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use crate::conversation_messaging::messaging::task::aftermath::TaskMutationAftermath;
 
@@ -229,7 +229,7 @@ where
 }
 
 fn edit_success(
-    detail: silverhand_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint,
+    detail: ateam_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint,
     actor: &AgentId,
 ) -> Response {
     let Some(source) = detail.for_viewer(&ReadViewer::Agent(actor.clone())) else {
@@ -251,20 +251,20 @@ mod tests {
     use axum::extract::Extension;
     use axum::http::Request;
     use serde_json::Value;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         BoardKey, PairKey, WorkspaceMembership,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         TaskByIdCapability, TaskId, TaskWriteCapability,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         ConversationId, DaemonInstanceId, WorkspaceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
-    use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+    use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
 
@@ -391,7 +391,7 @@ mod tests {
             _id: &TaskId,
             _editor: &TaskEditor,
             _editor_name: Option<
-                &silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+                &ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
             >,
             _title: Option<TaskTitle>,
             _content: Option<TaskContent>,
@@ -427,18 +427,18 @@ mod tests {
             _agent: &AgentId,
         ) -> Result<
             Option<
-                silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+                ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
             >,
             PersistenceFailure,
         > {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            Ok(Some(silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
+            Ok(Some(ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
         }
     }
 
     fn committed_detail()
-    -> silverhand_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint {
-        use silverhand_backend_core::conversation_messaging::messaging::task::{
+    -> ateam_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint {
+        use ateam_backend_core::conversation_messaging::messaging::task::{
             ReadViewer, TaskAggregate, TaskDisplaySidecars, TaskPointCandidate, TaskRow,
             VisibleTaskPoint,
         };
@@ -488,26 +488,26 @@ mod tests {
 
     /// The `Applied` result the tests use.
     fn applied() -> TaskEditWriteOutcome {
-        let witness = silverhand_backend_core::conversation_messaging::messaging::task::TaskEditWitness {
-            kind: silverhand_backend_core::conversation_messaging::messaging::task::TaskEventKind::Edit,
+        let witness = ateam_backend_core::conversation_messaging::messaging::task::TaskEditWitness {
+            kind: ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Edit,
             task_id: TaskId::parse("task-1").unwrap(),
-            task_number: silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber::new(7).unwrap(),
-            event_message: silverhand_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
-                silverhand_backend_core::conversation_messaging::messaging::task::CreatedEventMessageId::parse("msg-1").unwrap(),
+            task_number: ateam_backend_core::conversation_messaging::messaging::task::TaskNumber::new(7).unwrap(),
+            event_message: ateam_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
+                ateam_backend_core::conversation_messaging::messaging::task::CreatedEventMessageId::parse("msg-1").unwrap(),
                 ConversationId::parse("conv-1").unwrap(), None,
-                silverhand_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
+                ateam_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, 1, 1,
             ),
-            conversation_id: silverhand_backend_core::foundation::identity::ConversationId::parse("conv-1").unwrap(),
-            board: silverhand_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(silverhand_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
+            conversation_id: ateam_backend_core::foundation::identity::ConversationId::parse("conv-1").unwrap(),
+            board: ateam_backend_core::conversation_messaging::messaging::task::BoardKey::Workspace(ateam_backend_core::foundation::identity::WorkspaceId::parse("ws-1").unwrap()),
             thread_root_id: None,
-            title: silverhand_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
-            status: silverhand_backend_core::conversation_messaging::messaging::task::TaskStatus::Todo,
+            title: ateam_backend_core::conversation_messaging::messaging::task::TaskTitle::parse("title").unwrap(),
+            status: ateam_backend_core::conversation_messaging::messaging::task::TaskStatus::Todo,
             assignee: None,
             closed_at: None,
             source_message_id: None,
         };
         TaskEditWriteOutcome::Applied(
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskEditSuccess {
+            ateam_backend_core::conversation_messaging::messaging::task::TaskEditSuccess {
                 detail: committed_detail(),
                 witness: Some(Box::new(witness)),
             },
@@ -793,7 +793,7 @@ mod tests {
             DoorSpec::default(),
             true,
             TaskEditWriteOutcome::NoOp(
-                silverhand_backend_core::conversation_messaging::messaging::task::TaskEditSuccess {
+                ateam_backend_core::conversation_messaging::messaging::task::TaskEditSuccess {
                     detail: committed_detail(),
                     witness: None,
                 },

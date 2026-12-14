@@ -38,18 +38,18 @@ describe('shared profile MCP projection authority', () => {
       kind: 'acp',
       servers: [
         {
-          name: 'silverhand_profile__local',
+          name: 'ateam_profile__local',
           command: 'fixture',
           args: ['--test'],
           env: [{ name: 'TOKEN', value: 'fixture-value' }],
         },
         {
-          name: 'silverhand_profile__http',
+          name: 'ateam_profile__http',
           type: 'http',
           url: 'http://localhost/mcp',
           headers: [{ name: 'Authorization', value: 'fixture-value' }],
         },
-        { name: 'silverhand_profile__sse', type: 'sse', url: 'http://localhost/sse', headers: [] },
+        { name: 'ateam_profile__sse', type: 'sse', url: 'http://localhost/sse', headers: [] },
       ],
     });
     expect(JSON.stringify(config)).toBe(before);

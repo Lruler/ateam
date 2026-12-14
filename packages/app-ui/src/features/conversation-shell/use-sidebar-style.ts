@@ -13,7 +13,7 @@ export type SidebarStyle = "tree" | "recent";
 
 export const SIDEBAR_STYLES: ReadonlyArray<SidebarStyle> = ["tree", "recent"];
 
-const STORAGE_KEY = "silverhand:layout.sidebar-style";
+const STORAGE_KEY = "ateam:layout.sidebar-style";
 const DEFAULT_STYLE: SidebarStyle = "tree";
 
 function parse(raw: string | null): SidebarStyle {

@@ -11,12 +11,12 @@
 //! title/key pair while claiming the pair was opaque.
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::CommittedChannelAddress;
+//! use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::CommittedChannelAddress;
 //! ```
 //! A title/key pair likewise cannot be rebuilt from parts at this boundary:
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
+//! use ateam_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
 //! let _forged = CanonicalConversationTitle {
 //!     title: "General".to_owned(),
 //!     key: String::new(),

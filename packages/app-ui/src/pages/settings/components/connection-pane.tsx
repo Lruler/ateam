@@ -3,7 +3,7 @@ import { useAppOptions } from "@/app-options";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SaveIcon, SpinnerIcon } from "@/icons";
-import type { ProfileSaveWithTestResult } from "@silverhand/client";
+import type { ProfileSaveWithTestResult } from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";

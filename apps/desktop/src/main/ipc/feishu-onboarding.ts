@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { FeishuOnboardingSnapshot, FeishuOnboardingTarget } from "@silverhand/client";
+import type { FeishuOnboardingSnapshot, FeishuOnboardingTarget } from "@ateam/client";
 import {
   inspectAgentBot,
   registerAgentBot,

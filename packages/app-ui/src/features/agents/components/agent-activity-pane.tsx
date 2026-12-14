@@ -5,7 +5,7 @@ import type {
   AgentRuntimeSeatDto,
   AgentRuntimeStateDto,
   ConversationPlacementKind,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ArrowRightIcon, ChevronDownIcon } from "@/icons";
 import { AgentActivitySkeleton } from "./agent-loading";
 import { ConversationGlyph } from "@/components/conversation-glyph";

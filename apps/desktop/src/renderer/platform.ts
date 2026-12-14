@@ -1,4 +1,4 @@
-import type { ClientPlatform } from "@silverhand/client";
+import type { ClientPlatform } from "@ateam/client";
 import type { DesktopBridge } from "../preload/contract";
 
 /** Desktop owns HTTP credentials, WS handshake policy and local-host side effects. */

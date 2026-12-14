@@ -2,7 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, expect, it } from 'vitest';
-import type { RuntimeInfo, RuntimeKind } from '@silverhand/shared';
+import type { RuntimeInfo, RuntimeKind } from '@ateam/shared';
 import { probeNativeRuntimeModels } from '../src/native-runtime-models.js';
 
 const roots: string[] = [];

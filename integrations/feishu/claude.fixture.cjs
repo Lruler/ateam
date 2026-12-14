@@ -16,11 +16,11 @@ const readSettings = () => JSON.parse(readFileSync(settingsPath, 'utf8'));
 const settings = readSettings();
 if (
   !/^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(settings.origin) ||
-  process.env.SILVERHAND_SERVER_URL !== settings.origin
+  process.env.ATEAM_SERVER_URL !== settings.origin
 )
   process.exit(2);
 
-const id = process.env.SILVERHAND_AGENT_ID;
+const id = process.env.ATEAM_AGENT_ID;
 const sessionId = randomUUID();
 const write = (value) => process.stdout.write(JSON.stringify(value) + '\n');
 const record = (value) => appendFileSync(settings.log, JSON.stringify({ id, ...value }) + '\n');
@@ -61,7 +61,7 @@ inputLines.on('line', (line) => {
         cli(['task', 'assign', task, '--workspace-id', workspaceId, '--to', qaName]);
         cli(
           ['message', 'send', '--target', target, '--anyway'],
-          '<silverhand://agent/' + qaName + '> 请复核 #task:' + task + '。前端检查已完成。',
+          '<ateam://agent/' + qaName + '> 请复核 #task:' + task + '。前端检查已完成。',
         );
       } else {
         cli(['task', 'status', task, '--workspace-id', workspaceId, '--status', 'in_review']);

@@ -5,7 +5,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     embedded_bootstrap::{BootstrapChoice, EmbeddedBootstrapUnitOfWork},
     foundation::identity::UserId,
     identity_access::{
@@ -19,10 +19,10 @@ use silverhand_backend_core::{
         },
     },
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     foundation::deployment_profile::DeploymentProfile, identity_access::embedded_profile,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     embedded_bootstrap::SqliteEmbeddedBootstrap,
     foundation::database_startup::prepare_database,
     identity_access::{auth::SqliteSessionStore, user_identity::SqliteUserStore},
@@ -425,7 +425,7 @@ async fn completed_legacy_local_name_does_not_reopen_profile_setup() {
     ));
 }
 
-use silverhand_backend_core::identity_access::avatar::{
+use ateam_backend_core::identity_access::avatar::{
     AvatarBlobPointer, AvatarBlobRead, AvatarBlobReadOutcome, AvatarBlobStore, AvatarContentType,
     AvatarStorageFailure,
 };
@@ -468,8 +468,8 @@ async fn avatar_storage_failure_after_completion_does_not_reopen_setup() {
     let store = SqliteUserStore::open(&fixture.path).await.unwrap();
     let sessions = SqliteSessionStore::open(&fixture.path).await.unwrap();
     let authority = HumanSessionAuthenticator::new(sessions, Clock, SessionTtl::default());
-    let avatar = silverhand_backend_server::identity_access::users::router(
-        silverhand_backend_server::identity_access::users::UsersDeps {
+    let avatar = ateam_backend_server::identity_access::users::router(
+        ateam_backend_server::identity_access::users::UsersDeps {
             directory: store.clone(),
             avatar_refs: store.clone(),
             reads: store.clone(),

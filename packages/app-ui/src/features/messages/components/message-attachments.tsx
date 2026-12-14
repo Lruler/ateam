@@ -2,8 +2,8 @@ import { getPlatform } from "@/platform";
 import { fetchAttachmentBytes } from "@/lib/api";
 import { useState, type MouseEvent } from "react";
 import { DocumentIcon, ViewIcon } from "@/icons";
-import type { AttachmentSnapshot } from "@silverhand/shared";
-import { classifyPreviewFile, resolveAttachmentLabels } from "@silverhand/shared";
+import type { AttachmentSnapshot } from "@ateam/shared";
+import { classifyPreviewFile, resolveAttachmentLabels } from "@ateam/shared";
 import { useLocalPreview } from "@/features/local-preview/local-preview-context";
 import {
   attachmentImageUrl,

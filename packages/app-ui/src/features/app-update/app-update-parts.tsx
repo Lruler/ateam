@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { AppUpdateState } from "@silverhand/client";
+import type { AppUpdateState } from "@ateam/client";
 import { t } from "@/lib/i18n";
 
 export function describeAppUpdate(state: AppUpdateState): string {

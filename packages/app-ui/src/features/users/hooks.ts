@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, type UsersResponse, type UserDto } from "@silverhand/shared";
+import { apiPaths, type UsersResponse, type UserDto } from "@ateam/shared";
 import { api } from "@/lib/api";
 import type { UserNameResolver } from "@/features/session/current-user";
 

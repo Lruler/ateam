@@ -20,24 +20,24 @@ import {
   readAllowInsecureRemoteFlag,
   shellQuoteConnectArg,
   type DaemonHostConfig,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import {
   resolveComputerDataPaths,
   resolveConnectProfilePaths,
   computersRootDir,
-} from '@silverhand/shared/app-data-layout';
+} from '@ateam/shared/app-data-layout';
 import { runDaemon } from './run.js';
 import { Supervisor } from './supervisor/index.js';
 import type { DaemonIdentity } from './identity.js';
 import { hostConnectWebSocketUrl } from './outbound-client.js';
-import { defaultConnectDataRoot, defaultSilverhandStateRoot } from './computer-profile.js';
+import { defaultConnectDataRoot, defaultAteamStateRoot } from './computer-profile.js';
 import { logDaemon } from './daemon-logging.js';
 
 const execFileAsync = promisify(execFile);
 const CONNECT_READY_TIMEOUT_MS = 10_000;
 const STOP_GRACE_MS = 5_000;
 const CONNECT_LAUNCHER_LOG = 'connect-launcher.log';
-const CONNECT_TOKEN_ENV = 'SILVERHAND_DAEMON_CONNECT_TOKEN';
+const CONNECT_TOKEN_ENV = 'ATEAM_DAEMON_CONNECT_TOKEN';
 
 export interface ConnectCommandOptions {
   serverUrl: string;
@@ -168,7 +168,7 @@ export async function runConnectCommand(
   const parsed = parseConnectArgv(argv, env);
   if (!parsed.ok) {
     const stream = parsed.exitCode === 0 ? process.stdout : process.stderr;
-    stream.write(`maestro-daemon connect: ${parsed.message}\n`);
+    stream.write(`ateam-daemon connect: ${parsed.message}\n`);
     return parsed.exitCode;
   }
 
@@ -177,7 +177,7 @@ export async function runConnectCommand(
     hostConnectWebSocketUrl(parsed.options.serverUrl, { allowInsecureRemote });
   } catch (err) {
     process.stderr.write(
-      `maestro-daemon connect: invalid --server-url: ${(err as Error).message}\n`,
+      `ateam-daemon connect: invalid --server-url: ${(err as Error).message}\n`,
     );
     return 1;
   }
@@ -191,7 +191,7 @@ export async function runConnectCommand(
   // default profile, so it is rejected loudly — never silently redirected,
   // never silently run flat inside the managed namespace. Checked BEFORE
   // any network or filesystem side effect.
-  const stateRoot = defaultSilverhandStateRoot();
+  const stateRoot = defaultAteamStateRoot();
   const useDefaultProfile =
     parsed.options.dataRoot === null || parsed.options.dataRootOrigin === 'default';
   if (!useDefaultProfile) {
@@ -199,7 +199,7 @@ export async function runConnectCommand(
     const requested = resolve(parsed.options.dataRoot!);
     if (requested === computersRoot || requested.startsWith(computersRoot + sep)) {
       process.stderr.write(
-        `maestro-daemon connect: --data-root may not point inside ${computersRoot} (reserved for daemon-managed default profiles); omit --data-root to use the default profile\n`,
+        `ateam-daemon connect: --data-root may not point inside ${computersRoot} (reserved for daemon-managed default profiles); omit --data-root to use the default profile\n`,
       );
       return 1;
     }
@@ -212,7 +212,7 @@ export async function runConnectCommand(
       connectToken: parsed.options.connectToken,
     });
   } catch (err) {
-    process.stderr.write(`maestro-daemon connect: ${(err as Error).message}\n`);
+    process.stderr.write(`ateam-daemon connect: ${(err as Error).message}\n`);
     return 1;
   }
   let dataRoot: string;
@@ -227,7 +227,7 @@ export async function runConnectCommand(
       // it must re-derive to the SAME slot (same env, same token → same
       // host id). Divergence means the environment changed under us.
       process.stderr.write(
-        `maestro-daemon connect: inherited default data root ${parsed.options.dataRoot} does not match this host id's slot ${dataRoot}\n`,
+        `ateam-daemon connect: inherited default data root ${parsed.options.dataRoot} does not match this host id's slot ${dataRoot}\n`,
       );
       return 1;
     }
@@ -254,7 +254,7 @@ export async function runConnectCommand(
   const alreadyRunning = await readExistingConnectDaemon(paths.pidFilePath, dataRoot);
   if (alreadyRunning.status !== 'none') {
     process.stderr.write(
-      `maestro-daemon connect: refusing to start; pid ${alreadyRunning.pid} already owns ${dataRoot}\n`,
+      `ateam-daemon connect: refusing to start; pid ${alreadyRunning.pid} already owns ${dataRoot}\n`,
     );
     return 1;
   }
@@ -281,7 +281,7 @@ export async function runConnectCommand(
     // The state root stays the GLOBAL home
     // root even for a custom data root: its live consumer is the per-computer
     // proxy-config coordinate, which is global by design.
-    silverhandStateRootDir: defaultSilverhandStateRoot(),
+    ateamStateRootDir: defaultAteamStateRoot(),
     proxyConfigPath: paths.proxyConfigPath,
     hostConfig,
     daemonIdentity,
@@ -384,7 +384,7 @@ export async function runStopCommand(
   const parsed = parseStopArgv(argv);
   if (!parsed.ok) {
     const stream = parsed.exitCode === 0 ? process.stdout : process.stderr;
-    stream.write(`maestro-daemon stop: ${parsed.message}\n`);
+    stream.write(`ateam-daemon stop: ${parsed.message}\n`);
     return parsed.exitCode;
   }
   const stopDeps = defaultStopCommandDeps(deps);
@@ -398,7 +398,7 @@ export async function runStopCommand(
     if (discovered.status === 'ambiguous') {
       process.stderr.write(
         [
-          'maestro-daemon stop: multiple Ateam daemons are running; pass --data-root.',
+          'ateam-daemon stop: multiple Ateam daemons are running; pass --data-root.',
           ...discovered.targets.map((root) => `  ${formatStopCommand(root)}`),
           '',
         ].join('\n'),
@@ -421,14 +421,14 @@ export async function runStopCommand(
     return 0;
   }
   if (live === 'eperm') {
-    process.stderr.write(`maestro-daemon stop: pid ${pid} exists but cannot be signaled\n`);
+    process.stderr.write(`ateam-daemon stop: pid ${pid} exists but cannot be signaled\n`);
     return 1;
   }
 
   const cmdline = await stopDeps.runPs(pid);
   if (!isExpectedConnectDaemonCmdline(cmdline, dataRoot)) {
     process.stderr.write(
-      `maestro-daemon stop: refusing to stop pid ${pid}; pid file does not match an Ateam daemon for ${dataRoot}\n`,
+      `ateam-daemon stop: refusing to stop pid ${pid}; pid file does not match an Ateam daemon for ${dataRoot}\n`,
     );
     return 1;
   }
@@ -440,7 +440,7 @@ export async function runStopCommand(
     return 0;
   }
   if (signaled === 'eperm') {
-    process.stderr.write(`maestro-daemon stop: pid ${pid} exists but cannot be signaled\n`);
+    process.stderr.write(`ateam-daemon stop: pid ${pid} exists but cannot be signaled\n`);
     return 1;
   }
 
@@ -450,7 +450,7 @@ export async function runStopCommand(
     return 0;
   }
   process.stderr.write(
-    `maestro-daemon stop: pid ${pid} did not exit after SIGTERM; logs: ${paths.logDir}\n`,
+    `ateam-daemon stop: pid ${pid} did not exit after SIGTERM; logs: ${paths.logDir}\n`,
   );
   return 1;
 }
@@ -475,9 +475,9 @@ interface ConnectRuntimePaths {
  */
 export function defaultConnectRuntimePaths(
   computerId: string,
-  silverhandStateRoot = defaultSilverhandStateRoot(),
+  ateamStateRoot = defaultAteamStateRoot(),
 ): ConnectRuntimePaths {
-  const profile = resolveConnectProfilePaths(silverhandStateRoot, computerId);
+  const profile = resolveConnectProfilePaths(ateamStateRoot, computerId);
   return {
     socketPath: profile.run.socket,
     pidFilePath: profile.run.pidFile,
@@ -491,7 +491,7 @@ export function defaultConnectRuntimePaths(
 }
 
 /** An EXPLICIT `--data-root`: the historical flat self-contained shape
- *  (never redirected, never writing back to ~/.silverhand — #task:1596). */
+ *  (never redirected, never writing back to ~/.ateam — #task:1596). */
 export function explicitConnectRuntimePaths(dataRoot: string): ConnectRuntimePaths {
   const computer = resolveComputerDataPaths(dataRoot);
   return {
@@ -516,11 +516,11 @@ export function explicitConnectRuntimePaths(dataRoot: string): ConnectRuntimePat
  */
 export function stopRuntimePaths(
   dataRoot: string,
-  silverhandStateRoot = defaultSilverhandStateRoot(),
+  ateamStateRoot = defaultAteamStateRoot(),
 ): ConnectRuntimePaths {
   const resolved = resolve(dataRoot);
-  return dirname(resolved) === resolve(computersRootDir(silverhandStateRoot))
-    ? defaultConnectRuntimePaths(basename(resolved), silverhandStateRoot)
+  return dirname(resolved) === resolve(computersRootDir(ateamStateRoot))
+    ? defaultConnectRuntimePaths(basename(resolved), ateamStateRoot)
     : explicitConnectRuntimePaths(dataRoot);
 }
 
@@ -544,12 +544,12 @@ async function runConnectDaemonMode(input: {
       return 0;
     case 'live_mismatch':
       process.stderr.write(
-        `maestro-daemon connect: refusing to start; ${input.paths.pidFilePath} points at live pid ${existing.pid} that is not this Ateam daemon instance\n`,
+        `ateam-daemon connect: refusing to start; ${input.paths.pidFilePath} points at live pid ${existing.pid} that is not this Ateam daemon instance\n`,
       );
       return 1;
     case 'eperm':
       process.stderr.write(
-        `maestro-daemon connect: refusing to start; pid ${existing.pid} exists but cannot be inspected\n`,
+        `ateam-daemon connect: refusing to start; pid ${existing.pid} exists but cannot be inspected\n`,
       );
       return 1;
     case 'none':
@@ -558,7 +558,7 @@ async function runConnectDaemonMode(input: {
 
   const entryPath = process.argv[1];
   if (!entryPath) {
-    process.stderr.write('maestro-daemon connect: cannot locate daemon entrypoint\n');
+    process.stderr.write('ateam-daemon connect: cannot locate daemon entrypoint\n');
     return 1;
   }
 
@@ -595,7 +595,7 @@ async function runConnectDaemonMode(input: {
   } catch (err) {
     closeSync(logFd);
     process.stderr.write(
-      `maestro-daemon connect: failed to start daemon: ${(err as Error).message}\n`,
+      `ateam-daemon connect: failed to start daemon: ${(err as Error).message}\n`,
     );
     return 1;
   }
@@ -603,7 +603,7 @@ async function runConnectDaemonMode(input: {
   child.unref();
 
   if (!child.pid) {
-    process.stderr.write('maestro-daemon connect: failed to start daemon: child pid unavailable\n');
+    process.stderr.write('ateam-daemon connect: failed to start daemon: child pid unavailable\n');
     return 1;
   }
 
@@ -623,12 +623,12 @@ async function runConnectDaemonMode(input: {
   }
   if (ready.status === 'exited') {
     process.stderr.write(
-      `maestro-daemon connect: daemon exited before it was ready (code=${ready.code ?? 'null'}, signal=${ready.signal ?? 'null'}). Logs: ${input.paths.launcherLogPath}\n`,
+      `ateam-daemon connect: daemon exited before it was ready (code=${ready.code ?? 'null'}, signal=${ready.signal ?? 'null'}). Logs: ${input.paths.launcherLogPath}\n`,
     );
     return 1;
   }
   process.stderr.write(
-    `maestro-daemon connect: daemon did not become ready within ${CONNECT_READY_TIMEOUT_MS}ms. Logs: ${input.paths.launcherLogPath}\n`,
+    `ateam-daemon connect: daemon did not become ready within ${CONNECT_READY_TIMEOUT_MS}ms. Logs: ${input.paths.launcherLogPath}\n`,
   );
   return 1;
 }
@@ -752,7 +752,7 @@ export async function discoverStopTarget(deps: StopCommandDeps): Promise<StopTar
 }
 
 function listDefaultConnectDataRoots(): string[] {
-  const computersRoot = computersRootDir(defaultSilverhandStateRoot());
+  const computersRoot = computersRootDir(defaultAteamStateRoot());
   try {
     return readdirSync(computersRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
@@ -852,7 +852,7 @@ function sleep(ms: number): Promise<void> {
 function connectUsage(): string {
   return [
     'Usage:',
-    '  maestro-daemon connect --server-url <url> --connect-token <token> [--data-root <abs>] [--foreground]',
+    '  ateam-daemon connect --server-url <url> --connect-token <token> [--data-root <abs>] [--foreground]',
     '',
     'Options:',
     '  --server-url       Ateam server URL.',
@@ -867,7 +867,7 @@ function connectUsage(): string {
 function stopUsage(): string {
   return [
     'Usage:',
-    '  maestro-daemon stop [--data-root <abs>]',
+    '  ateam-daemon stop [--data-root <abs>]',
     '',
     'Options:',
     '  --data-root        Absolute root for the daemon instance to stop. Omit only when one instance is running.',

@@ -490,7 +490,7 @@ export function readChildContextMetadata(
 
 /**
  * Metadata shape for `channel_context` system messages — emitted as the
- * first seed when an agent calls `silverhand channel create` and the
+ * first seed when an agent calls `ateam channel create` and the
  * service inserts the agent-authored `systemMessageBody` as the new
  * channel's initial context. Renderer surfaces it as a Spawned-from
  * card with a chip pointing back at the source conversation.

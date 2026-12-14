@@ -33,7 +33,7 @@ use axum::{
 };
 use serde::Serialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::{
         ClearSessionProviderRefusal, ClearSessionRefusal, RuntimeControlAdmission,
         RuntimeControlAdmissionRefusal, RuntimeControlPort, clear_agent_session,
@@ -264,7 +264,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             ClearSessionOutcome, ClearSessionProviderRefusal, CliSessionId, HardStopRuntimeOutcome,
             HardStopRuntimeProviderRefusal, RuntimeControlAdmission, RuntimeControlAdmissionScope,
@@ -279,7 +279,7 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
-    use silverhand_backend_core::identity_access::agent_detail_read::AgentDetailProjection;
+    use ateam_backend_core::identity_access::agent_detail_read::AgentDetailProjection;
 
     fn user(id: &str) -> UserId {
         UserId::parse(id).expect("user id")
@@ -365,7 +365,7 @@ mod tests {
 
         async fn conversation_exists(
             &mut self,
-            _conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+            _conversation: &ateam_backend_core::foundation::identity::ConversationId,
         ) -> Result<bool, Self::Error> {
             unreachable!("the agent ladder performs zero conversation reads")
         }
@@ -377,7 +377,7 @@ mod tests {
 
         async fn agent_is_member(
             &mut self,
-            _conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+            _conversation: &ateam_backend_core::foundation::identity::ConversationId,
             _agent: &AgentId,
         ) -> Result<bool, Self::Error> {
             unreachable!("the agent ladder performs zero conversation reads")
@@ -385,7 +385,7 @@ mod tests {
 
         async fn actor_may_post(
             &mut self,
-            _conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+            _conversation: &ateam_backend_core::foundation::identity::ConversationId,
             _actor: &UserId,
         ) -> Result<bool, Self::Error> {
             unreachable!("the agent ladder performs zero conversation reads")
@@ -465,7 +465,7 @@ mod tests {
         ) -> Result<Result<ClearSessionOutcome, ClearSessionProviderRefusal>, Self::Error> {
             assert_eq!(target.actor().as_str(), "viewer-1");
             assert!(
-                matches!(target.scope(), silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot { agent } if agent.as_str() == "a1")
+                matches!(target.scope(), ateam_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot { agent } if agent.as_str() == "a1")
             );
             *self.clears.lock().unwrap() += 1;
             match self.mode {

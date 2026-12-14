@@ -1,11 +1,11 @@
 import type { LogicalSend } from "@/features/channels/logical-send";
-import type { AttachmentDto, MessageQuote } from "@silverhand/shared";
+import type { AttachmentDto, MessageQuote } from "@ateam/shared";
 import {
   apiPaths,
   attachmentLabelKind,
   formatAttachmentLabel,
   parseAttachmentLabel,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { apiUpload, deleteAttachmentBestEffort } from "../../lib/api";
 import {
   releaseAttachmentPreview,

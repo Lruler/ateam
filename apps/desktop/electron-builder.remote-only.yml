@@ -3,7 +3,7 @@
 # and native unpack rules. Both profiles use the shared Node logger;
 # only this profile aliases the embedded launcher to a refusing stub.
 
-appId: internal.maestro.desktop
+appId: internal.ateam.desktop
 productName: Ateam-remote-server
 artifactName: ${productName}-${version}-${arch}.${ext}
 copyright: See Contents/Resources/NOTICE and LICENSE.
@@ -30,8 +30,8 @@ files:
   # remote-only runtime app.getVersion() stays == canonical.
   - from: package.remote-only.generated.json
     to: package.json
-  - "!node_modules/@silverhand"
-  - "!node_modules/@silverhand/**"
+  - "!node_modules/@ateam"
+  - "!node_modules/@ateam/**"
   - "!node_modules/@hono"
   - "!node_modules/@hono/**"
   - "!node_modules/hono"
@@ -59,7 +59,7 @@ extraResources:
     to: COMMUNITY.md
   - from: ../../website/assets/portraits/credits.json
     to: portrait-credits.json
-  - from: ../../packages/silverhand-daemon/THIRD-PARTY-NOTICES.txt
+  - from: ../../packages/ateam-daemon/THIRD-PARTY-NOTICES.txt
     to: third-party/daemon.txt
   - from: out/main/THIRD-PARTY-NOTICES.txt
     to: third-party/main.txt
@@ -67,16 +67,16 @@ extraResources:
     to: third-party/preload.txt
   - from: out/renderer/THIRD-PARTY-NOTICES.txt
     to: third-party/renderer.txt
-  - from: ../../packages/silverhand-daemon/artifacts/maestro-daemon.tgz
-    to: maestro-daemon.tgz
-  - from: ../../packages/silverhand-daemon/dist/agent-capabilities
+  - from: ../../packages/ateam-daemon/artifacts/ateam-daemon.tgz
+    to: ateam-daemon.tgz
+  - from: ../../packages/ateam-daemon/dist/agent-capabilities
     to: agent-capabilities
   - from: ../../packages/cli/dist/cli.js
-    to: silverhand-cli/cli.mjs
+    to: ateam-cli/cli.mjs
   - from: ../../packages/cli/dist/chrome-extension
-    to: silverhand-cli/chrome-extension
-  - from: ../../packages/silverhand-daemon/dist/daemon.js
-    to: done-daemon/daemon.mjs
+    to: ateam-cli/chrome-extension
+  - from: ../../packages/ateam-daemon/dist/daemon.js
+    to: ateam-daemon/daemon.mjs
 
 mac:
   # Chromium ships ~55 UI locales (~13MB compressed); keep English and
@@ -102,7 +102,7 @@ mac:
       arch:
         - arm64
   # Ad-hoc by default (afterPack signs). scripts/package.sh overrides identity
-  # and hardenedRuntime when SILVERHAND_MAC_SIGN_IDENTITY names a Developer ID.
+  # and hardenedRuntime when ATEAM_MAC_SIGN_IDENTITY names a Developer ID.
   identity: null
   hardenedRuntime: false
   entitlementsInherit: build/entitlements.mac.plist

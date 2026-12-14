@@ -11,7 +11,7 @@ import type {
   AgentDto,
   ChannelAttentionModeRowDto,
   DirectPairCounterpart,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { LockIcon, PlusIcon, SettingsIcon, StarIcon, ThreadIcon } from "@/icons";

@@ -45,7 +45,7 @@ use crate::{
 // ===========================================================================
 // Admission vocabulary: the size cap and the closed content-type set.
 //
-// These mirror `@silverhand/shared`'s `validateAvatarFile`: a byte-size cap and
+// These mirror `@ateam/shared`'s `validateAvatarFile`: a byte-size cap and
 // a four-member content-type allowlist, checked empty → too-large → unsupported.
 // ===========================================================================
 

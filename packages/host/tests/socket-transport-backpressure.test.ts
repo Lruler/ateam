@@ -50,7 +50,7 @@ describe('SocketTransport — backpressure not treated as failure', () => {
   });
 
   it('returns true even when the underlying socket reports highWaterMark exceeded', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-host-bp-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-host-bp-'));
     const socketPath = join(dir, 'bp.sock');
     const server = new Server((socket) => {
       // Pause reading so writes from the client side accumulate in
@@ -92,7 +92,7 @@ describe('SocketTransport — backpressure not treated as failure', () => {
   });
 
   it('returns false only when the transport is not connected', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'silverhand-host-bp2-'));
+    const dir = mkdtempSync(join(tmpdir(), 'ateam-host-bp2-'));
     const socketPath = join(dir, 'bp.sock');
     const server = new Server((socket) => {
       f.serverSocket = socket;

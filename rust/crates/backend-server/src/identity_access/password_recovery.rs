@@ -20,7 +20,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     host_runtime::environment::EntropySource,
     identity_access::{
         auth::SessionClock,

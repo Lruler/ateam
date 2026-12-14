@@ -1,7 +1,7 @@
 //! Typed scope-event publishers owned by conversation and messaging capabilities.
 
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         CommittedMessageView, DirectPairOpenedFact, DirectPairOpenedPort, PrincipalIdentity,
         collaboration::{
@@ -99,7 +99,7 @@ impl ScopeEventHub {
     /// unread publisher to a second hub.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_server::{
+    /// use ateam_backend_server::{
     ///     conversation_messaging::scope_event_publishers::HubUnreadPublisher,
     ///     foundation::scope_event_transport::ScopeEventHub,
     /// };
@@ -111,7 +111,7 @@ impl ScopeEventHub {
     /// The sanctioned factory remains public on the same owner path:
     ///
     /// ```
-    /// use silverhand_backend_server::foundation::scope_event_transport::ScopeEventHub;
+    /// use ateam_backend_server::foundation::scope_event_transport::ScopeEventHub;
     ///
     /// let hub = ScopeEventHub::production().unwrap();
     /// let _ = hub.messaging_aftermath((), (), ());
@@ -146,7 +146,7 @@ impl ScopeEventHub {
     /// private so the public seam cannot be rebound to a different transport.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_server::{
+    /// use ateam_backend_server::{
     ///     conversation_messaging::scope_event_publishers::HubNotificationAftermath,
     ///     foundation::scope_event_transport::ScopeEventHub,
     /// };
@@ -156,7 +156,7 @@ impl ScopeEventHub {
     /// ```
     ///
     /// ```
-    /// use silverhand_backend_server::foundation::scope_event_transport::ScopeEventHub;
+    /// use ateam_backend_server::foundation::scope_event_transport::ScopeEventHub;
     ///
     /// let hub = ScopeEventHub::production().unwrap();
     /// let _ = hub.notification_aftermath();

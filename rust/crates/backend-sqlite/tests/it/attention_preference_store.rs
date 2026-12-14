@@ -1,11 +1,11 @@
 use crate::current_schema;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         EnvironmentUnavailable, SendClock, collaboration::attention_preference::*,
     },
     foundation::identity::{ConversationId, UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::Connection;
 use std::{
     io,

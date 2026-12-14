@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { PageBarCapability, PageBarEvent, PageBarState } from "@silverhand/client";
+import type { PageBarCapability, PageBarEvent, PageBarState } from "@ateam/client";
 import { getPlatform } from "@/platform";
 import { NavigationContext } from "./provider";
 import { t } from "@/lib/i18n";

@@ -7,9 +7,9 @@ use tracing_appender::{
 };
 
 pub(super) fn open_from_env() -> io::Result<(NonBlocking, WorkerGuard)> {
-    let directory = env::var_os("SILVERHAND_LOG_DIR")
+    let directory = env::var_os("ATEAM_LOG_DIR")
         .filter(|value| !value.to_string_lossy().trim().is_empty())
-        .ok_or_else(|| io::Error::other("SILVERHAND_LOG_DIR is required"))?;
+        .ok_or_else(|| io::Error::other("ATEAM_LOG_DIR is required"))?;
     open(Path::new(&directory))
 }
 
@@ -59,8 +59,8 @@ mod tests {
 
     #[test]
     fn file_uses_the_existing_redaction_contract() {
-        use silverhand_backend_app::production_json_layer;
-        use silverhand_backend_server::{
+        use ateam_backend_app::production_json_layer;
+        use ateam_backend_server::{
             conversation_messaging::messaging::collaboration::conversation_log_debug::ProductionConversationLogDebugControl,
             foundation::{clock::SystemProcessClock, safe_log_field::safe_display},
         };

@@ -3,7 +3,7 @@
  * renders, all of them.
  *
  * This is a DRIFT GATE, and the drift it guards is the expensive kind. The
- * daemon composes the platform prompt from its own bundled `@silverhand/shared`
+ * daemon composes the platform prompt from its own bundled `@ateam/shared`
  * while the backend renders the header, so "what an agent is taught" and "what
  * an agent receives" are two artifacts that can disagree without either side
  * erroring — the reply just lands in whichever conversation the agent assumed
@@ -69,11 +69,11 @@ const FORMS: ReadonlyArray<{
     label: 'named',
     naming: {
       kind: 'named',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       title: fixedConversationTitle('general'),
     },
     taught: `${NAMED_STREAM_ADDRESS_PREFIX}<workspace>/<title>`,
-    instantiate: (form) => form.replace('<workspace>', 'silverhand').replace('<title>', 'general'),
+    instantiate: (form) => form.replace('<workspace>', 'ateam').replace('<title>', 'general'),
   },
   {
     label: 'direct_pair',

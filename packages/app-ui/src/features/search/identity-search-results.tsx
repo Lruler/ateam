@@ -2,7 +2,7 @@ import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
 import { useDirectPairs } from "@/features/direct-pairs/hooks";
 import { useNav } from "@/router";
 import { SearchResultItem } from "@/features/search/search-result-item";
-import type { AgentDto, SearchIdentities } from "@silverhand/shared";
+import type { AgentDto, SearchIdentities } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 const EMPTY_AVATARS: ReadonlyMap<string, string | null> = new Map();

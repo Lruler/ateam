@@ -70,7 +70,7 @@ describe('QoderDriver.buildArgs', () => {
     expect(args).not.toContain('--allow-dangerously-skip-permissions');
   });
 
-  it('denies Silverhand-conflicting plan / cron / goal / ask-user tools', () => {
+  it('denies Ateam-conflicting plan / cron / goal / ask-user tools', () => {
     const built = makeSpawnCtx();
     cleanup = built.cleanup;
 
@@ -138,7 +138,7 @@ describe('QoderDriver.buildArgs', () => {
     expect(path).toBe(join(built.ctx.workspacePath, 'profile-mcp.json'));
     expect(args).not.toContain('--strict-mcp-config');
     expect(JSON.parse(readFileSync(path, 'utf-8')).mcpServers).toHaveProperty(
-      'silverhand_profile__fs',
+      'ateam_profile__fs',
     );
   });
 });
@@ -525,7 +525,7 @@ describe('QoderDriver SDK mode (>= 1.1.81, #task:2957)', () => {
       const args: string[] = writes[1]!.request.worker_args;
       const path = args[args.indexOf('--mcp-config') + 1]!;
       expect(JSON.parse(readFileSync(path, 'utf-8')).mcpServers).toHaveProperty(
-        'silverhand_profile__fs',
+        'ateam_profile__fs',
       );
     } finally {
       built.cleanup();

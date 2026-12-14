@@ -3,7 +3,7 @@
 mod mutation;
 pub use mutation::{ChannelLifecycleMutationStoreError, SqliteChannelLifecycleMutation};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         DirectPairParticipants, PrincipalIdentity,
         collaboration::{

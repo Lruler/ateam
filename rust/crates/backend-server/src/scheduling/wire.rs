@@ -8,7 +8,7 @@
 //! where it is `.optional()`, not nullable).
 
 use serde::Serialize;
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     ScheduleSpec, ScheduleView,
 };
 

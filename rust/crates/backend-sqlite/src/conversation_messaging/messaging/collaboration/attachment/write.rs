@@ -5,8 +5,8 @@
 //! and revision that the same transaction either mutates or leaves untouched.
 
 use serde_json::Value;
-use silverhand_backend_core::foundation::blob_store::StoredBlob;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::blob_store::StoredBlob;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, PrincipalIdentity,
         collaboration::{
@@ -439,7 +439,7 @@ impl SqliteAttachmentWrite {
 
 pub(super) async fn insert_attachment_row(
     tx: &mut Transaction<'_, Sqlite>,
-    record: &silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentRecord,
+    record: &ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentRecord,
 ) -> Result<u64, sqlx::Error> {
     Ok(sqlx::query(INSERT_ATTACHMENT)
         .bind(record.id().as_str())
@@ -461,8 +461,8 @@ pub(super) async fn insert_attachment_row(
 
 pub(super) async fn swap_attachment_content_row(
     tx: &mut Transaction<'_, Sqlite>,
-    before: &silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentRecord,
-    replacement: &silverhand_backend_core::foundation::blob_store::StoredBlob,
+    before: &ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentRecord,
+    replacement: &ateam_backend_core::foundation::blob_store::StoredBlob,
     replacement_size: JsSafeInteger,
     next_revision: JsSafeInteger,
 ) -> Result<u64, sqlx::Error> {

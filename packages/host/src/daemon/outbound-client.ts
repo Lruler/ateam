@@ -20,7 +20,7 @@ import {
   apiPaths,
   classifyServerUrl,
   type DaemonHostConfig,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import {
   OutboundFrameSchema,
   OutboundServerToDaemonCommandFrameSchema,
@@ -56,7 +56,7 @@ import { resolveDeliveryOwner } from './supervisor-contract.js';
 export interface OutboundDaemonClientOptions {
   /** Atomic daemon-config path used by app-managed desktop installs. */
   configPath?: string;
-  /** In-memory config used by `silverhand-daemon connect`. The copied command
+  /** In-memory config used by `ateam-daemon connect`. The copied command
    *  carries the connect token every time, so the daemon must not persist a
    *  hidden local credential just to open the websocket. */
   config?: DaemonHostConfig;

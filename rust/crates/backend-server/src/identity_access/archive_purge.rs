@@ -8,7 +8,7 @@ use axum::{
     routing::{delete, get},
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{identity::UserId, persistence::PersistenceFailure},
     identity_access::archive_purge::{ArchiveKind, ArchivePurgeStore},
 };

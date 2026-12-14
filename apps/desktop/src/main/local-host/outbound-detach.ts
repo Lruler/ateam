@@ -1,4 +1,4 @@
-import type { HostClient, HostClientError } from "@silverhand/host";
+import type { HostClient, HostClientError } from "@ateam/host";
 
 /**
  * Domain outcome of one `gracefullyDetachOutbound` call. All fields

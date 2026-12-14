@@ -42,7 +42,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     host_runtime::runtime_credential::RuntimePrincipal,
     identity_access::agent_profile_mcp::AgentProfileMcpDataPlane,
     identity_access::mcp_config::parse_mcp_config,
@@ -190,7 +190,7 @@ mod tests {
         },
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, DaemonInstanceId},
         foundation::persistence::PersistenceFailure,
         host_runtime::runtime_credential::{

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { AGENT_AVAILABILITY_CHANGED_EVENT, AGENT_PRESENCE_CHANGED_EVENT } from "@silverhand/shared";
+import { AGENT_AVAILABILITY_CHANGED_EVENT, AGENT_PRESENCE_CHANGED_EVENT } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { agentRunStatesKey } from "@/features/agents/model/agent-run-state-cache";
 import {

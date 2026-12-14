@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 import { FIRST_COLUMN_WINDOW, growColumnWindow, type ColumnWindow } from "../model/column-window";
 
 /**

@@ -1,4 +1,4 @@
-import { HostClientError, type HostClient } from "@silverhand/host";
+import { HostClientError, type HostClient } from "@ateam/host";
 
 export type WaitForDaemonGenerationResult =
   | { ok: true }

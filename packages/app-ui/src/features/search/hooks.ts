@@ -1,6 +1,6 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import type { SearchDto } from "@silverhand/shared";
-import { SearchWithIdentitiesDtoSchema, apiPaths } from "@silverhand/shared";
+import type { SearchDto } from "@ateam/shared";
+import { SearchWithIdentitiesDtoSchema, apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 
 /**

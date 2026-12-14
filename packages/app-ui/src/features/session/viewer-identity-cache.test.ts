@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { cacheViewer } from "./hooks";
 import { usersKey } from "../users/hooks";
 import { CONVERSATION_MEMBERS_KEY_PREFIX } from "../conversations/use-conversation-members";

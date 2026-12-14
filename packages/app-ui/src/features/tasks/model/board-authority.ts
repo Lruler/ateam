@@ -1,4 +1,4 @@
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 import type { PersonOption } from "./task-filters";
 
 /**

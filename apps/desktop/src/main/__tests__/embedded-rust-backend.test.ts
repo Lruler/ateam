@@ -47,13 +47,13 @@ class FakeChild extends EventEmitter {
 
 function config(): EmbeddedRustBackendConfig {
   return {
-    databasePath: "/data/silverhand.sqlite",
+    databasePath: "/data/ateam.sqlite",
     blobsRoot: "/data/blobs",
     logDir: "/data/logs",
     bootstrapTokenPath: "/data/bootstrap.token",
     listen: { hostname: "127.0.0.1", port: 0 },
     allowedOrigins: ["http://localhost:5173"],
-    daemonNpmSpec: "@silverhand-ai/daemon@test",
+    daemonNpmSpec: "@ateam-ai/daemon@test",
     disableSignup: false,
     apiEpoch: { clientEpoch: 5, minimumServerEpoch: 5 },
   };
@@ -381,7 +381,7 @@ describe("startEmbeddedRustBackend — happy path", () => {
   it("spawns with the explicit env boundary + minted generation, then publishes on bound + readyz", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -394,17 +394,17 @@ describe("startEmbeddedRustBackend — happy path", () => {
 
     // The launcher-owned explicit env boundary, incl the minted generation + profile.
     const env = h.spawnedEnv();
-    expect(env.SILVERHAND_DATABASE_PATH).toBe("/data/silverhand.sqlite");
-    expect(env.SILVERHAND_BLOBS_ROOT).toBe("/data/blobs");
-    expect(env.SILVERHAND_LOG_DIR).toBe("/data/logs");
-    expect(env.SILVERHAND_BOOTSTRAP_TOKEN_PATH).toBe("/data/bootstrap.token");
-    expect(env.SILVERHAND_LISTEN_ADDR).toBe("127.0.0.1:0");
-    expect(env.SILVERHAND_ALLOWED_ORIGINS).toBe("http://localhost:5173");
-    expect(env.SILVERHAND_DEPLOYMENT_PROFILE).toBe("embedded");
-    expect(env.SILVERHAND_STARTUP_GENERATION).toBe(GENERATION);
-    expect(env.SILVERHAND_DAEMON_NPM_SPEC).toBe("@silverhand-ai/daemon@test");
+    expect(env.ATEAM_DATABASE_PATH).toBe("/data/ateam.sqlite");
+    expect(env.ATEAM_BLOBS_ROOT).toBe("/data/blobs");
+    expect(env.ATEAM_LOG_DIR).toBe("/data/logs");
+    expect(env.ATEAM_BOOTSTRAP_TOKEN_PATH).toBe("/data/bootstrap.token");
+    expect(env.ATEAM_LISTEN_ADDR).toBe("127.0.0.1:0");
+    expect(env.ATEAM_ALLOWED_ORIGINS).toBe("http://localhost:5173");
+    expect(env.ATEAM_DEPLOYMENT_PROFILE).toBe("embedded");
+    expect(env.ATEAM_STARTUP_GENERATION).toBe(GENERATION);
+    expect(env.ATEAM_DAEMON_NPM_SPEC).toBe("@ateam-ai/daemon@test");
     // signup enabled => the disable flag is ABSENT (not "0")
-    expect(env.SILVERHAND_DISABLE_SIGNUP).toBeUndefined();
+    expect(env.ATEAM_DISABLE_SIGNUP).toBeUndefined();
 
     // #task:2343 — NO local-outbound-socket data-plane key: the Rust backend reaches the
     // daemon over authenticated generation-bound `/ws/host`, never the legacy TS embedded
@@ -417,15 +417,15 @@ describe("startEmbeddedRustBackend — happy path", () => {
     // no unmodelled data-plane input can hide in it.
     expect(new Set(Object.keys(env))).toEqual(
       new Set([
-        "SILVERHAND_DATABASE_PATH",
-        "SILVERHAND_BLOBS_ROOT",
-        "SILVERHAND_LOG_DIR",
-        "SILVERHAND_BOOTSTRAP_TOKEN_PATH",
-        "SILVERHAND_LISTEN_ADDR",
-        "SILVERHAND_ALLOWED_ORIGINS",
-        "SILVERHAND_DEPLOYMENT_PROFILE",
-        "SILVERHAND_STARTUP_GENERATION",
-        "SILVERHAND_DAEMON_NPM_SPEC",
+        "ATEAM_DATABASE_PATH",
+        "ATEAM_BLOBS_ROOT",
+        "ATEAM_LOG_DIR",
+        "ATEAM_BOOTSTRAP_TOKEN_PATH",
+        "ATEAM_LISTEN_ADDR",
+        "ATEAM_ALLOWED_ORIGINS",
+        "ATEAM_DEPLOYMENT_PROFILE",
+        "ATEAM_STARTUP_GENERATION",
+        "ATEAM_DAEMON_NPM_SPEC",
       ]),
     );
   });
@@ -433,7 +433,7 @@ describe("startEmbeddedRustBackend — happy path", () => {
   it("close() terminates the child gracefully and removes the bootstrap token", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -465,7 +465,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
   it("child exits before the frame → child-exited-early + token cleaned", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -477,7 +477,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
   it("an invalid frame → invalid-frame + child reclaimed", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -493,7 +493,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     // protocol violation (stdout carries only ONE frame) → cancel startup.
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -505,7 +505,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
   it("P0-4: a stray non-blank stdout line AFTER publish fires the typed terminal owner (protocol-violation), not a silent auto-close", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -537,7 +537,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
   it("P0-4: a post-publish child crash fires the typed terminal owner (child-exited)", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -576,7 +576,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     const h = harness();
     h.setServerInfoEpoch(() => null);
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -599,7 +599,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     };
     h.setServerInfoEpoch(() => ({ currentEpoch: 6, minimumClientEpoch: 5 }));
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       cfg,
       h.deps,
     );
@@ -618,7 +618,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     // server demands minimum_client_epoch=6 > client 4 → client_too_old.
     h.setServerInfoEpoch(() => ({ currentEpoch: 6, minimumClientEpoch: 6 }));
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       cfg,
       h.deps,
     );
@@ -640,7 +640,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     // server current=5 < Desktop.minimumServerEpoch 6 → server_too_old (client ok).
     h.setServerInfoEpoch(() => ({ currentEpoch: 5, minimumClientEpoch: 5 }));
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       cfg,
       h.deps,
     );
@@ -657,7 +657,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     const h = harness();
     h.setReadyz(() => false); // never ready
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -679,7 +679,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
       return false;
     });
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -690,7 +690,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
   it("frame timeout (EOF-before-frame) → eof-before-frame + reclaim", async () => {
     const h = harness();
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -705,7 +705,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     h.child.ignoreTerm = true; // ignores SIGTERM, only dies on SIGKILL
     h.setReadyz(() => false);
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -728,7 +728,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
       return true; // never simulate exit
     };
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -752,7 +752,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
       });
     };
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -778,7 +778,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
         else signal.addEventListener("abort", () => resolve(null), { once: true });
       });
     const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/silverhand-backend" },
+      { executablePath: "/app/ateam-backend" },
       config(),
       h.deps,
     );
@@ -790,13 +790,13 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
 });
 
 describe("composeRustBackendChildEnv — closed OS allowlist + explicit boundary (#task:2343 P1-7)", () => {
-  it("poison-parent: drops unknown SILVERHAND_*, credentials, and injection vectors; forwards only the OS allowlist + launcher boundary", () => {
+  it("poison-parent: drops unknown ATEAM_*, credentials, and injection vectors; forwards only the OS allowlist + launcher boundary", () => {
     const boundary = {
-      SILVERHAND_DATABASE_PATH: "/x/silverhand.db",
-      SILVERHAND_BLOBS_ROOT: "/x/blobs",
-      SILVERHAND_LOG_DIR: "/x/logs",
-      SILVERHAND_DEPLOYMENT_PROFILE: "embedded",
-      SILVERHAND_STARTUP_GENERATION: "gen-xyz",
+      ATEAM_DATABASE_PATH: "/x/ateam.db",
+      ATEAM_BLOBS_ROOT: "/x/blobs",
+      ATEAM_LOG_DIR: "/x/logs",
+      ATEAM_DEPLOYMENT_PROFILE: "embedded",
+      ATEAM_STARTUP_GENERATION: "gen-xyz",
     };
     const inherited = {
       // OS runtime essentials — MUST be preserved.
@@ -805,11 +805,11 @@ describe("composeRustBackendChildEnv — closed OS allowlist + explicit boundary
       LANG: "en_US.UTF-8",
       TMPDIR: "/tmp/x",
       // The desktop already resolved the data root into the explicit paths above.
-      DONE_DATA_DIR: "/different/root",
-      SILVERHAND_DIR: "/x",
-      // An UNKNOWN SILVERHAND_* input — MUST NOT reach the child (closed allowlist).
-      SILVERHAND_SECRET_BACKDOOR: "nope",
-      SILVERHAND_DAEMON_NPM_SPEC: "evil-from-parent",
+      ATEAM_DATA_DIR: "/different/root",
+      ATEAM_DIR: "/x",
+      // An UNKNOWN ATEAM_* input — MUST NOT reach the child (closed allowlist).
+      ATEAM_SECRET_BACKDOOR: "nope",
+      ATEAM_DAEMON_NPM_SPEC: "evil-from-parent",
       // Credentials / secrets — MUST NOT reach the child.
       AWS_SECRET_ACCESS_KEY: "shhh",
       GITHUB_TOKEN: "ghp_x",
@@ -828,17 +828,17 @@ describe("composeRustBackendChildEnv — closed OS allowlist + explicit boundary
     expect(composed.TMPDIR).toBe("/tmp/x");
 
     // The launcher boundary is authoritative.
-    expect(composed.SILVERHAND_DATABASE_PATH).toBe("/x/silverhand.db");
-    expect(composed.SILVERHAND_BLOBS_ROOT).toBe("/x/blobs");
-    expect(composed.SILVERHAND_LOG_DIR).toBe("/x/logs");
-    expect(composed.SILVERHAND_STARTUP_GENERATION).toBe("gen-xyz");
+    expect(composed.ATEAM_DATABASE_PATH).toBe("/x/ateam.db");
+    expect(composed.ATEAM_BLOBS_ROOT).toBe("/x/blobs");
+    expect(composed.ATEAM_LOG_DIR).toBe("/x/logs");
+    expect(composed.ATEAM_STARTUP_GENERATION).toBe("gen-xyz");
 
-    // No second path authority; no unknown SILVERHAND_* smuggled from the parent; the
+    // No second path authority; no unknown ATEAM_* smuggled from the parent; the
     // boundary did not set a daemon spec, so the parent's forged one is GONE.
-    expect("DONE_DATA_DIR" in composed).toBe(false);
-    expect("SILVERHAND_DIR" in composed).toBe(false);
-    expect("SILVERHAND_SECRET_BACKDOOR" in composed).toBe(false);
-    expect("SILVERHAND_DAEMON_NPM_SPEC" in composed).toBe(false);
+    expect("ATEAM_DATA_DIR" in composed).toBe(false);
+    expect("ATEAM_DIR" in composed).toBe(false);
+    expect("ATEAM_SECRET_BACKDOOR" in composed).toBe(false);
+    expect("ATEAM_DAEMON_NPM_SPEC" in composed).toBe(false);
 
     // Credentials gone.
     expect("AWS_SECRET_ACCESS_KEY" in composed).toBe(false);
@@ -879,13 +879,13 @@ describe("composeRustBackendChildEnv — closed OS allowlist + explicit boundary
     const composed = composeRustBackendChildEnv(
       {
         PATH: "/trusted/bin",
-        SILVERHAND_DATABASE_PATH: "/y/db",
-        SILVERHAND_DAEMON_NPM_SPEC: "trusted@1",
+        ATEAM_DATABASE_PATH: "/y/db",
+        ATEAM_DAEMON_NPM_SPEC: "trusted@1",
       },
-      { PATH: "/bin", SILVERHAND_DAEMON_NPM_SPEC: "evil" },
+      { PATH: "/bin", ATEAM_DAEMON_NPM_SPEC: "evil" },
     );
     expect(composed.PATH).toBe("/trusted/bin");
-    expect(composed.SILVERHAND_DATABASE_PATH).toBe("/y/db");
-    expect(composed.SILVERHAND_DAEMON_NPM_SPEC).toBe("trusted@1");
+    expect(composed.ATEAM_DATABASE_PATH).toBe("/y/db");
+    expect(composed.ATEAM_DAEMON_NPM_SPEC).toBe("trusted@1");
   });
 });

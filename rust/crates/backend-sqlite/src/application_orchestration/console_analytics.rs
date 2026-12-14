@@ -1,6 +1,6 @@
 mod users;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::console_analytics::{
         ActivityWindow, CalendarWindow, CategoryCount, ConsoleAnalyticsRead,
         ConsoleAnalyticsSnapshot, ConsoleTotals, ConsoleUserDetail, ConsoleUsersQuery,
@@ -215,7 +215,7 @@ impl SqliteConsoleAnalyticsRead {
 mod tests {
     use super::*;
     use chrono::DateTime;
-    use silverhand_backend_core::application_orchestration::console_analytics::ConsoleAnalyticsRead;
+    use ateam_backend_core::application_orchestration::console_analytics::ConsoleAnalyticsRead;
     use sqlx::{Connection, Executor};
 
     #[tokio::test]

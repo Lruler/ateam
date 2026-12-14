@@ -21,7 +21,7 @@ import {
   ParsedEventKindSchema,
   ParsedEventSchema,
   PROTOCOL_VERSIONS,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import {
   AgentCapabilitiesApplyParamsSchema,
   AgentCapabilitiesErrorCodeSchema,
@@ -460,7 +460,7 @@ export const outboundServerCommandSchemas = {
     error: AgentFilesPurgeWireErrorSchema,
   },
   /** #task:1135 — profile-mcp read/write: the host-local truth behind
-   *  `silverhand profile mcp get|set`. Read returns raw|null (absent is
+   *  `ateam profile mcp get|set`. Read returns raw|null (absent is
    *  normal); write re-validates fail-loud then atomically replaces the
    *  L1 `mcp.json`. */
   agent_profile_mcp_read: {
@@ -475,7 +475,7 @@ export const outboundServerCommandSchemas = {
   },
   /** #task:1137 — mcp_probe: one-shot live MCP connection (initialize +
    *  optional tools/list) to a named server, closed immediately. Backs
-   *  `silverhand profile mcp probe` + the agent-pane Test connection / List
+   *  `ateam profile mcp probe` + the agent-pane Test connection / List
    *  tools buttons. Failures of the connection itself ride in the result. */
   mcp_probe: {
     params: McpProbeParamsSchema,

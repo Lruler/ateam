@@ -8,8 +8,8 @@ rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 rustc --version
 getconf GNU_LIBC_VERSION
 # /src/.cargo/config.toml supplies the production SQLite build policy.
-cargo build --locked --release --target "$TARGET" --bin silverhand-backend
-BIN="/cargo-target/$TARGET/release/silverhand-backend"
+cargo build --locked --release --target "$TARGET" --bin ateam-backend
+BIN="/cargo-target/$TARGET/release/ateam-backend"
 readelf -h "$BIN" > /out/elf-header.txt
 readelf --version-info "$BIN" > /out/elf-versions.txt
 readelf -d "$BIN" > /out/elf-dynamic.txt
@@ -21,8 +21,8 @@ GLIBC_MAX="$(grep -oE 'GLIBC_[0-9]+\.[0-9]+' /out/elf-versions.txt | sort -Vu | 
 }
 ldd "$BIN" > /out/ldd.txt
 if grep -q 'not found' /out/ldd.txt; then cat /out/ldd.txt; exit 1; fi
-install -m 755 "$BIN" /out/silverhand-backend
-(cd /out && sha256sum silverhand-backend > SHA256SUMS)
+install -m 755 "$BIN" /out/ateam-backend
+(cd /out && sha256sum ateam-backend > SHA256SUMS)
 
 # Real native startup with an isolated empty store. No Node, TS migrator or
 # Cargo on the child's PATH, no host port published, no deployment/data access.
@@ -41,14 +41,14 @@ cleanup() {
 }
 trap cleanup EXIT
 env -i PATH=/usr/bin:/bin HOME=/out/smoke TMPDIR=/out/smoke \
-  SILVERHAND_DATABASE_PATH=/out/smoke/silverhand.db \
-  SILVERHAND_BLOBS_ROOT=/out/smoke/blobs \
-  SILVERHAND_LOG_DIR=/out/smoke/logs \
-  SILVERHAND_DEPLOYMENT_PROFILE=remote-only \
-  SILVERHAND_LISTEN_ADDR=127.0.0.1:18080 \
-  SILVERHAND_ALLOWED_ORIGINS=http://127.0.0.1:18080 \
-  SILVERHAND_STARTUP_GENERATION=linux-build-smoke \
-  /out/silverhand-backend > /out/smoke/stdout.jsonl 2> /out/smoke/stderr.log &
+  ATEAM_DATABASE_PATH=/out/smoke/ateam.db \
+  ATEAM_BLOBS_ROOT=/out/smoke/blobs \
+  ATEAM_LOG_DIR=/out/smoke/logs \
+  ATEAM_DEPLOYMENT_PROFILE=remote-only \
+  ATEAM_LISTEN_ADDR=127.0.0.1:18080 \
+  ATEAM_ALLOWED_ORIGINS=http://127.0.0.1:18080 \
+  ATEAM_STARTUP_GENERATION=linux-build-smoke \
+  /out/ateam-backend > /out/smoke/stdout.jsonl 2> /out/smoke/stderr.log &
 CHILD=$!
 READY=0
 for ((i=0; i<300; i++)); do

@@ -33,7 +33,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     ActorRefusal, AttachmentRefusal, ConversationRefusal, SendMessageError, freshness::StaleRefusal,
 };
 
@@ -239,11 +239,11 @@ fn stale(refusal: &StaleRefusal) -> Response {
                     hint: format!(
                         "send rejected; use any new input already in your current context to \
                          reconsider the draft. If the request still needs a reply, retry with \
-                         `maestro message send` normally. Use \
-                         `maestro message stale-resolve --stale-event-id {stale_event_id} \
+                         `ateam message send` normally. Use \
+                         `ateam message stale-resolve --stale-event-id {stale_event_id} \
                          --resolution obsolete` if the draft is obsolete. If you still need \
                          pending input, wait for normal delivery or run \
-                         `maestro message stale-receive --stale-event-id {stale_event_id}`"
+                         `ateam message stale-receive --stale-event-id {stale_event_id}`"
                     ),
                     stale_event_id,
                     target_conversation_id: refusal.target_conversation_id.as_str().to_owned(),
@@ -296,8 +296,8 @@ mod tests {
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             AttachmentId, EnvironmentUnavailable, ReplyTargetRefusal, SendEntropy,
             ThreadRootRefusal,
@@ -500,11 +500,11 @@ mod tests {
                         "hint": format!(
                             "send rejected; use any new input already in your current context to \
                              reconsider the draft. If the request still needs a reply, retry with \
-                             `maestro message send` normally. Use \
-                             `maestro message stale-resolve --stale-event-id {arming_id} \
+                             `ateam message send` normally. Use \
+                             `ateam message stale-resolve --stale-event-id {arming_id} \
                              --resolution obsolete` if the draft is obsolete. If you still need \
                              pending input, wait for normal delivery or run \
-                             `maestro message stale-receive --stale-event-id {arming_id}`"
+                             `ateam message stale-receive --stale-event-id {arming_id}`"
                         )
                     }
                 }

@@ -25,7 +25,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     host_runtime::runtime_credential::RuntimePrincipal,
     identity_access::agent_profile_read::{
         AgentProfileReadModel, ProfileReadFault, read_self_profile,
@@ -117,7 +117,7 @@ mod tests {
         http::{Request, header::AUTHORIZATION},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::AvatarRevision,
         foundation::identity::{AgentId, DaemonInstanceId},
         foundation::persistence::PersistenceFailure,

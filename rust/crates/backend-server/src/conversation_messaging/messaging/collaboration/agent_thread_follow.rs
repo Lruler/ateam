@@ -21,7 +21,7 @@ use axum::{
     routing::post,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::thread_follow::{
         AgentThreadFollowChange, AgentThreadFollowRefusal, AgentThreadFollowWrite,
         RootMessageLocate,
@@ -142,7 +142,7 @@ where
     };
 
     let root_message =
-        match silverhand_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
+        match ateam_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
             body.root_message_id.clone(),
         ) {
             Ok(root) => root,

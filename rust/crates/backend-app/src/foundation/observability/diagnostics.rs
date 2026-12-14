@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 use tracing::{Subscriber, field::Visit, span};
 use tracing_subscriber::{Layer, layer::Context, registry::LookupSpan};
 
-pub(crate) const TARGET: &str = "silverhand::diagnostics";
+pub(crate) const TARGET: &str = "ateam::diagnostics";
 
 #[derive(Default)]
 struct Fields(Map<String, Value>);
@@ -151,7 +151,7 @@ where
                 }
             }
             if elapsed_ms >= 1000. {
-                self.emit(|| tracing::warn!(target: "silverhand::diagnostics", parent: None,
+                self.emit(|| tracing::warn!(target: "ateam::diagnostics", parent: None,
                     phase = span.name(), elapsed_ms, details = %serde_json::Value::Object(timing.fields.0), "slow background operation"));
             }
             return;
@@ -175,7 +175,7 @@ where
             (name, serde_json::json!({"count": phase.count, "total_ms": phase.total_ms, "max_ms": phase.max_ms, "outcomes": phase.outcomes}))
         }).collect();
         // All registry extension locks were released before emission.
-        self.emit(|| tracing::warn!(target: "silverhand::diagnostics", parent: None,
+        self.emit(|| tracing::warn!(target: "ateam::diagnostics", parent: None,
             elapsed_ms, request = %serde_json::Value::Object(timing.fields.0), phases = %serde_json::Value::Object(phases), "HTTP request diagnostic"));
     }
 }

@@ -11,7 +11,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::MessageId,
     conversation_messaging::messaging::task::{SourceMessageId, TaskId, TaskTitle, delegation::*},
     foundation::identity::{AgentId, ConversationId, UserId},
@@ -153,7 +153,7 @@ async fn finish<A: TaskMutationAftermath>(
     actor: &UserId,
     records: Result<
         Result<DelegationList, DelegationFailure>,
-        silverhand_backend_core::foundation::persistence::PersistenceFailure,
+        ateam_backend_core::foundation::persistence::PersistenceFailure,
     >,
 ) -> Response {
     let records = match records {

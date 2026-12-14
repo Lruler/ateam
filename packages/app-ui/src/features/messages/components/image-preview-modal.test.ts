@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { MessageDto, TaskSummaryDto } from "@silverhand/shared";
+import type { MessageDto, TaskSummaryDto } from "@ateam/shared";
 import { taskBoardCacheScope, taskByNumberKey } from "@/features/tasks/hooks/use-task-by-number";
 import { snapshotStaticTaskRefs } from "./image-preview-modal";
 

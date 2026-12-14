@@ -1,4 +1,4 @@
-import type { ConnectionInfo, LocalHostInfo } from "@silverhand/client";
+import type { ConnectionInfo, LocalHostInfo } from "@ateam/client";
 import { getPlatform, requireLocalHost } from "@/platform";
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,16 +39,16 @@ import {
   type HostStatusResponse,
   type RuntimeCatalogResponse,
   type UpdateHostInput,
-} from "@silverhand/shared";
-import type { LocalHostWsAttachment } from "@silverhand/client";
+} from "@ateam/shared";
+import type { LocalHostWsAttachment } from "@ateam/client";
 import { api, ApiError } from "@/lib/api";
 import { rejectHostLabel } from "../model/host-label";
 
 // Re-export the shared proxy DTO so feature consumers (HostDetailView) keep a
 // single import surface off this hooks module without reaching past it — the
-// *type* still originates from `@silverhand/shared` (single source), we just
+// *type* still originates from `@ateam/shared` (single source), we just
 // forward it.
-export type { HostProxyConfig } from "@silverhand/shared";
+export type { HostProxyConfig } from "@ateam/shared";
 
 export const hostsKey = ["hosts"] as const;
 export const hostByIdKey = (hostId: string) => ["host", hostId] as const;
@@ -683,7 +683,7 @@ export function isHostProxyOfflineError(err: unknown): boolean {
  * `available` → the gate re-enables this query → it refetches.
  *
  * `HostProxyConfigSchema` / `HostProxyConfigResponseSchema` are the single
- * shared source (`@silverhand/shared`); we never reshape the DTO here.
+ * shared source (`@ateam/shared`); we never reshape the DTO here.
  */
 export function useHostProxyConfigQuery(
   hostId: string | null | undefined,

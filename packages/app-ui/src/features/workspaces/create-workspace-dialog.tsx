@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
-import type { AgentDto, CreateWorkspaceInput, UserDto } from "@silverhand/shared";
+import type { AgentDto, CreateWorkspaceInput, UserDto } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

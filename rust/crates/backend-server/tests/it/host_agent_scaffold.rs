@@ -342,7 +342,7 @@ fn split_visibility(item: &str) -> (bool, &str) {
 fn g1_core_carries_no_driver_wire_or_runtime_dependency() {
     let graph = resolved_graph();
 
-    let linked = graph.linked_closure("silverhand-backend-core");
+    let linked = graph.linked_closure("ateam-backend-core");
     let in_library: Vec<&str> = DRIVER_WIRE_RUNTIME
         .iter()
         .copied()
@@ -353,7 +353,7 @@ fn g1_core_carries_no_driver_wire_or_runtime_dependency() {
         "backend-core linked closure reached {in_library:?}"
     );
 
-    let build = graph.build_closure("silverhand-backend-core");
+    let build = graph.build_closure("ateam-backend-core");
     let in_build: Vec<&str> = RUNTIME_AND_DRIVER
         .iter()
         .copied()
@@ -370,20 +370,20 @@ fn g1_the_persistence_and_wire_crates_keep_their_direction() {
     let graph = resolved_graph();
     assert!(
         !graph
-            .linked_closure("silverhand-backend-sqlite")
-            .contains("silverhand-backend-server"),
+            .linked_closure("ateam-backend-sqlite")
+            .contains("ateam-backend-server"),
         "backend-sqlite must not depend on the wire crate"
     );
     assert!(
         !graph
-            .linked_closure("silverhand-backend-server")
-            .contains("silverhand-backend-sqlite"),
+            .linked_closure("ateam-backend-server")
+            .contains("ateam-backend-sqlite"),
         "backend-server production code must not be able to name the SQLite adapter"
     );
     assert!(
         graph
-            .dev_dependencies("silverhand-backend-server")
-            .contains("silverhand-backend-sqlite"),
+            .dev_dependencies("ateam-backend-server")
+            .contains("ateam-backend-sqlite"),
         "the SQLite adapter is a backend-server test-only dependency"
     );
 
@@ -396,13 +396,13 @@ fn g1_the_persistence_and_wire_crates_keep_their_direction() {
     // NOT fenced here. So this gate pins adapter acyclicity, not the full
     // "persistence/wire direction" its title claims; that one approved server→filesystem
     // edge is a bounded exception, not a hole.
-    let filesystem = graph.linked_closure("silverhand-backend-filesystem");
+    let filesystem = graph.linked_closure("ateam-backend-filesystem");
     assert!(
-        !filesystem.contains("silverhand-backend-server"),
+        !filesystem.contains("ateam-backend-server"),
         "backend-filesystem must not depend on the wire crate"
     );
     assert!(
-        !filesystem.contains("silverhand-backend-sqlite"),
+        !filesystem.contains("ateam-backend-sqlite"),
         "backend-filesystem must not depend on the SQLite adapter"
     );
 }

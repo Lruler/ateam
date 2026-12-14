@@ -88,8 +88,8 @@ pub enum StatusTransitionRefusal {
 /// A witness cannot be fabricated from parts:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::TaskStatusChange;
-/// use silverhand_backend_core::conversation_messaging::messaging::task::TaskStatus;
+/// use ateam_backend_core::conversation_messaging::messaging::task::TaskStatusChange;
+/// use ateam_backend_core::conversation_messaging::messaging::task::TaskStatus;
 ///
 /// // fields `target` and `closed_at` are private
 /// let forged = TaskStatusChange { target: TaskStatus::Closed, closed_at: Some(0) };
@@ -100,7 +100,7 @@ pub enum StatusTransitionRefusal {
 /// live:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskStatus, agent_status_change};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskStatus, agent_status_change};
 ///
 /// let change = agent_status_change(TaskStatus::InProgress, TaskStatus::Closed, None, 42).unwrap();
 /// assert_eq!(change.target(), TaskStatus::Closed);

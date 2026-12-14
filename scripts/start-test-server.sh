@@ -31,21 +31,21 @@ umask 077
 mkdir -p "$DATA_DIR/blobs" "$DATA_DIR/logs"
 
 cargo build --manifest-path "$REPO_DIR/rust/Cargo.toml" \
-  -p silverhand-backend-app --bin silverhand-backend
+  -p ateam-backend-app --bin ateam-backend
 TARGET_DIR="$(cargo metadata --manifest-path "$REPO_DIR/rust/Cargo.toml" \
   --no-deps --format-version 1 | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')"
-SERVER_BINARY="$TARGET_DIR/debug/silverhand-backend"
+SERVER_BINARY="$TARGET_DIR/debug/ateam-backend"
 
 printf 'Server: %s\nTest data: %s\nSignup: enabled (test accounts only)\n' "$SERVER_ORIGIN" "$DATA_DIR"
 # An explicit clean environment prevents inherited production database, console,
 # bootstrap, metrics or listener settings from leaking into this test process.
 exec env -i PATH="$PATH" HOME="$HOME" \
-  SILVERHAND_DEPLOYMENT_PROFILE=remote-only \
-  SILVERHAND_DATABASE_PATH="$DATA_DIR/im.db" \
-  SILVERHAND_BLOBS_ROOT="$DATA_DIR/blobs" \
-  SILVERHAND_LOG_DIR="$DATA_DIR/logs" \
-  SILVERHAND_LISTEN_ADDR="$BIND_IP:$SERVER_PORT" \
-  SILVERHAND_ALLOWED_ORIGINS="$SERVER_ORIGIN,http://localhost:5173" \
-  SILVERHAND_DISABLE_SIGNUP=0 \
-  SILVERHAND_MIGRATE=1 \
+  ATEAM_DEPLOYMENT_PROFILE=remote-only \
+  ATEAM_DATABASE_PATH="$DATA_DIR/im.db" \
+  ATEAM_BLOBS_ROOT="$DATA_DIR/blobs" \
+  ATEAM_LOG_DIR="$DATA_DIR/logs" \
+  ATEAM_LISTEN_ADDR="$BIND_IP:$SERVER_PORT" \
+  ATEAM_ALLOWED_ORIGINS="$SERVER_ORIGIN,http://localhost:5173" \
+  ATEAM_DISABLE_SIGNUP=0 \
+  ATEAM_MIGRATE=1 \
   "$SERVER_BINARY"

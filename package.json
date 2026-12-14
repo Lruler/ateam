@@ -14,7 +14,7 @@
     "dev": "./scripts/dev.sh",
     "dev:clean": "./scripts/dev.sh --clean",
     "dev:reinstall": "./scripts/dev.sh --reinstall",
-    "dev:headless": "pnpm --filter @silverhand/desktop dev:headless",
+    "dev:headless": "pnpm --filter @ateam/desktop dev:headless",
     "test": "./scripts/test.sh",
     "package": "./scripts/package.sh",
     "package:dir": "./scripts/package.sh --dir",

@@ -1,4 +1,4 @@
-import type { MessageDelegationResult } from "@silverhand/shared";
+import type { MessageDelegationResult } from "@ateam/shared";
 
 type Assignment = MessageDelegationResult["assignments"][number];
 type LeadStatus = NonNullable<MessageDelegationResult["lead"]>["status"];

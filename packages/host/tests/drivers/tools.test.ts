@@ -1,4 +1,4 @@
-import { ToolSchema } from '@silverhand/shared';
+import { ToolSchema } from '@ateam/shared';
 import { describe, expect, it } from 'vitest';
 import { acpTool, claudeTool, codexFileChange, piTool } from '../../src/drivers/tools.js';
 
@@ -61,7 +61,7 @@ describe('tool descriptions', () => {
     });
     expect(piTool('find', { pattern: '*.md' })).toEqual({ type: 'find', pattern: '*.md' });
     expect(piTool('ls', {})).toEqual({ type: 'list' });
-    expect(piTool('silverhand_noop', {})).toEqual({ type: 'other' });
+    expect(piTool('ateam_noop', {})).toEqual({ type: 'other' });
   });
 
   it('maps a Codex file change', () => {

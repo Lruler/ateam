@@ -71,7 +71,7 @@ vi.mock("./message-scroller", () => ({ MessageScroller: () => null }));
 import { MessageScroller } from "./message-scroller";
 import { MessageList } from "./message-list";
 import type { CachedMessage } from "@/features/channels/pending-message";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 
 const rows = (start: number, count: number): CachedMessage[] =>
   Array.from({ length: count }, (_, i) => ({

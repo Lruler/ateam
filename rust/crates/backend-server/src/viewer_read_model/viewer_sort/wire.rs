@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use silverhand_backend_core::viewer_read_model::viewer_sort_state::ViewerSortStateProjection;
+use ateam_backend_core::viewer_read_model::viewer_sort_state::ViewerSortStateProjection;
 
 /// `ViewerSortEntryDtoSchema`: `{ entity_id, rank, last_accessed_at, starred_at }`,
 /// every ordinal nullable. `entity_id` is the opaque per-list id.

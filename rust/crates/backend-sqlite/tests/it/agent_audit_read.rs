@@ -18,7 +18,7 @@
 //!    explicit `None` — never the request echo. A cross-conversation attachment id binds
 //!    to `None` because the row's own `channel_id` is what seals it.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId,
         collaboration::conversation_message_window::{
@@ -28,7 +28,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, Principal, UserId},
     identity_access::agent_audit_read::AgentAuditReadModel,
 };
-use silverhand_backend_sqlite::identity_access::agent_audit_read::SqliteAgentAuditRead;
+use ateam_backend_sqlite::identity_access::agent_audit_read::SqliteAgentAuditRead;
 use sqlx::Connection;
 
 use crate::current_schema;

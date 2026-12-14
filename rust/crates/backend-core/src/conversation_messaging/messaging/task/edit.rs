@@ -45,7 +45,7 @@ pub enum EditPlan {
 /// what the failure is about.)
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::TaskEditChange;
+/// use ateam_backend_core::conversation_messaging::messaging::task::TaskEditChange;
 ///
 /// // error[E0451]: fields `new_title` and `new_content` are private
 /// let forged = TaskEditChange { new_title: None, new_content: None };
@@ -55,7 +55,7 @@ pub enum EditPlan {
 /// a stale import path or a renamed type:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{EditPlan, TaskContent, TaskTitle, plan_edit};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{EditPlan, TaskContent, TaskTitle, plan_edit};
 ///
 /// let plan = plan_edit(
 ///     &TaskTitle::parse("old").unwrap(),

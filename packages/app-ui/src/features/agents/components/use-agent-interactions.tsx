@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AgentDto, AgentRuntimeStateDto } from "@silverhand/shared";
+import type { AgentDto, AgentRuntimeStateDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ChannelIcon } from "@/components/channel-icon";

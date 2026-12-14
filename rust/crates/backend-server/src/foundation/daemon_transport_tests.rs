@@ -71,7 +71,7 @@ fn workspace_frame_budget_requires_live_correlated_success_and_complete_envelope
 
 use std::ops::Range;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{MessageContent, ReferencePositions},
     conversation_messaging::runtime_delivery::{
         ClaimPendingInbox, ClaimedInboxBatch, DeliveryInstruction, DeliveryLeaseOwner,
@@ -86,7 +86,7 @@ use silverhand_backend_core::{
         aftermath::DaemonConnectionControl, read::ComputerReadModel, rotation::DaemonRotationAck,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
     host_runtime::SqliteHostRuntimeStore,
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
@@ -172,7 +172,7 @@ async fn private_agent_env_is_negotiated_on_the_attached_daemon_before_start_or_
         ] {
             // The second, baseline request must still work on the very same connection.
             for has_env in [true, false] {
-                let mut policy = json!({"silverhand": {"auth_token": "fixture-token"}});
+                let mut policy = json!({"ateam": {"auth_token": "fixture-token"}});
                 if has_env {
                     policy["user_env"] = json!([{"name": "MARKER", "value": "private-marker"}]);
                 }
@@ -289,7 +289,7 @@ async fn command_metrics_observe_timeout_success_and_disconnection_once() {
         let line = text
             .lines()
             .find(|line| {
-                line.starts_with("silverhand_daemon_command_duration_seconds_count{")
+                line.starts_with("ateam_daemon_command_duration_seconds_count{")
                     && line.contains(&format!("outcome=\"{outcome}\""))
             })
             .unwrap();
@@ -465,7 +465,7 @@ async fn production_status_adapter_never_re_resolves_captured_custody_by_host_an
 mod scope_runtime_stop_adapter {
     use std::{io, thread};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, ConversationId, UserId},
         foundation::wire_number::JsSafeInteger,
         host_runtime::scope_runtime_stop::{
@@ -539,7 +539,7 @@ mod scope_runtime_stop_adapter {
         ScopeRuntimeStopTarget::new(
             HostId::parse(host).unwrap(),
             scope,
-            silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(
+            ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(
                 generation,
             )
             .unwrap(),
@@ -751,7 +751,7 @@ mod scope_runtime_stop_adapter {
             &RuntimeScope::AgentSlot {
                 agent: AgentId::parse("agent-a").unwrap(),
             },
-            silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(31)
+            ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(31)
                 .unwrap(),
         )
         .unwrap();
@@ -1153,7 +1153,7 @@ mod run_states_same_owner {
         http::Request,
     };
     use serde_json::{Number, Value};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             collaboration::{
                 channel_directory::{ChannelStatus, ChannelVisibility, DirectoryRoster},
@@ -1170,7 +1170,7 @@ mod run_states_same_owner {
         },
         identity_access::access::WorkspaceRole,
     };
-    use silverhand_backend_sqlite::{
+    use ateam_backend_sqlite::{
         conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
         host_runtime::SqliteHostRuntimeStore,
         host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
@@ -1643,7 +1643,7 @@ fn every_issued_word_is_admitted_on_the_response_epoch() {
 
 #[tokio::test]
 async fn materialize_command_stays_on_its_captured_host_and_connection_generation() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::WorkspaceId,
         host_runtime::agent_materialize::{
             AgentMaterializePort, AgentMaterializeTarget, AgentMaterializeTemplate,
@@ -1716,7 +1716,7 @@ async fn materialize_command_stays_on_its_captured_host_and_connection_generatio
         )
         .await
         .unwrap(),
-        Err(silverhand_backend_core::host_runtime::agent_materialize::AgentMaterializeRefusal::HostAttachPending)
+        Err(ateam_backend_core::host_runtime::agent_materialize::AgentMaterializeRefusal::HostAttachPending)
     ));
     assert!(matches!(
         successor_receive.try_recv(),
@@ -1727,11 +1727,11 @@ async fn materialize_command_stays_on_its_captured_host_and_connection_generatio
 #[derive(Clone)]
 struct McpPlacementRead {
     fact: Option<
-        silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement,
+        ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement,
     >,
 }
 
-impl silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacementRead
+impl ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacementRead
     for McpPlacementRead
 {
     async fn read_mcp_placement(
@@ -1739,7 +1739,7 @@ impl silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMc
         _agent: &AgentId,
     ) -> Result<
         Option<
-            silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement,
+            ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement,
         >,
         PersistenceFailure,
     > {
@@ -1751,8 +1751,8 @@ fn mcp_placement(
     source: &str,
     host: &str,
     deletion_pending: bool,
-) -> silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement {
-    silverhand_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement::new(
+) -> ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement {
+    ateam_backend_core::identity_access::agent_profile_mcp::AgentProfileMcpPlacement::new(
         AgentId::parse(source).unwrap(),
         HostId::parse(host).unwrap(),
         deletion_pending,
@@ -1761,7 +1761,7 @@ fn mcp_placement(
 
 #[tokio::test]
 async fn profile_mcp_commands_are_typed_host_bound_and_generation_bound() {
-    use silverhand_backend_core::identity_access::agent_profile_mcp::{
+    use ateam_backend_core::identity_access::agent_profile_mcp::{
         AgentProfileMcpDataPlane, McpProbeCommand, McpProbePhase,
     };
 
@@ -1872,7 +1872,7 @@ async fn profile_mcp_commands_are_typed_host_bound_and_generation_bound() {
     .unwrap_err();
     assert_eq!(
         failure.code,
-        silverhand_backend_core::identity_access::agent_profile_mcp::McpDataPlaneFaultCode::HostAttachPending
+        ateam_backend_core::identity_access::agent_profile_mcp::McpDataPlaneFaultCode::HostAttachPending
     );
     assert!(matches!(
         successor_receive.try_recv(),
@@ -1882,7 +1882,7 @@ async fn profile_mcp_commands_are_typed_host_bound_and_generation_bound() {
 
 #[tokio::test]
 async fn profile_mcp_write_decoder_closes_every_unsafe_byte_count() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::wire_number::JsSafeInteger,
         identity_access::agent_profile_mcp::{AgentProfileMcpDataPlane, McpDataPlaneFaultCode},
     };
@@ -1937,7 +1937,7 @@ async fn profile_mcp_write_decoder_closes_every_unsafe_byte_count() {
 
 #[tokio::test]
 async fn profile_mcp_persisted_refusals_bind_source_before_registry_or_deletion() {
-    use silverhand_backend_core::identity_access::agent_profile_mcp::{
+    use ateam_backend_core::identity_access::agent_profile_mcp::{
         AgentProfileMcpDataPlane, McpDataPlaneFaultCode,
     };
     use std::thread;
@@ -1977,7 +1977,7 @@ async fn profile_mcp_persisted_refusals_bind_source_before_registry_or_deletion(
 
 #[tokio::test]
 async fn materialize_refuses_a_target_that_names_a_different_host_than_the_capture() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::WorkspaceId,
         host_runtime::agent_materialize::{
             AgentMaterializePort, AgentMaterializeTarget, AgentMaterializeTemplate,
@@ -2050,7 +2050,7 @@ async fn clear_command_replacement_is_attach_pending_and_successor_fifo_stays_em
         &RuntimeScope::AgentSlot {
             agent: AgentId::parse("agent-a").unwrap(),
         },
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
             .unwrap(),
         Duration::from_secs(10),
     )
@@ -2069,14 +2069,14 @@ async fn clear_command_replacement_is_attach_pending_and_successor_fifo_stays_em
 #[derive(Clone)]
 struct ClearCustody;
 
-impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort
+impl ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort
     for ClearCustody
 {
     async fn claim_or_current(
         &self,
-        _claim: silverhand_backend_core::host_runtime::runtime_credential::ClaimRuntimeCustody,
+        _claim: ateam_backend_core::host_runtime::runtime_credential::ClaimRuntimeCustody,
     ) -> Result<
-        Option<silverhand_backend_core::host_runtime::runtime_credential::ClaimedRuntime>,
+        Option<ateam_backend_core::host_runtime::runtime_credential::ClaimedRuntime>,
         PersistenceFailure,
     > {
         unreachable!("clear never claims custody")
@@ -2095,7 +2095,7 @@ impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPo
 
     async fn finalize(
         &self,
-        _finalization: silverhand_backend_core::host_runtime::runtime_credential::FinalizeRuntimeCustody,
+        _finalization: ateam_backend_core::host_runtime::runtime_credential::FinalizeRuntimeCustody,
     ) -> Result<bool, PersistenceFailure> {
         Ok(true)
     }
@@ -2103,11 +2103,11 @@ impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPo
 
 #[derive(Clone)]
 struct ClearSeat {
-    snapshot: silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot,
+    snapshot: ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot,
     settles: Arc<std::sync::atomic::AtomicUsize>,
 }
 
-impl silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectReadPort
+impl ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectReadPort
     for ClearSeat
 {
     async fn inbox_lease_owners_for_host(
@@ -2122,7 +2122,7 @@ impl silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeR
     ) -> Result<Vec<(ConversationId, AgentId)>, PersistenceFailure> {
         unreachable!("clear does not reconnect")
     }
-    async fn runtime_statuses_for_host(&self, _: HostId) -> Result<Vec<silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus>, PersistenceFailure>{
+    async fn runtime_statuses_for_host(&self, _: HostId) -> Result<Vec<ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus>, PersistenceFailure>{
         unreachable!("clear does not reconnect")
     }
 }
@@ -2152,14 +2152,14 @@ impl RuntimeDispatchReadPort for ClearSeat {
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort for ClearSeat {
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort for ClearSeat {
     type Error = std::io::Error;
 
     async fn snapshot(
         &self,
-        _scope: &silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope,
+        _scope: &ateam_backend_core::host_runtime::runtime_credential::RuntimeScope,
     ) -> Result<
-        Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot>,
+        Option<ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot>,
         Self::Error,
     > {
         Ok(Some(self.snapshot.clone()))
@@ -2167,22 +2167,22 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 
     async fn settle_clear(
         &self,
-        _target: &silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeSeatTarget,
-        before: &silverhand_backend_core::conversation_messaging::messaging::collaboration::BoundRuntimeControlSeat,
+        _target: &ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeSeatTarget,
+        before: &ateam_backend_core::conversation_messaging::messaging::collaboration::BoundRuntimeControlSeat,
     ) -> Result<
-        Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt>,
+        Option<ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt>,
         Self::Error,
     > {
         self.settles
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         Ok(Some(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt::decoded(
+            ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt::decoded(
                 before.scope().clone(),
                 before.generation(),
                 before.previous_cli_session().cloned(),
                 before.was_running(),
                 None,
-                silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionAuditWitness::Agent(
+                ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionAuditWitness::Agent(
                     before.agent().clone(),
                 ),
             ),
@@ -2198,7 +2198,7 @@ impl ComputerReadModel for ClearComputer {
         &self,
         _owner: UserId,
     ) -> Result<
-        Vec<silverhand_backend_core::host_runtime::computer::ComputerRecord>,
+        Vec<ateam_backend_core::host_runtime::computer::ComputerRecord>,
         PersistenceFailure,
     > {
         unreachable!("exact clear never lists hosts")
@@ -2208,10 +2208,10 @@ impl ComputerReadModel for ClearComputer {
         &self,
         computer: HostId,
     ) -> Result<
-        Option<silverhand_backend_core::host_runtime::computer::ComputerRecord>,
+        Option<ateam_backend_core::host_runtime::computer::ComputerRecord>,
         PersistenceFailure,
     > {
-        use silverhand_backend_core::host_runtime::computer::{
+        use ateam_backend_core::host_runtime::computer::{
             ComputerRecord, HostKind, ProvisioningSource,
         };
         assert_eq!(computer, self.0);
@@ -2261,14 +2261,14 @@ struct AgentSeatAdmissionScope {
     agent: AgentId,
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlAdmissionScope
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlAdmissionScope
     for AgentSeatAdmissionScope
 {
     type Error = std::io::Error;
 
     async fn conversation_exists(
         &mut self,
-        _: &silverhand_backend_core::foundation::identity::ConversationId,
+        _: &ateam_backend_core::foundation::identity::ConversationId,
     ) -> Result<bool, Self::Error> {
         unreachable!("agent-scope clear reads no conversation")
     }
@@ -2279,7 +2279,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 
     async fn agent_is_member(
         &mut self,
-        _: &silverhand_backend_core::foundation::identity::ConversationId,
+        _: &ateam_backend_core::foundation::identity::ConversationId,
         _: &AgentId,
     ) -> Result<bool, Self::Error> {
         unreachable!("agent-scope clear checks no membership")
@@ -2287,7 +2287,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 
     async fn actor_may_post(
         &mut self,
-        _: &silverhand_backend_core::foundation::identity::ConversationId,
+        _: &ateam_backend_core::foundation::identity::ConversationId,
         _: &UserId,
     ) -> Result<bool, Self::Error> {
         unreachable!("agent-scope clear runs no post gate")
@@ -2306,12 +2306,12 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
         agent: &AgentId,
     ) -> Result<
         Option<
-            silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope,
+            ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope,
         >,
         Self::Error,
     > {
         Ok((agent == &self.agent).then_some(
-            silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope::Agent,
+            ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope::Agent,
         ))
     }
 
@@ -2320,7 +2320,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlAdmission
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlAdmission
     for AgentSeatAdmission
 {
     type Error = std::io::Error;
@@ -2334,7 +2334,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 }
 
 fn production_clear_fixture() -> ProductionClearFixture {
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::{
         CliSessionId, RuntimeControlObservedStatus, RuntimeControlSeatSnapshot,
     };
     let registry = DaemonRegistry::with_process_epoch("clear-production".to_owned());
@@ -2345,11 +2345,11 @@ fn production_clear_fixture() -> ProductionClearFixture {
         agent: AgentId::parse("agent-a").unwrap(),
     };
     let generation =
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(7)
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(7)
             .unwrap();
     let principal = RuntimePrincipal::for_scope(
         scope.clone(),
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
             generation,
             daemon.clone(),
         ),
@@ -2397,7 +2397,7 @@ fn production_clear_fixture() -> ProductionClearFixture {
 
 #[tokio::test(start_paused = true)]
 async fn clear_ack_alone_times_out_without_settlement_and_finally_releases_single_flight() {
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::{
         ClearSessionProviderRefusal, ClearSessionRefusal, clear_agent_session,
     };
     let ProductionClearFixture {
@@ -2437,8 +2437,8 @@ async fn clear_ack_alone_times_out_without_settlement_and_finally_releases_singl
     );
     waiters.notify_exit(&RuntimePrincipal::for_scope(
         principal.scope(),
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
-            silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(8)
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+            ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(8)
                 .unwrap(),
             principal.custody().daemon_instance().clone(),
         ),
@@ -2469,7 +2469,7 @@ async fn clear_ack_alone_times_out_without_settlement_and_finally_releases_singl
 
 #[tokio::test]
 async fn exact_exit_before_clear_response_is_latched_then_settled() {
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::clear_agent_session;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::clear_agent_session;
     let ProductionClearFixture {
         control,
         mut receive,
@@ -2496,22 +2496,22 @@ async fn exact_exit_before_clear_response_is_latched_then_settled() {
 #[derive(Clone)]
 struct StartCustody;
 
-impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort
+impl ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort
     for StartCustody
 {
     async fn claim_or_current(
         &self,
-        claim: silverhand_backend_core::host_runtime::runtime_credential::ClaimRuntimeCustody,
+        claim: ateam_backend_core::host_runtime::runtime_credential::ClaimRuntimeCustody,
     ) -> Result<
-        Option<silverhand_backend_core::host_runtime::runtime_credential::ClaimedRuntime>,
+        Option<ateam_backend_core::host_runtime::runtime_credential::ClaimedRuntime>,
         PersistenceFailure,
     > {
         Ok(Some(
-            silverhand_backend_core::host_runtime::runtime_credential::ClaimedRuntime::new(
+            ateam_backend_core::host_runtime::runtime_credential::ClaimedRuntime::new(
                 RuntimePrincipal::for_scope(
                     claim.scope().clone(),
-                    silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
-                        silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
+                    ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+                        ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
                             .unwrap(),
                         claim.daemon_instance().clone(),
                     ),
@@ -2534,7 +2534,7 @@ impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPo
 
     async fn finalize(
         &self,
-        _finalization: silverhand_backend_core::host_runtime::runtime_credential::FinalizeRuntimeCustody,
+        _finalization: ateam_backend_core::host_runtime::runtime_credential::FinalizeRuntimeCustody,
     ) -> Result<bool, PersistenceFailure> {
         Ok(true)
     }
@@ -2543,7 +2543,7 @@ impl silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPo
 #[derive(Clone)]
 struct StartSeat(RuntimeDispatchTarget);
 
-impl silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectReadPort
+impl ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectReadPort
     for StartSeat
 {
     async fn inbox_lease_owners_for_host(
@@ -2558,7 +2558,7 @@ impl silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeR
     ) -> Result<Vec<(ConversationId, AgentId)>, PersistenceFailure> {
         unreachable!("explicit start does not reconnect")
     }
-    async fn runtime_statuses_for_host(&self, _: HostId) -> Result<Vec<silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus>, PersistenceFailure>{
+    async fn runtime_statuses_for_host(&self, _: HostId) -> Result<Vec<ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus>, PersistenceFailure>{
         unreachable!("explicit start does not reconnect")
     }
 }
@@ -2590,14 +2590,14 @@ impl RuntimeDispatchReadPort for StartSeat {
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort for StartSeat {
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatPort for StartSeat {
     type Error = std::io::Error;
 
     async fn snapshot(
         &self,
-        _scope: &silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope,
+        _scope: &ateam_backend_core::host_runtime::runtime_credential::RuntimeScope,
     ) -> Result<
-        Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot>,
+        Option<ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeControlSeatSnapshot>,
         Self::Error,
     > {
         unreachable!("start resolves the spawn plan")
@@ -2605,10 +2605,10 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 
     async fn settle_clear(
         &self,
-        _target: &silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeSeatTarget,
-        _before: &silverhand_backend_core::conversation_messaging::messaging::collaboration::BoundRuntimeControlSeat,
+        _target: &ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeSeatTarget,
+        _before: &ateam_backend_core::conversation_messaging::messaging::collaboration::BoundRuntimeControlSeat,
     ) -> Result<
-        Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt>,
+        Option<ateam_backend_core::conversation_messaging::messaging::collaboration::ClearSessionCommitReceipt>,
         Self::Error,
     > {
         unreachable!("start never settles clear")
@@ -2617,7 +2617,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
 
 #[tokio::test]
 async fn runtime_control_start_traverses_typed_codec_and_production_fifo() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             RuntimeControlPort, RuntimeStartTarget,
         },
@@ -2669,7 +2669,7 @@ async fn runtime_control_start_traverses_typed_codec_and_production_fifo() {
             agent: agent.clone(),
         },
         RuntimeCustody::new(
-            silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
+            ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
                 .unwrap(),
             DaemonInstanceId::parse("daemon-a").unwrap(),
         ),
@@ -3363,7 +3363,7 @@ fn rust_batch_and_novel_remainder_consume_the_shared_presentation_fixture() {
                 "other" => DeliveryInstruction::Other,
                 other => panic!("unexpected fixture instruction {other}"),
             };
-            silverhand_backend_core::conversation_messaging::runtime_delivery::ClaimedInboxDelivery::decoded(
+            ateam_backend_core::conversation_messaging::runtime_delivery::ClaimedInboxDelivery::decoded(
                 InboxDeliveryId::parse(i64::try_from(index + 1).unwrap()).unwrap(),
                 i64::try_from(index).unwrap(),
                 case["expectedBody"].as_str().unwrap().to_owned(),
@@ -3375,8 +3375,8 @@ fn rust_batch_and_novel_remainder_consume_the_shared_presentation_fixture() {
         RuntimeScope::AgentSlot {
             agent: AgentId::parse("fixture-agent").unwrap(),
         },
-        silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
-            silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
+        ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+            ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(1)
                 .unwrap(),
             DaemonInstanceId::parse("fixture-daemon").unwrap(),
         ),

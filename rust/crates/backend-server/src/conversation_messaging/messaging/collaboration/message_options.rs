@@ -15,7 +15,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::message_options::{
         AnswerCommand, AnswerEventMessage, AnswerRefusal, InvalidOptions, MessageAnswer,
         MessageOptions, MessageOptionsAftermath, MessageOptionsPort, MessageOptionsState,

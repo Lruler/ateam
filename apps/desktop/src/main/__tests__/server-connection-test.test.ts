@@ -121,7 +121,7 @@ describe("connection probe", () => {
   );
 
   it.each([
-    ["<html>not silverhand</html>", /not valid JSON/],
+    ["<html>not ateam</html>", /not valid JSON/],
     [JSON.stringify({ unexpected: "shape" }), /signup_enabled/],
   ])("rejects invalid response body %s", async (body, diagnostic) => {
     fetchMock.mockResolvedValue(new Response(body));

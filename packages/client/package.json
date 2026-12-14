@@ -15,9 +15,9 @@
     "build": "tsc --noEmit",
     "test": "vitest run"
   },
-  "name": "@silverhand/client",
+  "name": "@ateam/client",
   "dependencies": {
-    "@silverhand/shared": "workspace:*"
+    "@ateam/shared": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

@@ -45,7 +45,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         cascade::{CascadeConsent, CascadeRefused},
         computer_delete::{
@@ -395,7 +395,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::teardown::{
             cascade::{
                 CascadeAdmission, ComputerLifecycle, admit_cascade, hold_computer_lifecycle,

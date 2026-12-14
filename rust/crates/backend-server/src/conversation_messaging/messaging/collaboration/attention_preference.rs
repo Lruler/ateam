@@ -14,7 +14,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::attention_preference::{
         AttentionPreferenceAftermath, AttentionPreferencePort, ChannelAttentionAdmissionRefusal,
         ChannelAttentionCommit, ChannelAttentionMode, ChannelAttentionWriteRefusal,
@@ -299,7 +299,7 @@ fn workspace_success(value: &impl WorkspaceAttentionCommit) -> Response {
     Json(json!({"workspace_id":value.workspace().as_str(),"muted":value.muted()})).into_response()
 }
 fn report_effect(
-    error:Option<&silverhand_backend_core::conversation_messaging::messaging::collaboration::attention_preference::AttentionPreferenceEffectFailure>,
+    error:Option<&ateam_backend_core::conversation_messaging::messaging::collaboration::attention_preference::AttentionPreferenceEffectFailure>,
 ) {
     if let Some(error) = error {
         tracing::error!(

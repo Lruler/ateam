@@ -18,7 +18,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     host_runtime::environment::{EntropySource, OsEntropy},
@@ -287,7 +287,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::identity_access::credential::{
+    use ateam_backend_core::identity_access::credential::{
         Argon2idCost, PasswordHashParams, RustCalibration,
     };
     use sqlx::sqlite::SqliteConnectOptions;
@@ -426,7 +426,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
         .unwrap();
         assert_eq!(phc, credential().phc);
         assert_eq!(updated_at, 500);
-        assert!(params.contains("silverhand/argon2-rustcrypto"));
+        assert!(params.contains("ateam/argon2-rustcrypto"));
     }
 
     #[tokio::test]

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useUsers, makeUserNameResolver } from "@/features/users/hooks";
 import { useUserAvatarObjectUrls } from "@/features/users/avatar-hooks";

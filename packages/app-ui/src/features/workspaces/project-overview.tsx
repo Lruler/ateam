@@ -7,7 +7,7 @@ import {
   type ProjectBrief,
   type ProjectOverview,
   type ProjectLink,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { PaneHeader, PaneShell } from "@/components/layout/pane-shell";
 import { ProjectIcon } from "@/components/project-icon";
 import { Button } from "@/components/ui/button";

@@ -10,8 +10,8 @@ import type {
   MessageUnreadPointerDto,
   MessageUnreadSummaryDto,
   UnreadUpdatedMessagePayload,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { onWsFrame, subscribeViewerScope, isCurrentViewerScope } from "@/lib/ws-client";
 // #task:1773: the filtered `followed ∩ unread` threads dataset is a child key of

@@ -32,8 +32,8 @@
 
 use std::num::IntErrorKind;
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{TaskNumber, TaskStatus};
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_core::conversation_messaging::messaging::task::{TaskNumber, TaskStatus};
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
 
 /// The largest page a caller may ask for — the parity of the TS `LimitSchema`'s `.max(500)`.
 const MAX_LIMIT: i64 = 500;

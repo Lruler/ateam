@@ -1,5 +1,5 @@
 //! The actual onboarding/live/sealed ports must wait before reading mutable witnesses.
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::agent_creation::OnboardingInboxEnsure,
     conversation_messaging::messaging::{
         MessageId,
@@ -7,7 +7,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::{AgentId, ConversationId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{
     Connection, Executor, SqliteConnection,
     sqlite::{SqliteConnectOptions, SqliteJournalMode},

@@ -1,6 +1,6 @@
 import "./lead-collaboration-graph.css";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { AgentDto, MessageDelegationResult } from "@silverhand/shared";
+import type { AgentDto, MessageDelegationResult } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { taskStatusLabel } from "@/features/tasks/components/task-status-badge";

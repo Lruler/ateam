@@ -41,7 +41,7 @@
 
 use std::collections::HashMap;
 
-use silverhand_backend_core::foundation::identity::{AgentId, UserId};
+use ateam_backend_core::foundation::identity::{AgentId, UserId};
 use sqlx::{Row, SqliteConnection};
 
 macro_rules! direct_pair_arm_tag {
@@ -316,7 +316,7 @@ pub(crate) async fn may_read_agent_stream(
     viewer: &UserId,
     agent: &AgentId,
 ) -> Result<bool, sqlx::Error> {
-    use silverhand_backend_core::identity_access::{
+    use ateam_backend_core::identity_access::{
         agent_lifecycle::MaterializationStatus,
         capability::agent_view::{AgentViewerArms, AgentVisibility, agent_viewer_user_ids},
     };

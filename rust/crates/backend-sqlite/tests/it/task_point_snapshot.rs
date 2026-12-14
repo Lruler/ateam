@@ -2,17 +2,17 @@
 //! Each succeeds before revocation and returns no authorized task afterward;
 //! this sequential scenario does not exercise an in-flight snapshot interleave.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentRead, TaskAuthorizedPointRead, TaskId, TaskNumber, TaskReadActor, TaskReadAddress,
     TaskReadRequest, authorize_global_by_id,
 };
-use silverhand_backend_core::foundation::identity::{
+use ateam_backend_core::foundation::identity::{
     AgentId, ConversationId, DaemonInstanceId, UserId,
 };
-use silverhand_backend_core::host_runtime::runtime_credential::{
+use ateam_backend_core::host_runtime::runtime_credential::{
     RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStore;
 use sqlx::{Connection, SqliteConnection};
 
 use crate::current_schema;

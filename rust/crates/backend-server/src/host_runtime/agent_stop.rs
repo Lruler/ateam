@@ -44,7 +44,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::RuntimePlacementRefusal,
     foundation::identity::{AgentId, Principal, UserId},
     host_runtime::agent_bulk_stop::{
@@ -203,7 +203,7 @@ fn stop_response(agent: &AgentId, stopped: u32, failures: Vec<BulkStopSeatFailur
         let conversation = failure
             .scope
             .source()
-            .map(silverhand_backend_core::foundation::identity::ConversationId::as_str)
+            .map(ateam_backend_core::foundation::identity::ConversationId::as_str)
             .unwrap_or("<agent-slot>");
         tracing::error!(
             agent_id = agent.as_str(),
@@ -327,7 +327,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, HostId},
         foundation::persistence::PersistenceFailure,
         host_runtime::agent_bulk_stop::AgentBulkStopSnapshot,
@@ -364,9 +364,9 @@ mod tests {
         source: &str,
         status: RuntimeObservedStatus,
         gen_value: i64,
-    ) -> silverhand_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts
+    ) -> ateam_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts
     {
-        silverhand_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts {
+        ateam_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts {
             scope: RuntimeScope::ConversationSlot {
                 agent: agent(id),
                 source: ConversationId::parse(source).expect("conversation id"),
@@ -542,7 +542,7 @@ mod tests {
 
     /// A snapshot on `a1`, host `h1`, with the given seats — source-bound to a1.
     fn snapshot(
-        seats: Vec<silverhand_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts>,
+        seats: Vec<ateam_backend_core::application_orchestration::teardown::facts::AgentRuntimeSessionFacts>,
     ) -> SnapshotOutcome {
         SnapshotOutcome::Present(AgentBulkStopSnapshot {
             source: agent("a1"),

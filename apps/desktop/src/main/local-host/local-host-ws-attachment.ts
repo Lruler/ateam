@@ -1,4 +1,4 @@
-import type { LocalHostWsAttachment } from "@silverhand/client";
+import type { LocalHostWsAttachment } from "@ateam/client";
 
 export function describeLocalHostWsAttachment(input: {
   /**

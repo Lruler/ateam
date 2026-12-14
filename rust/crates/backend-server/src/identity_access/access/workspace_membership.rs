@@ -10,7 +10,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::membership::MembershipRuntimeStop,
     foundation::{
         identity::{AgentId, Principal, UserId, WorkspaceId},
@@ -735,8 +735,8 @@ struct WorkspaceUserMemberDto {
     joined_at: i64,
     role: &'static str,
 }
-impl From<silverhand_backend_core::identity_access::access::HumanRoleChange> for RoleChangeDto {
-    fn from(value: silverhand_backend_core::identity_access::access::HumanRoleChange) -> Self {
+impl From<ateam_backend_core::identity_access::access::HumanRoleChange> for RoleChangeDto {
+    fn from(value: ateam_backend_core::identity_access::access::HumanRoleChange) -> Self {
         let workspace_id = value.workspace_id.as_str().to_owned();
         let row = value.member;
         let member = WorkspaceUserMemberDto {
@@ -852,10 +852,10 @@ mod tests {
         body::{Body, to_bytes},
         http::{Method, Request, header::CONTENT_TYPE},
     };
-    use silverhand_backend_core::foundation::{
+    use ateam_backend_core::foundation::{
         identity::ConversationId, persistence::PersistenceFailure,
     };
-    use silverhand_backend_sqlite::identity_access::access::SqliteAccessStore;
+    use ateam_backend_sqlite::identity_access::access::SqliteAccessStore;
     use sqlx::{Connection, Executor};
     use tower::ServiceExt;
 
@@ -1169,10 +1169,10 @@ mod tests {
     fn committed(conversation: &str) -> WorkspaceMembershipChanged {
         WorkspaceMembershipChanged {
             workspace_id: WorkspaceId::parse("workspace").unwrap(),
-            notices: vec![silverhand_backend_core::conversation_messaging::messaging::collaboration::membership::CommittedMembershipNotice {
+            notices: vec![ateam_backend_core::conversation_messaging::messaging::collaboration::membership::CommittedMembershipNotice {
                 conversation_id: ConversationId::parse(conversation).unwrap(),
                 workspace_id: WorkspaceId::parse("workspace").unwrap(),
-                message_id: silverhand_backend_core::conversation_messaging::messaging::MessageId::parse("notice").unwrap(),
+                message_id: ateam_backend_core::conversation_messaging::messaging::MessageId::parse("notice").unwrap(),
                 content: "membership changed".to_owned(),
                 metadata: "{}".to_owned(),
                 seq: 1,

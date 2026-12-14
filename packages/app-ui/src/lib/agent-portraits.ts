@@ -1,4 +1,4 @@
-import type { RuntimeKind } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
 import neutralPortrait from "../assets/agent-portraits/default.svg";
 import catalog from "./agent-portrait-catalog.json";
 

@@ -6,7 +6,7 @@ import {
   type AgentDto,
   type MessageDto,
   type ThreadReplyPreviewRow,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { messageThreadSummary } from "./message-thread-summary";
 
 it("carries the message's mention directory into its inline reply preview", () => {

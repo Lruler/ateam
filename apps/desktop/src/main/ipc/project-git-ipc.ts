@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog } from "electron";
 import { join } from "node:path";
-import type { ProjectRepository } from "@silverhand/shared";
-import type { GitBranchChange } from "@silverhand/client";
+import type { ProjectRepository } from "@ateam/shared";
+import type { GitBranchChange } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
 import { ProjectGit } from "./project-git.js";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_MAX_BYTES, validateAvatarFile } from "@silverhand/shared";
+import { AVATAR_MAX_BYTES, validateAvatarFile } from "@ateam/shared";
 
 describe("validateAvatarFile", () => {
   it("accepts supported images inside the size cap", () => {

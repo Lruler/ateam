@@ -1,7 +1,7 @@
 //! Runtime lifecycle command codecs owned by the host-runtime context.
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::{
         RuntimeMember, RuntimePlacement, RuntimeRoster, RuntimeSpawnPlan,
     },
@@ -14,7 +14,7 @@ pub(crate) mod runtime_start;
 pub(crate) mod runtime_stop;
 
 pub(crate) fn spawn_options(plan: &RuntimeSpawnPlan, token: &str) -> Value {
-    let mut env_policy = json!({ "silverhand": { "auth_token": token } });
+    let mut env_policy = json!({ "ateam": { "auth_token": token } });
     if !plan.agent.env_vars.is_empty() {
         env_policy["user_env"] = Value::Array(
             plan.agent
@@ -66,13 +66,13 @@ pub(crate) fn scope_wire(scope: &RuntimeScope) -> Value {
 }
 
 pub(crate) fn workspace_wire(
-    workspace: &silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeWorkspaceRef,
+    workspace: &ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeWorkspaceRef,
 ) -> Value {
     json!({ "id": workspace.id().as_str(), "name": workspace.name() })
 }
 
 fn session_wire(
-    session: &silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeSessionSpec,
+    session: &ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeSessionSpec,
 ) -> Value {
     let members = session
         .members
@@ -110,7 +110,7 @@ fn session_wire(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::runtime_delivery::RuntimeAgentSpec,
         identity_access::agents::runtime::RuntimeKind,
     };
@@ -139,7 +139,7 @@ mod tests {
         assert!(empty["env_policy"].get("user_env").is_none());
 
         plan.agent.env_vars = vec![
-            silverhand_backend_core::identity_access::agent_env::AgentEnvVar {
+            ateam_backend_core::identity_access::agent_env::AgentEnvVar {
                 name: "ATEAM_ACP_AUTO_COMPACT".to_owned(),
                 value: "200000".to_owned(),
             },

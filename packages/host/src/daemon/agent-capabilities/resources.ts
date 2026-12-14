@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { constants, closeSync, fstatSync, lstatSync, openSync, readSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isAgentSkillName, MCP_CONFIG_FILENAME, type McpServerConfig } from '@silverhand/shared';
+import { isAgentSkillName, MCP_CONFIG_FILENAME, type McpServerConfig } from '@ateam/shared';
 import { z } from 'zod';
 import {
   AgentCapabilityPackageIdSchema,
@@ -13,8 +13,8 @@ import type { AgentHomeTemplate, AgentHomeTemplateFile } from '../agent-material
 import { DaemonTypedError } from '../typed-error.js';
 
 const RESOURCES_NAME = 'agent-capabilities';
-export const SKILL_RECEIPT = '.done-skill-sha256';
-export const MCP_RECEIPT = '.done-promotion-e2e-sha256';
+export const SKILL_RECEIPT = '.ateam-skill-sha256';
+export const MCP_RECEIPT = '.ateam-promotion-e2e-sha256';
 export const MANAGED_MCP_NAME = 'promotion_e2e';
 export const MAX_FILE_BYTES = 128 * 1024;
 export const MAX_SKILL_BYTES = 512 * 1024;
@@ -69,7 +69,7 @@ function validatedRegularFile(path: string): boolean {
 }
 
 function findResources(options: BundledCapabilityOptions): string {
-  const explicit = options.resourcesDir ?? process.env.SILVERHAND_AGENT_CAPABILITIES_DIR;
+  const explicit = options.resourcesDir ?? process.env.ATEAM_AGENT_CAPABILITIES_DIR;
   const moduleDir = dirname(fileURLToPath(import.meta.url));
   const electronResources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
   const candidates = explicit ? [resolve(explicit)] : [

@@ -76,8 +76,8 @@ import type {
   HostDto,
   HostStatusResponse,
   RuntimeKind,
-} from "@silverhand/shared";
-import { reasoningEffortLabel, RuntimeKindSchema, runtimeLabel } from "@silverhand/shared";
+} from "@ateam/shared";
+import { reasoningEffortLabel, RuntimeKindSchema, runtimeLabel } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { CreateAgentDialog } from "@/features/agents/components/create-agent-dialog";
 import { AVATAR_PX } from "@/components/avatar-scale";

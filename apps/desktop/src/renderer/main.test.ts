@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   mount: vi.fn(),
   configure: vi.fn(),
 }));
-vi.mock("@silverhand/app-ui", () => ({ mountApp: h.mount, configurePlatform: h.configure }));
+vi.mock("@ateam/app-ui", () => ({ mountApp: h.mount, configurePlatform: h.configure }));
 vi.mock("../build-flags", () => ({
   get DESKTOP_REMOTE_ONLY() {
     return h.remoteOnly;
@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("document", { getElementById: () => ({}) });
   vi.stubGlobal("window", {
-    silverhand: { onFullScreenChange: vi.fn() },
+    ateam: { onFullScreenChange: vi.fn() },
     location: { reload: vi.fn() },
   });
 });

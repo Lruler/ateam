@@ -26,7 +26,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use silverhand_backend_core::foundation::blob_store::{
+use ateam_backend_core::foundation::blob_store::{
     BlobAliasId, BlobDeleteOutcome, BlobNamespace, BlobRead, BlobReadOutcome, BlobStorageKey,
     BlobStore, StorageKind, StoredBlob,
 };
@@ -54,7 +54,7 @@ impl BlobKeyEntropy for HostBlobKeyEntropy {
 ///
 /// ```compile_fail
 /// use std::path::PathBuf;
-/// use silverhand_backend_filesystem::foundation::blob_store::LocalBlobAliasPath;
+/// use ateam_backend_filesystem::foundation::blob_store::LocalBlobAliasPath;
 /// let forged = LocalBlobAliasPath(PathBuf::from("/tmp/not-storage-owned"));
 /// # let _ = forged;
 /// ```

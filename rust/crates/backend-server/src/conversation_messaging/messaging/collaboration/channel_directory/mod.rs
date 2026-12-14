@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_directory::{
         ActiveChannelDirectoryPort, ArchivedSince, ArchivedWorkspaceChannelDirectoryPort,
         BoundActiveWorkspaceChannelDirectory, BoundArchivedWorkspaceChannelDirectory,

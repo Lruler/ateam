@@ -1,5 +1,5 @@
 /**
- * End-to-end verification that `silverhand task create` never prints a
+ * End-to-end verification that `ateam task create` never prints a
  * business failure to stdout as success.
  *
  * The create route returns HTTP 200 with a typed envelope for business
@@ -64,11 +64,11 @@ function runCreate(argv: readonly string[]): Promise<RunResult> {
       stdio: ['pipe', 'pipe', 'pipe'],
       env: {
         ...process.env,
-        SILVERHAND_CONVERSATION_ID: 'conv-1',
-        SILVERHAND_AGENT_ID: 'agent-1',
-        SILVERHAND_AUTH_TOKEN: 'tok-1',
-        SILVERHAND_SERVER_URL: serverUrl,
-        SILVERHAND_DAEMON_SOCKET: '',
+        ATEAM_CONVERSATION_ID: 'conv-1',
+        ATEAM_AGENT_ID: 'agent-1',
+        ATEAM_AUTH_TOKEN: 'tok-1',
+        ATEAM_SERVER_URL: serverUrl,
+        ATEAM_DAEMON_SOCKET: '',
       },
     });
     let stdout = '';
@@ -96,7 +96,7 @@ function parseStderrJson(stderr: string): {
 }
 
 describe(
-  'silverhand task create — business-failure never prints as success (real subprocess)',
+  'ateam task create — business-failure never prints as success (real subprocess)',
   { timeout: 30_000 },
   () => {
     it('maps a 200 source_conflict envelope to exit≠0 + code=conflict + details.existing_task, no success stdout', async () => {

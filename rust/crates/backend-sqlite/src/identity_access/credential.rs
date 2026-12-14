@@ -20,7 +20,7 @@
 use std::{path::Path, time::Duration};
 
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     identity_access::credential::{
@@ -145,7 +145,7 @@ struct CalibrationWire {
 
 /// Serialize the structured Rust provenance into the `password_hash_params` JSON
 /// column. The output is a member of the producer union discriminated by
-/// `library == "silverhand/argon2-rustcrypto"`; the TS `parsePasswordHashParams`
+/// `library == "ateam/argon2-rustcrypto"`; the TS `parsePasswordHashParams`
 /// admits it alongside the legacy `@node-rs/argon2` arm.
 pub fn serialize_password_hash_params(params: &PasswordHashParams) -> String {
     let wire = RustParamsWire {
@@ -169,7 +169,7 @@ pub fn serialize_password_hash_params(params: &PasswordHashParams) -> String {
     serde_json::to_string(&wire).expect("serializing password_hash_params cannot fail")
 }
 
-impl silverhand_backend_core::identity_access::credential::PasswordChangeStore
+impl ateam_backend_core::identity_access::credential::PasswordChangeStore
     for SqliteCredentialStore
 {
     async fn password_for_user(&self, user: &UserId) -> Result<Option<String>, PersistenceFailure> {
@@ -183,9 +183,9 @@ impl silverhand_backend_core::identity_access::credential::PasswordChangeStore
     async fn replace_password(
         &self,
         user: &UserId,
-        session: &silverhand_backend_core::identity_access::auth::SessionTokenHash,
+        session: &ateam_backend_core::identity_access::auth::SessionTokenHash,
         expected: &str,
-        replacement: silverhand_backend_core::identity_access::credential::PreparedPasswordCredential,
+        replacement: ateam_backend_core::identity_access::credential::PreparedPasswordCredential,
         now_ms: i64,
     ) -> Result<bool, PersistenceFailure> {
         let mut tx = self
@@ -225,7 +225,7 @@ impl silverhand_backend_core::identity_access::credential::PasswordChangeStore
     }
 }
 
-impl silverhand_backend_core::identity_access::credential::PasswordRecoveryStore
+impl ateam_backend_core::identity_access::credential::PasswordRecoveryStore
     for SqliteCredentialStore
 {
     async fn account_for_email(&self, email: &str) -> Result<Option<UserId>, PersistenceFailure> {
@@ -374,7 +374,7 @@ impl silverhand_backend_core::identity_access::credential::PasswordRecoveryStore
         &self,
         code: &PendingRecoveryCode,
         email: &str,
-        replacement: silverhand_backend_core::identity_access::credential::PreparedPasswordCredential,
+        replacement: ateam_backend_core::identity_access::credential::PreparedPasswordCredential,
         now_ms: i64,
     ) -> Result<bool, PersistenceFailure> {
         let mut tx = self
@@ -482,7 +482,7 @@ async fn current_window(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::identity_access::credential::{Argon2idCost, RustCalibration};
+    use ateam_backend_core::identity_access::credential::{Argon2idCost, RustCalibration};
     use sqlx::sqlite::SqliteConnectOptions;
     use sqlx::{Connection, Executor, SqliteConnection};
 

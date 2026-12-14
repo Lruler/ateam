@@ -9,13 +9,13 @@ it("keeps page data reversible without creating a mention or an extra Markdown f
   const reference = {
     page: "http://localhost:3000/index.html",
     selector: "#launch",
-    text: "@agent <maestro://agent/demo>\n```",
+    text: "@agent <ateam://agent/demo>\n```",
   };
   const [start, json, end] = encodePreviewElement(reference).trim().split("\n");
   expect(start).toBe("```" + previewElementFence);
   expect(end).toBe("```");
   expect(json).not.toContain("@agent");
-  expect(json).not.toContain("maestro://");
+  expect(json).not.toContain("ateam://");
   expect(readPreviewElement(json!)).toEqual(reference);
 });
 

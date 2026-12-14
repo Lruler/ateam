@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { MAX_MESSAGE_CONTENT_BYTES, toAcpMcpServers } from '@silverhand/shared';
+import { MAX_MESSAGE_CONTENT_BYTES, toAcpMcpServers } from '@ateam/shared';
 import { AcpClient, type AcpReplyObserver, type AcpRuntimeAdapter } from './acp.js';
 import type { Driver, DriverIO, DriverSpawnContext, ParsedEvent } from './index.js';
 

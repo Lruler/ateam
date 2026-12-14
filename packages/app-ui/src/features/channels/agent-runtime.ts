@@ -4,8 +4,8 @@ import type {
   AgentRunStatesDto,
   ConversationAgentDto,
   ConversationAgentRuntimeDto,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { useInterest } from "@/features/realtime/interest-registry";
 import {

@@ -3,7 +3,7 @@ import "./task-detail-panel.css";
 import { paneChrome } from "@/components/layout/pane-chrome";
 import { ArrowUpRightIcon, DirectMessageIcon, EditIcon, GroupChatIcon, MessageIcon, MoreIcon, TaskIcon } from "@/icons";
 import { ChannelIcon } from "@/components/channel-icon";
-import type { TaskDetailDto } from "@silverhand/shared";
+import type { TaskDetailDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { MiniIconButton } from "@/features/tasks/components/mini-icon-button";

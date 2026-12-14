@@ -10,13 +10,13 @@
  * ConversationSlot to its own stream. AgentSlot reach follows participation.
  */
 import {
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_DAEMON_SOCKET_ENV,
-  SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV,
-  SILVERHAND_SERVER_URL_ENV,
-} from '@silverhand/shared';
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_DAEMON_SOCKET_ENV,
+  ATEAM_LAST_DELIVERED_SEQ_FILE_ENV,
+  ATEAM_SERVER_URL_ENV,
+} from '@ateam/shared';
 import { CliError } from './errors.js';
 
 interface CliEnvBase {
@@ -42,15 +42,15 @@ export type CliEnv = CliEnvBase &
  *  actionable error on stderr instead of trial-and-error. */
 export function loadEnv(env: NodeJS.ProcessEnv = process.env): CliEnv {
   const missing: string[] = [];
-  const ambientConversationId = env[SILVERHAND_CONVERSATION_ID_ENV]?.trim();
-  const agentId = env[SILVERHAND_AGENT_ID_ENV];
-  const serverUrl = env[SILVERHAND_SERVER_URL_ENV];
-  const authToken = env[SILVERHAND_AUTH_TOKEN_ENV];
-  const daemonSocketPath = env[SILVERHAND_DAEMON_SOCKET_ENV];
-  const lastDeliveredSeqFile = env[SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV];
-  if (!agentId) missing.push(SILVERHAND_AGENT_ID_ENV);
-  if (!serverUrl) missing.push(SILVERHAND_SERVER_URL_ENV);
-  if (!authToken) missing.push(SILVERHAND_AUTH_TOKEN_ENV);
+  const ambientConversationId = env[ATEAM_CONVERSATION_ID_ENV]?.trim();
+  const agentId = env[ATEAM_AGENT_ID_ENV];
+  const serverUrl = env[ATEAM_SERVER_URL_ENV];
+  const authToken = env[ATEAM_AUTH_TOKEN_ENV];
+  const daemonSocketPath = env[ATEAM_DAEMON_SOCKET_ENV];
+  const lastDeliveredSeqFile = env[ATEAM_LAST_DELIVERED_SEQ_FILE_ENV];
+  if (!agentId) missing.push(ATEAM_AGENT_ID_ENV);
+  if (!serverUrl) missing.push(ATEAM_SERVER_URL_ENV);
+  if (!authToken) missing.push(ATEAM_AUTH_TOKEN_ENV);
   if (missing.length > 0) {
     throw new CliError({
       code: 'validation_error',
@@ -64,7 +64,7 @@ export function loadEnv(env: NodeJS.ProcessEnv = process.env): CliEnv {
   } catch {
     throw new CliError({
       code: 'validation_error',
-      message: `${SILVERHAND_SERVER_URL_ENV} is not a valid URL: ${serverUrl}`,
+      message: `${ATEAM_SERVER_URL_ENV} is not a valid URL: ${serverUrl}`,
       retriable: false,
     });
   }

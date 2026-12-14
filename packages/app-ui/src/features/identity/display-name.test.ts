@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISPLAY_NAME_MAX_LENGTH } from "@silverhand/shared";
+import { DISPLAY_NAME_MAX_LENGTH } from "@ateam/shared";
 import { readDisplayNameDraft, rejectDisplayName } from "./display-name";
 
 /**

@@ -5,7 +5,7 @@ import type {
   ReplyBadgeSummary,
   StreamUnreadDto,
   ThreadReplyPreviewRow,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ClockIcon, ThreadIcon } from "@/icons";
 import type { CachedMessage } from "@/features/channels/pending-message";
 import { t } from "@/lib/i18n";

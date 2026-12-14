@@ -65,8 +65,8 @@ interface AgentWorkspacePaneProps {
  *
  * No physical coordinate is named here on purpose: the home dir lives under
  * the agent's computer slot (`resolveComputerSlotPaths(...).agents` in
- * `@silverhand/shared`) and the renderer never builds a path. The flat
- * `~/.silverhand/agents/<id>/` shape is a migration source only.
+ * `@ateam/shared`) and the renderer never builds a path. The flat
+ * `~/.ateam/agents/<id>/` shape is a migration source only.
  *
  * Why the browser speaks a virtual-path namespace (not the old categorised
  * snapshot): the old single-shot route baked the renderer's

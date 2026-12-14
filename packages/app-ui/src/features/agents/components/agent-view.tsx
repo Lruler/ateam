@@ -9,7 +9,7 @@ import {
   type AgentSideSection,
 } from "../model/side-section-access";
 import { useEffect, useState } from "react";
-import type { AgentDto, AgentPublicDto, AgentRuntimeStateDto } from "@silverhand/shared";
+import type { AgentDto, AgentPublicDto, AgentRuntimeStateDto } from "@ateam/shared";
 import { SidePanelHeader } from "@/components/layout/side-panel-header";
 import { AgentHeader } from "./agent-header";
 import { AgentProfileCard } from "./agent-profile-card";
@@ -31,7 +31,7 @@ import { t } from "@/lib/i18n";
 import { isNotFound } from "@/lib/by-id-selection";
 import { Button } from "@/components/ui/button";
 
-const SIDE_SECTION_STORAGE_KEY = "silverhand:layout.agent-side-section";
+const SIDE_SECTION_STORAGE_KEY = "ateam:layout.agent-side-section";
 export type AgentViewMode = "full" | "side";
 
 function readSidePreference(): { section: AgentSection; settings: "files" | "mcp" } {
@@ -349,7 +349,7 @@ function AgentContextActivity({
  *  localStorage on mount; this event only covers "the panel already sits on
  *  this agent but another tab". Carries `agentId` so a panel showing a
  *  different agent ignores it. */
-const AGENT_SIDE_SECTION_FOCUS_EVENT = "silverhand:agent-side-section-focus";
+const AGENT_SIDE_SECTION_FOCUS_EVENT = "ateam:agent-side-section-focus";
 
 interface AgentSideSectionFocusDetail {
   agentId: string;

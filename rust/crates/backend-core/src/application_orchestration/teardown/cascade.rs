@@ -63,7 +63,7 @@ pub enum CascadeConsent {
 /// for a requester no rule matched.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::cascade::ComputerLifecycleHeld;
+/// use ateam_backend_core::application_orchestration::teardown::cascade::ComputerLifecycleHeld;
 /// // Assembled from parts, this would end a lifecycle nobody was authorized for.
 /// let _: ComputerLifecycleHeld = ComputerLifecycleHeld {
 ///     access: unimplemented!(),
@@ -74,7 +74,7 @@ pub enum CascadeConsent {
 /// The control for that gate — same path, same name, minted the only way it can be:
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::{ComputerAccess, ComputerOwnershipFacts, can_access_computer},
 ///     host_runtime::computer::{HostKind, ProvisioningSource},
 ///     foundation::identity::{HostId, UserId},
@@ -190,7 +190,7 @@ pub enum CascadeRefused {
 /// reporting the fan-out on another computer's owner.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::cascade::CascadeAdmitted;
+/// use ateam_backend_core::application_orchestration::teardown::cascade::CascadeAdmitted;
 /// // Assembled from parts, this would admit a cascade over rows no rule judged.
 /// let _: CascadeAdmitted = CascadeAdmitted {
 ///     lifecycle: unimplemented!(),
@@ -201,7 +201,7 @@ pub enum CascadeRefused {
 /// The control for that gate — same path, same name, minted the only way it can be:
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::{ComputerAccess, ComputerOwnershipFacts, can_access_computer},
 ///     host_runtime::computer::{HostKind, ProvisioningSource},
 ///     foundation::identity::{HostId, UserId},

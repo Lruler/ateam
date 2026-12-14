@@ -3,12 +3,12 @@
 //! malformed linked-task column names the exact column — is asserted here against the
 //! typed `SavedStoreError`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::saved::{SavedListQuery, SavedReadPort},
     foundation::identity::UserId,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
-use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::SavedStoreError;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::SavedStoreError;
 use sqlx::{Connection, Executor};
 
 use crate::current_schema;

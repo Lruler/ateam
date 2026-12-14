@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactElement } from "react";
 import { Slot } from "@radix-ui/react-slot";
-import type { ContextMenuCapability } from "@silverhand/client";
+import type { ContextMenuCapability } from "@ateam/client";
 import { useCoarsePointer } from "@/navigation/layout";
 import "./message-context-menu.css";
 import {

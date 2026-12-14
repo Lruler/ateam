@@ -156,7 +156,7 @@ export function registerSurfaceIpcHandlers(ipc: GuardedIpcRegistrar): void {
           target.focus();
         }
         // Best-effort focus the app itself (e.g. when another app is
-        // frontmost). On macOS this nudges Silverhand to the foreground.
+        // frontmost). On macOS this nudges Ateam to the foreground.
         if (process.platform === "darwin") app.focus({ steal: true });
         if (!event.sender.isDestroyed()) {
           event.sender.send("notification:clicked", notificationId);

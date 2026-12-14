@@ -33,16 +33,16 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::workspace_metadata_write::{
         WorkspaceMetadataAnnounceFailure, WorkspaceMetadataChangedSink, WorkspaceNameChange,
     },
 };
-use silverhand_backend_server::identity_access::workspace_metadata_write::{
+use ateam_backend_server::identity_access::workspace_metadata_write::{
     self, WorkspaceMetadataClock, WorkspaceRenameFanout, WorkspaceRenameFanoutFailure,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     identity_access::access::SqliteAccessStore,
     identity_access::workspace_metadata_write::SqliteWorkspaceMetadataWrite,
 };

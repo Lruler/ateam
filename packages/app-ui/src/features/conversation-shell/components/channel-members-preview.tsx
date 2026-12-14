@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon } from "@/icons";
-import type { MemberDto } from "@silverhand/shared";
+import type { MemberDto } from "@ateam/shared";
 import { UserAvatar } from "@/components/user-avatar";
 import { useUserAvatarObjectUrls } from "@/features/users/avatar-hooks";
 import { useUsersById } from "@/features/users/hooks";

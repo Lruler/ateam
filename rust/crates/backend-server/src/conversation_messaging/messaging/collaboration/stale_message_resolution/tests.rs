@@ -11,7 +11,7 @@ use axum::{
     http::{Request, StatusCode, header::CONTENT_LENGTH},
 };
 use futures_util::stream;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         CapabilityDenied, SendCapability,
         collaboration::stale_message_resolution::StaleMessageResolutionAdmissionFact,

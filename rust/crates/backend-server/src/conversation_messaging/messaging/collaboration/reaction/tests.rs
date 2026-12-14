@@ -9,7 +9,7 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId,
         collaboration::reaction::{
@@ -19,7 +19,7 @@ use silverhand_backend_core::{
     foundation::identity::{DaemonInstanceId, UserId},
     host_runtime::runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimePrincipal},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 use tower::ServiceExt;
 use tracing_subscriber::fmt::MakeWriter;
@@ -68,7 +68,7 @@ impl ReactionAftermath for Events {
         fact: &ReactionChangedFact,
     ) -> Result<
         (),
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
     >{
         self.0.lock().unwrap().push(fact.clone());
         Ok(())
@@ -84,10 +84,10 @@ impl ReactionAftermath for FailingEvents {
         _fact: &ReactionChangedFact,
     ) -> Result<
         (),
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
     >{
         Err(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure::from_source(
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure::from_source(
                 io::Error::other("scope event hub failed"),
             ),
         )
@@ -357,8 +357,8 @@ async fn runtime_route_binds_the_authenticated_agent_and_source_before_the_uow()
         DaemonInstanceId::parse("daemon-1").unwrap(),
     );
     let principal = RuntimePrincipal::ConversationSlot {
-        agent: silverhand_backend_core::foundation::identity::AgentId::parse("agent-1").unwrap(),
-        source: silverhand_backend_core::foundation::identity::ConversationId::parse(
+        agent: ateam_backend_core::foundation::identity::AgentId::parse("agent-1").unwrap(),
+        source: ateam_backend_core::foundation::identity::ConversationId::parse(
             "conversation-1",
         )
         .unwrap(),
@@ -492,8 +492,8 @@ async fn cold_aggregate_and_live_fact_share_the_authoritative_post_change_count(
 
 fn runtime_principal(source: &str) -> RuntimePrincipal {
     RuntimePrincipal::ConversationSlot {
-        agent: silverhand_backend_core::foundation::identity::AgentId::parse("agent-1").unwrap(),
-        source: silverhand_backend_core::foundation::identity::ConversationId::parse(source)
+        agent: ateam_backend_core::foundation::identity::AgentId::parse("agent-1").unwrap(),
+        source: ateam_backend_core::foundation::identity::ConversationId::parse(source)
             .unwrap(),
         custody: RuntimeCustody::new(
             RuntimeGeneration::new(1).unwrap(),
@@ -747,7 +747,7 @@ async fn production_routes_consume_the_shared_fixture_cases_and_every_case_is_ac
         .find(|fact| {
             fact.reactor().kind() == "agent"
                 && fact.change()
-                    == silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Remove
+                    == ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Remove
         })
         .unwrap()
         .clone();
@@ -1097,17 +1097,17 @@ async fn publication_failure_is_audited_once_without_compensating_the_committed_
 #[derive(Clone, Copy)]
 struct NeverReached;
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutationPort
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutationPort
     for NeverReached
 {
     type Error = std::io::Error;
     async fn mutate(
         &self,
-        _mutation: silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutation,
+        _mutation: ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutation,
     ) -> Result<
         Result<
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::CommittedReaction,
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutationRefusal,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::CommittedReaction,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionMutationRefusal,
         >,
         Self::Error,
     > {
@@ -1115,7 +1115,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
     }
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionReadPort
+impl ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionReadPort
     for NeverReached
 {
     type Error = std::io::Error;
@@ -1125,8 +1125,8 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
         _message: &MessageId,
     ) -> Result<
         Result<
-            Vec<silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionDetail>,
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionReadRefusal,
+            Vec<ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionDetail>,
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionReadRefusal,
         >,
         Self::Error,
     > {
@@ -1139,7 +1139,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::collaboration::
     ) -> Result<
         Vec<(
             MessageId,
-            Vec<silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionAggregate>,
+            Vec<ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionAggregate>,
         )>,
         Self::Error,
     > {
@@ -1157,7 +1157,7 @@ impl ReactionAftermath for NeverAnnounced {
         _fact: &ReactionChangedFact,
     ) -> Result<
         (),
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionPublicationFailure,
     >{
         panic!("a rejected admission body published a reaction-changed event");
     }

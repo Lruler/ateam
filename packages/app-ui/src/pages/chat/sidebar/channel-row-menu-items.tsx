@@ -1,5 +1,5 @@
 import { ArchiveIcon, CopyIcon, StarIcon, UnarchiveIcon } from "@/icons";
-import type { ChannelAttentionModeRowDto } from "@silverhand/shared";
+import type { ChannelAttentionModeRowDto } from "@ateam/shared";
 import {
   AppContextMenuItem,
   AppContextMenuSeparator,

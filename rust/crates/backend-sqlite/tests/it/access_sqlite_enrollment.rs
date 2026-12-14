@@ -13,12 +13,12 @@ use sqlx::{
 };
 use std::path::Path;
 
-use silverhand_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
+use ateam_backend_core::identity_access::access::{
     AddAgentMemberError, Capability, DEFAULT_AGENT_CAPABILITIES, EnrollmentClock,
     add_workspace_agent_member,
 };
-use silverhand_backend_sqlite::identity_access::access::SqliteAccessStore;
+use ateam_backend_sqlite::identity_access::access::SqliteAccessStore;
 use tempfile::TempDir;
 
 use crate::current_schema;

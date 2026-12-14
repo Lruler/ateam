@@ -28,7 +28,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     host_runtime::environment::OsEntropy,
     identity_access::auth::{
@@ -40,8 +40,8 @@ use silverhand_backend_core::{
     },
     identity_access::user_identity::{UserChangedAnnounceFailure, UserChangedSink},
 };
-use silverhand_backend_server::identity_access::human_auth::{self, HumanAuthDeps};
-use silverhand_backend_sqlite::{
+use ateam_backend_server::identity_access::human_auth::{self, HumanAuthDeps};
+use ateam_backend_sqlite::{
     identity_access::auth::SqliteSessionStore, identity_access::credential::SqliteCredentialStore,
     identity_access::handle_namespace::SqliteHandleNamespace,
     identity_access::human_registration::SqliteHumanRegistration,

@@ -17,7 +17,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::{
         agent_detail_read::{AgentDetailFacts, AgentDetailReadModel},
@@ -247,7 +247,7 @@ mod tests {
         http::{Request, header::CONTENT_TYPE},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         identity_access::{
             agent_detail_read::AgentDetailProjection, agent_lifecycle::MaterializationStatus,

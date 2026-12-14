@@ -17,7 +17,7 @@ import type {
   AgentWorkspaceFileRead,
   AgentWorkspaceTree,
   AgentWorkspaceTreeNode,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { Markdown } from "@/features/messages/components/markdown";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";

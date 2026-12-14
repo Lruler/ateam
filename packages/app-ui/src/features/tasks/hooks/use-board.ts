@@ -13,7 +13,7 @@ import {
   type TaskChangedEvent,
   type TaskStatus,
   type TaskSummaryDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import {
   isCurrentViewerScope,

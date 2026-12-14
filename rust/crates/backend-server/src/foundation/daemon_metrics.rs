@@ -3,7 +3,7 @@ use axum::extract::ws::{Message, WebSocket};
 
 pub(super) fn connection(stage: &'static str, outcome: impl Into<metrics::SharedString>) {
     metrics::counter!(
-        "silverhand_host_ws_connections_total",
+        "ateam_host_ws_connections_total",
         "stage" => stage,
         "outcome" => outcome.into(),
     )
@@ -21,7 +21,7 @@ impl ObservedDaemonSocket {
     pub(super) fn new(inner: WebSocket) -> Self {
         connection("upgrade", "accepted");
         let open =
-            metrics::gauge!("silverhand_host_ws_connections_current", "state" => "websocket_open");
+            metrics::gauge!("ateam_host_ws_connections_current", "state" => "websocket_open");
         open.increment(1.);
 
         Self {
@@ -36,7 +36,7 @@ impl ObservedDaemonSocket {
         connection("ready", format!("protocol_{version}"));
         if self.ready.is_none() {
             let gauge = metrics::gauge!(
-                "silverhand_host_ws_ready_connections_current",
+                "ateam_host_ws_ready_connections_current",
                 "protocol_version" => version.to_string(),
             );
             gauge.increment(1.);
@@ -100,7 +100,7 @@ impl Drop for ObservedDaemonSocket {
             _ => "other",
         };
         metrics::counter!(
-            "silverhand_host_ws_closes_total",
+            "ateam_host_ws_closes_total",
             "code" => code,
             "reason" => self.close.1,
         )

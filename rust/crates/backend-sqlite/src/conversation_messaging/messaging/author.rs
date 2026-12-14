@@ -23,8 +23,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AvatarRevision, FromKind, MessageAuthor, PrincipalIdentity, PrincipalKind,
     },
@@ -384,7 +384,7 @@ pub(crate) async fn resolve_authors(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::ActiveAuthor;
+    use ateam_backend_core::conversation_messaging::messaging::ActiveAuthor;
 
     const AGENT_FK: &str = "agent-1";
     const USER_FK: &str = "user-1";

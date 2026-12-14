@@ -17,10 +17,10 @@ import type { BackendClient } from '../client.js';
 import type { CliEnv } from '../env.js';
 import type { RemovedFlagSpec } from '../strict-flags.js';
 import {
-  silverhandCommandNouns,
-  type SilverhandCommandNoun,
-  type SilverhandCommandNounManifest,
-} from '@silverhand/shared/cli-command-manifest';
+  ateamCommandNouns,
+  type AteamCommandNoun,
+  type AteamCommandNounManifest,
+} from '@ateam/shared/cli-command-manifest';
 import { messageCommands, messageFacets } from './message.js';
 import { taskCommands } from './task.js';
 import { leadCommands } from './lead.js';
@@ -106,7 +106,7 @@ export interface RemovedVerbSpec {
   hint: string;
 }
 
-const COMMAND_IMPLEMENTATIONS: Record<SilverhandCommandNoun, readonly Command[]> = {
+const COMMAND_IMPLEMENTATIONS: Record<AteamCommandNoun, readonly Command[]> = {
   message: messageCommands,
   lead: leadCommands,
   task: taskCommands,
@@ -119,13 +119,13 @@ const COMMAND_IMPLEMENTATIONS: Record<SilverhandCommandNoun, readonly Command[]>
   profile: profileCommands,
 };
 
-const FACET_IMPLEMENTATIONS: Partial<Record<SilverhandCommandNoun, readonly FacetGroup[]>> = {
+const FACET_IMPLEMENTATIONS: Partial<Record<AteamCommandNoun, readonly FacetGroup[]>> = {
   message: messageFacets,
   profile: profileFacets,
 };
 
 const REMOVED_VERBS: Partial<
-  Record<SilverhandCommandNoun, Readonly<Record<string, RemovedVerbSpec>>>
+  Record<AteamCommandNoun, Readonly<Record<string, RemovedVerbSpec>>>
 > = {
   // Agents reach for `ateam message read` because every IM-style
   // CLI uses `read` for "show me messages". Redirect the mistake instead
@@ -165,7 +165,7 @@ const REMOVED_VERBS: Partial<
  * prompt, help tree, dispatcher, and route-map guard cannot drift apart.
  */
 function bindCommands(
-  spec: SilverhandCommandNounManifest,
+  spec: AteamCommandNounManifest,
   implementations: readonly Command[],
 ): readonly Command[] {
   const byVerb = new Map<string, Command>();
@@ -193,7 +193,7 @@ function bindCommands(
 }
 
 function bindFacets(
-  spec: SilverhandCommandNounManifest,
+  spec: AteamCommandNounManifest,
   implementations: readonly FacetGroup[],
 ): readonly FacetGroup[] {
   const byFacet = new Map(implementations.map((facet) => [facet.facet, facet]));
@@ -224,16 +224,16 @@ function bindFacets(
   return bound;
 }
 
-export const COMMAND_GROUPS: readonly NounGroup[] = silverhandCommandNouns().map((spec) => {
-  const facets = bindFacets(spec, FACET_IMPLEMENTATIONS[spec.noun as SilverhandCommandNoun] ?? []);
+export const COMMAND_GROUPS: readonly NounGroup[] = ateamCommandNouns().map((spec) => {
+  const facets = bindFacets(spec, FACET_IMPLEMENTATIONS[spec.noun as AteamCommandNoun] ?? []);
   return {
     noun: spec.noun,
     summary: spec.summary,
     ...(spec.guidance ? { guidance: spec.guidance } : {}),
-    commands: bindCommands(spec, COMMAND_IMPLEMENTATIONS[spec.noun as SilverhandCommandNoun]),
+    commands: bindCommands(spec, COMMAND_IMPLEMENTATIONS[spec.noun as AteamCommandNoun]),
     ...(facets.length > 0 ? { facets } : {}),
-    ...(REMOVED_VERBS[spec.noun as SilverhandCommandNoun]
-      ? { removedVerbs: REMOVED_VERBS[spec.noun as SilverhandCommandNoun] }
+    ...(REMOVED_VERBS[spec.noun as AteamCommandNoun]
+      ? { removedVerbs: REMOVED_VERBS[spec.noun as AteamCommandNoun] }
       : {}),
   };
 });

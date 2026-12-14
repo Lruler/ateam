@@ -4,13 +4,13 @@ import { plainTextFromMarkdown } from "./plain-text-from-markdown";
 describe("plainTextFromMarkdown", () => {
   it("reads references and locators as the names a message shows", () => {
     expect(
-      plainTextFromMarkdown("<silverhand://human/shiki> done, cc <silverhand://agent/Alice>"),
+      plainTextFromMarkdown("<ateam://human/shiki> done, cc <ateam://agent/Alice>"),
     ).toBe("@shiki done, cc @Alice");
-    expect(plainTextFromMarkdown("see <silverhand://workspace/silverhand/ui%20polish>")).toBe(
+    expect(plainTextFromMarkdown("see <ateam://workspace/ateam/ui%20polish>")).toBe(
       "see #ui polish",
     );
-    expect(plainTextFromMarkdown("in <silverhand://workspace/silverhand>")).toBe("in silverhand");
-    expect(plainTextFromMarkdown("<silverhand://dm/Cindy/shiki/abc>")).toBe("@Cindy, @shiki");
+    expect(plainTextFromMarkdown("in <ateam://workspace/ateam>")).toBe("in ateam");
+    expect(plainTextFromMarkdown("<ateam://dm/Cindy/shiki/abc>")).toBe("@Cindy, @shiki");
   });
 
   it("drops emphasis and code marks", () => {
@@ -18,6 +18,6 @@ describe("plainTextFromMarkdown", () => {
   });
 
   it("leaves a reference cut off by the length cap as written", () => {
-    expect(plainTextFromMarkdown("hi <silverhand://hum")).toBe("hi <silverhand://hum");
+    expect(plainTextFromMarkdown("hi <ateam://hum")).toBe("hi <ateam://hum");
   });
 });

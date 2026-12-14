@@ -10,15 +10,15 @@
 //! a check-then-act split, and lock contention never surfaces as a third
 //! outcome.
 
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     OnceWhen, ScheduleCreateGuardError, ScheduleCreateOutcome, ScheduleCreateRequest,
     ScheduleCreateStore, ScheduleSpecInput, ScheduleStatus,
 };
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     ScheduleMessage, ScheduleTitle,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
+use ateam_backend_sqlite::conversation_messaging::messaging::schedule::{
     ProductionCronEvaluator, SqliteScheduleCreate,
 };
 use sqlx::{Connection, Row, SqliteConnection};
@@ -36,7 +36,7 @@ const TARGET: &str = "conv-1";
 
 #[derive(Clone, Copy)]
 struct FixedClock(i64);
-impl silverhand_backend_core::conversation_messaging::messaging::schedule::Clock for FixedClock {
+impl ateam_backend_core::conversation_messaging::messaging::schedule::Clock for FixedClock {
     fn now(&self) -> i64 {
         self.0
     }
@@ -44,7 +44,7 @@ impl silverhand_backend_core::conversation_messaging::messaging::schedule::Clock
 
 #[derive(Clone)]
 struct MovingClock(Arc<AtomicI64>);
-impl silverhand_backend_core::conversation_messaging::messaging::schedule::Clock for MovingClock {
+impl ateam_backend_core::conversation_messaging::messaging::schedule::Clock for MovingClock {
     fn now(&self) -> i64 {
         self.0.load(Ordering::SeqCst)
     }
@@ -263,7 +263,7 @@ async fn two_concurrent_creates_at_cap_one_yield_exactly_one_created_and_one_cap
     // Cap the board at one active schedule for the duration of this test by
     // pre-seeding `SCHEDULE_MAX_ACTIVE_PER_AGENT - 1` active rows, so the two
     // racing creates compete for the single remaining slot.
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
 
     let (_dir, path, mut connection) = open_db().await;
     let filler = SCHEDULE_MAX_ACTIVE_PER_AGENT - 1;
@@ -394,7 +394,7 @@ async fn seed_active_fillers_for(
 
 #[tokio::test]
 async fn target_state_precedes_cap_and_cap_precedes_time_policy() {
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
 
     for closed in [false, true] {
         let (_dir, path, mut connection) = open_db().await;
@@ -490,7 +490,7 @@ async fn cron_create_preserves_repeat_bound_then_timezone_then_expression_preced
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_create_blocked_on_a_held_write_lock_resolves_to_cap_exceeded_never_busy() {
     use futures_util::poll;
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
     use std::pin::pin;
     use std::task::Poll;
 
@@ -609,7 +609,7 @@ async fn policy_clock_is_sampled_after_the_reserved_writer_is_acquired() {
     assert!(matches!(
         outcome,
         ScheduleCreateOutcome::Invalid(
-            silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateGuardError::FireAtTooSoon
+            ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateGuardError::FireAtTooSoon
         )
     ));
     assert_eq!(count_rows(&path, OWNER).await, 0);
@@ -620,7 +620,7 @@ async fn policy_clock_is_sampled_after_the_reserved_writer_is_acquired() {
 /// succeeds even while another owner is full.
 #[tokio::test]
 async fn the_cap_is_scoped_per_owner_and_does_not_share_quota_across_agents() {
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
 
     let (_dir, path, mut connection) = open_db().await;
     // A DIFFERENT owner, filled to the cap.
@@ -657,7 +657,7 @@ async fn the_cap_is_scoped_per_owner_and_does_not_share_quota_across_agents() {
 /// still admits a new create.
 #[tokio::test]
 async fn terminal_rows_do_not_count_toward_the_active_cap() {
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
 
     let (_dir, path, mut connection) = open_db().await;
     // Fill the owner's board to the cap with TERMINAL rows across all three
@@ -693,13 +693,13 @@ async fn terminal_rows_do_not_count_toward_the_active_cap() {
     );
 }
 
-impl silverhand_backend_core::conversation_messaging::messaging::schedule::CronNextOccurrence
+impl ateam_backend_core::conversation_messaging::messaging::schedule::CronNextOccurrence
     for NoCron
 {
     fn next_after(
         &self,
-        _query: silverhand_backend_core::conversation_messaging::messaging::schedule::CronQuery<'_>,
-    ) -> silverhand_backend_core::conversation_messaging::messaging::schedule::CronOutcome {
-        silverhand_backend_core::conversation_messaging::messaging::schedule::CronOutcome::NoFutureOccurrence
+        _query: ateam_backend_core::conversation_messaging::messaging::schedule::CronQuery<'_>,
+    ) -> ateam_backend_core::conversation_messaging::messaging::schedule::CronOutcome {
+        ateam_backend_core::conversation_messaging::messaging::schedule::CronOutcome::NoFutureOccurrence
     }
 }

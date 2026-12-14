@@ -5,8 +5,8 @@ import type {
   DirectPairListItem,
   DirectPairListResponse,
   MessageSendAck,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api, apiUpload } from "@/lib/api";
 import { isCurrentViewerScope, onWsFrame, subscribeViewerScope } from "@/lib/ws-client";
 

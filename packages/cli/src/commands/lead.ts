@@ -1,4 +1,4 @@
-import { LeadSubmissionPayloadSchema } from '@silverhand/host';
+import { LeadSubmissionPayloadSchema } from '@ateam/host';
 import { CliError } from '../errors.js';
 import { flagString } from '../parse.js';
 import { decodeStdinUtf8, readAllStdin } from '../stdin.js';

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, ProjectSummarySchema, ProjectWorkSchema } from "@silverhand/shared";
+import { apiPaths, ProjectSummarySchema, ProjectWorkSchema } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

@@ -12,7 +12,7 @@
 //!  - `db_writable` is the one thing a probe can ask NOW, and the only reason this
 //!    endpoint cannot be answered from cached state: a process can be fully booted and
 //!    still have lost its database. It comes from a real write probe
-//!    ([`silverhand_backend_core::foundation::persistence::WriteProbe`]), and both `db_writable`
+//!    ([`ateam_backend_core::foundation::persistence::WriteProbe`]), and both `db_writable`
 //!    and the `error` string are derived from that ONE outcome, so they cannot
 //!    disagree.
 //!
@@ -52,7 +52,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::foundation::persistence::WriteProbe;
+use ateam_backend_core::foundation::persistence::WriteProbe;
 
 use crate::foundation::{
     clock::ProcessClock,
@@ -299,7 +299,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
     use tower::ServiceExt;
 
     use super::*;

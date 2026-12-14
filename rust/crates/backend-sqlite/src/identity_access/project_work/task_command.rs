@@ -1,7 +1,7 @@
 use std::{collections::HashMap, sync::LazyLock};
 
 use regex::Regex;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::task::{TaskStatus, TaskTitle},
     foundation::{identity::WorkspaceId, name_canonicalization::fold_name_key},
     identity_access::project_work::{ProjectTaskEvent, ProjectTaskEventKind as Kind},
@@ -78,8 +78,8 @@ pub(super) fn parse(command: &str) -> Option<TaskCommand> {
     }
     let head = head.strip_suffix(" 2>&1").unwrap_or(head).trim_end();
     let mut rest = head
-        .strip_prefix("maestro ")
-        .or_else(|| head.strip_prefix("silverhand "))?;
+        .strip_prefix("ateam ")
+        .or_else(|| head.strip_prefix("ateam "))?;
     rest = rest.trim_start().strip_prefix("task ")?;
     let (verb, mut rest) = rest.trim_start().split_once(char::is_whitespace)?;
     let mut words = Vec::new();

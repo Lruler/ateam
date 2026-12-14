@@ -10,14 +10,14 @@
 //! the agent by OWNER IDENTITY, while every regular workspace goes by the explicit
 //! member edge.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId, WorkspaceId},
     workspace_data_plane::{
         AgentWorkspaceScopeRead, AgentWorkspaceScopeRefusal, AgentWorkspaceScopeResolution,
         resolve_agent_workspace_scope,
     },
 };
-use silverhand_backend_sqlite::workspace_data_plane::SqliteWorkspaceScopeStore;
+use ateam_backend_sqlite::workspace_data_plane::SqliteWorkspaceScopeStore;
 use sqlx::Connection;
 use tempfile::TempDir;
 

@@ -4,8 +4,8 @@
 import { constants } from 'node:fs';
 import { access, mkdir, rename, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { type AttachmentLocateDto } from '@silverhand/shared';
-import { defaultAppRoot, resolveDesktopAppPaths } from '@silverhand/shared/app-data-layout';
+import { type AttachmentLocateDto } from '@ateam/shared';
+import { defaultAppRoot, resolveDesktopAppPaths } from '@ateam/shared/app-data-layout';
 import { CliError } from '../errors.js';
 import { flagString, type ParsedArgs } from '../parse.js';
 import { requireTargetFlag } from '../target-flag.js';

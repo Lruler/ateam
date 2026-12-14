@@ -64,7 +64,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::RuntimeControlPort,
     foundation::identity::{AgentId, Principal, UserId},
     foundation::name_canonicalization::is_ecmascript_trim_whitespace,
@@ -313,7 +313,7 @@ where
         &agent,
         detail
             .as_ref()
-            .map(silverhand_backend_core::identity_access::agent_detail_read::AgentDetailFacts::visibility),
+            .map(ateam_backend_core::identity_access::agent_detail_read::AgentDetailFacts::visibility),
         &VisibleStages::active_only(),
     );
     let Some(detail) = detail.filter(|_| decision.is_allowed()) else {
@@ -684,7 +684,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             ClearSessionOutcome, ClearSessionProviderRefusal, HardStopRuntimeOutcome,
             HardStopRuntimeProviderRefusal, RuntimeSeatTarget, RuntimeStartTarget,
@@ -758,14 +758,14 @@ mod tests {
             _agent: &AgentId,
         ) -> Result<
             Option<AgentDetailFacts>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             self.calls.fetch_add(1, SeqCst);
             match &self.outcome {
                 ReadOutcome::Present(facts) => Ok(Some(facts.as_ref().clone())),
                 ReadOutcome::Absent => Ok(None),
                 ReadOutcome::Fails => Err(
-                    silverhand_backend_core::foundation::persistence::PersistenceFailure::from_source(
+                    ateam_backend_core::foundation::persistence::PersistenceFailure::from_source(
                         io::Error::other("boom"),
                     ),
                 ),
@@ -790,7 +790,7 @@ mod tests {
             _agent: &AgentId,
         ) -> Result<
             Option<SwitchAgentSnapshot>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             Ok(self.snapshot.clone())
         }
@@ -831,7 +831,7 @@ mod tests {
             _agent: &AgentId,
         ) -> Result<
             Vec<ConversationId>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("coordination must not run in these tests")
         }
@@ -841,7 +841,7 @@ mod tests {
             _since_ms: i64,
         ) -> Result<
             Vec<ConversationId>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("coordination must not run in these tests")
         }
@@ -849,7 +849,7 @@ mod tests {
             &self,
             _conversation: &ConversationId,
             _agent: &AgentId,
-        ) -> Result<bool, silverhand_backend_core::foundation::persistence::PersistenceFailure>
+        ) -> Result<bool, ateam_backend_core::foundation::persistence::PersistenceFailure>
         {
             unreachable!("coordination must not run in these tests")
         }
@@ -863,7 +863,7 @@ mod tests {
             _now_ms: i64,
         ) -> Result<
             BeginTransitionRecord,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("transition write must not run in these tests")
         }
@@ -872,7 +872,7 @@ mod tests {
             _lock: &RuntimeTransitionLock,
         ) -> Result<
             AbortTransition,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("transition write must not run in these tests")
         }
@@ -883,7 +883,7 @@ mod tests {
             _now_ms: i64,
         ) -> Result<
             CompleteTransitionRecord,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("transition write must not run in these tests")
         }
@@ -895,7 +895,7 @@ mod tests {
             _lock: &RuntimeTransitionLock,
         ) -> Result<
             RuntimeTransitionSeatSnapshotRecord,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("seat read must not run in these tests")
         }
@@ -907,7 +907,7 @@ mod tests {
             _lock: &RuntimeTransitionLock,
         ) -> Result<
             RuntimeTransitionInboxReclaimRecord,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("inbox reclaim must not run in these tests")
         }
@@ -919,7 +919,7 @@ mod tests {
             _scope: RuntimeScope,
         ) -> Result<
             Option<RuntimePrincipal>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("custody must not run in these tests")
         }
@@ -931,7 +931,7 @@ mod tests {
             _principal: RuntimePrincipal,
         ) -> Result<
             Option<ConversationId>,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             unreachable!("focus must not run in these tests")
         }
@@ -964,7 +964,7 @@ mod tests {
         async fn agent_changed(
             &self,
             _agent: &AgentId,
-        ) -> Result<(), silverhand_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure>
+        ) -> Result<(), ateam_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure>
 {
             // Every test here stops at the ladder, admission, or the saga PREFLIGHT — none reaches
             // a commit, and the `agent_changed` hint fires ONLY after a commit. So a consulted sink

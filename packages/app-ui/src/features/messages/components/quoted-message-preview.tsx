@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ThreadIcon } from "@/icons";
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import { useMessage } from "@/features/messages/hooks";
 import { useUsersById, makeUserNameResolver } from "@/features/users/hooks";
 import { formatUserDisplayName } from "@/features/session/current-user";

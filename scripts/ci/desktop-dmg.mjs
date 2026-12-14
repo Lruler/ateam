@@ -29,7 +29,7 @@ export function validateInputs({ version, remoteUrl }) {
     ['localhost', '[::1]'].includes(url.hostname) ||
     url.hostname.startsWith('127.')
   )
-    throw new Error('SILVERHAND_REMOTE_SERVER_URL must be a non-loopback HTTPS origin');
+    throw new Error('ATEAM_REMOTE_SERVER_URL must be a non-loopback HTTPS origin');
 }
 
 export async function collectDmg(root, variant, version) {

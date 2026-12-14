@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import {
   useMessageSelection,
   type MessageSelectionHook,

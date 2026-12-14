@@ -26,7 +26,7 @@ const parser = unified().use(remarkParse).use(remarkGfm).use(remarkRefs);
 /** A reply excerpt with the same participant names as its message body. Resolved
  * names are emitted as text, never parsed again as Markdown or references. */
 export function messagePreviewText(source: string, directory: MentionDirectory): string {
-  if (!source.includes("@") && !source.includes("silverhand://"))
+  if (!source.includes("@") && !source.includes("ateam://"))
     return plainTextFromMarkdown(source);
 
   function text(node: PreviewNode): string {

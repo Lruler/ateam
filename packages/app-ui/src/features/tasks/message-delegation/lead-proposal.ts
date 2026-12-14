@@ -2,7 +2,7 @@ import {
   formatReferenceToken,
   type MessageDto,
   type ThreadReplyPreviewRow,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { canDispatch, type DelegationLine } from "./draft";
 
 type Lead = { id: string; name: string };

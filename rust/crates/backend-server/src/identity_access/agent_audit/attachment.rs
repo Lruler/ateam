@@ -5,7 +5,7 @@ use axum::{
     extract::{Extension, Path, State},
     response::Response,
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::AttachmentId,
     foundation::blob_store::{BlobReadOutcome, BlobStore},
     foundation::identity::{AgentId, ConversationId, Principal, UserId},

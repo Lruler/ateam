@@ -20,7 +20,7 @@
  * the single source of truth — no DB copy). It is loaded ADDITIVELY at the
  * NEXT spawn (no hot reload): claude/qoder via `--mcp-config`, codex via
  * per-server `-c mcp_servers.*` overrides. Server names are namespaced to
- * `silverhand_profile__<name>` at spawn so they never collide with the user's
+ * `ateam_profile__<name>` at spawn so they never collide with the user's
  * own MCP servers.
  *
  * Profile metadata (display_name / description / avatar) lives in DB columns
@@ -40,7 +40,7 @@ import {
   parseMcpConfig,
   type McpServerConfig,
   type UpdateProfileInput,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import type { Command, FacetGroup } from './index.js';
 import { flagBool, flagString } from '../parse.js';
 import { CliError } from '../errors.js';
@@ -83,7 +83,7 @@ The config is the standard MCP shape:
   }
 
 Server names match /^[A-Za-z0-9_-]{1,64}$/. At spawn each name is
-namespaced to \`silverhand_profile__<name>\` so it never shadows the
+namespaced to \`ateam_profile__<name>\` so it never shadows the
 user's own MCP servers; the config is merged ADDITIVELY (it never
 overwrites the user's runtime config).
 
@@ -733,7 +733,7 @@ async function readRawStdin(cmd: string): Promise<string> {
       message:
         `${cmd} reads the mcp.json text from stdin, but stdin is a TTY. ` +
         `Pipe it — e.g. \`cat mcp.json | ${cmd}\` or ` +
-        `\`${cmd} <<'SILVERHAND_EOF' ... SILVERHAND_EOF\`.`,
+        `\`${cmd} <<'ATEAM_EOF' ... ATEAM_EOF\`.`,
       retriable: false,
     });
   }

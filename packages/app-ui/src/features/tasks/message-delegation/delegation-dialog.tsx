@@ -7,7 +7,7 @@ import {
   type AgentDto,
   type MessageDto,
   type MessageDelegationResult,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AVATAR_PX } from "@/components/avatar-scale";

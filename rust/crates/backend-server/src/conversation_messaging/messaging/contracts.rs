@@ -15,8 +15,8 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressedPrincipals, DirectLineAuthority, MessageContent, PrincipalKind, SendActor,
         SendDestination, SendMessage, SendMessageDraft,

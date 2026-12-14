@@ -1,5 +1,5 @@
-import type { BannerNotice } from "@silverhand/client";
-import { parseLocator, parseReference, type MessageAuthorDto } from "@silverhand/shared";
+import type { BannerNotice } from "@ateam/client";
+import { parseLocator, parseReference, type MessageAuthorDto } from "@ateam/shared";
 import { BotIcon, UserIcon } from "@/icons";
 import { agentAvatarImage } from "@/components/agent-avatar";
 import { iconMarkup } from "@/components/layout/native-page-bar";
@@ -50,7 +50,7 @@ async function senderIcon(sender: MessageAuthorDto): Promise<BannerNotice["icon"
   return picture ? { image: picture } : { glyph: iconMarkup(UserIcon), ground: true };
 }
 
-const AUTOLINK = /<((?:maestro|silverhand):\/\/[^\s<>]+)>/g;
+const AUTOLINK = /<((?:ateam|silverhand|maestro):\/\/[^\s<>]+)>/g;
 
 /** The excerpt is the source body's raw bytes; references and locators read as
  *  the names a chip would show, everything else stays as written. */

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { MCP_CONFIG_FILENAME, parseMcpConfig } from '@silverhand/shared';
+import { MCP_CONFIG_FILENAME, parseMcpConfig } from '@ateam/shared';
 import {
   type AgentProfileMcpReadParams,
   type AgentProfileMcpReadResult,
@@ -15,7 +15,7 @@ import { withProfileFileWrite } from '../profile-file-write-lock.js';
 
 /**
  * Daemon handlers for `agent_profile_mcp_read` / `agent_profile_mcp_write`
- * (#task:1135) — the host-local truth behind `silverhand profile mcp get|set`.
+ * (#task:1135) — the host-local truth behind `ateam profile mcp get|set`.
  *
  * The raw config lives at `<agentHome>/mcp.json` (L1). Read returns the raw
  * text or null (absent = the normal "no MCP" case, not an error). Write

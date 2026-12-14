@@ -1,5 +1,5 @@
 use crate::current_schema;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         NotificationId,
         collaboration::notification::{
@@ -9,7 +9,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::UserId,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::NotificationStoreError,
 };
 use sqlx::Connection;
@@ -106,7 +106,7 @@ async fn viewer_read_and_atomic_clear_return_the_marked_count() {
         .clear(
             viewer.clone(),
             NotificationClearSelector::Workspace(
-                silverhand_backend_core::foundation::identity::WorkspaceId::parse("w1").unwrap(),
+                ateam_backend_core::foundation::identity::WorkspaceId::parse("w1").unwrap(),
             ),
         )
         .await
@@ -117,7 +117,7 @@ async fn viewer_read_and_atomic_clear_return_the_marked_count() {
         .clear(
             viewer.clone(),
             NotificationClearSelector::Conversation(
-                silverhand_backend_core::foundation::identity::ConversationId::parse("c2").unwrap(),
+                ateam_backend_core::foundation::identity::ConversationId::parse("c2").unwrap(),
             ),
         )
         .await
@@ -238,7 +238,7 @@ async fn malformed_selected_identity_or_scope_rolls_back_the_entire_clear() {
 
 #[tokio::test]
 async fn list_resolves_the_anchor_sender_through_the_shared_author_authority() {
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         ActiveAuthor, MessageAuthor, PrincipalKind,
     };
     let d = tempfile::tempdir().unwrap();

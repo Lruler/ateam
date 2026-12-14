@@ -1,5 +1,5 @@
 //! SQLite adapter for
-//! [`ComputerAgentsReadPort`](silverhand_backend_core::host_runtime::agent_roster::ComputerAgentsReadPort):
+//! [`ComputerAgentsReadPort`](ateam_backend_core::host_runtime::agent_roster::ComputerAgentsReadPort):
 //! the agents filed under one computer, read for the post-commit availability
 //! fan-out.
 //!
@@ -13,7 +13,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId},
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_roster::ComputerAgentsReadPort,

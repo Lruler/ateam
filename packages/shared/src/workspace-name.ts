@@ -87,7 +87,7 @@ export function parseWorkspaceAddressSegment(segment: string): CanonicalWorkspac
 }
 
 /** The same name in the prose-URI carrier — the root segment of
- *  `silverhand://workspace/<name>` (#task:2119). Separate from the `target=`
+ *  `ateam://workspace/<name>` (#task:2119). Separate from the `target=`
  *  carrier by function name, not by an argument, so no call site can pick the wrong
  *  escape set by omission. */
 export function formatWorkspaceUriSegment(name: CanonicalWorkspaceName): string {

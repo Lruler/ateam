@@ -32,7 +32,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::workspace_name_availability::{
         RegularWorkspaceNamespace, WorkspaceNameAvailability, probe_workspace_name,
@@ -136,7 +136,7 @@ mod tests {
         http::Request,
     };
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         identity_access::workspace_name::CanonicalWorkspaceName,
         identity_access::workspace_name_availability::HeldName,

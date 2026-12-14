@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isSafeOpenExtension } from "@silverhand/shared";
+import { isSafeOpenExtension } from "@ateam/shared";
 
 export type AttachmentOpenResult = { ok: true } | { ok: false; reason: string };
 
@@ -51,7 +51,7 @@ function resolveAttachmentScratchTarget(
   if (!isSafeOpenExtension(safeName)) {
     return { ok: false, reason: "unsafe_extension" };
   }
-  const dir = join(tmpdir(), "silverhand-attachments", attachmentId);
+  const dir = join(tmpdir(), "ateam-attachments", attachmentId);
   return { ok: true, target: { dir, fullPath: join(dir, safeName) } };
 }
 

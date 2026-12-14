@@ -1,10 +1,10 @@
-import type { AgentDto, ChannelConversationDto, Locator, LocatorScheme, ReferenceKind } from "@silverhand/shared";
+import type { AgentDto, ChannelConversationDto, Locator, ReferenceKind } from "@ateam/shared";
 import {
   canonicalizeStoredConversationTitle,
   canonicalizeStoredWorkspaceName,
   formatLocatorToken,
-} from "@silverhand/shared";
-import { findShorthandCandidates } from "@silverhand/shared/reference-markdown";
+} from "@ateam/shared";
+import { findShorthandCandidates } from "@ateam/shared/reference-markdown";
 import {
   type ChannelListItem,
   type WorkspaceHumanMember,
@@ -461,7 +461,7 @@ export function selectPickerView(
  *
  *   - People → their visible @name. The draft binds the selected handle
  *     separately so display names may contain spaces or be shared.
- *   - `channel` → the SEMANTIC LOCATOR `<silverhand://workspace/<ws>/<title>>`
+ *   - `channel` → the SEMANTIC LOCATOR `<ateam://workspace/<ws>/<title>>`
  *                 (#task:2126). This is PROSE authoring, so the picker spells the
  *                 coordinate the shared grammar defines rather than the
  *                 `#conv:<id>` wire form — a human reading the body sees which
@@ -488,7 +488,7 @@ export function selectPickerView(
  * The user can still type `#general` or a locator by hand; the picker just emits
  * the readable, reliable form.
  */
-export function formatPickInsertion(item: PickerItem, scheme: LocatorScheme = "legacy"): string {
+export function formatPickInsertion(item: PickerItem): string {
   if (item.kind !== "channel") {
     const person = item.kind === "agent" ? item.agent : item.human;
     return `@${person.display_name?.trim() || person.name}`;
@@ -500,5 +500,5 @@ export function formatPickInsertion(item: PickerItem, scheme: LocatorScheme = "l
     channel: canonicalizeStoredConversationTitle(item.channel.title),
     threadRootId: null,
   };
-  return formatLocatorToken(locator, scheme);
+  return formatLocatorToken(locator);
 }

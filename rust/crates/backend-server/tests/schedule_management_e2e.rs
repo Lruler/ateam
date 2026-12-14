@@ -15,7 +15,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId},
     foundation::persistence::PersistenceFailure,
     identity_access::agent_detail_read::{
@@ -24,8 +24,8 @@ use silverhand_backend_core::{
     identity_access::agent_lifecycle::MaterializationStatus,
     identity_access::agents::runtime::RuntimeKind,
 };
-use silverhand_backend_server::scheduling::schedule_management::schedule_cancel_router;
-use silverhand_backend_sqlite::conversation_messaging::messaging::schedule::SqliteScheduleCancel;
+use ateam_backend_server::scheduling::schedule_management::schedule_cancel_router;
+use ateam_backend_sqlite::conversation_messaging::messaging::schedule::SqliteScheduleCancel;
 use sqlx::SqliteConnection;
 use tower::ServiceExt;
 

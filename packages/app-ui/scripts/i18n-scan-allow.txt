@@ -24,7 +24,7 @@ features/messages/components/mermaid-diagram.tsx: Mermaid
 features/tasks/components/task-detail-shared.tsx: YYYY-MM-DD HH:mm
 features/tasks/hooks/hooks.ts: Not Found
 features/tasks/hooks/hooks.ts: malformed task pointer
-*: silverhand
+*: ateam
 features/computers/hooks/hooks.ts: backend:info returned no snapshot (no backend handle yet)
 features/computers/hooks/hooks.ts: BackendInfoUnavailableError
 features/computers/hooks/hooks.ts: ComputerHasPendingAgentsError

@@ -1,6 +1,6 @@
 //! The reaction write UoW and its placement-aware authorization.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::PrincipalIdentity,
     conversation_messaging::messaging::collaboration::reaction::{
         CommittedReaction, ReactionActor, ReactionChangedFact, ReactionMutation,
@@ -88,7 +88,7 @@ impl ReactionMutationPort for SqliteReactionStore {
 
         let reactor = mutation.actor().reactor();
         let changed = match mutation.change() {
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Add => {
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Add => {
                 sqlx::query(
                     "INSERT INTO message_reactions \
                      (id, message_id, reactor_kind, reactor_id, emoji, created_at) \
@@ -105,7 +105,7 @@ impl ReactionMutationPort for SqliteReactionStore {
                 .rows_affected()
                     == 1
             }
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Remove => {
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionChange::Remove => {
                 sqlx::query(
                     "DELETE FROM message_reactions WHERE message_id = ? \
                      AND reactor_kind = ? AND reactor_id = ? AND emoji = ?",
@@ -128,7 +128,7 @@ impl ReactionMutationPort for SqliteReactionStore {
         .fetch_one(&mut *tx)
         .await?;
         let count =
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionCount::new(count)
+            ateam_backend_core::conversation_messaging::messaging::collaboration::reaction::ReactionCount::new(count)
                 .map_err(|_| ReactionStoreError::InvalidCount)?;
         let committed = if changed {
             CommittedReaction::committed_change(ReactionChangedFact::committed(
@@ -165,7 +165,7 @@ pub(in crate::conversation_messaging::messaging::collaboration) enum ReactionAcc
 pub(in crate::conversation_messaging::messaging::collaboration) async fn reaction_access(
     tx: &mut Transaction<'_, Sqlite>,
     actor: &ReactionActor,
-    conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+    conversation: &ateam_backend_core::foundation::identity::ConversationId,
     facts: &ConversationFacts,
 ) -> Result<ReactionAccess, ReactionStoreError> {
     match facts.placement.as_str() {

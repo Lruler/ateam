@@ -3,7 +3,7 @@ import {
   apiPaths,
   ProfileMessageCountsSchema,
   type ProfileMessageCounts,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { getCurrentUserId } from "@/features/session/current-user";
 

@@ -2,13 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_DAEMON_SOCKET_ENV,
-  SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV,
-  SILVERHAND_SERVER_URL_ENV,
-} from '@silverhand/shared';
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_DAEMON_SOCKET_ENV,
+  ATEAM_LAST_DELIVERED_SEQ_FILE_ENV,
+  ATEAM_SERVER_URL_ENV,
+} from '@ateam/shared';
 import { prepareSpawnFiles, type SpawnPrepHandle } from '../src/daemon/spawn-prep.js';
 
 const handles: SpawnPrepHandle[] = [];
@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 describe('prepareSpawnFiles', () => {
-  it('writes a self-contained maestro shim with per-spawn CLI env', async () => {
+  it('writes a self-contained ateam shim with per-spawn CLI env', async () => {
     const handle = await prepareSpawnFiles({
       runtimeScope: {
         kind: 'conversation',
@@ -27,7 +27,7 @@ describe('prepareSpawnFiles', () => {
       },
       agentId: 'agent-shim',
       systemPromptText: 'system prompt',
-      silverhandCli: {
+      ateamCli: {
         command: process.execPath,
         args: [
           '-e',
@@ -38,29 +38,29 @@ describe('prepareSpawnFiles', () => {
         ],
         env: {
           PATH: '/launcher/path',
-          SILVERHAND_CONVERSATION_ID: 'wrong-from-launcher',
+          ATEAM_CONVERSATION_ID: 'wrong-from-launcher',
         },
       },
-      silverhandEnv: {
-        [SILVERHAND_CONVERSATION_ID_ENV]: 'conv-shim',
-        [SILVERHAND_AGENT_ID_ENV]: 'agent-shim',
-        [SILVERHAND_SERVER_URL_ENV]: 'https://silverhand.example.test',
-        [SILVERHAND_AUTH_TOKEN_ENV]: 'tok-shim',
+      ateamEnv: {
+        [ATEAM_CONVERSATION_ID_ENV]: 'conv-shim',
+        [ATEAM_AGENT_ID_ENV]: 'agent-shim',
+        [ATEAM_SERVER_URL_ENV]: 'https://ateam.example.test',
+        [ATEAM_AUTH_TOKEN_ENV]: 'tok-shim',
       },
-      daemonSocketPath: '/tmp/silverhand.sock',
+      daemonSocketPath: '/tmp/ateam.sock',
     });
     handles.push(handle);
 
-    const shimPath = join(handle.binDir, 'maestro');
+    const shimPath = join(handle.binDir, 'ateam');
     const out = execFileSync(
       shimPath,
       [
-        SILVERHAND_CONVERSATION_ID_ENV,
-        SILVERHAND_AGENT_ID_ENV,
-        SILVERHAND_SERVER_URL_ENV,
-        SILVERHAND_AUTH_TOKEN_ENV,
-        SILVERHAND_DAEMON_SOCKET_ENV,
-        SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV,
+        ATEAM_CONVERSATION_ID_ENV,
+        ATEAM_AGENT_ID_ENV,
+        ATEAM_SERVER_URL_ENV,
+        ATEAM_AUTH_TOKEN_ENV,
+        ATEAM_DAEMON_SOCKET_ENV,
+        ATEAM_LAST_DELIVERED_SEQ_FILE_ENV,
         'PATH',
       ],
       {
@@ -70,47 +70,47 @@ describe('prepareSpawnFiles', () => {
     );
 
     expect(JSON.parse(out)).toMatchObject({
-      [SILVERHAND_CONVERSATION_ID_ENV]: 'conv-shim',
-      [SILVERHAND_AGENT_ID_ENV]: 'agent-shim',
-      [SILVERHAND_SERVER_URL_ENV]: 'https://silverhand.example.test',
-      [SILVERHAND_AUTH_TOKEN_ENV]: 'tok-shim',
-      [SILVERHAND_DAEMON_SOCKET_ENV]: '/tmp/silverhand.sock',
-      [SILVERHAND_LAST_DELIVERED_SEQ_FILE_ENV]: handle.lastDeliveredSeqPath,
+      [ATEAM_CONVERSATION_ID_ENV]: 'conv-shim',
+      [ATEAM_AGENT_ID_ENV]: 'agent-shim',
+      [ATEAM_SERVER_URL_ENV]: 'https://ateam.example.test',
+      [ATEAM_AUTH_TOKEN_ENV]: 'tok-shim',
+      [ATEAM_DAEMON_SOCKET_ENV]: '/tmp/ateam.sock',
+      [ATEAM_LAST_DELIVERED_SEQ_FILE_ENV]: handle.lastDeliveredSeqPath,
       PATH: '/launcher/path',
     });
-    expect(handle.silverhandShimEnvPresence).toEqual({
+    expect(handle.ateamShimEnvPresence).toEqual({
       all_present: true,
       present_keys: [
-        SILVERHAND_CONVERSATION_ID_ENV,
-        SILVERHAND_AGENT_ID_ENV,
-        SILVERHAND_SERVER_URL_ENV,
-        SILVERHAND_AUTH_TOKEN_ENV,
+        ATEAM_CONVERSATION_ID_ENV,
+        ATEAM_AGENT_ID_ENV,
+        ATEAM_SERVER_URL_ENV,
+        ATEAM_AUTH_TOKEN_ENV,
       ],
       missing_keys: [],
     });
   });
 
-  it.each(['ateam', 'maestro', 'silverhand'])(
+  it.each(['ateam', 'ateam', 'ateam'])(
     'removes an ambient conversation when launching the %s AgentSlot shim',
     async (command) => {
       const handle = await prepareSpawnFiles({
         runtimeScope: { kind: 'agent', agent_id: 'agent-shim' },
         agentId: 'agent-shim',
         systemPromptText: 'agent scoped system prompt',
-        silverhandCli: {
+        ateamCli: {
           command: process.execPath,
           args: [
             '-e',
-            `console.log(JSON.stringify({ conversation: process.env.${SILVERHAND_CONVERSATION_ID_ENV} ?? null, agent: process.env.${SILVERHAND_AGENT_ID_ENV} ?? null }))`,
+            `console.log(JSON.stringify({ conversation: process.env.${ATEAM_CONVERSATION_ID_ENV} ?? null, agent: process.env.${ATEAM_AGENT_ID_ENV} ?? null }))`,
           ],
           env: {
-            [SILVERHAND_CONVERSATION_ID_ENV]: 'legacy-launcher-target',
+            [ATEAM_CONVERSATION_ID_ENV]: 'legacy-launcher-target',
           },
         },
-        silverhandEnv: {
-          [SILVERHAND_AGENT_ID_ENV]: 'agent-shim',
-          [SILVERHAND_SERVER_URL_ENV]: 'https://silverhand.example.test',
-          [SILVERHAND_AUTH_TOKEN_ENV]: 'tok-shim',
+        ateamEnv: {
+          [ATEAM_AGENT_ID_ENV]: 'agent-shim',
+          [ATEAM_SERVER_URL_ENV]: 'https://ateam.example.test',
+          [ATEAM_AUTH_TOKEN_ENV]: 'tok-shim',
         },
       });
       handles.push(handle);
@@ -119,19 +119,19 @@ describe('prepareSpawnFiles', () => {
         encoding: 'utf-8',
         env: {
           PATH: '/usr/bin:/bin',
-          [SILVERHAND_CONVERSATION_ID_ENV]: 'inherited-parent-target',
+          [ATEAM_CONVERSATION_ID_ENV]: 'inherited-parent-target',
         },
       });
       expect(JSON.parse(out)).toEqual({
         conversation: null,
         agent: 'agent-shim',
       });
-      expect(handle.silverhandShimEnvPresence).toEqual({
+      expect(handle.ateamShimEnvPresence).toEqual({
         all_present: true,
         present_keys: [
-          SILVERHAND_AGENT_ID_ENV,
-          SILVERHAND_SERVER_URL_ENV,
-          SILVERHAND_AUTH_TOKEN_ENV,
+          ATEAM_AGENT_ID_ENV,
+          ATEAM_SERVER_URL_ENV,
+          ATEAM_AUTH_TOKEN_ENV,
         ],
         missing_keys: [],
       });

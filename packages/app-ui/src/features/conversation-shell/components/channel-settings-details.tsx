@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArchiveIcon, LeaveIcon, LockIcon, SpinnerIcon, UnarchiveIcon, UnlockIcon } from "@/icons";
-import type { ChannelLeaveBlockedReason, ConversationVisibility } from "@silverhand/shared";
+import type { ChannelLeaveBlockedReason, ConversationVisibility } from "@ateam/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";

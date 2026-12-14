@@ -10,7 +10,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageSeq, NotificationId, ThreadRootId,
         collaboration::activity::observe::{
@@ -272,10 +272,10 @@ mod tests {
         body::{Body, to_bytes},
         http::Request,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::activity::observe::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::activity::observe::{
         CommittedObservation, ObservationChanges, ObservationEffectFailure, ObservedConversation,
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor, Row, SqliteConnection, sqlite::SqliteConnectOptions};
     use std::{
         io::{self, Write},
@@ -325,7 +325,7 @@ mod tests {
         async fn badge_changed(
             &self,
             _: &CommittedObservation,
-            _: &silverhand_backend_core::foundation::identity::WorkspaceId,
+            _: &ateam_backend_core::foundation::identity::WorkspaceId,
         ) -> Result<(), ObservationEffectFailure> {
             self.0.lock().unwrap().push("badge");
             Ok(())
@@ -363,7 +363,7 @@ mod tests {
         async fn badge_changed(
             &self,
             _: &CommittedObservation,
-            _: &silverhand_backend_core::foundation::identity::WorkspaceId,
+            _: &ateam_backend_core::foundation::identity::WorkspaceId,
         ) -> Result<(), ObservationEffectFailure> {
             self.0.lock().unwrap().push("badge");
             Err(ObservationEffectFailure::from_source(LaterAftermathCause))
@@ -450,8 +450,8 @@ mod tests {
 
     #[tokio::test]
     async fn contended_observe_route_commits_seen_tail_and_leaves_later_unseen_message_unread() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::ConversationUnreadReadPort;
-        use silverhand_backend_core::foundation::identity::ConversationId;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::ConversationUnreadReadPort;
+        use ateam_backend_core::foundation::identity::ConversationId;
         let (_dir, path, store) = fixture_store().await;
         let effects = Effects::default();
         let app = router(store.observation(), effects.clone());

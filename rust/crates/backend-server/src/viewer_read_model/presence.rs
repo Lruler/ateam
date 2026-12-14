@@ -3,7 +3,7 @@
 use std::{sync::Arc, time::Duration};
 
 use axum::Router;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::scope_event::EventScope,
     viewer_read_model::presence_grace::{GraceWindow, PresenceFact},

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { decodeMessageSeq, type MessageDto, type ThreadReplyPreviewRow } from "@silverhand/shared";
+import { decodeMessageSeq, type MessageDto, type ThreadReplyPreviewRow } from "@ateam/shared";
 import {
   kickoffProposalKey,
   leadPrompt,
@@ -44,13 +44,13 @@ it("rejects another member, source, group, older answer, reference, duplicate or
 it("mentions only the designated lead even if the source includes mentions or markdown fences", () => {
   const prompt = leadPrompt(
     "zh-CN",
-    { id: "msg", content: "``` <silverhand://agent/other>" } as MessageDto,
+    { id: "msg", content: "``` <ateam://agent/other>" } as MessageDto,
     { id: "lead", name: "teamlead" },
     [{ id: "a", name: "Alice" }],
     "req",
   );
-  expect(prompt.match(/<silverhand:\/\/agent\//g)).toHaveLength(1);
-  expect(prompt).toContain("<silverhand://agent/teamlead>");
+  expect(prompt.match(/<ateam:\/\/agent\//g)).toHaveLength(1);
+  expect(prompt).toContain("<ateam://agent/teamlead>");
   expect(prompt).toContain(req.ref);
 });
 

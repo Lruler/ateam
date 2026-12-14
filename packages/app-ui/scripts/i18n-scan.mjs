@@ -49,7 +49,7 @@ function isClassList(text) {
 }
 
 const ALLOW = new Set([
-  "Silverhand",
+  "Ateam",
   "GitHub",
   "macOS",
   "iOS",

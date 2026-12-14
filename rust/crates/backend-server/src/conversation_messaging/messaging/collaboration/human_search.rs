@@ -11,7 +11,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, PrincipalIdentity,
         collaboration::human_search::{
@@ -122,7 +122,7 @@ struct QueryIssue {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.admit",
     skip_all,
     fields(
@@ -132,7 +132,7 @@ struct QueryIssue {
     )
 )]
 fn admitted_query(wire: &HumanSearchQueryWire) -> Result<HumanSearchQuery, Vec<QueryIssue>> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = (|| {
         let include_identities = match wire.include_identities.as_deref() {
             None | Some("false") => false,
@@ -363,7 +363,7 @@ fn invalid_query(issues: Vec<QueryIssue>) -> Response {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.wire",
     skip_all,
     fields(
@@ -375,7 +375,7 @@ fn invalid_query(issues: Vec<QueryIssue>) -> Response {
 fn success(
     page: &BoundHumanSearchPage,
 ) -> Result<Response, super::conversation_message_window::MessageWindowWireError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = (|| {
         let results = page
             .results()
@@ -421,7 +421,7 @@ fn identity_category_wire(group: &IdentitySearchCategory) -> Value {
 
 fn identity_wire(row: &SearchIdentity) -> Value {
     use crate::conversation_messaging::messaging::author_wire::principal_avatar_url;
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         PrincipalIdentity, PrincipalKind,
     };
     let (kind, principal_kind) = match row.identity {
@@ -461,7 +461,7 @@ fn result(
 
 fn workspace_wire(
     workspace: &HumanSearchWorkspaceRef,
-    selected: Option<&silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::SelectedHumanSearchWorkspace>,
+    selected: Option<&ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::SelectedHumanSearchWorkspace>,
 ) -> Value {
     let mut value = json!({
         "id": workspace.id().as_str(),
@@ -479,7 +479,7 @@ fn workspace_wire(
 }
 
 fn conversation_wire(
-    conversation: &silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchConversationRef,
+    conversation: &ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchConversationRef,
 ) -> Value {
     let mut value = json!({
         "id": conversation.id().as_str(),

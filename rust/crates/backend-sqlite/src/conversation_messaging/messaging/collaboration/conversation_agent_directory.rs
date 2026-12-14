@@ -1,6 +1,6 @@
 //! One-snapshot SQLite projection for `GET /api/channels/:id/agents`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_directory::{
         ConversationAgentDirectory, ConversationAgentDirectoryReadPort,
         ConversationAgentDirectoryRefusal, ConversationAgentMember, JoinedAt,

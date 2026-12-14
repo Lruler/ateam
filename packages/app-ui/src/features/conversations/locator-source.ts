@@ -7,7 +7,7 @@ export type LocatorWorkspaceRow = WorkspaceOwnership & {
 };
 
 /**
- * The workspace name a Composer may mint into a `<silverhand://workspace/...>`
+ * The workspace name a Composer may mint into a `<ateam://workspace/...>`
  * locator, or `null` when no such name exists and the producer must fall back to
  * the opaque `#conv:<id>` permanent-id form.
  *

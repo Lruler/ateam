@@ -5,7 +5,7 @@
 //! write. The insert, exact founding roster, strict RETURNING/readback decode and
 //! committed projection either all commit or all roll back.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock, SendEntropy,
         collaboration::channel_directory::{

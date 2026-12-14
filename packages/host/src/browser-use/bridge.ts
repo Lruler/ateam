@@ -48,7 +48,7 @@ async function executable(name: string, env: Record<string, string>): Promise<st
 }
 
 async function connectHarness(env: Record<string, string>): Promise<HarnessClient> {
-  const override = env.SILVERHAND_BROWSER_USE_COMMAND;
+  const override = env.ATEAM_BROWSER_USE_COMMAND;
   const installed = await executable(override || 'browser-harness-mcp', env);
   const uvx = installed || override ? undefined : await executable('uvx', env);
   if (!installed && !uvx)
@@ -65,7 +65,7 @@ async function connectHarness(env: Record<string, string>): Promise<HarnessClien
   });
   // Drain diagnostics, never mix them into MCP stdout or expose browser contents in app logs.
   transport.stderr?.on('data', () => {});
-  const client = new Client({ name: 'silverhand-browser-use', version: '1.0.0' });
+  const client = new Client({ name: 'ateam-browser-use', version: '1.0.0' });
   try {
     await client.connect(transport, { timeout: 120_000 });
   } catch (err) {
@@ -106,18 +106,18 @@ export class BrowserUseBridge {
     private readonly connect: HarnessConnector = connectHarness,
     private readonly resolveChrome = resolveChromeConnection,
   ) {
-    if (!source.SILVERHAND_BROWSER_SCOPE)
+    if (!source.ATEAM_BROWSER_SCOPE)
       throw new Error(
-        "Missing Ateam browser session. Run through the Agent's maestro CLI, or set SILVERHAND_BROWSER_SCOPE for a local diagnostic.",
+        "Missing Ateam browser session. Run through the Agent's ateam CLI, or set ATEAM_BROWSER_SCOPE for a local diagnostic.",
       );
-    this.scope = createHash('sha256').update(source.SILVERHAND_BROWSER_SCOPE).digest('hex');
+    this.scope = createHash('sha256').update(source.ATEAM_BROWSER_SCOPE).digest('hex');
     this.env = {
-      ...browserUseEnvironment(source.SILVERHAND_BROWSER_SCOPE, source),
+      ...browserUseEnvironment(source.ATEAM_BROWSER_SCOPE, source),
       ...Object.fromEntries(
         ['BH_HOME', 'BH_RUNTIME_DIR'].filter((k) => source[k]).map((k) => [k, source[k]!]),
       ),
     };
-    this.stateDir = join(this.env.BH_RUNTIME_DIR!, 'silverhand-tabs');
+    this.stateDir = join(this.env.BH_RUNTIME_DIR!, 'ateam-tabs');
   }
   async close(): Promise<void> {
     await this.client?.close();

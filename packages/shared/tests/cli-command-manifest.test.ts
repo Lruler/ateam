@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { SILVERHAND_COMMAND_DOMAINS, silverhandCommandNouns } from '../src/cli-command-manifest.js';
+import { ATEAM_COMMAND_DOMAINS, ateamCommandNouns } from '../src/cli-command-manifest.js';
 
-describe('Silverhand command discovery manifest', () => {
+describe('Ateam command discovery manifest', () => {
   it('uses unique domains and nouns with non-empty discovery triggers', () => {
-    const domains = SILVERHAND_COMMAND_DOMAINS.map((domain) => domain.domain);
-    const nouns = silverhandCommandNouns().map((noun) => noun.noun);
+    const domains = ATEAM_COMMAND_DOMAINS.map((domain) => domain.domain);
+    const nouns = ateamCommandNouns().map((noun) => noun.noun);
     expect(new Set(domains).size).toBe(domains.length);
     expect(new Set(nouns).size).toBe(nouns.length);
-    for (const domain of SILVERHAND_COMMAND_DOMAINS) {
+    for (const domain of ATEAM_COMMAND_DOMAINS) {
       expect(domain.when.trim()).not.toBe('');
       expect(domain.nouns.length).toBeGreaterThan(0);
     }
   });
 
   it('uses unique verbs and keeps flat verbs distinct from facets', () => {
-    for (const noun of silverhandCommandNouns()) {
+    for (const noun of ateamCommandNouns()) {
       expect(new Set(noun.verbs).size, `${noun.noun} has duplicate verbs`).toBe(noun.verbs.length);
       const facets = noun.facets ?? [];
       expect(new Set(facets.map((facet) => facet.facet)).size).toBe(facets.length);

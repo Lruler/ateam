@@ -1,4 +1,4 @@
-import type { AgentDto, MeResponse, WorkspaceRole } from "@silverhand/shared";
+import type { AgentDto, MeResponse, WorkspaceRole } from "@ateam/shared";
 import { isRegistrationRequired } from "@/features/session/hooks";
 
 /**

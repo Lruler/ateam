@@ -18,7 +18,7 @@ const run = promisify(execFile);
 
 describe("user-selected project Git checkout", () => {
   it("keeps repositories with matching branch and file names independent in one project", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "maestro-git-multi-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "ateam-git-multi-"));
     const service = new ProjectGit(path.join(dir, "bindings"));
     try {
       const repositories = [];
@@ -71,7 +71,7 @@ describe("user-selected project Git checkout", () => {
   });
 
   it("shows staged and working changes independently, including new files, renames and deletions", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "maestro-git-test-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "ateam-git-test-"));
     try {
       const root = path.join(dir, "checkout"),
         service = new ProjectGit(path.join(dir, "bindings"));
@@ -166,7 +166,7 @@ describe("user-selected project Git checkout", () => {
   }, 30000);
 
   it("reads additions before the first commit and conflict markers during a merge", async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "maestro-git-initial-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "ateam-git-initial-"));
     try {
       const root = path.join(dir, "checkout"),
         service = new ProjectGit(path.join(dir, "bindings"));

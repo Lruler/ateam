@@ -1,5 +1,5 @@
 /**
- * Supervisor — production execution-plane owner for silverhand-daemon.
+ * Supervisor — production execution-plane owner for ateam-daemon.
  *
  * It owns one runtime child process per `(conversation, agent)`:
  * spawn args/env, stdout/stderr pumping, parsed-event fanout,
@@ -13,7 +13,7 @@ import { spawn as nodeSpawn, type ChildProcess, type SpawnOptions } from 'node:c
 import { setTimeout as setTimer } from 'node:timers';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { DONE_DATA_DIR_ENV } from '@silverhand/shared/app-data-layout';
+import { ATEAM_DATA_DIR_ENV } from '@ateam/shared/app-data-layout';
 import {
   AGENT_PREVIEW_TOKEN_ENV,
   ATEAM_ACP_AUTO_COMPACT_ENV,
@@ -29,17 +29,17 @@ import {
   type ParsedEvent,
   ParsedEventSchema,
   type RuntimeKind,
-  SILVERHAND_AGENT_ID_ENV,
-  SILVERHAND_AUTH_TOKEN_ENV,
-  SILVERHAND_CONVERSATION_ID_ENV,
-  SILVERHAND_SERVER_URL_ENV,
+  ATEAM_AGENT_ID_ENV,
+  ATEAM_AUTH_TOKEN_ENV,
+  ATEAM_CONVERSATION_ID_ENV,
+  ATEAM_SERVER_URL_ENV,
   type RuntimeDeliveryPresentation,
   runtimeCatalogEntry,
-  SILVERHAND_DAEMON_SOCKET_ENV,
+  ATEAM_DAEMON_SOCKET_ENV,
   type AgentPreviewCall,
   type AgentPreviewHandler,
   type AgentPreviewResult,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { compareToMinimum, parsedVersion } from '../../drivers/version-gate.js';
 
 import {
@@ -53,7 +53,7 @@ import {
   redactSpawnArgs,
   summarizeSpawnEnv,
   summarizeSpawnPath,
-  summarizeSilverhandEnvPresence,
+  summarizeAteamEnvPresence,
 } from '../spawn-diagnostics.js';
 import {
   encodeFrame,
@@ -100,10 +100,10 @@ import { bundleCwdUsable } from '../agent-materialize/index.js';
 import { unlinkRuntimePidfile, writeRuntimePidfile } from '../runtime-pidfiles.js';
 import { buildDaemonSpawnEnv } from '../spawn-env.js';
 import { readDaemonProxyConfig } from '../proxy-config.js';
-import { prepareSpawnFiles, type SilverhandCliLauncher } from '../spawn-prep.js';
+import { prepareSpawnFiles, type AteamCliLauncher } from '../spawn-prep.js';
 import { buildProfileMcpSpawnArgs } from '../mcp-spawn.js';
 import { browserUseEnvironment } from '../../browser-use/config.js';
-import { chooseSilverhandCliLauncher } from '../silverhand-cli-launcher.js';
+import { chooseAteamCliLauncher } from '../ateam-cli-launcher.js';
 import {
   AgentCustodySettlementTimeoutError,
   AgentDeletingError,
@@ -183,7 +183,7 @@ export const DEFAULT_INIT_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
 export const DEFAULT_COMPACTION_STALE_MS = 5 * 60 * 1000;
 const ACTIVITY_SNIPPET_MAX_CHARS = 200;
 const ACTIVITY_SNIPPET_BUFFER_MAX_CHARS = ACTIVITY_SNIPPET_MAX_CHARS * 4;
-const LEGACY_SEND_MESSAGE_TOOL = 'silverhand message send';
+const LEGACY_SEND_MESSAGE_TOOL = 'ateam message send';
 
 type InitTimeoutTier = 'initLivenessSilenceMs' | 'initPreProtocolCapMs' | 'initPostProtocolMs';
 
@@ -275,13 +275,13 @@ export interface SupervisorOptions {
   runtimePidRootDir?: string | null;
   proxyConfigPath?: string | null | (() => string | null);
   /**
-   * Host-local launcher for the `silverhand` CLI shim exposed to runtimes.
+   * Host-local launcher for the `ateam` CLI shim exposed to runtimes.
    * Standalone backend cannot know packaged/host-local paths, so the
-   * supervisor replaces only the backend's fallback `{command:'silverhand'}`
+   * supervisor replaces only the backend's fallback `{command:'ateam'}`
    * launcher with this local value. Embedded backends still pass an explicit
    * launcher and are left unchanged.
    */
-  localSilverhandCliLauncher?: SilverhandCliLauncher | null;
+  localAteamCliLauncher?: AteamCliLauncher | null;
   appDataRoot?: string;
   /**
    * Daemon-local current control-plane origin. In standalone remote-only
@@ -648,7 +648,7 @@ export class Supervisor implements SupervisorContract {
   private readonly daemonInstanceId: string | null;
   private readonly runtimePidRootDir: string | null;
   private readonly proxyConfigPath: () => string | null;
-  private readonly localSilverhandCliLauncher: SilverhandCliLauncher | null;
+  private readonly localAteamCliLauncher: AteamCliLauncher | null;
   private readonly appDataRoot: string | undefined;
   private readonly controlPlaneServerUrl: () => string | null;
   private readonly daemonSocketPath: string | null;
@@ -717,7 +717,7 @@ export class Supervisor implements SupervisorContract {
     const proxyConfigPath = opts.proxyConfigPath ?? null;
     this.proxyConfigPath =
       typeof proxyConfigPath === 'function' ? proxyConfigPath : () => proxyConfigPath;
-    this.localSilverhandCliLauncher = opts.localSilverhandCliLauncher ?? null;
+    this.localAteamCliLauncher = opts.localAteamCliLauncher ?? null;
     this.appDataRoot = opts.appDataRoot;
     this.controlPlaneServerUrl = opts.controlPlaneServerUrl ?? (() => null);
     this.daemonSocketPath = opts.daemonSocketPath ?? null;
@@ -828,8 +828,8 @@ export class Supervisor implements SupervisorContract {
     return fetch(`${serverUrl}${path}`, {
       method: 'POST',
       headers: {
-        [AUTH_TOKEN_HEADER]: `Bearer ${handle.spawnParams.options.env_policy.silverhand.auth_token}`,
-        'X-Agent-Hub-Caller': 'silverhand-daemon',
+        [AUTH_TOKEN_HEADER]: `Bearer ${handle.spawnParams.options.env_policy.ateam.auth_token}`,
+        'X-Agent-Hub-Caller': 'ateam-daemon',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -848,8 +848,8 @@ export class Supervisor implements SupervisorContract {
         {
           method: 'GET',
           headers: {
-            [AUTH_TOKEN_HEADER]: `Bearer ${handle.spawnParams.options.env_policy.silverhand.auth_token}`,
-            'X-Agent-Hub-Caller': 'silverhand-daemon',
+            [AUTH_TOKEN_HEADER]: `Bearer ${handle.spawnParams.options.env_policy.ateam.auth_token}`,
+            'X-Agent-Hub-Caller': 'ateam-daemon',
           },
           signal,
         },
@@ -1848,12 +1848,12 @@ export class Supervisor implements SupervisorContract {
 
     const promptCtx = await buildPromptContextFromRuntimeStartOptions(resolvedOptions);
     const systemPromptText = buildSystemPromptFor(runtimeKind, promptCtx);
-    const wireSilverhandCli = startOptions.env_policy.silverhand_cli;
-    const serverSilverhandCli: SilverhandCliLauncher | null = wireSilverhandCli
+    const wireAteamCli = startOptions.env_policy.ateam_cli;
+    const serverAteamCli: AteamCliLauncher | null = wireAteamCli
       ? {
-          command: wireSilverhandCli.command,
-          args: wireSilverhandCli.args,
-          ...(wireSilverhandCli.env_vars ? { env: wireSilverhandCli.env_vars } : {}),
+          command: wireAteamCli.command,
+          args: wireAteamCli.args,
+          ...(wireAteamCli.env_vars ? { env: wireAteamCli.env_vars } : {}),
         }
       : null;
     const controlPlaneServerUrl = this.controlPlaneServerUrl();
@@ -1862,18 +1862,18 @@ export class Supervisor implements SupervisorContract {
         'runtime_start: no Ateam server URL supplied by server and no daemon-local control-plane URL is attached',
       );
     }
-    const launcher = chooseSilverhandCliLauncher({
-      serverLauncher: serverSilverhandCli,
-      localLauncher: this.localSilverhandCliLauncher,
+    const launcher = chooseAteamCliLauncher({
+      serverLauncher: serverAteamCli,
+      localLauncher: this.localAteamCliLauncher,
     });
     // The CLI shim must carry the same root even when a runtime scrubs its inherited environment.
-    const silverhandCli = this.appDataRoot
-      ? { ...launcher, env: { ...launcher.env, [DONE_DATA_DIR_ENV]: this.appDataRoot } }
+    const ateamCli = this.appDataRoot
+      ? { ...launcher, env: { ...launcher.env, [ATEAM_DATA_DIR_ENV]: this.appDataRoot } }
       : launcher;
     const browserScope = `${params.agent_id}:${startOptions.runtime_scope.kind === 'conversation' ? params.conversation_id : 'agent'}`;
     const { PATH: browserPath, ...browserEnvironment } = browserUseEnvironment(browserScope);
     const browserEnv = this.appDataRoot
-      ? { ...browserEnvironment, [DONE_DATA_DIR_ENV]: this.appDataRoot }
+      ? { ...browserEnvironment, [ATEAM_DATA_DIR_ENV]: this.appDataRoot }
       : browserEnvironment;
     const previewToken =
       this.handleAgentPreview && this.daemonSocketPath ? randomUUID() : undefined;
@@ -1881,11 +1881,11 @@ export class Supervisor implements SupervisorContract {
       previewToken && this.daemonSocketPath
         ? {
             [AGENT_PREVIEW_TOKEN_ENV]: previewToken,
-            [SILVERHAND_DAEMON_SOCKET_ENV]: this.daemonSocketPath,
+            [ATEAM_DAEMON_SOCKET_ENV]: this.daemonSocketPath,
           }
         : {};
     const browserMcpEnv = {
-      ...silverhandCli.env,
+      ...ateamCli.env,
       ...browserEnv,
       ...(browserPath ? { PATH: browserPath } : {}),
     };
@@ -1893,17 +1893,17 @@ export class Supervisor implements SupervisorContract {
       runtimeScope: startOptions.runtime_scope,
       agentId: params.agent_id,
       systemPromptText,
-      silverhandCli,
+      ateamCli,
       browserMcpEnv: previewToken ? { ...browserMcpEnv, ...previewEnv } : undefined,
-      silverhandEnv: {
+      ateamEnv: {
         ...browserEnv,
         ...previewEnv,
         ...(startOptions.runtime_scope.kind === 'conversation'
-          ? { [SILVERHAND_CONVERSATION_ID_ENV]: params.conversation_id }
+          ? { [ATEAM_CONVERSATION_ID_ENV]: params.conversation_id }
           : {}),
-        [SILVERHAND_AGENT_ID_ENV]: params.agent_id,
-        [SILVERHAND_SERVER_URL_ENV]: controlPlaneServerUrl,
-        [SILVERHAND_AUTH_TOKEN_ENV]: startOptions.env_policy.silverhand.auth_token,
+        [ATEAM_AGENT_ID_ENV]: params.agent_id,
+        [ATEAM_SERVER_URL_ENV]: controlPlaneServerUrl,
+        [ATEAM_AUTH_TOKEN_ENV]: startOptions.env_policy.ateam.auth_token,
       },
       daemonSocketPath: this.daemonSocketPath ?? undefined,
     });
@@ -1934,8 +1934,8 @@ export class Supervisor implements SupervisorContract {
       agentId: params.agent_id,
       logger: this.logger,
       browserUse: {
-        command: spawnPrep.browserMcpPath ?? silverhandCli.command,
-        args: [...(spawnPrep.browserMcpPath ? [] : silverhandCli.args), 'browser', 'mcp'],
+        command: spawnPrep.browserMcpPath ?? ateamCli.command,
+        args: [...(spawnPrep.browserMcpPath ? [] : ateamCli.args), 'browser', 'mcp'],
         ...(spawnPrep.browserMcpPath ? {} : { env: browserMcpEnv }),
       },
     });
@@ -1983,11 +1983,11 @@ export class Supervisor implements SupervisorContract {
           userEnvKeys.has('PATH') ? { redactEntriesAfterDir: spawnPrep.binDir } : undefined,
         ),
         env_summary: summarizeSpawnEnv(env, { redactedKeys: userEnvKeys }),
-        silverhand_env_presence: {
-          child: summarizeSilverhandEnvPresence(env, {
+        ateam_env_presence: {
+          child: summarizeAteamEnvPresence(env, {
             conversationIdRequired: startOptions.runtime_scope.kind === 'conversation',
           }),
-          shim: spawnPrep.silverhandShimEnvPresence,
+          shim: spawnPrep.ateamShimEnvPresence,
         },
       },
       'spawning runtime child',

@@ -1,5 +1,5 @@
 /**
- * Tests for `silverhand message search` query input — positional
+ * Tests for `ateam message search` query input — positional
  * `<query>` plus the `--q` / `--query` alias pair.
  *
  * Locks the contract @Alice + @Cindy aligned in #task:274:

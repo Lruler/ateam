@@ -5,11 +5,11 @@ use axum::{
     http::{Request, StatusCode},
 };
 use futures_util::{SinkExt, StreamExt};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::intent::{BeginDeletion, begin_agent_deletion},
     foundation::identity::AgentId,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     application_orchestration::daemon_delivery::{HOST_WEBSOCKET_PATH, OUTBOUND_PROTOCOL_VERSION},
     conversation_messaging::messaging::MESSAGE_SEND_MAX_BODY_BYTES,
     foundation::scope_event_transport::{
@@ -151,7 +151,7 @@ fn config_with_log_dir(path: PathBuf, log_dir: Option<PathBuf>) -> AppConfig {
         blobs_root,
         "127.0.0.1:0".parse().unwrap(),
         vec![AllowedOrigin::parse("http://localhost:5173".to_owned()).unwrap()],
-        Some("@silverhand-ai/daemon@test".to_owned()),
+        Some("@ateam-ai/daemon@test".to_owned()),
         // The composition gates seed a human perimeter and probe the embedded shape:
         // Embedded projects `ServerMode::Embedded` + `DeploymentMode::Embedded`, so
         // `/api/runtimes` is the detecting router (still anon → 401 behind the
@@ -178,7 +178,7 @@ fn remote_config(path: PathBuf) -> AppConfig {
         blobs_root,
         "127.0.0.1:0".parse().unwrap(),
         vec![AllowedOrigin::parse("http://localhost:5173".to_owned()).unwrap()],
-        Some("@silverhand-ai/daemon@test".to_owned()),
+        Some("@ateam-ai/daemon@test".to_owned()),
         DeploymentProfile::RemoteOnly,
         true,
         Some(log_dir),
@@ -204,7 +204,7 @@ fn config_with_bootstrap(
         blobs_root,
         listen_addr,
         vec![AllowedOrigin::parse("http://localhost:5173".to_owned()).unwrap()],
-        Some("@silverhand-ai/daemon@test".to_owned()),
+        Some("@ateam-ai/daemon@test".to_owned()),
         profile,
         true,
         Some(log_dir),
@@ -291,8 +291,8 @@ async fn mint_runtime_bearer_for(
 }
 
 async fn mint_runtime_bearer_from(
-    credentials: &silverhand_backend_server::host_runtime::runtime_credential::RuntimeCredentialAuthority<
-        silverhand_backend_sqlite::host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
+    credentials: &ateam_backend_server::host_runtime::runtime_credential::RuntimeCredentialAuthority<
+        ateam_backend_sqlite::host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
     >,
     agent_id: &str,
     conversation_id: &str,
@@ -303,11 +303,11 @@ async fn mint_runtime_bearer_from(
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::RuntimeScope,
     };
-    use silverhand_backend_server::host_runtime::runtime_credential::{
+    use ateam_backend_server::host_runtime::runtime_credential::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport,
     };
 
@@ -685,11 +685,11 @@ async fn prepared_routes_drain_into_disjoint_cli_and_agent_audit_files() {
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::RuntimeScope,
     };
-    use silverhand_backend_server::host_runtime::runtime_credential::{
+    use ateam_backend_server::host_runtime::runtime_credential::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport,
     };
 
@@ -800,7 +800,7 @@ async fn prepared_routes_drain_into_disjoint_cli_and_agent_audit_files() {
     );
 
     app.close_connections().await;
-    use silverhand_backend_filesystem::foundation::audit_sink::WriterState;
+    use ateam_backend_filesystem::foundation::audit_sink::WriterState;
     assert_eq!(app.cli_audit_sink.state(), WriterState::ClosedShutdown);
     assert_eq!(app.agent_audit_sink.state(), WriterState::ClosedShutdown);
 
@@ -828,7 +828,7 @@ async fn prepared_routes_drain_into_disjoint_cli_and_agent_audit_files() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert!(lines.iter().all(|line| line["app"] == "silverhand-desktop"));
+    assert!(lines.iter().all(|line| line["app"] == "ateam-desktop"));
     assert_eq!(
         lines.len(),
         14,
@@ -907,7 +907,7 @@ async fn prepared_routes_drain_into_disjoint_cli_and_agent_audit_files() {
     assert_eq!(records[0]["viewer"], "user-1");
     assert_eq!(records[0]["agentId"], "agent-cli-audit");
     assert_eq!(records[0]["chatCount"], 0);
-    assert_eq!(records[0]["app"], "silverhand-desktop");
+    assert_eq!(records[0]["app"], "ateam-desktop");
 }
 
 /// #2255/#2257 convergence falsifier — the embedded-bootstrap ENABLE arm. Under the
@@ -1183,7 +1183,7 @@ async fn bind_failure_prevents_bootstrap_token_and_audit_writer_creation() {
 /// background writer tasks remain live.
 #[tokio::test]
 async fn post_bind_startup_failure_closes_writers_and_leaves_no_token() {
-    use silverhand_backend_filesystem::foundation::audit_sink::WriterState;
+    use ateam_backend_filesystem::foundation::audit_sink::WriterState;
 
     let fixture = fixture(true).await;
     let token_path = fixture
@@ -1274,7 +1274,7 @@ async fn prepare_fails_closed_before_routes_when_blob_root_cannot_open() {
 
 #[tokio::test]
 async fn startup_initializes_missing_store_and_refuses_unowned_schema_before_serving() {
-    use silverhand_backend_sqlite::foundation::database_startup::DatabaseStartupError;
+    use ateam_backend_sqlite::foundation::database_startup::DatabaseStartupError;
 
     let directory = tempfile::tempdir().unwrap();
     let missing = directory.path().join("missing.sqlite");
@@ -1518,7 +1518,7 @@ async fn the_executable_root_mounts_real_human_products_and_auth_precedes_produc
     assert_eq!(host.0, StatusCode::OK, "{}", host.1);
     assert!(
         host.1
-            .contains(r#""daemon_npm_spec":"@silverhand-ai/daemon@test""#)
+            .contains(r#""daemon_npm_spec":"@ateam-ai/daemon@test""#)
     );
     app.close_connections().await;
 }
@@ -3475,13 +3475,13 @@ async fn the_composed_schedule_driver_delivers_and_settles_a_due_occurrence() {
     .unwrap();
     assert_eq!(head_before_send, Some(wake_seq));
     {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::{
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::{
             ConversationMessageWindowReadPort, ConversationMessageWindowRequest,
             MessageWindowAnchor, MessageWindowStreamRequest,
         };
-        use silverhand_backend_core::foundation::identity::{ConversationId, UserId};
-        use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::{
+        use ateam_backend_core::foundation::identity::{ConversationId, UserId};
+        use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::{
             activity::observe::{ObservationPort, ObserveBatch, ObserveSource, StreamPosition},
             conversation_unread::ConversationUnreadReadPort,
         };
@@ -3547,7 +3547,7 @@ async fn the_composed_schedule_driver_delivers_and_settles_a_due_occurrence() {
         persisted,
         ("schedule-owner".into(), CONVERSATION_ID.into(), fire_at, 1)
     );
-    let rescanner = silverhand_backend_sqlite::conversation_messaging::messaging::schedule::SqliteScheduleStore::open(&fixture.path).await.unwrap();
+    let rescanner = ateam_backend_sqlite::conversation_messaging::messaging::schedule::SqliteScheduleStore::open(&fixture.path).await.unwrap();
     assert!(
         rescanner
             .due_candidates(fire_at + 60_000, 200)
@@ -4696,11 +4696,11 @@ async fn notification_reaction_and_attachment_routes_enforce_auth_and_dispatch_m
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::RuntimeScope,
     };
-    use silverhand_backend_server::host_runtime::runtime_credential::{
+    use ateam_backend_server::host_runtime::runtime_credential::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport,
     };
 
@@ -5630,11 +5630,11 @@ async fn the_composition_internal_self_scope_family_reaches_and_effects_over_one
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::RuntimeScope,
     };
-    use silverhand_backend_server::host_runtime::runtime_credential::{
+    use ateam_backend_server::host_runtime::runtime_credential::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport,
     };
 
@@ -6072,11 +6072,11 @@ async fn the_composition_internal_profile_mcp_family_reaches_the_daemon_wire() {
         sync::{Arc, Mutex},
     };
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::RuntimeScope,
     };
-    use silverhand_backend_server::host_runtime::runtime_credential::{
+    use ateam_backend_server::host_runtime::runtime_credential::{
         RuntimeDispatchFailure, RuntimeStartHandoff, RuntimeStartTransport,
     };
 
@@ -7968,7 +7968,7 @@ async fn the_composition_agent_create_face_drives_the_full_saga_and_post_commit_
     // dropped unpolled. If shutdown forgot to close the tracker, this sender is still
     // queued (Empty), or has run (Ok), rather than immediately dropped (Closed).
     let (sent, mut received) = tokio::sync::oneshot::channel();
-    silverhand_backend_server::application_orchestration::agent_create::AftermathDispatch::dispatch(
+    ateam_backend_server::application_orchestration::agent_create::AftermathDispatch::dispatch(
         &close_probe,
         Box::pin(async move {
             let _ = sent.send(());
@@ -8460,7 +8460,7 @@ async fn readyz_reports_listen_ready_only_after_serve_receives_the_bound_listene
     let _ = served.await;
 }
 
-/// P0-2: `SILVERHAND_DISABLE_SIGNUP` has TWO launcher contracts, so the parser is
+/// P0-2: `ATEAM_DISABLE_SIGNUP` has TWO launcher contracts, so the parser is
 /// profile×input — never a generic truthy helper. Embedded disables ONLY on the
 /// exact `"1"` and never fails; RemoteOnly trims, accepts only `0`/`1`, defaults
 /// unset/empty to enabled, and hard-fails on anything else. This pins both against
@@ -9229,7 +9229,7 @@ mod channel_directory_activation {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             channel_directory::{
                 ActiveChannelDirectoryPort, ActiveWorkspaceChannelDirectory, ArchivedSince,
@@ -9246,13 +9246,13 @@ mod channel_directory_activation {
         foundation::identity::{ConversationId, UserId, WorkspaceId},
         identity_access::auth::{HumanSessionAuthenticator, SessionTtl, SystemSessionClock},
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::collaboration::{
             channel_directory, channel_lifecycle, conversation_agent_directory,
         },
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
     };
-    use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+    use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 
     use super::*;
 
@@ -9451,7 +9451,7 @@ mod runtime_activity_activation {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             activity::{ActivityList, ActivityReadModel},
             channel_lifecycle::{ChannelDetailFact, ChannelDetailReadPort, ChannelDetailRefusal},
@@ -9467,7 +9467,7 @@ mod runtime_activity_activation {
         foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
         identity_access::auth::{HumanSessionAuthenticator, SessionTtl, SystemSessionClock},
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::collaboration::{
             activity, conversation_agent_activity, conversation_agent_run_states,
             conversation_agent_run_states::{
@@ -9477,7 +9477,7 @@ mod runtime_activity_activation {
         },
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
     };
-    use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+    use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 
     use super::*;
 
@@ -9733,7 +9733,7 @@ mod message_nav_search_activation {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             conversation_message_window::{
                 ConversationMessageWindow, ConversationMessageWindowReadPort,
@@ -9756,14 +9756,14 @@ mod message_nav_search_activation {
         foundation::identity::{ConversationId, UserId},
         identity_access::auth::{HumanSessionAuthenticator, SessionTtl, SystemSessionClock},
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::collaboration::{
             conversation_message_window, conversation_ref, conversation_threads,
             conversation_unread, human_search,
         },
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
     };
-    use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+    use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 
     use super::*;
 
@@ -10015,7 +10015,7 @@ mod unread_attention_activation {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             attention_projection::{
                 AttentionBadgeRollup, AttentionModesRefusal, AttentionProjectionPort,
@@ -10031,11 +10031,11 @@ mod unread_attention_activation {
         foundation::identity::{ConversationId, UserId, WorkspaceId},
         identity_access::auth::{HumanSessionAuthenticator, SessionTtl, SystemSessionClock},
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::collaboration::{attention_projection, message_unread},
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
     };
-    use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+    use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 
     use super::*;
 
@@ -10247,17 +10247,17 @@ mod host_resources_activation {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::HostId,
         foundation::persistence::PersistenceFailure,
         host_runtime::host_resources_read::{HostResourcesFacts, HostResourcesReadModel},
         identity_access::auth::{HumanSessionAuthenticator, SessionTtl, SystemSessionClock},
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         host_runtime::host_resources,
         identity_access::auth::{PublicJsonUnauthorized, require_human_session},
     };
-    use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+    use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 
     use super::*;
 
@@ -10470,7 +10470,7 @@ async fn the_composition_serves_agent_presence_behind_the_perimeter() {
     assert_eq!(
         presence["away_at"],
         serde_json::json!(
-            1_000 + silverhand_backend_core::host_runtime::agent_presence::AWAY_TTL_MS
+            1_000 + ateam_backend_core::host_runtime::agent_presence::AWAY_TTL_MS
         )
     );
     let server_now = presence["server_now"]
@@ -10668,7 +10668,7 @@ where
 /// reuses the parent harness (`fixture`, `seed_human`, `config`, `request`,
 /// `next_socket_json`) without touching its import surface.
 mod presence_composition {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::UserId,
         foundation::persistence::PersistenceFailure,
         viewer_read_model::presence::{LastSeenAt, UserPresenceFacts},
@@ -10676,7 +10676,7 @@ mod presence_composition {
         viewer_read_model::user_presence_cold_read::UserPresenceReadModel,
         viewer_read_model::user_presence_last_seen::LastSeenSink,
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         foundation::scope_event_transport::ConnectionLifecycle,
         host_runtime::host_agent_background::presence_grace_timer::PresenceFactSink,
         viewer_read_model::presence::PresenceConnectionFeed,
@@ -10915,8 +10915,8 @@ mod presence_composition {
 #[tokio::test]
 async fn activity_retention_sweeps_idle_database_and_stops_with_its_owner() {
     use std::sync::{Arc, atomic::{AtomicI64, Ordering}};
-    use silverhand_backend_server::foundation::clock::ProcessClock;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
+    use ateam_backend_server::foundation::clock::ProcessClock;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
     #[derive(Clone)]
     struct Clock(Arc<AtomicI64>);
     impl ProcessClock for Clock {
@@ -11885,11 +11885,11 @@ async fn mounted_task_assignment_preserves_status_and_claim_starts_the_assignee(
 /// delivered only in the target agent's spawn plan (not a sibling agent on the same host).
 #[tokio::test]
 async fn mounted_agent_env_enforces_owner_only_and_targets_only_owning_agent_spawn() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::runtime_delivery::RuntimeDispatchReadPort,
         foundation::identity::{AgentId, ConversationId},
     };
-    use silverhand_backend_sqlite::conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore;
+    use ateam_backend_sqlite::conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore;
 
     let fixture = fixture(true).await;
     seed_human(&fixture.path).await;
@@ -12082,7 +12082,7 @@ async fn mounted_agent_env_enforces_owner_only_and_targets_only_owning_agent_spa
     }
 
     // Dispatch spawn plan includes env_vars ONLY for target-agent, never sibling-agent.
-    let db = silverhand_backend_sqlite::foundation::database::open_shared(&fixture.path)
+    let db = ateam_backend_sqlite::foundation::database::open_shared(&fixture.path)
         .await
         .unwrap();
     let delivery_store = SqliteRuntimeDeliveryStore::from_pool(db);

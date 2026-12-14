@@ -12,7 +12,7 @@ type MentionTextarea = HTMLTextAreaElement & {
 export function useComposerMentionHighlights(
   input: RefObject<HTMLTextAreaElement | null>,
   mentions: readonly ComposerMentionRange[],
-  name = "maestro-mention",
+  name = "ateam-mention",
 ): void {
   useLayoutEffect(() => {
     const field: MentionTextarea | null = input.current;

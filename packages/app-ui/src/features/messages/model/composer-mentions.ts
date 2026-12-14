@@ -1,5 +1,5 @@
-import { formatReferenceToken, type ReferenceKind } from "@silverhand/shared";
-import { findShorthandRanges } from "@silverhand/shared/reference-markdown";
+import { formatReferenceToken, type ReferenceKind } from "@ateam/shared";
+import { findShorthandRanges } from "@ateam/shared/reference-markdown";
 import type { ComposerMentionResolver } from "./composer-picker";
 import { findComposerLinks } from "./composer-links";
 

@@ -43,7 +43,7 @@ import type {
   RuntimeStopResult,
 } from '../protocol.js';
 import type { AgentHomeMutationCoordinator } from './agent-home-mutation-coordinator.js';
-import type { AgentPreviewCall, AgentPreviewResult } from '@silverhand/shared';
+import type { AgentPreviewCall, AgentPreviewResult } from '@ateam/shared';
 
 /**
  * Daemon-internal delivery context (#task:1417 Stage 3, §11.4.1). Carries the

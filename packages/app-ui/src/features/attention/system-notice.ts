@@ -1,10 +1,10 @@
-import type { MessageAuthorDto, NotificationDto } from "@silverhand/shared";
+import type { MessageAuthorDto, NotificationDto } from "@ateam/shared";
 import { presentAuthor } from "@/features/messages/model/author-presentation";
 import { readableExcerpt } from "./mention-banner";
 import { t } from "@/lib/i18n";
 
 /** An OS notification's lines. The system already names the app, so the title
- *  carries the subject, not "Silverhand". */
+ *  carries the subject, not "Ateam". */
 export interface SystemNotice {
   title: string;
   subtitle?: string;

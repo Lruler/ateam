@@ -14,7 +14,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     host_runtime::environment::OsEntropy,
     identity_access::{
         auth::SessionClock,
@@ -24,10 +24,10 @@ use silverhand_backend_core::{
         },
     },
 };
-use silverhand_backend_server::identity_access::password_recovery::{
+use ateam_backend_server::identity_access::password_recovery::{
     self, MailSendFailure, PasswordRecoveryDeps, RecoveryMailer,
 };
-use silverhand_backend_sqlite::identity_access::credential::SqliteCredentialStore;
+use ateam_backend_sqlite::identity_access::credential::SqliteCredentialStore;
 use sqlx::{Connection, SqliteConnection};
 use tempfile::TempDir;
 use tower::ServiceExt;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   boardVisibleItems,

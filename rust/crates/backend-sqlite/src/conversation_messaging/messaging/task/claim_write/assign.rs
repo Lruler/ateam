@@ -1,14 +1,14 @@
 //! Assignment by an agent or a human: override the assignee, keep the status, and
 //! notify a human assignee.
 
-use silverhand_backend_core::conversation_messaging::messaging::PrincipalKind;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::PrincipalKind;
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, AssignOutcome, AssignTarget, Assignee, AssigneeNotice, AssignmentRefusal,
     TaskAssigner, TaskEventKind, TaskId, TaskMutationWitness, TaskSystemActor, assignment_open,
     compose_dispatch_event,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{Row, Sqlite};
 
 use super::super::super::mention_self::{MentionSelfRow, insert_mention_self};

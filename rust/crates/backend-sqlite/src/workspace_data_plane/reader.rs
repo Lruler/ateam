@@ -30,7 +30,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
     workspace_data_plane::{AgentWorkspaceScopeFacts, AgentWorkspaceScopeRead},

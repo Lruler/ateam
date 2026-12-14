@@ -11,7 +11,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_unread::{
         BoundConversationUnread, ConversationUnreadReadPort, ConversationUnreadRefusal,
         StreamUnread,
@@ -122,11 +122,11 @@ mod tests {
         http::Request,
     };
     use serde_json::Value;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::{
         ConversationUnread, ThreadUnread, UnreadCount,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq, ThreadRootId};
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_core::conversation_messaging::messaging::{MessageId, MessageSeq, ThreadRootId};
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
     use tower::ServiceExt;
 

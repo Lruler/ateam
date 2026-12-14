@@ -1,4 +1,4 @@
-import type { ClientPlatform } from "@silverhand/client";
+import type { ClientPlatform } from "@ateam/client";
 
 let platform: ClientPlatform | undefined;
 export function configurePlatform(value: ClientPlatform): void {

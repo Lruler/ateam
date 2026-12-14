@@ -6,7 +6,7 @@ import {
   type MarkNotificationsReadInput,
   type NotificationDto,
   type UnreadUpdatedBadgePayload,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { onWsFrame, subscribeViewerScope, isCurrentViewerScope } from "@/lib/ws-client";
 import { conversationRefQueryOptions } from "@/features/conversations/conversation-ref-query";

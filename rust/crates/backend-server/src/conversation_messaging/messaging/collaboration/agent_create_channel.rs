@@ -20,8 +20,8 @@ use axum::{
     routing::post,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy;
-use silverhand_backend_core::{
+use ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy;
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_fork::{
         ChannelForkRefusal, ChannelForkRequest, ChannelForkWrite,
     },
@@ -56,7 +56,7 @@ pub trait ChannelForkAftermath: Send + Sync + 'static {
     fn channel_forked(
         &self,
         workspace: &WorkspaceId,
-        committed: &silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork,
+        committed: &ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::CommittedChannelFork,
     ) -> impl std::future::Future<Output = ()> + Send;
 }
 
@@ -84,7 +84,7 @@ where
     P: CallerConversationPlacement + Send + Sync + 'static,
     W: ChannelForkWrite + Send + Sync + 'static,
     B: SendEntropy + Send + Sync + 'static,
-    C: silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock + 'static,
+    C: ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock + 'static,
     A: ChannelForkAftermath,
 {
     Router::new()
@@ -116,7 +116,7 @@ where
     P: CallerConversationPlacement + Send + Sync + 'static,
     W: ChannelForkWrite + Send + Sync + 'static,
     B: SendEntropy + Send + Sync + 'static,
-    C: silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock + 'static,
+    C: ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock + 'static,
     A: ChannelForkAftermath,
 {
     // IDENTITY FIRST: bind the actor to `{aid}` BEFORE any body extraction, so a
@@ -322,24 +322,24 @@ mod tests {
     use super::*;
     use axum::body::{Body, to_bytes};
     use axum::http::Request as HttpRequest;
-    use silverhand_backend_core::conversation_messaging::messaging::ResolvedStream;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::{
+    use ateam_backend_core::conversation_messaging::messaging::ResolvedStream;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::{
         ChannelForkRequest, ChannelForkWrite, CommittedChannelFork, SealedSeedMessage,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::environment::{
+    use ateam_backend_core::conversation_messaging::messaging::environment::{
         EnvironmentUnavailable, SendEntropy,
     };
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         DeliveryIntent, DirectPairAllocation, MessageId,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         AgentId, ConversationId, DaemonInstanceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
-    use silverhand_backend_core::identity_access::agent_peer_profile::WorkspacePlacement;
+    use ateam_backend_core::identity_access::agent_peer_profile::WorkspacePlacement;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
 
@@ -373,7 +373,7 @@ mod tests {
             Ok(Ok(ResolvedStream {
                 conversation: ConversationId::parse("src").unwrap(),
                 thread_root: self.thread.as_ref().map(|t| {
-                    silverhand_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
+                    ateam_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
                         t.clone(),
                     )
                     .unwrap()
@@ -395,16 +395,16 @@ mod tests {
     // A writer that echoes a committed fork (or a refusal), recording that it ran.
     #[derive(Clone)]
     struct Writer {
-        refuse: Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>,
+        refuse: Option<ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>,
         ran: std::sync::Arc<AtomicUsize>,
     }
     impl ChannelForkWrite for Writer {
-        async fn fork_channel<B: SendEntropy + Send + Sync, C: silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock>(
+        async fn fork_channel<B: SendEntropy + Send + Sync, C: ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock>(
             &self,
             request: &ChannelForkRequest,
             _entropy: &B,
             _clock: &C,
-        ) -> Result<Result<CommittedChannelFork, silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>, PersistenceFailure>{
+        ) -> Result<Result<CommittedChannelFork, ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>, PersistenceFailure>{
             self.ran.fetch_add(1, Ordering::SeqCst);
             if let Some(refusal) = &self.refuse {
                 return Ok(Err(refusal.clone()));
@@ -445,7 +445,7 @@ mod tests {
     }
 
     struct Clock;
-    impl silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
+    impl ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkClock
         for Clock
     {
         fn now_ms(&self) -> i64 {
@@ -465,7 +465,7 @@ mod tests {
     fn state(
         thread: Option<&str>,
         placement: Option<WorkspacePlacement>,
-        refuse: Option<silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>,
+        refuse: Option<ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal>,
         ran: std::sync::Arc<AtomicUsize>,
         effects: std::sync::Arc<AtomicUsize>,
     ) -> AgentCreateChannelState<Resolver, Placement, Writer, Entropy, Clock, Aftermath> {
@@ -592,7 +592,7 @@ mod tests {
 
     #[tokio::test]
     async fn writer_capability_denied_maps_403() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal;
         let ran = std::sync::Arc::new(AtomicUsize::new(0));
         let effects = std::sync::Arc::new(AtomicUsize::new(0));
         let (status, body) = call(
@@ -616,7 +616,7 @@ mod tests {
 
     #[tokio::test]
     async fn title_taken_carries_exact_dynamic_message() {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_fork::ChannelForkRefusal;
         let ran = std::sync::Arc::new(AtomicUsize::new(0));
         let effects = std::sync::Arc::new(AtomicUsize::new(0));
         let (status, body) = call(

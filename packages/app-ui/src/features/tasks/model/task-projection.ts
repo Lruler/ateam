@@ -5,7 +5,7 @@ import type {
   TaskDetailDto,
   TaskStatus,
   TaskSummaryDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { boardColumnKey, classifyTasksCacheKey, filterKeyConstrainsAssignee } from "./board-query";
 import { restartRacingRead } from "./racing-read";
 import { taskDetailKey } from "./task-detail";

@@ -2,7 +2,7 @@
 
 use std::{error::Error, fmt, time::Duration};
 
-use silverhand_backend_core::host_runtime::agent_materialize::{
+use ateam_backend_core::host_runtime::agent_materialize::{
     AgentMaterializePort, AgentMaterializeReceipt, AgentMaterializeRefusal, AgentMaterializeTarget,
 };
 
@@ -105,7 +105,7 @@ impl AgentMaterializePort for ProductionAgentMaterialize {
 
     async fn capture(
         &self,
-        host: &silverhand_backend_core::foundation::identity::HostId,
+        host: &ateam_backend_core::foundation::identity::HostId,
     ) -> Result<Option<Self::Captured>, Self::Error> {
         // The single attachment truth: `resolve` answers `Some` custody exactly when a daemon
         // owns the host right now. The saga holds this custody across its reserve write and

@@ -5,7 +5,7 @@
 //! Existing unread, attention-tier, author, and direct-pair authorities are
 //! composed rather than transcribed.
 
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use std::collections::HashSet;
 
 use crate::{
@@ -19,7 +19,7 @@ use crate::{
         message_unread_guards,
     },
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageId, NotificationId, ThreadRootId,
         collaboration::activity::{
@@ -160,7 +160,7 @@ impl ActivityReadModel for SqliteActivityReadModel {
 
 impl SqliteActivityReadModel {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.activity",
         skip_all,
         fields(
@@ -174,7 +174,7 @@ impl SqliteActivityReadModel {
         viewer: &UserId,
         workspace: Option<&WorkspaceId>,
     ) -> Result<ActivityList, ActivityStoreError> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -184,7 +184,7 @@ impl SqliteActivityReadModel {
                 .bind(viewer.as_str())
                 .bind(ws)
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.activity.directed"
                 ))
                 .await?;
@@ -225,7 +225,7 @@ impl SqliteActivityReadModel {
                 .bind(CHANNEL_DEFAULT_MODE)
                 .bind(excluded)
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.activity.positional"
                 ))
                 .await?;
@@ -449,7 +449,7 @@ impl RawItem {
         self,
         viewer: &UserId,
         principals: &LivePrincipals,
-        author: Option<silverhand_backend_core::conversation_messaging::messaging::MessageAuthor>,
+        author: Option<ateam_backend_core::conversation_messaging::messaging::MessageAuthor>,
     ) -> Result<ActivityItem, ActivityStoreError> {
         let location = match self.placement {
             RawPlacement::Workspace { workspace, title } => {

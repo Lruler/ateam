@@ -20,7 +20,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_ref::ConversationRosterPolicy,
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, UserId},
     foundation::persistence::PersistenceFailure,

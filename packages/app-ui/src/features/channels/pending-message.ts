@@ -9,7 +9,7 @@
 // not a naming convention.
 //
 // PendingMessage is RENDERER-ONLY: it never crosses the wire, so it lives here
-// and NOT in `@silverhand/shared` (which owns wire DTOs). The contract's
+// and NOT in `@ateam/shared` (which owns wire DTOs). The contract's
 // "carries tempId + createdAtLocal, NOT a seq" (brand-typed-seq-v1 §6 Q5) is
 // realized as: `id` is the temp id (`pending-<uuid>`), `created_at` is the
 // honest local send time (an epoch-ms wall-clock, not a seq), and the `pending`
@@ -17,7 +17,7 @@
 // that must never be ordered against a real MessageSeq would invite the exact
 // mix the split removes.
 
-import type { MessageAuthorDto, MessageDto, MessageSeq, UserDto } from "@silverhand/shared";
+import type { MessageAuthorDto, MessageDto, MessageSeq, UserDto } from "@ateam/shared";
 
 /**
  * An optimistic message shown immediately on send, before the server ack. Has

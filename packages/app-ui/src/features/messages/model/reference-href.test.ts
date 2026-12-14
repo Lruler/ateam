@@ -12,7 +12,7 @@ import {
  * The renderer's arm decision for the reference scheme.
  *
  * These are BEHAVIOUR assertions, not painting: `other` is the arm whose tail
- * hands the href to `window.silverhand.openExternal`, so every case below that
+ * hands the href to `window.ateam.openExternal`, so every case below that
  * expects `inert` is asserting that an internal destination cannot be shelled
  * out to the OS. The pair (`isReferenceScheme` wide, `parseReference` strict) is
  * what makes that hold — widening the parser or narrowing the scheme test
@@ -43,27 +43,27 @@ function stampedWith(url: string): { properties: Record<string, unknown> } {
 
 describe("isReferenceScheme", () => {
   it("admits the canonical spelling", () => {
-    expect(isReferenceScheme("silverhand://agent/Alice")).toBe(true);
+    expect(isReferenceScheme("ateam://agent/Alice")).toBe(true);
   });
 
   it("admits any scheme case, because URI schemes are case-insensitive", () => {
     // The admission test must be at least as wide as what a browser would treat
-    // as our scheme; otherwise `SILVERHAND://…` falls through to the opener.
-    expect(isReferenceScheme("SILVERHAND://agent/Alice")).toBe(true);
-    expect(isReferenceScheme("Silverhand://human/shiki")).toBe(true);
+    // as our scheme; otherwise `ATEAM://…` falls through to the opener.
+    expect(isReferenceScheme("ATEAM://agent/Alice")).toBe(true);
+    expect(isReferenceScheme("Ateam://human/shiki")).toBe(true);
   });
 
   it("admits the bare scheme with nothing after it", () => {
     // Nothing parseable, but still ours — the arms must claim it.
-    expect(isReferenceScheme("silverhand://")).toBe(true);
+    expect(isReferenceScheme("ateam://")).toBe(true);
   });
 
   it("rejects other schemes and a mere substring match", () => {
     expect(isReferenceScheme("https://example.com")).toBe(false);
-    expect(isReferenceScheme("silverhand-task:42")).toBe(false);
+    expect(isReferenceScheme("ateam-task:42")).toBe(false);
     // Not a prefix: the scheme test is anchored, so an interior occurrence is
     // someone else's URL and belongs to the opener.
-    expect(isReferenceScheme("https://x.test/silverhand://agent/Alice")).toBe(false);
+    expect(isReferenceScheme("https://x.test/ateam://agent/Alice")).toBe(false);
   });
 });
 
@@ -86,8 +86,8 @@ describe("isPluginLink", () => {
 
 describe("classifyReferenceHref — arm per destination", () => {
   it("draws a chip for a stamped, well-formed reference of each kind", () => {
-    const agent = "silverhand://agent/Alice";
-    const human = "silverhand://human/shiki";
+    const agent = "ateam://agent/Alice";
+    const human = "ateam://human/shiki";
     expect(classifyReferenceHref(agent, stampedWith(agent))).toEqual({
       arm: "reference",
       reference: { kind: "agent", handle: "Alice" },
@@ -100,7 +100,7 @@ describe("classifyReferenceHref — arm per destination", () => {
 
   it("keeps the handle exactly as written", () => {
     // Handles are case-sensitive everywhere; only the scheme is not.
-    const href = "silverhand://agent/alice";
+    const href = "ateam://agent/alice";
     expect(classifyReferenceHref(href, stampedWith(href))).toEqual({
       arm: "reference",
       reference: { kind: "agent", handle: "alice" },
@@ -108,8 +108,8 @@ describe("classifyReferenceHref — arm per destination", () => {
   });
 
   it("uses the authored human username before HAST percent-encodes it", () => {
-    const url = "silverhand://human/小满";
-    const href = `silverhand://human/${encodeURIComponent("小满")}`;
+    const url = "ateam://human/小满";
+    const href = `ateam://human/${encodeURIComponent("小满")}`;
     expect(classifyReferenceHref(href, stampedWith(url))).toEqual({
       arm: "reference",
       reference: { kind: "human", handle: "小满" },
@@ -123,10 +123,10 @@ describe("classifyReferenceHref — arm per destination", () => {
     // admitted. This is the case that used to be a chip, and it is the whole
     // behavioural change — a labelled link renders its label and addresses
     // nobody, so it must not look addressed.
-    expect(classifyReferenceHref("silverhand://agent/Alice", authored)).toEqual({
+    expect(classifyReferenceHref("ateam://agent/Alice", authored)).toEqual({
       arm: "inert",
     });
-    expect(classifyReferenceHref("silverhand://human/shiki")).toEqual({
+    expect(classifyReferenceHref("ateam://human/shiki")).toEqual({
       arm: "inert",
     });
   });
@@ -136,10 +136,10 @@ describe("classifyReferenceHref — arm per destination", () => {
     // The strict parser is case-sensitive, so a chip here would promise a mention
     // the backend never recorded. Provenance does not soften that: syntax and
     // well-formedness are separate gates and both must pass.
-    expect(classifyReferenceHref("SILVERHAND://agent/Alice", authored)).toEqual({
+    expect(classifyReferenceHref("ATEAM://agent/Alice", authored)).toEqual({
       arm: "inert",
     });
-    const href = "SILVERHAND://agent/Alice";
+    const href = "ATEAM://agent/Alice";
     expect(classifyReferenceHref(href, stampedWith(href))).toEqual({
       arm: "inert",
     });
@@ -147,16 +147,16 @@ describe("classifyReferenceHref — arm per destination", () => {
 
   it("is inert for an unknown kind, a missing handle, or extra path", () => {
     for (const href of [
-      "silverhand://",
-      "silverhand://agent",
-      "silverhand://agent/",
-      "silverhand://team/Alice",
-      "silverhand://agent/Alice/extra",
-      "silverhand://agent/Alice?x=1",
-      "silverhand://agent/Alice#frag",
-      "silverhand://agent/Alice ",
-      "silverhand://agent/9nine",
-      "silverhand://app",
+      "ateam://",
+      "ateam://agent",
+      "ateam://agent/",
+      "ateam://team/Alice",
+      "ateam://agent/Alice/extra",
+      "ateam://agent/Alice?x=1",
+      "ateam://agent/Alice#frag",
+      "ateam://agent/Alice ",
+      "ateam://agent/9nine",
+      "ateam://app",
     ]) {
       // Both land on the same arm: unstamped because display refuses the
       // spelling, stamped because the destination itself does not parse.
@@ -170,7 +170,7 @@ describe("classifyReferenceHref — arm per destination", () => {
   });
 
   it("is inert for a handle longer than a participant name can be", () => {
-    const href = `silverhand://agent/${"a".repeat(65)}`;
+    const href = `ateam://agent/${"a".repeat(65)}`;
     expect(classifyReferenceHref(href, stampedWith(href))).toEqual({
       arm: "inert",
     });
@@ -180,13 +180,13 @@ describe("classifyReferenceHref — arm per destination", () => {
     for (const href of [
       "https://example.com",
       "mailto:a@example.com",
-      "silverhand-task:42",
+      "ateam-task:42",
       "",
       "javascript:alert(1)",
       // A destination that merely LOOKS like the old internal marker: the
       // provenance signal is no longer a string, so this is just an unknown
       // scheme and the caller's own arms refuse it.
-      "silverhand-ref:silverhand://agent/Alice",
+      "ateam-ref:ateam://agent/Alice",
     ]) {
       expect(classifyReferenceHref(href, authored), href).toEqual({
         arm: "other",
@@ -222,9 +222,9 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
   it("draws a chip from bytes the href no longer carries", () => {
     // Exactly the form `locator.ts` documents: `%2F` / `%20` are already the
     // canonical spelling of a slash and a space, the CJK is raw.
-    const url = "silverhand://workspace/silverhand/UI%2FUX%20优化";
+    const url = "ateam://workspace/ateam/UI%2FUX%20优化";
     // What `normalizeUri` hands the component: the CJK is gone.
-    const href = "silverhand://workspace/silverhand/UI%2FUX%20%E4%BC%98%E5%8C%96";
+    const href = "ateam://workspace/ateam/UI%2FUX%20%E4%BC%98%E5%8C%96";
 
     expect(classifyReferenceHref(href, stampedWith(url))).toMatchObject({
       arm: "locator",
@@ -236,11 +236,11 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
 
   it("decides on the authored spelling even when both spell one name", () => {
     // Identical `href`, opposite outcomes — the whole point.
-    const href = "silverhand://workspace/a%5Eb";
-    expect(classifyReferenceHref(href, stampedWith("silverhand://workspace/a^b"))).toMatchObject({
+    const href = "ateam://workspace/a%5Eb";
+    expect(classifyReferenceHref(href, stampedWith("ateam://workspace/a^b"))).toMatchObject({
       arm: "locator",
     });
-    expect(classifyReferenceHref(href, stampedWith("silverhand://workspace/a%5Eb"))).toEqual({
+    expect(classifyReferenceHref(href, stampedWith("ateam://workspace/a%5Eb"))).toEqual({
       arm: "inert",
     });
   });
@@ -250,8 +250,8 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
     // segment, so these are not "encoded" locators — they are the locator.
     expect(
       classifyReferenceHref(
-        "silverhand://workspace/silverhand/UI%2FUX%20design",
-        stampedWith("silverhand://workspace/silverhand/UI%2FUX%20design"),
+        "ateam://workspace/ateam/UI%2FUX%20design",
+        stampedWith("ateam://workspace/ateam/UI%2FUX%20design"),
       ),
     ).toMatchObject({ arm: "locator", locator: { kind: "channel" } });
   });
@@ -260,7 +260,7 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
     // Review point 1 (@Cindy): one authority. An ASCII-only locator would parse
     // from the href just fine, which is exactly why a fallback would be invisible
     // until the first name with a CJK character in it.
-    const href = "silverhand://dm/Cindy/shiki";
+    const href = "ateam://dm/Cindy/shiki";
     expect(classifyReferenceHref(href, stamped)).toEqual({ arm: "inert" });
     expect(classifyReferenceHref(href, stampedWith(href))).toMatchObject({
       arm: "locator",
@@ -269,25 +269,25 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
   });
 
   it("is inert for an unstamped node however well-formed the destination", () => {
-    // Provenance still gates first: a labelled `[text](silverhand://workspace/x)`
+    // Provenance still gates first: a labelled `[text](ateam://workspace/x)`
     // is not a coordinate the author wrote as one.
     expect(
-      classifyReferenceHref("silverhand://workspace/x", {
-        properties: { [AUTHORED_HREF_PROP]: "silverhand://workspace/x" },
+      classifyReferenceHref("ateam://workspace/x", {
+        properties: { [AUTHORED_HREF_PROP]: "ateam://workspace/x" },
       }),
     ).toEqual({ arm: "inert" });
   });
 
   it("is inert for a destination neither grammar accepts", () => {
     for (const url of [
-      "silverhand://workspace",
-      "silverhand://workspace/",
-      "silverhand://workspace/a/b/c/d",
-      "silverhand://dm/Cindy",
+      "ateam://workspace",
+      "ateam://workspace/",
+      "ateam://workspace/a/b/c/d",
+      "ateam://dm/Cindy",
       // A self-pair is not a coordinate (`locator.ts`).
-      "silverhand://dm/shiki/shiki",
+      "ateam://dm/shiki/shiki",
       // Case is canonical for a root word too.
-      "silverhand://Workspace/x",
+      "ateam://Workspace/x",
     ]) {
       expect(classifyReferenceHref(url, stampedWith(url)), url).toEqual({
         arm: "inert",
@@ -300,14 +300,14 @@ describe("classifyReferenceHref — locator arm reads the authored bytes", () =>
     // carrying authored bytes is still a reference — and a locator's root word can
     // never produce one.
     expect(
-      classifyReferenceHref("silverhand://agent/Alice", stampedWith("silverhand://agent/Alice")),
+      classifyReferenceHref("ateam://agent/Alice", stampedWith("ateam://agent/Alice")),
     ).toEqual({ arm: "reference", reference: { kind: "agent", handle: "Alice" } });
   });
 });
 
 describe("authoredHref", () => {
   it("reads only a string written by the remark pass", () => {
-    expect(authoredHref(stampedWith("silverhand://workspace/x"))).toBe("silverhand://workspace/x");
+    expect(authoredHref(stampedWith("ateam://workspace/x"))).toBe("ateam://workspace/x");
     expect(authoredHref(stamped)).toBe(null);
     expect(authoredHref(undefined)).toBe(null);
     // One writer, one reader: anything but a string means the assumption behind

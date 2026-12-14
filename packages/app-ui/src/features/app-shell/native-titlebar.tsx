@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { TitlebarCapability } from "@silverhand/client";
+import type { TitlebarCapability } from "@ateam/client";
 import { NativeTitlebarSearch, type TitlebarSearchNav } from "@/features/search/titlebar-search";
 import { runTitlebarAction, useTitlebarActions } from "@/components/layout/titlebar-actions";
 import { t, useLocale } from "@/lib/i18n";

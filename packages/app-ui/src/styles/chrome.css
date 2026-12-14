@@ -472,8 +472,8 @@ html[data-theme] [data-sonner-toast][data-styled="true"] [data-button][data-disa
 [data-theme="slack-dark"] {
   --mention-ink: #78b4ff;
 }
-::highlight(maestro-mention),
-::highlight(maestro-link) {
+::highlight(ateam-mention),
+::highlight(ateam-link) {
   color: var(--mention-ink, #2f5ad0);
 }
 

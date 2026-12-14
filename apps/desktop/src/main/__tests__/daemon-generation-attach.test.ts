@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HostClientError, type HostClient } from "@silverhand/host";
+import { HostClientError, type HostClient } from "@ateam/host";
 import { waitForDaemonGeneration } from "../local-host/daemon-generation-attach.js";
 
 // The gate owns identity/deadline policy; HostClient's wire negotiation is

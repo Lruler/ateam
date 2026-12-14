@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AppUpdateState } from "@silverhand/client";
+import type { AppUpdateState } from "@ateam/client";
 import { AppUpdateController, type AppUpdateEngine } from "./app-update-controller";
 
 function deferred<T>() {

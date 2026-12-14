@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
-import type { ConnectionInfo } from "@silverhand/client";
-import { serverFeatures, type ServerFeatures } from "@silverhand/shared";
+import type { ConnectionInfo } from "@ateam/client";
+import { serverFeatures, type ServerFeatures } from "@ateam/shared";
 import { getPlatform } from "@/platform";
 
 export type ServerFeatureKey = keyof ServerFeatures;

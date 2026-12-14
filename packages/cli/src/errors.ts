@@ -37,7 +37,7 @@ import {
   CONVERSATION_TARGET_SUFFIX_REFUSAL_CODE,
   DELIVERY_TARGET_REFUSAL_CODES,
   SLOT_REACH_REFUSAL_CODE,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 export const ERROR_CODES = [
   'not_found',

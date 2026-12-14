@@ -7,7 +7,7 @@
 
 use std::{error::Error, fmt, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::HostId,
     foundation::persistence::PersistenceFailure,
     host_runtime::scope_runtime_stop::{

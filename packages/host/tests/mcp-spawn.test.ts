@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildProfileMcpSpawnArgs } from '../src/daemon/mcp-spawn.js';
 import type { DaemonLogger } from '../src/daemon/logger.js';
-import { setCurrentChromeMcpEnabled, CURRENT_CHROME_AGENT_INSTRUCTIONS } from '@silverhand/shared';
+import { setCurrentChromeMcpEnabled, CURRENT_CHROME_AGENT_INSTRUCTIONS } from '@ateam/shared';
 
 /**
  * Spawn-time profile-MCP adapter (#task:1135, docs/agent-mcp-config-v1.md §4).
@@ -21,7 +21,7 @@ import { setCurrentChromeMcpEnabled, CURRENT_CHROME_AGENT_INSTRUCTIONS } from '@
  *   - absent file  → silent `[]` (the normal "no MCP" case)
  *   - empty config → `[]`
  *   - claude       → writes a per-spawn JSON, returns `--mcp-config <path>`
- *                    with names prefixed `silverhand_profile__*` (NEVER
+ *                    with names prefixed `ateam_profile__*` (NEVER
  *                    `--strict-mcp-config`, which would REPLACE the user's MCP)
  *   - qoder        → canonical `profileMcp`; the driver writes `--mcp-config`
  *   - codex        → one `-c mcp_servers.<prefixed>=<toml>` per server
@@ -106,7 +106,7 @@ describe('buildProfileMcpSpawnArgs', () => {
       if (runtimeKind === 'claude') {
         expect(result.args?.[0]).toBe('--mcp-config');
         const projected = JSON.parse(readFileSync(result.args![1]!, 'utf8'));
-        expect(projected.mcpServers.silverhand_profile__current_chrome.args).toContain(
+        expect(projected.mcpServers.ateam_profile__current_chrome.args).toContain(
           '--autoConnect',
         );
       } else {
@@ -190,10 +190,10 @@ describe('buildProfileMcpSpawnArgs', () => {
     const written = JSON.parse(readFileSync(outPath, 'utf-8'));
     // Names are namespaced so they never shadow the user's own servers.
     expect(Object.keys(written.mcpServers).sort()).toEqual([
-      'silverhand_profile__fs',
-      'silverhand_profile__remote',
+      'ateam_profile__fs',
+      'ateam_profile__remote',
     ]);
-    expect(written.mcpServers.silverhand_profile__fs.command).toBe('npx');
+    expect(written.mcpServers.ateam_profile__fs.command).toBe('npx');
   });
 
   it('qoder: returns the canonical layer for the driver to place in its worker args', async () => {
@@ -237,7 +237,7 @@ describe('buildProfileMcpSpawnArgs', () => {
     expect(r.args).toHaveLength(4);
     const overrides = r.args!.filter((a) => a !== '-c');
     for (const o of overrides) {
-      expect(o.startsWith('mcp_servers.silverhand_profile__')).toBe(true);
+      expect(o.startsWith('mcp_servers.ateam_profile__')).toBe(true);
     }
     // The remote server is projected to Codex native keys (url, no
     // canonical type/headers leakage). Cindy Blocker 2.
@@ -318,8 +318,8 @@ describe('buildProfileMcpSpawnArgs', () => {
     expect(r.args).toBeUndefined();
     const content = JSON.parse(r.env!.OPENCODE_CONFIG_CONTENT!);
     // Standing prompt injected as the custom agent's prompt (the ACP driver
-    // then selects `mode = silverhand`).
-    expect(content.agent.silverhand.prompt).toBe(STANDING_PROMPT);
+    // then selects `mode = ateam`).
+    expect(content.agent.ateam.prompt).toBe(STANDING_PROMPT);
     // No MCP configured → no `mcp` key (nothing to deep-merge over user config).
     expect(content.mcp).toBeUndefined();
     expect(warns).toEqual([]); // absent mcp is silent
@@ -350,19 +350,19 @@ describe('buildProfileMcpSpawnArgs', () => {
     });
     expect(r.args).toBeUndefined();
     const content = JSON.parse(r.env!.OPENCODE_CONFIG_CONTENT!);
-    expect(content.agent.silverhand.prompt).toBe(STANDING_PROMPT);
+    expect(content.agent.ateam.prompt).toBe(STANDING_PROMPT);
     // Servers are domain-prefixed (never shadow the user's own) and projected
     // to opencode's native local/remote shape.
     expect(Object.keys(content.mcp).sort()).toEqual([
-      'silverhand_profile__fs',
-      'silverhand_profile__remote',
+      'ateam_profile__fs',
+      'ateam_profile__remote',
     ]);
-    expect(content.mcp.silverhand_profile__fs).toEqual({
+    expect(content.mcp.ateam_profile__fs).toEqual({
       type: 'local',
       command: ['npx', '-y', 'server-fs'],
       environment: { TOK: 'v' },
     });
-    expect(content.mcp.silverhand_profile__remote).toEqual({
+    expect(content.mcp.ateam_profile__remote).toEqual({
       type: 'remote',
       url: 'https://example.com/mcp',
       headers: { Authorization: 'Bearer x' },

@@ -3,10 +3,10 @@
 use std::{collections::HashSet, path::Path, time::Duration};
 
 use serde::Serialize;
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::message_options::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::message_options::{
     MessageOptionsState, OptionMode,
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageContent, MessageId, NotificationId, ReferencePositions,
         collaboration::{
@@ -1286,7 +1286,7 @@ impl RuntimeDispatchReadPort for SqliteRuntimeDeliveryStore {
                 .map_err(PersistenceFailure::from_source)?;
                 Ok(RuntimePrincipal::for_scope(
                     scope,
-                    silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+                    ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
                         generation,
                         persisted_daemon,
                     ),
@@ -1495,7 +1495,7 @@ impl DaemonEventDurablePort for SqliteRuntimeDeliveryStore {
                 host_id,
                 RuntimePrincipal::for_scope(
                     scope,
-                    silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
+                    ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody::new(
                         generation, daemon,
                     ),
                 ),
@@ -1799,7 +1799,7 @@ impl DaemonEventDurablePort for SqliteRuntimeDeliveryStore {
         &self,
         admission: RuntimeEventAdmission,
         event: RuntimeActivityFact,
-        presence_at: silverhand_backend_core::host_runtime::runtime_credential::RuntimeEventTime,
+        presence_at: ateam_backend_core::host_runtime::runtime_credential::RuntimeEventTime,
     ) -> Result<Option<RuntimeActivityCommitResult>, PersistenceFailure> {
         let mut tx = self
             .pool
@@ -1984,7 +1984,7 @@ impl DaemonEventDurablePort for SqliteRuntimeDeliveryStore {
             Some(RefinedRuntimeActivity::new(
                 id,
                 payload_json,
-                silverhand_backend_core::host_runtime::runtime_credential::RuntimeEventTime::from_unix_millis(
+                ateam_backend_core::host_runtime::runtime_credential::RuntimeEventTime::from_unix_millis(
                     created_at,
                 ),
             )),
@@ -2529,7 +2529,7 @@ async fn principal_is_current(
         .try_get("claimed_by_daemon_instance_id")
         .map_err(persistence)?;
     let daemon = daemon
-        .map(silverhand_backend_core::foundation::identity::DaemonInstanceId::parse)
+        .map(ateam_backend_core::foundation::identity::DaemonInstanceId::parse)
         .transpose()
         .map_err(PersistenceFailure::from_source)?;
     Ok(generation == principal.custody().generation()
@@ -2589,7 +2589,7 @@ fn decode_delivery(
     let omitted: i64 = row.try_get("omitted_replies").map_err(persistence)?;
     let suffix = attachment_suffix(metadata);
     let quote = metadata.and_then(|value| {
-        silverhand_backend_core::conversation_messaging::messaging::MessageQuote::from_json(
+        ateam_backend_core::conversation_messaging::messaging::MessageQuote::from_json(
             value.get("quote")?,
         )
     });
@@ -2669,7 +2669,7 @@ fn decode_delivery(
     if omitted > 0 {
         let history = shell_single_quote(&target);
         presentation.push_str(&format!(
-            "\n\n[{omitted} earlier replies in this thread are not included. Read them with `silverhand message history --target {history} --before-seq {seq}`.]"
+            "\n\n[{omitted} earlier replies in this thread are not included. Read them with `ateam message history --target {history} --before-seq {seq}`.]"
         ));
     }
     let delivery = ClaimedInboxDelivery::decoded(id, seq, presentation, instruction);
@@ -2871,7 +2871,7 @@ fn options_suffix(message_id: &str, state: Option<&MessageOptionsState>) -> Stri
     };
     let header = match state.answer() {
         None => format!(
-            "[Options ({mode}), unanswered — answer with `silverhand message answer --message-id {message_id} --option <id>` or `--other <text>`]"
+            "[Options ({mode}), unanswered — answer with `ateam message answer --message-id {message_id} --option <id>` or `--other <text>`]"
         ),
         Some(answer) => format!("[Options ({mode}), answered by @{}]", answer.by().name()),
     };
@@ -2911,10 +2911,10 @@ fn attachment_suffix(metadata: Option<&serde_json::Value>) -> String {
     assign_attachment_labels(&mut parsed);
     let count = parsed.len();
     let header = if count == 1 {
-        "[1 attachment — the label (e.g. `Image #1`) is how the sender refers to it; use `silverhand file view --attachment-id <id>` with the id below to read it]".to_owned()
+        "[1 attachment — the label (e.g. `Image #1`) is how the sender refers to it; use `ateam file view --attachment-id <id>` with the id below to read it]".to_owned()
     } else {
         format!(
-            "[{count} attachments — the label (e.g. `Image #1`) is how the sender refers to each; use `silverhand file view --attachment-id <id>` with each id below to read them]"
+            "[{count} attachments — the label (e.g. `Image #1`) is how the sender refers to each; use `ateam file view --attachment-id <id>` with each id below to read them]"
         )
     };
     let lines = parsed
@@ -3367,7 +3367,7 @@ mod presentation_tests {
             let body = content.as_str();
             let mut spans = Vec::new();
             let mut offset = 0;
-            while let Some(start) = body[offset..].find("<silverhand://") {
+            while let Some(start) = body[offset..].find("<ateam://") {
                 let start = offset + start;
                 let Some(end) = body[start..].find('>') else {
                     break;
@@ -3381,11 +3381,11 @@ mod presentation_tests {
 
     #[test]
     fn options_suffix_matches_the_shared_fixture() {
-        use silverhand_backend_core::conversation_messaging::messaging::{
+        use ateam_backend_core::conversation_messaging::messaging::{
             PrincipalIdentity,
             collaboration::message_options::{Answerer, MessageAnswer, MessageOptions},
         };
-        use silverhand_backend_core::foundation::identity::{AgentId, UserId};
+        use ateam_backend_core::foundation::identity::{AgentId, UserId};
         let fixture: Value = serde_json::from_str(include_str!(
             "../../../../../packages/shared/tests/fixtures/runtime-delivery-presentation.json"
         ))
@@ -3518,7 +3518,7 @@ mod presentation_tests {
 
 #[cfg(test)]
 mod runtime_control_seat_tests {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::{
             RuntimeControlSeatPort, seal_clear_session_commit,
         },
@@ -3741,7 +3741,7 @@ mod runtime_control_seat_tests {
 
     #[tokio::test]
     async fn shared_activity_targets_require_current_host_custody_and_membership() {
-        use silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustody;
+        use ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody;
         let (_directory, store) = seeded().await;
         let admitted = |host: &str, daemon: &str, generation: i64| {
             RuntimeEventAdmission::new(

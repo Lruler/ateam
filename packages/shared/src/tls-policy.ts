@@ -1,5 +1,5 @@
 /**
- * `@silverhand/shared` — typed TLS error mapping primitive.
+ * `@ateam/shared` — typed TLS error mapping primitive.
  *
  * Outbound TLS policy: `docs/auth-and-host-model.md` §1.2.
  *

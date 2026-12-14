@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ParsedEventKindSchema } from '@silverhand/shared';
+import { ParsedEventKindSchema } from '@ateam/shared';
 import {
   AnyFrameSchema,
   encodeFrame,

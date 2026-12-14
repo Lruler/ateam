@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ProjectRepository } from "@silverhand/shared";
-import type { GitWorktreeFile } from "@silverhand/client";
+import type { ProjectRepository } from "@ateam/shared";
+import type { GitWorktreeFile } from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { PlusIcon, RefreshIcon } from "@/icons";
 import { getPlatform } from "@/platform";

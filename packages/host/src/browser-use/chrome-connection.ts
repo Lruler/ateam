@@ -3,11 +3,11 @@ import { lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promi
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
-export const CHROME_HOST = 'internal.maestro.browser';
+export const CHROME_HOST = 'internal.ateam.browser';
 export const CHROME_EXTENSION_ORIGIN = 'chrome-extension://bnpjokjlnejgbcbboekickakdphippaa/';
 export const CHROME_RECONNECT =
   'Ateam Chrome extension is disconnected. Click Ateam in the Chrome toolbar to reconnect. ' +
-  'If the desktop app moved, run `maestro browser chrome-setup` and load the extension from the printed folder.';
+  'If the desktop app moved, run `ateam browser chrome-setup` and load the extension from the printed folder.';
 
 export interface ChromeConnection {
   port: number;
@@ -17,7 +17,7 @@ export interface ChromeConnection {
 export function chromeRelayDirectory(home = homedir()): string {
   const user = createHash('sha256').update(home).digest('hex').slice(0, 12);
   // Chrome's native host and the Agent can inherit different TMPDIR values.
-  return join('/tmp', `maestro-chrome-${user}`);
+  return join('/tmp', `ateam-chrome-${user}`);
 }
 
 export function chromeConnectionPath(home = homedir()): string {
@@ -25,7 +25,7 @@ export function chromeConnectionPath(home = homedir()): string {
 }
 
 function chromeModePath(): string {
-  return join(homedir(), '.maestro-chrome-connection');
+  return join(homedir(), '.ateam-chrome-connection');
 }
 
 export function chromeHarnessDirectory(token: string): string {

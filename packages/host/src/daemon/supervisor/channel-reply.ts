@@ -1,5 +1,5 @@
-import { addressableId, parseDeliveryTargetInput, type DeliveryTarget } from '@silverhand/shared';
-import { extractMessageReferences } from '@silverhand/shared/reference-markdown';
+import { addressableId, parseDeliveryTargetInput, type DeliveryTarget } from '@ateam/shared';
+import { extractMessageReferences } from '@ateam/shared/reference-markdown';
 import type { RuntimeDelivery } from '../../protocol.js';
 
 interface DirectedReply {

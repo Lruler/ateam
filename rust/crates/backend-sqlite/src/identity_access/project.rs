@@ -1,5 +1,5 @@
 use crate::conversation_messaging::messaging::MessagingStore;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{
         identity::{UserId, WorkspaceId},
         persistence::PersistenceFailure,

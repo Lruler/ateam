@@ -42,7 +42,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     host_runtime::runtime_credential::RuntimePrincipal,
     identity_access::agent_avatar::{AgentAvatarBlobPointer, AgentAvatarBlobStore},
@@ -557,7 +557,7 @@ mod tests {
         http::{Request as HttpRequest, header::AUTHORIZATION},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::AvatarRevision,
         foundation::identity::{DaemonInstanceId, UserId},
         foundation::persistence::PersistenceFailure,

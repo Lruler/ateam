@@ -36,7 +36,7 @@
 // title is exactly what the address depends on.
 //
 // TWO CARRIERS, ONE ALGORITHM (#task:2119). The same names also travel inside a
-// prose URI — `<silverhand://workspace/<name>/<channel>>` — and that carrier has
+// prose URI — `<ateam://workspace/<name>/<channel>>` — and that carrier has
 // structural characters the header does not. It gets its own escape set
 // ({@link URI_SEGMENT_CODEC}) rather than its own codec: the algorithm, the
 // canonical-only rule and the "escape set is the map's key set" property are the
@@ -202,7 +202,7 @@ function buildSegmentCodec(extra: readonly string[]): SegmentCodec {
 export const TARGET_SEGMENT_CODEC: SegmentCodec = buildSegmentCodec([]);
 
 /**
- * The carrier of a prose locator segment — `silverhand://workspace/<name>/<channel>`
+ * The carrier of a prose locator segment — `ateam://workspace/<name>/<channel>`
  * written as a CommonMark autolink (#task:2119).
  *
  * FOUR MEMBERS BEYOND THE TARGET SET, and the criterion that yields exactly those
@@ -212,7 +212,7 @@ export const TARGET_SEGMENT_CODEC: SegmentCodec = buildSegmentCodec([]);
  * does not have. All four are legal in a name (`NAME_RENDERABLE_RANGES` admits `P*`
  * and `S*`), so all four are reachable by a user simply naming a channel:
  *
- *   - `<` and `>` → autolink terminators. `<silverhand://workspace/a<b>` is not an
+ *   - `<` and `>` → autolink terminators. `<ateam://workspace/a<b>` is not an
  *     autolink at all; the whole reference degrades to plain text with no error.
  *   - `#` → the fragment delimiter. `new URL()` and every browser-grade parser cut
  *     the href there, so the segment this grammar sees would be truncated.

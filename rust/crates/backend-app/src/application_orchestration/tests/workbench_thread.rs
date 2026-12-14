@@ -81,7 +81,7 @@ async fn group_mention_to_thread_task_and_reply_uses_one_runtime_and_source() {
         &message_path,
         &human,
         json!({
-            "content":"<silverhand://agent/registry-probe> Verify the chart legend",
+            "content":"<ateam://agent/registry-probe> Verify the chart legend",
             "reply_to_message_id":root
         }),
     )
@@ -130,7 +130,7 @@ async fn group_mention_to_thread_task_and_reply_uses_one_runtime_and_source() {
             target.ends_with(&format!("/thread:{root}")),
             "directed input must name its thread"
         );
-        let token = p["spawn_options"]["env_policy"]["silverhand"]["auth_token"]
+        let token = p["spawn_options"]["env_policy"]["ateam"]["auth_token"]
             .as_str()
             .unwrap();
         (format!("Bearer {token}"), target)

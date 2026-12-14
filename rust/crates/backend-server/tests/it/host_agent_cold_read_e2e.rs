@@ -38,7 +38,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     viewer_read_model::presence::{LastSeenAt, UserPresenceFacts},
@@ -46,13 +46,13 @@ use silverhand_backend_core::{
     viewer_read_model::user_presence_cold_read::UserPresenceReadModel,
     viewer_read_model::user_presence_last_seen::LastSeenSink,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     host_runtime::host_agent_background::presence_grace_timer::{
         PresenceFactSink, PresenceGraceTimers,
     },
     viewer_read_model::user_presence_http::{PRESENCE_PATH, router},
 };
-use silverhand_backend_sqlite::viewer_read_model::user_presence_cold_read::SqliteUserPresenceColdRead;
+use ateam_backend_sqlite::viewer_read_model::user_presence_cold_read::SqliteUserPresenceColdRead;
 use sqlx::{Connection, Executor, SqliteConnection};
 use tempfile::TempDir;
 use tower::ServiceExt;

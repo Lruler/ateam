@@ -1,10 +1,10 @@
 //! Inspect the adapter's executed SQL, not a second hand-written query.
 //! This binary owns one global subscriber so SQLite worker events are captured.
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::profile_message_counts::{MessageCountYear, ProfileMessageCountRead},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor};
 use std::sync::{Arc, Mutex};
 use tracing::{

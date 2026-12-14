@@ -455,7 +455,7 @@ const REQUESTS: WireFixture[] = [
     frame: enc({
       id: 'req-outbound-attach',
       intent: 'host_outbound_attach',
-      params: { config_path: '/var/silverhand/daemon-config.json' },
+      params: { config_path: '/var/ateam/daemon-config.json' },
     }),
     kind: { kind: 'request', intent: 'host_outbound_attach' },
   },
@@ -602,7 +602,7 @@ const REQUESTS: WireFixture[] = [
   {
     name: 'request/agent_profile_mcp_read',
     description:
-      "#task:1135: read the agent's L1 mcp.json (the host-local truth behind `silverhand profile mcp get`). Backend sends ONLY {agent_id} — no path; the daemon resolves the L1 dir from agent_id (I1).",
+      "#task:1135: read the agent's L1 mcp.json (the host-local truth behind `ateam profile mcp get`). Backend sends ONLY {agent_id} — no path; the daemon resolves the L1 dir from agent_id (I1).",
     frame: enc({
       id: 'req-agent-profile-mcp-read-1',
       intent: 'agent_profile_mcp_read',
@@ -615,7 +615,7 @@ const REQUESTS: WireFixture[] = [
   {
     name: 'request/agent_profile_mcp_write',
     description:
-      "#task:1135: replace the agent's L1 mcp.json (behind `silverhand profile mcp set`). Backend sends {agent_id, raw}; the daemon re-validates fail-loud then writes atomically. raw is the verbatim JSON text.",
+      "#task:1135: replace the agent's L1 mcp.json (behind `ateam profile mcp set`). Backend sends {agent_id, raw}; the daemon re-validates fail-loud then writes atomically. raw is the verbatim JSON text.",
     frame: enc({
       id: 'req-agent-profile-mcp-write-1',
       intent: 'agent_profile_mcp_write',
@@ -1158,7 +1158,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       id: 'req-outbound-attach',
       result: {
         attached: true,
-        config_path: '/var/silverhand/daemon-config.json',
+        config_path: '/var/ateam/daemon-config.json',
         action: 'started',
       },
     }),
@@ -1171,7 +1171,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       id: 'req-outbound-attach',
       result: {
         attached: true,
-        config_path: '/var/silverhand/daemon-config.json',
+        config_path: '/var/ateam/daemon-config.json',
         action: 'noop',
       },
     }),
@@ -1185,7 +1185,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       id: 'req-outbound-attach',
       result: {
         attached: true,
-        config_path: '/var/silverhand/daemon-config-v2.json',
+        config_path: '/var/ateam/daemon-config-v2.json',
         action: 'switched',
       },
     }),
@@ -1227,7 +1227,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       result: {
         attached: false,
         reason: 'path_not_a_file',
-        message: 'config_path is a directory: /var/silverhand',
+        message: 'config_path is a directory: /var/ateam',
       },
     }),
     kind: { kind: 'response_success', intent: 'host_outbound_attach' },
@@ -1295,7 +1295,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       result: {
         reloaded: true,
         action: 'reloaded',
-        config_path: '/var/silverhand/daemon-config.json',
+        config_path: '/var/ateam/daemon-config.json',
         host_id: 'host-loopback-1',
       },
     }),
@@ -1310,7 +1310,7 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       result: {
         reloaded: true,
         action: 'unchanged',
-        config_path: '/var/silverhand/daemon-config.json',
+        config_path: '/var/ateam/daemon-config.json',
         host_id: 'host-loopback-1',
       },
     }),
@@ -1408,8 +1408,8 @@ const RESPONSES_SUCCESS: WireFixture[] = [
       id: 'req-agent-materialize-1',
       result: {
         ok: true,
-        agent_dir: '/home/silverhand/.silverhand/agents/aid_FpzaAEM',
-        agent_home_workspace_path: '/home/silverhand/.silverhand/agents/aid_FpzaAEM',
+        agent_dir: '/home/ateam/.ateam/agents/aid_FpzaAEM',
+        agent_home_workspace_path: '/home/ateam/.ateam/agents/aid_FpzaAEM',
         materialized_at: 1_730_000_000_000,
       },
     }),
@@ -1426,11 +1426,11 @@ const RESPONSES_SUCCESS: WireFixture[] = [
         entries: [
           {
             workspace_id: 'wsah_aid_FpzaAEM',
-            agent_dir: '/home/silverhand/.silverhand/agents/aid_FpzaAEM',
+            agent_dir: '/home/ateam/.ateam/agents/aid_FpzaAEM',
           },
           {
             workspace_id: 'ws_8K2nQ',
-            agent_dir: '/home/silverhand/.silverhand/agents/aid_FpzaAEM/workspaces/ws_8K2nQ',
+            agent_dir: '/home/ateam/.ateam/agents/aid_FpzaAEM/workspaces/ws_8K2nQ',
           },
         ],
         unresolved: ['ws_missing'],
@@ -1672,7 +1672,7 @@ const RESPONSES_ERROR_TYPED: WireFixture[] = [
       error: {
         code: 'fs_quota_exceeded',
         message:
-          'failed to seed template under /home/silverhand/.silverhand/agents/aid_X: ENOSPC: no space left on device',
+          'failed to seed template under /home/ateam/.ateam/agents/aid_X: ENOSPC: no space left on device',
       },
     }),
     kind: { kind: 'response_error_typed', intent: 'agent_materialize' },
@@ -1685,7 +1685,7 @@ const RESPONSES_ERROR_TYPED: WireFixture[] = [
       id: 'req-agent-materialize-1',
       error: {
         code: 'fs_unavailable',
-        message: 'failed to read /home/silverhand/.silverhand/agents: EACCES: permission denied',
+        message: 'failed to read /home/ateam/.ateam/agents: EACCES: permission denied',
       },
     }),
     kind: { kind: 'response_error_typed', intent: 'agent_materialize' },
@@ -1725,7 +1725,7 @@ const RESPONSES_ERROR_TYPED: WireFixture[] = [
       error: {
         code: 'internal_error',
         message:
-          'failed to seed template under /home/silverhand/.silverhand/agents/aid_X: EIO: i/o error',
+          'failed to seed template under /home/ateam/.ateam/agents/aid_X: EIO: i/o error',
       },
     }),
     kind: { kind: 'response_error_typed', intent: 'agent_materialize' },
@@ -2034,7 +2034,7 @@ const AGENT_L2_SEED_ERROR_FIXTURES: WireFixture[] = [
       id: 'req-agent-l2-seed-1',
       error: {
         code: 'fs_unavailable',
-        message: "EACCES: permission denied, mkdir '.silverhand/agents'",
+        message: "EACCES: permission denied, mkdir '.ateam/agents'",
       },
     }),
     kind: { kind: 'response_error_typed', intent: 'agent_l2_seed' },
@@ -2070,7 +2070,7 @@ const AGENT_FILES_PURGE_ERROR_FIXTURES: WireFixture[] = [
       error: {
         code: 'partial_purge',
         message:
-          'failed to remove agent home tree /home/.silverhand/agents/aid_FpzaAEM: EACCES: permission denied',
+          'failed to remove agent home tree /home/.ateam/agents/aid_FpzaAEM: EACCES: permission denied',
       },
     }),
     kind: { kind: 'response_error_typed', intent: 'agent_files_purge' },
@@ -2386,7 +2386,7 @@ const EVENTS: WireFixture[] = [
       instance_id: 'inst-fixture',
       host_descriptor: { name: 'local', kind: 'local' },
       capabilities: ['runtime.claude', 'transport.unix_socket'],
-      socket_path: '/tmp/silverhand-daemon.sock',
+      socket_path: '/tmp/ateam-daemon.sock',
       daemon_pid: PID,
       started_at: TS,
     }),
@@ -2761,7 +2761,7 @@ const EVENTS: WireFixture[] = [
       parsed: {
         kind: 'tool_call_input',
         toolCallId: 'tc-1',
-        input: { command: 'silverhand message send' },
+        input: { command: 'ateam message send' },
       },
       ts: TS,
     }),

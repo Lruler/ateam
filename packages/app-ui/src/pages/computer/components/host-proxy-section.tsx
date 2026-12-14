@@ -1,8 +1,8 @@
 import { ProxySkeleton } from "./computer-skeletons";
 import { CheckIcon, SaveIcon, SpinnerIcon, SuccessIcon } from "@/icons";
 import { useEffect, useState, type FormEvent, type JSX } from "react";
-import type { HostStatusResponse, RuntimeKind } from "@silverhand/shared";
-import { RUNTIME_ORDER_LIST, runtimeLabel } from "@silverhand/shared";
+import type { HostStatusResponse, RuntimeKind } from "@ateam/shared";
+import { RUNTIME_ORDER_LIST, runtimeLabel } from "@ateam/shared";
 import { RuntimeMark } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

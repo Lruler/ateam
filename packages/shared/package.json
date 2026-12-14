@@ -1,6 +1,6 @@
 {
   "license": "Apache-2.0",
-  "name": "@silverhand/shared",
+  "name": "@ateam/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,8 @@
     "./cli-command-manifest": "./src/cli-command-manifest.ts",
     "./reference-markdown": "./src/reference-markdown.ts",
     "./driver": "./src/driver/index.ts",
-    "./app-data-layout": "./src/app-data-layout.ts"
+    "./app-data-layout": "./src/app-data-layout.ts",
+    "./legacy-brand": "./src/legacy-brand.ts"
   },
   "scripts": {
     "fmt": "oxfmt .",

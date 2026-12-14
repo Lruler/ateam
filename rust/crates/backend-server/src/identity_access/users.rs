@@ -10,7 +10,7 @@
 //! `me` routes read the caller's own [`UserId`] from the extension, and the two
 //! reads are "public to any authenticated viewer" (there is no hidden-profile
 //! concept in V1). The handlers are thin transports over the application flows in
-//! [`silverhand_backend_core::identity_access::avatar`] and the directory read; the domain owns
+//! [`ateam_backend_core::identity_access::avatar`] and the directory read; the domain owns
 //! validation order, the committed-fact seal, the changed-only `user_changed`
 //! announce, and the fetch's found/not-found/storage-fault trichotomy.
 //!
@@ -49,7 +49,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::auth::{AuthenticateHumanSession, SessionClock},
     identity_access::avatar::{

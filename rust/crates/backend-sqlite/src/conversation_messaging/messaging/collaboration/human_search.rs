@@ -10,7 +10,7 @@
 //! with elapsed time but does not fabricate a successful statement histogram sample;
 //! existing HTTP diagnostics classify cancellation. SQLx retains transaction rollback.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageAuthor, MessageId, MessageSeq, PrincipalIdentity, ThreadRootId,
         collaboration::{
@@ -33,7 +33,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
 };
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use sqlx::{
     Row, SqlSafeStr, Sqlite, Transaction,
     sqlite::{SqliteArguments, SqliteRow},
@@ -192,12 +192,12 @@ impl SqliteHumanSearchRead {
         let connection = self
             .pool
             .acquire()
-            .observe(silverhand_backend_observability::operation_span!(
+            .observe(ateam_backend_observability::operation_span!(
                 "search.pool.acquire"
             ))
             .await?;
         let mut tx = Transaction::begin(connection, Some("BEGIN DEFERRED".into_sql_str()))
-            .observe(silverhand_backend_observability::operation_span!(
+            .observe(ateam_backend_observability::operation_span!(
                 "search.transaction.begin"
             ))
             .await?;
@@ -240,9 +240,9 @@ impl SqliteHumanSearchRead {
             )
         };
         let page = {
-            let span = silverhand_backend_observability::operation_span!("search.assemble");
+            let span = ateam_backend_observability::operation_span!("search.assemble");
             span.in_scope(|| {
-                let observation = silverhand_backend_observability::Operation::current();
+                let observation = ateam_backend_observability::Operation::current();
                 let result = (|| {
                     let page = HumanSearchPage::sealed(
                         viewer.clone(),
@@ -270,7 +270,7 @@ impl SqliteHumanSearchRead {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.resolve",
     skip_all,
     fields(
@@ -284,7 +284,7 @@ async fn resolve_query(
     viewer: &UserId,
     requested: HumanSearchQuery,
 ) -> Result<Result<SqliteResolvedQuery, HumanSearchRefusal>, HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         if !matches!(requested.stream(), HumanSearchStream::Thread) {
             return ResolvedHumanSearchQuery::direct(requested)
@@ -395,7 +395,7 @@ struct SqliteResolvedQuery {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.workspaces",
     skip_all,
     fields(
@@ -409,7 +409,7 @@ async fn load_workspaces(
     viewer: &UserId,
     query: &HumanSearchQuery,
 ) -> Result<Vec<SelectedHumanSearchWorkspace>, HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let (from_mode, from_value) = millis(query.from());
         let (to_mode, to_value) = millis(query.to());
@@ -437,7 +437,7 @@ async fn load_workspaces(
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.channels",
     skip_all,
     fields(
@@ -451,7 +451,7 @@ async fn load_conversations(
     viewer: &UserId,
     query: &HumanSearchQuery,
 ) -> Result<Vec<SelectedHumanSearchConversation>, HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let (from_mode, from_value) = millis(query.from());
         let (to_mode, to_value) = millis(query.to());
@@ -479,7 +479,7 @@ async fn load_conversations(
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.message_count",
     skip_all,
     fields(
@@ -493,7 +493,7 @@ async fn count_messages(
     viewer: &UserId,
     query: &HumanSearchQuery,
 ) -> Result<(UserId, i64), HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let row = statement(
             "search.message_count",
@@ -520,7 +520,7 @@ async fn count_messages(
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.messages",
     skip_all,
     fields(
@@ -534,7 +534,7 @@ async fn load_messages(
     viewer: &UserId,
     query: &HumanSearchQuery,
 ) -> Result<Vec<SelectedHumanSearchMessage>, HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
         let sql = match query.order() {
             HumanSearchOrder::RecencyDesc => SELECT_MESSAGES_RECENCY,
@@ -762,7 +762,7 @@ fn sender(sender: Option<&PrincipalIdentity>) -> (&str, &str) {
 
 fn millis(
     value: Option<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchMillis,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchMillis,
     >,
 ) -> (i64, i64) {
     match value {
@@ -815,7 +815,7 @@ fn field(name: &'static str) -> HumanSearchStoreError {
 }
 
 #[tracing::instrument(
-    target = "silverhand::diagnostics",
+    target = "ateam::diagnostics",
     name = "search.identities",
     skip_all,
     fields(
@@ -829,9 +829,9 @@ async fn load_identities(
     viewer: &UserId,
     query: &HumanSearchQuery,
 ) -> Result<IdentitySearchGroups, HumanSearchStoreError> {
-    let observation = silverhand_backend_observability::Operation::current();
+    let observation = ateam_backend_observability::Operation::current();
     let result = async {
-        use silverhand_backend_core::{
+        use ateam_backend_core::{
             conversation_messaging::messaging::AvatarRevision,
             identity_access::{
                 agent_list_read::{ListScope, visible_agents},

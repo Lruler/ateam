@@ -1,5 +1,5 @@
-import type { EgoBrowserSetupResult } from "@silverhand/client";
-import { runEgoBrowserSetup } from "@silverhand/host/ego-browser-setup";
+import type { EgoBrowserSetupResult } from "@ateam/client";
+import { runEgoBrowserSetup } from "@ateam/host/ego-browser-setup";
 import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
 
 /** Only the authenticated desktop renderer can manage the computer's browser. */

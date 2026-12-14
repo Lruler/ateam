@@ -3,7 +3,7 @@ export type ThemeId = (typeof THEME_IDS)[number];
 
 /** Theme ids that shipped under a previous name, mapped to the id that
  *  replaced them. A user who picked the old theme still has that id in
- *  `localStorage` (`silverhand:appearance`), so `parseAppearance` rewrites
+ *  `localStorage` (`ateam:appearance`), so `parseAppearance` rewrites
  *  it here BEFORE the enum check — without this the unknown id falls
  *  through `ThemeIdSchema.catch()` and silently resets them to the
  *  default theme. `useAppearance` persists the parsed value back, so a

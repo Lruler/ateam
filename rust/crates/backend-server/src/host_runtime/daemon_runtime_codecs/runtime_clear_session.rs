@@ -3,7 +3,7 @@
 use std::{error::Error, fmt};
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::wire_number::JsSafeInteger,
     host_runtime::runtime_credential::{RuntimeGeneration, RuntimeScope},
 };
@@ -44,7 +44,7 @@ pub(crate) fn decode_result(value: &Value) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
+    use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
 
     #[test]
     fn both_exact_scope_arms_and_result_are_closed() {

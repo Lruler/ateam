@@ -109,12 +109,12 @@ enum Unreachable {
 /// face" is a property of the type rather than a sentence in this file:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::availability::{
+/// use ateam_backend_core::host_runtime::availability::{
 ///     read_agent_availability, AgentAvailabilityFacts, HostAttachmentFacts,
 ///     HostReachabilityFacts,
 /// };
-/// use silverhand_backend_core::foundation::identity::{AgentId, HostId};
-/// use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+/// use ateam_backend_core::foundation::identity::{AgentId, HostId};
+/// use ateam_backend_core::foundation::persistence::PersistenceFailure;
 ///
 /// async fn demo() {
 ///     let id = AgentId::parse("a1").unwrap();
@@ -139,12 +139,12 @@ enum Unreachable {
 /// reason it claims and not because its setup went stale:
 ///
 /// ```
-/// use silverhand_backend_core::host_runtime::availability::{
+/// use ateam_backend_core::host_runtime::availability::{
 ///     read_agent_availability, AgentAvailability, AgentAvailabilityFacts,
 ///     HostAttachmentFacts, HostReachabilityFacts,
 /// };
-/// use silverhand_backend_core::foundation::identity::{AgentId, HostId};
-/// use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+/// use ateam_backend_core::foundation::identity::{AgentId, HostId};
+/// use ateam_backend_core::foundation::persistence::PersistenceFailure;
 ///
 /// async fn demo() {
 ///     let id = AgentId::parse("a1").unwrap();

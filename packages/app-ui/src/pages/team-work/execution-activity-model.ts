@@ -1,4 +1,4 @@
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 import { projectEvidence, type WorkEvidence } from "./team-work-model";
 
 export type ExecutionRange = "today" | "week";

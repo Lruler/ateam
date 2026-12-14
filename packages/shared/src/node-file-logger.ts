@@ -1,12 +1,12 @@
 import { createDailyLogWriter, type DailyLogWriter } from './node-daily-log-writer.js';
 import {
-  parseSilverhandLogLevel,
+  parseAteamLogLevel,
   sanitizeLogFields,
-  SILVERHAND_LOG_LEVEL_ENV,
-  type SilverhandLogLevel,
+  ATEAM_LOG_LEVEL_ENV,
+  type AteamLogLevel,
 } from './logging.js';
 
-type LogEventLevel = SilverhandLogLevel | 'error';
+type LogEventLevel = AteamLogLevel | 'error';
 
 export interface FileLoggerOptions {
   /** Directory to write logs into. One file per UTC day, retaining 14 files per prefix. */
@@ -40,8 +40,8 @@ export interface ConversationDebugStatus {
 }
 
 export interface LogLevelControl {
-  getGlobalLevel(): SilverhandLogLevel;
-  setGlobalLevel(level: SilverhandLogLevel): void;
+  getGlobalLevel(): AteamLogLevel;
+  setGlobalLevel(level: AteamLogLevel): void;
   enableConversationDebug(conversationId: string, expiresAt: number): void;
   disableConversationDebug(conversationId: string): void;
   getConversationDebugStatus(conversationId: string): ConversationDebugStatus;
@@ -53,7 +53,7 @@ export interface LogLevelControl {
  * directory belong to the Rust backend. Format: one JSON object per line —
  * `{ ts, level, msg, ...fields }`.
  *
- * Level is debug|info|warn|error. `SILVERHAND_LOG_LEVEL` accepts
+ * Level is debug|info|warn|error. `ATEAM_LOG_LEVEL` accepts
  * error|warn|info|debug and defaults to warn. Per-conversation debug
  * windows are held in the shared `LogLevelControl`; a line must carry
  * `conversationId` to be lifted by that window.
@@ -96,7 +96,7 @@ const ALWAYS_WRITE_CATEGORIES: ReadonlySet<string> = new Set([
 ]);
 
 export function createLogLevelControl(
-  initialLevel: SilverhandLogLevel = parseSilverhandLogLevel(process.env[SILVERHAND_LOG_LEVEL_ENV]),
+  initialLevel: AteamLogLevel = parseAteamLogLevel(process.env[ATEAM_LOG_LEVEL_ENV]),
 ): LogLevelControl {
   let globalLevel = initialLevel;
   const windows = new Map<string, { expiresAt: number; timer: ReturnType<typeof setTimeout> }>();

@@ -1,9 +1,9 @@
 //! Public enrollment authority without a second implementation of persistence.
 //! Actual idempotency, capability seeding and rollback belong to SQLite tests.
 
-use silverhand_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{AgentId, Principal, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::identity_access::access::{
     AddAgentMemberError, AgentAuthorityFacts, AgentEnrollmentReadPort, AgentEnrollmentUnitOfWork,
     AgentWorkspaceMembership, Capability, EnrollmentClock, EnrollmentKey,
     add_workspace_agent_member,

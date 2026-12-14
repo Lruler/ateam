@@ -3,7 +3,7 @@ import { Terminal, type ITheme } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import "./workbench-terminal.css";
-import type { LocalWorkbenchCapability, LocalWorkbenchFolder } from "@silverhand/client";
+import type { LocalWorkbenchCapability, LocalWorkbenchFolder } from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, PlusIcon, TerminalIcon } from "@/icons";
 import { t } from "@/lib/i18n";

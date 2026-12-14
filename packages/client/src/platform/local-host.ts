@@ -1,4 +1,4 @@
-import type { HostProxyConfig, HostDto } from "@silverhand/shared";
+import type { HostProxyConfig, HostDto } from "@ateam/shared";
 
 export type LocalHostWsAttachment =
   | { observable: true; attached_at: number | null }

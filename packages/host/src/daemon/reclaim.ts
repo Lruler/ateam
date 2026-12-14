@@ -3,7 +3,7 @@
  * the previous Electron / dev:headless session crashed without
  * tearing down the daemon child. The recovery is
  * **bounded reclaim**: we only kill a pid we can positively identify
- * as a sibling silverhand-daemon of *this* silverhand-dir. Anything
+ * as a sibling ateam-daemon of *this* ateam-dir. Anything
  * off → fail loudly so the operator can decide.
  *
  * Why not "attach to the existing daemon": the parent loses the kill
@@ -21,7 +21,7 @@
  *     do not attempt to kill.
  *  b. `ps -ww -o command= -p <pid>` cmdline contains BOTH
  *     `--socket-path <our-path>` AND `--pid-file <our-path>` tokens.
- *     Plain `silverhand-daemon` is not enough — a sibling silverhand
+ *     Plain `ateam-daemon` is not enough — a sibling ateam
  *     dir's daemon would also match.
  *  c. If `ping` over the socket succeeds, `ping.daemon_pid` must
  *     equal the conflict pid from the pid-file. Mismatch → fail

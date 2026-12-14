@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname } from 'node:path';
-import { defaultAppRoot, resolveStandaloneDaemonPaths } from '@silverhand/shared/app-data-layout';
+import { defaultAppRoot, resolveStandaloneDaemonPaths } from '@ateam/shared/app-data-layout';
 
 import { HelloResultSchema, type HelloResult } from '../protocol.js';
 
@@ -35,7 +35,7 @@ export const DEFAULT_DAEMON_IDENTITY: DaemonIdentity = Object.freeze({
  * `connect` passes `null` and supplies the identity value directly). The
  * historical sibling derivation from `runtimePidRootDir` was a parent
  * inversion and is gone. Env-AWARE since the v2 cutover: every default
- * root consults DONE_DATA_DIR (contract §8; no released artifact ever
+ * root consults ATEAM_DATA_DIR (contract §8; no released artifact ever
  * shipped the env-independent bare-daemon defaults).
  */
 export function defaultDaemonIdentityPath(): string {

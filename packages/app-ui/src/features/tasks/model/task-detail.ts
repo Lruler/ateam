@@ -1,4 +1,4 @@
-import type { TaskChangedEvent, TaskDetailDto } from "@silverhand/shared";
+import type { TaskChangedEvent, TaskDetailDto } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 
 /** React Query key for a single task's on-demand detail read, keyed by the

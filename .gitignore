@@ -1,6 +1,6 @@
 node_modules
 # Staged from the root license by the daemon prepack hook.
-packages/silverhand-daemon/LICENSE
+packages/ateam-daemon/LICENSE
 dist
 out
 .DS_Store
@@ -27,7 +27,7 @@ apps/desktop/package.remote-only.generated.json
 docs/cli-log-reports/*
 docs/changelogs/*
 .codex
-.silverhand
+.ateam
 *.db
 *.db-journal
 *.db-wal

@@ -49,9 +49,9 @@ describe("describeProtocolSkew", () => {
     expect(view).not.toBeNull();
     // Guard the invariant Alice/Cindy pinned: the server-behind arm must
     // never point the user at an app update they can't act on — it must not
-    // even mention Silverhand.
+    // even mention Ateam.
     const combined = `${view?.title} ${view?.detail ?? ""}`.toLowerCase();
-    expect(combined).not.toContain("silverhand");
+    expect(combined).not.toContain("ateam");
     expect(combined).toContain("server");
     expect(combined).toContain("agent operations");
   });

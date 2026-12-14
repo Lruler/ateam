@@ -1,4 +1,4 @@
-import type { HostPublicDto } from "@silverhand/shared";
+import type { HostPublicDto } from "@ateam/shared";
 import { useMemo } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";

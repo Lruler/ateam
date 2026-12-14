@@ -1,4 +1,4 @@
-import type { DirectPairListItem, TaskPlace, TaskSummaryDto } from "@silverhand/shared";
+import type { DirectPairListItem, TaskPlace, TaskSummaryDto } from "@ateam/shared";
 
 /**
  * The channel name of a task that lives on a workspace board; `null` on the

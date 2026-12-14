@@ -26,7 +26,7 @@ import {
   type McpProbeResult,
   type McpServerConfig,
   type RuntimeKind,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,7 @@ interface AgentMcpPaneProps {
  *
  * Two distinct checks, deliberately kept apart so the UI never overclaims:
  *  - **Check config** (v1, here) — the in-process static check: parse + schema
- *    (`parseMcpConfig`) + runtime projection, the SAME `@silverhand/shared`
+ *    (`parseMcpConfig`) + runtime projection, the SAME `@ateam/shared`
  *    code the CLI's `profile mcp validate` and the spawn loader run. Answers
  *    "is this file well-formed and projectable?" — NOT "does the server work?".
  *    No network, no new backend route.

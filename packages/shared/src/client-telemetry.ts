@@ -13,7 +13,7 @@ import { z } from 'zod';
  * into `valid | missing | invalid` and NEVER `JSON.parse`+spread into a logger.
  * The telemetry LOGGER itself is fail-open — a missing/malformed header never
  * affects the log-side handling. Note (#task:1761): ADMISSION is a separate
- * concern on a separate, dedicated header (`x-silverhand-desktop-api-epoch`,
+ * concern on a separate, dedicated header (`x-ateam-desktop-api-epoch`,
  * see desktop-server-api-epoch.ts); once the server's minimum client epoch is
  * raised, admission WILL reject pre-epoch clients — this file's fail-open
  * guarantee covers observability only. The epoch fields carried here are
@@ -32,7 +32,7 @@ import { z } from 'zod';
  * The request header the desktop main process injects onto the event-WS
  * upgrade (Node lowercases incoming header keys, so this is lowercase).
  */
-export const CLIENT_INFO_HEADER = 'x-silverhand-client-info';
+export const CLIENT_INFO_HEADER = 'x-ateam-client-info';
 
 /**
  * Hard cap on the raw header string before any parse. The real payload is well
@@ -151,7 +151,7 @@ export function serializeClientInfoHeader(info: ClientInfo): string {
  * - well-formed + schema-valid → `valid` with the normalized payload.
  *
  * Size is measured with `TextEncoder` (not Node `Buffer`) to keep this module
- * host-agnostic per the `@silverhand/shared` boundary.
+ * host-agnostic per the `@ateam/shared` boundary.
  */
 export function parseClientInfoHeader(raw: string | string[] | undefined): ClientInfoParseResult {
   if (raw === undefined) return { status: 'missing' };

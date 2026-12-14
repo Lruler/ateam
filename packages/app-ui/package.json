@@ -15,7 +15,7 @@
     "build": "tsc --noEmit",
     "test": "vitest run"
   },
-  "name": "@silverhand/app-ui",
+  "name": "@ateam/app-ui",
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^8.0.0",
@@ -33,8 +33,8 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@remix-run/router": "1.23.2",
-    "@silverhand/client": "workspace:*",
-    "@silverhand/shared": "workspace:*",
+    "@ateam/client": "workspace:*",
+    "@ateam/shared": "workspace:*",
     "@tanstack/react-query": "^5.100.6",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",

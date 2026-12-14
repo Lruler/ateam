@@ -11,7 +11,7 @@
 //! storage, surfaced as a read failure and never folded into a default that would
 //! turn bad data into a decision input.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId, HostId, UserId},
     host_runtime::computer::{HostKind, ProvisioningSource},
     host_runtime::runtime_credential::RuntimeGeneration,

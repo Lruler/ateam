@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeTransportSeq, decodeTransportEpoch, type ServerFrame } from "@silverhand/shared";
+import { decodeTransportSeq, decodeTransportEpoch, type ServerFrame } from "@ateam/shared";
 import { refreshesChannelSettings } from "./use-channel-settings-detail";
 import { wsConversationSideScope } from "@/features/realtime/conversation-scope";
 

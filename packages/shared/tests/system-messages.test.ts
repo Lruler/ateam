@@ -11,7 +11,7 @@ import {
   readTaskSystemMetadataPartial,
   readThreadAnchorMetadata,
   resolveSubtype,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 describe('system-messages constants', () => {
   it('SYSTEM_SUBTYPES is unique and non-empty', () => {

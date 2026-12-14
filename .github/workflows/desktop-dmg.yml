@@ -30,7 +30,7 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CARGO_BUILD_JOBS: '2'
       CARGO_INCREMENTAL: '0'
-      DONE_DATA_DIR: ${{ github.workspace }}/.cache/ci-done-data
+      ATEAM_DATA_DIR: ${{ github.workspace }}/.cache/ci-ateam-data
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -40,7 +40,7 @@ jobs:
           node-version: '>=22.13.0 <23'
       - name: Validate release inputs
         env:
-          REMOTE_SERVER_URL: ${{ vars.SILVERHAND_REMOTE_SERVER_URL }}
+          REMOTE_SERVER_URL: ${{ vars.ATEAM_REMOTE_SERVER_URL }}
         run: |
           node --test scripts/ci/desktop-dmg.test.mjs
           if [[ "${{ matrix.variant }}" == remote-only ]]; then node scripts/ci/desktop-dmg.mjs preflight; fi
@@ -57,7 +57,7 @@ jobs:
       - name: Build and verify local package
         env:
           VARIANT: ${{ matrix.variant }}
-          REMOTE_SERVER_URL: ${{ vars.SILVERHAND_REMOTE_SERVER_URL }}
+          REMOTE_SERVER_URL: ${{ vars.ATEAM_REMOTE_SERVER_URL }}
         run: |
           args=(--output-dir "release-ci-$VARIANT")
           if [[ "$VARIANT" == remote-only ]]; then

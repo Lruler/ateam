@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { SearchIdentities } from "@silverhand/shared";
+import type { SearchIdentities } from "@ateam/shared";
 import { TitlebarSearch } from "./titlebar-search";
 import { t } from "@/lib/i18n";
 

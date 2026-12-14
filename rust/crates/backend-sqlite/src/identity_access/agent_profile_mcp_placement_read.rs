@@ -3,7 +3,7 @@
 //! The agent id, owning host, and deletion marker come from one row so the C1
 //! decision never combines coordinates from different lifecycle snapshots.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{identity::AgentId, persistence::PersistenceFailure},
     identity_access::agent_profile_mcp::{AgentProfileMcpPlacement, AgentProfileMcpPlacementRead},
 };
@@ -44,7 +44,7 @@ impl AgentProfileMcpPlacementRead for SqliteHostAgentStore {
 mod tests {
     use sqlx::Connection;
 
-    use silverhand_backend_core::foundation::identity::HostId;
+    use ateam_backend_core::foundation::identity::HostId;
 
     use super::*;
 

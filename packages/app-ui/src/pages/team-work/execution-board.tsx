@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { ProjectWork } from "@silverhand/shared";
+import type { ProjectWork } from "@ateam/shared";
 import { taskStatusLabel } from "@/features/tasks/components/task-status-badge";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";

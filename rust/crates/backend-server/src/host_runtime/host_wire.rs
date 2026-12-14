@@ -14,7 +14,7 @@
 //! of the same rule the read path uses, not a second hand-written pair.
 
 use serde::Serialize;
-use silverhand_backend_core::host_runtime::{
+use ateam_backend_core::host_runtime::{
     computer::{ComputerRecord, HostKind, ProvisioningSource},
     invite::CreatedUserInviteHost,
     lifecycle::{HostLifecycleStamps, HostLifecycleStatus, lifecycle_status},
@@ -148,7 +148,7 @@ fn status_wire(status: HostLifecycleStatus) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::{HostId, UserId};
+    use ateam_backend_core::foundation::identity::{HostId, UserId};
 
     use super::*;
 

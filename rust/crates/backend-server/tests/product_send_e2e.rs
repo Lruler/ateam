@@ -46,8 +46,8 @@ use axum::{
 };
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         ActiveAuthor, AddressRefusal, AddressedPrincipals, CapabilityDenied, ChannelAccess,
         ChannelAccessRefusal, DirectLineAuthority, DirectPairAllocation, DirectPairOpenedFact,
@@ -58,11 +58,11 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, UserId},
     host_runtime::runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimePrincipal},
 };
-use silverhand_backend_server::conversation_messaging::messaging::{
+use ateam_backend_server::conversation_messaging::messaging::{
     TargetAddressRefusalLog,
     router::{SendState, send_router},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, SqliteConnection};
 use tempfile::tempdir;
 use tower::ServiceExt;
@@ -217,7 +217,7 @@ impl TargetAddress for ResolvesToChannel {
         _agent: &AgentId,
         target: &str,
         _allocation: DirectPairAllocation,
-        _intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+        _intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
     ) -> Result<Result<ResolvedStream, AddressRefusal>, Self::Error> {
         Ok(Ok(ResolvedStream {
             conversation: ConversationId::parse(CHANNEL_ID).unwrap(),
@@ -922,7 +922,7 @@ async fn a_reference_outside_the_target_conversations_roster_is_reported_to_its_
 
     let (status, body) = answered(
         router,
-        human_send("hi <silverhand://agent/nobody> and <silverhand://agent/lio>"),
+        human_send("hi <ateam://agent/nobody> and <ateam://agent/lio>"),
     )
     .await;
 
@@ -954,7 +954,7 @@ async fn a_copy_for_an_agent_does_not_cover_a_person_of_the_same_handle() {
 
     let (status, body) = answered(
         router,
-        human_send("<silverhand://agent/outside> and <silverhand://human/outside>"),
+        human_send("<ateam://agent/outside> and <ateam://human/outside>"),
     )
     .await;
 
@@ -981,7 +981,7 @@ async fn without_a_direct_line_the_mention_reaches_nobody() {
 
     let (status, body) = answered(
         router,
-        human_send("<silverhand://agent/outside> and <silverhand://human/outside>"),
+        human_send("<ateam://agent/outside> and <ateam://human/outside>"),
     )
     .await;
 
@@ -1019,7 +1019,7 @@ async fn the_human_door_answers_its_own_published_contract() {
     let dir = tempdir().unwrap();
     let router = mounted(&dir.path().join("superset_unresolved.db"), false).await;
     let (status, with_diagnostic) =
-        answered(router, human_send("<silverhand://human/outside>")).await;
+        answered(router, human_send("<ateam://human/outside>")).await;
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(keys(&with_diagnostic), ["message", "unresolved_references"]);
 }
@@ -1066,7 +1066,7 @@ async fn the_agent_door_answers_its_own_published_contract() {
     // The ONE shared member, spelled the same way on this contract as on the other: same key,
     // same element shape, same omitted-when-empty rule.
     let (status, named_nobody) =
-        answered(router, agent_send("<silverhand://human/nobody> hello")).await;
+        answered(router, agent_send("<ateam://human/nobody> hello")).await;
     assert_eq!(status, StatusCode::OK, "{named_nobody}");
     assert_eq!(
         keys(&named_nobody),
@@ -1282,7 +1282,7 @@ async fn one_outcome_answers_its_sender_and_publishes_the_row_without_the_verdic
         false,
     );
 
-    let named_nobody = "about <silverhand://human/outside>";
+    let named_nobody = "about <ateam://human/outside>";
     let (status, ack) = answered(router, human_send(named_nobody)).await;
     assert_eq!(status, StatusCode::CREATED, "{ack}");
 
@@ -1343,7 +1343,7 @@ async fn an_operator_is_told_once_when_references_reached_nobody() {
 
     let (status, ack, warnings) = observed(
         router.clone(),
-        human_send("<silverhand://human/nobody> and <silverhand://agent/missing>"),
+        human_send("<ateam://human/nobody> and <ateam://agent/missing>"),
     )
     .await;
 
@@ -1391,7 +1391,7 @@ async fn an_operator_is_told_once_when_references_reached_nobody() {
     let dir = tempdir().unwrap();
     let router = mounted(&dir.path().join("reported_agent.db"), false).await;
     let (status, output, warnings) =
-        observed(router, agent_send("<silverhand://human/nobody>")).await;
+        observed(router, agent_send("<ateam://human/nobody>")).await;
 
     assert_eq!(status, StatusCode::OK, "{output}");
     let reports = about_this_send(&warnings, &output["message_id"]);

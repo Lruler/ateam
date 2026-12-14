@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,6 +8,11 @@ import {
   INSTALLATION_ID_FILENAME,
   SERVER_CONFIG_FILENAME,
 } from './config.js';
+import {
+  LEGACY_APP_ROOT_DIRS,
+  LEGACY_APP_ROOT_ENV_VARS,
+  LEGACY_DATABASE_FILENAME,
+} from './legacy-brand.js';
 
 /**
  * #task:1597/#task:1598 — the ONE app-data path authority
@@ -21,13 +26,19 @@ import {
  *  `desktop/` (daemon-config schema; the LOCATION expresses the owner). */
 export const COMPUTER_BINDING_FILENAME = 'computer-binding.json';
 
-export const DONE_DATA_DIR_ENV = 'DONE_DATA_DIR';
+export const ATEAM_DATA_DIR_ENV = 'ATEAM_DATA_DIR';
 
-/** A blank value is unset. Older launchers can still set SILVERHAND_DIR. */
+/** A blank value is unset. Older launchers set the legacy variables. */
 export function appRootEnvOverride(
   env: Record<string, string | undefined> = process.env,
 ): string | null {
-  return env[DONE_DATA_DIR_ENV]?.trim() || env.SILVERHAND_DIR?.trim() || null;
+  const current = env[ATEAM_DATA_DIR_ENV]?.trim();
+  if (current) return current;
+  for (const name of LEGACY_APP_ROOT_ENV_VARS) {
+    const legacy = env[name]?.trim();
+    if (legacy) return legacy;
+  }
+  return null;
 }
 
 /** Select the data root shared by Desktop, the CLI and the daemon. */
@@ -39,9 +50,36 @@ export function defaultAppRoot(
   if (override !== null) return override;
 
   const homeDir = home();
-  const root = join(homeDir, '.done');
-  const legacyRoot = join(homeDir, '.maestro');
-  return !existsSync(root) && existsSync(legacyRoot) ? legacyRoot : root;
+  const root = join(homeDir, '.ateam');
+  if (existsSync(root)) return root;
+  for (const legacy of LEGACY_APP_ROOT_DIRS) {
+    const legacyRoot = join(homeDir, legacy);
+    if (existsSync(legacyRoot)) return legacyRoot;
+  }
+  return root;
+}
+
+/**
+ * Move a data root created under a former product name to `~/.ateam`, taking the
+ * embedded database with it. Returns the new root, or null when the root is
+ * already current, already moved, or was never a default root. The caller must
+ * hold the desktop single-instance lock so no other process has the root open.
+ */
+export function migrateLegacyAppRoot(
+  current: string,
+  home: () => string = homedir,
+): string | null {
+  const target = join(home(), '.ateam');
+  const isLegacy = LEGACY_APP_ROOT_DIRS.some((dir) => current === join(home(), dir));
+  if (!isLegacy || existsSync(target) || !existsSync(current)) return null;
+  renameSync(current, target);
+  const embedded = join(target, 'embedded-server');
+  for (const suffix of ['', '-wal', '-shm']) {
+    const from = join(embedded, `${LEGACY_DATABASE_FILENAME}${suffix}`);
+    const to = join(embedded, `ateam.db${suffix}`);
+    if (existsSync(from) && !existsSync(to)) renameSync(from, to);
+  }
+  return target;
 }
 
 /**
@@ -113,7 +151,7 @@ export function resolveComputerSlotFromComputersRoot(
 }
 
 /**
- * #task:1608 — the DEFAULT `silverhand-daemon connect` profile: the durable
+ * #task:1608 — the DEFAULT `ateam-daemon connect` profile: the durable
  * slot plus its app-scoped transient/run and log coordinates. The slot holds
  * ONLY durable state (agents and proxy-config); sockets,
  * pidfiles, and runtime pidfiles live under the app-scoped transient root
@@ -144,7 +182,7 @@ export function resolveConnectProfilePaths(
     run: {
       root: runRoot,
       socket: join(runRoot, 'daemon.sock'),
-      pidFile: join(runRoot, 'silverhand-daemon.pid'),
+      pidFile: join(runRoot, 'ateam-daemon.pid'),
       runtimePids: join(runRoot, 'runtime-pids'),
     },
   };
@@ -229,7 +267,7 @@ export interface DesktopAppPaths {
 
 /**
  * The per-computer slot for an EXPLICIT data root (standalone
- * `silverhand-daemon connect` profiles, or any custom `--data-root`).
+ * `ateam-daemon connect` profiles, or any custom `--data-root`).
  * Layout-version independent: these roots are not desktop app roots and
  * desktop migration never touches them.
  */
@@ -244,7 +282,7 @@ export function resolveComputerDataPaths(root: string): ComputerDataPaths {
       root,
       socket: join(root, 'daemon.sock'),
       outboundSocket: join(root, 'daemon-outbound.sock'),
-      pidFile: join(root, 'silverhand-daemon.pid'),
+      pidFile: join(root, 'ateam-daemon.pid'),
       identity: join(root, 'identity.json'),
       runtimePids: join(root, 'runtime-pids'),
       controlPlaneServerUrl: join(root, 'control-plane-server-url'),
@@ -253,23 +291,37 @@ export function resolveComputerDataPaths(root: string): ComputerDataPaths {
 }
 
 /**
- * The standalone server's data root facet (`SILVERHAND_DATA_DIR`, default
- * `/var/lib/silverhand`). Same shape the embedded server uses; the root is
+ * The standalone server's data root facet (`ATEAM_DATA_DIR`, default
+ * `/var/lib/ateam`). Same shape the embedded server uses; the root is
  * simply not a desktop app root.
  */
 export function resolveServerDataPaths(dataRoot: string): EmbeddedServerPaths & {
   logs: string;
 } {
+  const database = resolveDatabasePath(dataRoot);
   return {
     root: dataRoot,
-    database: join(dataRoot, 'silverhand.db'),
-    databaseWal: join(dataRoot, 'silverhand.db-wal'),
-    databaseShm: join(dataRoot, 'silverhand.db-shm'),
+    database,
+    databaseWal: `${database}-wal`,
+    databaseShm: `${database}-shm`,
     blobs: join(dataRoot, 'blobs'),
     serverConfig: join(dataRoot, SERVER_CONFIG_FILENAME),
     bootstrap: join(dataRoot, EMBEDDED_BOOTSTRAP_FILENAME),
     logs: join(dataRoot, 'logs'),
   };
+}
+
+/**
+ * The database file a data root already owns. A root migrated by the desktop
+ * carries `ateam.db`; an un-migrated root still carries the legacy filename,
+ * and opening a fresh empty database there would silently drop the user's
+ * workspace. New roots get the current name.
+ */
+export function resolveDatabasePath(dir: string): string {
+  const current = join(dir, 'ateam.db');
+  if (existsSync(current)) return current;
+  const legacy = join(dir, LEGACY_DATABASE_FILENAME);
+  return existsSync(legacy) ? legacy : current;
 }
 
 export function resolveDesktopAppPaths(appRoot: string): DesktopAppPaths {
@@ -300,9 +352,9 @@ export function resolveDesktopAppPaths(appRoot: string): DesktopAppPaths {
     computersRoot: computersRootDir(appRoot),
     embeddedServer: {
       root: embeddedRoot,
-      database: join(embeddedRoot, 'silverhand.db'),
-      databaseWal: join(embeddedRoot, 'silverhand.db-wal'),
-      databaseShm: join(embeddedRoot, 'silverhand.db-shm'),
+      database: resolveDatabasePath(embeddedRoot),
+      databaseWal: `${resolveDatabasePath(embeddedRoot)}-wal`,
+      databaseShm: `${resolveDatabasePath(embeddedRoot)}-shm`,
       blobs: join(embeddedRoot, 'blobs'),
       serverConfig: join(embeddedRoot, 'config', SERVER_CONFIG_FILENAME),
       bootstrap: join(embeddedRoot, EMBEDDED_BOOTSTRAP_FILENAME),
@@ -314,7 +366,7 @@ export function resolveDesktopAppPaths(appRoot: string): DesktopAppPaths {
 
 /**
  * The explicit path bundle `startBackend` receives instead of the retired
- * overloaded `silverhandDir` root (docs/app-data-layout-v2.md §3). Spread
+ * overloaded `ateamDir` root (docs/app-data-layout-v2.md §3). Spread
  * into the options object by the server entry points and test harnesses.
  */
 export interface BackendDataPaths {

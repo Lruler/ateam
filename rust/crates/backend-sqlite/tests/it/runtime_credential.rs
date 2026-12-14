@@ -1,13 +1,13 @@
 use std::{error::Error, path::Path};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
     host_runtime::runtime_credential::{
         ClaimRuntimeCustody, FinalizeRuntimeCustody, RuntimeCustody, RuntimeCustodyPort,
         RuntimeEventTime, RuntimeFinalStatus, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     },
 };
-use silverhand_backend_sqlite::host_runtime::runtime_credential::SqliteRuntimeCustodyStore;
+use ateam_backend_sqlite::host_runtime::runtime_credential::SqliteRuntimeCustodyStore;
 use sqlx::{Connection, Row, SqliteConnection, sqlite::SqliteConnectOptions};
 use tempfile::TempDir;
 

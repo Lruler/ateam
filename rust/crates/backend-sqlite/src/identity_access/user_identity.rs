@@ -16,7 +16,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::AvatarRevision,
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
@@ -491,7 +491,7 @@ impl SqliteUserStore {
         name: &ParticipantHandle,
         now_ms: i64,
     ) -> Result<CompleteEmbeddedProfileSetup, ProfileWriteFailure> {
-        use silverhand_backend_core::identity_access::user_identity::CompleteEmbeddedProfileSetup as Outcome;
+        use ateam_backend_core::identity_access::user_identity::CompleteEmbeddedProfileSetup as Outcome;
         let mut tx = self.pool.begin_with(ROOT_WRITE_BEGIN).await?;
         let current = sqlx::query("SELECT name, embedded_profile_pending FROM users WHERE id = ?")
             .bind(user_id.as_str())

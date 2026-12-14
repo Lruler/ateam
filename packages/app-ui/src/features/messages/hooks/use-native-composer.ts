@@ -6,7 +6,7 @@ import type {
   ComposerPicker,
   ComposerPickerIcon,
   ComposerState,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { AttachFileIcon, BotIcon, GroupChatIcon, ImageIcon, MentionIcon, UserIcon } from "@/icons";
 import { iconMarkup } from "@/components/layout/native-page-bar";
 import { useCompactLayout } from "@/navigation/layout";

@@ -46,12 +46,12 @@ desktops keep working against new servers.
 
 - **Advertise**: `/api/server/info` → `desktop_api { current_epoch,
 minimum_client_epoch }`.
-- **Carry (admission)**: the DEDICATED `x-silverhand-desktop-api-epoch`
+- **Carry (admission)**: the DEDICATED `x-ateam-desktop-api-epoch`
   header — a compiled constant rendered to a decimal string, injected by the
   main-process `backendFetch` seam on every REST request and by the WS
   origin-override on the upgrade. Assembling it involves no IO and no schema,
   so an epoch-aware desktop can never fail to send it.
-- **Carry (telemetry)**: the fail-open `x-silverhand-client-info` payload
+- **Carry (telemetry)**: the fail-open `x-ateam-client-info` payload
   also carries `desktop_api_epoch` + `minimum_server_api_epoch` for fleet
   observation. It plays NO role in admission; a telemetry assembly failure
   degrades observability only.
@@ -99,7 +99,7 @@ appears in a published tag, fall back to the rules below.
   event ordering guarantees). In the SAME commit as the breaking change, edit
   the desktop triple in `packages/shared/src/backend-admission.json` — and ONLY
   there — to the same new value, then run
-  `pnpm --filter @silverhand/shared generate:backend-admission`:
+  `pnpm --filter @ateam/shared generate:backend-admission`:
 
   ```
   // packages/shared/src/backend-admission.json

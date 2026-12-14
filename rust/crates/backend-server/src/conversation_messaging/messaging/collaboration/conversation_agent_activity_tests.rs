@@ -10,7 +10,7 @@ use axum::{
     body::{Body, to_bytes},
     http::Request,
 };
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::{
     ActivityCreatedAt, ConversationActivityEvent, ConversationActivityKind,
     ConversationAgentActivityPage,
 };
@@ -292,7 +292,7 @@ async fn production_router_reads_the_current_schema_snapshot() {
     db.close().await.unwrap();
 
     let store =
-        silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore::open(&path)
+        ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore::open(&path)
             .await
             .unwrap();
     let mut request = Request::builder()

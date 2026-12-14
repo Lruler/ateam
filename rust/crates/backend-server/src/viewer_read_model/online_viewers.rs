@@ -1,6 +1,6 @@
 //! Production adapter: the process presence registry answers [`OnlineViewers`].
 //!
-//! [`silverhand_backend_core::viewer_read_model::presence`] states the obligation this
+//! [`ateam_backend_core::viewer_read_model::presence`] states the obligation this
 //! impl discharges: the live half of the presence answer must come from the SAME
 //! registry the `user_presence` event publishes from, and must not be re-derived
 //! from a timestamp. [`PresenceGraceTimers`] is exactly that registry — its
@@ -8,7 +8,7 @@
 //! nothing else — so binding the trait to it is what lets the presence route be
 //! composed over the real liveness authority rather than a second projection.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, viewer_read_model::presence::OnlineViewers,
     viewer_read_model::user_presence_last_seen::LastSeenSink,
 };

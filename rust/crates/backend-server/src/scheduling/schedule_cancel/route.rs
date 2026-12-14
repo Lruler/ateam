@@ -22,10 +22,10 @@ use axum::{
 use garde::Validate;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     ScheduleCancelOutcome, ScheduleCancelUnitOfWork, ScheduleId,
 };
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use crate::foundation::http_error::coded_error as schedule_error;
 use crate::foundation::wire_admission::{ValidatedJson, ValidatedJsonRejection};
@@ -175,12 +175,12 @@ mod tests {
     use axum::extract::Extension;
     use axum::http::Request;
     use serde_json::Value;
-    use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+    use ateam_backend_core::conversation_messaging::messaging::schedule::{
         ScheduleStatus, ScheduleView,
     };
-    use silverhand_backend_core::foundation::identity::{AgentId, DaemonInstanceId, WorkspaceId};
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::identity::{AgentId, DaemonInstanceId, WorkspaceId};
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     };
     use std::sync::Arc;
@@ -207,7 +207,7 @@ mod tests {
             target_label: "#general".to_owned(),
             title: "digest".to_owned(),
             message: "hi".to_owned(),
-            spec: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleSpec::Once { fire_at: 10_000_000 },
+            spec: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleSpec::Once { fire_at: 10_000_000 },
             next_fire_at: 10_000_000,
             status: ScheduleStatus::Cancelled,
             fired_count: 0,

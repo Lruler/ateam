@@ -1,10 +1,10 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::attention_projection::{
         AttentionModesRefusal, AttentionProjectionPort,
     },
     foundation::identity::{UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::Connection;
 use std::error::Error;
 

@@ -149,7 +149,7 @@ export const settings = {
     checkUrl:
       "Check that the URL points to an Ateam backend and that /api/server/info is reachable.",
     unreachable: "Could not reach that URL.",
-    notSilverhand: "That URL responded, but it does not look like an Ateam backend.",
+    notAteam: "That URL responded, but it does not look like an Ateam backend.",
   },
   save: {
     reconnected: "Saved. Reconnected to the server.",
@@ -167,7 +167,7 @@ export const settings = {
     origin:
       "Server URL must be an origin (scheme + host + port). Drop the path / query / fragment.",
     insecure:
-      "Server URL must use https:// for non-loopback addresses (or set SILVERHAND_ALLOW_INSECURE_REMOTE=1 for dev use).",
+      "Server URL must use https:// for non-loopback addresses (or set ATEAM_ALLOW_INSECURE_REMOTE=1 for dev use).",
     obfuscated:
       "Server URL looks like a disguised loopback address (e.g. 0x7f000001 / [0:0:0:0:0:0:0:1]). Use a literal loopback host (127.0.0.1, localhost, [::1]) if loopback was intended.",
     notAttached: "This computer is not connected yet — sign in first.",

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PiDriver } from '../../src/drivers/pi.js';
 import type { DriverSpawnContext } from '../../src/drivers/index.js';
-import { ParsedEventSchema } from '@silverhand/shared';
+import { ParsedEventSchema } from '@ateam/shared';
 const dirs: string[] = [];
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
@@ -47,7 +47,7 @@ function fixture(effort: string | null = null) {
   const extension = args[args.indexOf('--extension') + 1]!;
   const commands = (path = extension) =>
     reply({
-      commands: [{ name: 'silverhand-deliver', source: 'extension', sourceInfo: { path } }],
+      commands: [{ name: 'ateam-deliver', source: 'extension', sourceInfo: { path } }],
     });
   const init = () => {
     reply({ sessionId: id });
@@ -69,7 +69,7 @@ describe('Pi RPC driver', () => {
   });
   it('resumes a session an earlier daemon stored under the workspace in place', () => {
     const { d, ctx, id } = fixture();
-    const legacy = join(ctx.workspacePath, '.silverhand', 'pi-sessions', ctx.agentId);
+    const legacy = join(ctx.workspacePath, '.ateam', 'pi-sessions', ctx.agentId);
     mkdirSync(legacy, { recursive: true });
     writeFileSync(join(legacy, `2026-01-01T00-00-00-000Z_${id}.jsonl`), '');
     const args = d.buildArgs({ ...ctx, cliSessionId: id! });
@@ -79,7 +79,7 @@ describe('Pi RPC driver', () => {
   });
   it('requires its own delivery extension before reporting ready', () => {
     const { d, reply, id, lines, extension, commands } = fixture();
-    expect(readFileSync(extension, 'utf8')).toContain('registerCommand("silverhand-deliver"');
+    expect(readFileSync(extension, 'utf8')).toContain('registerCommand("ateam-deliver"');
     expect(reply({ sessionId: id })).toEqual([]);
     expect(lines.at(-1).type).toBe('get_commands');
     expect(commands('/elsewhere/other.mjs')[0]).toMatchObject({ kind: 'error', fatal: true });
@@ -99,7 +99,7 @@ describe('Pi RPC driver', () => {
     );
     expect(frame).toMatchObject({ type: 'prompt', streamingBehavior: 'steer' });
     const [command, ...rest] = frame.message.split(' ');
-    expect(command).toBe('/silverhand-deliver');
+    expect(command).toBe('/ateam-deliver');
     expect(JSON.parse(rest.join(' '))).toEqual({
       uuid: 'u1',
       content: '/not-a-command "quoted"\nline',
@@ -114,7 +114,7 @@ describe('Pi RPC driver', () => {
         }),
       ),
     ).toEqual([]);
-    const custom = (type: string, details: unknown, customType = 'silverhand_delivery') =>
+    const custom = (type: string, details: unknown, customType = 'ateam_delivery') =>
       d.parseLine(
         JSON.stringify({ type, message: { role: 'custom', customType, content: 'x', details } }),
       );

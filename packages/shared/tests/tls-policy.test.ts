@@ -1,6 +1,6 @@
 /**
  * D4.a Commit 1 — unit tests for `classifyTlsError` typed-mapping
- * primitive in `@silverhand/shared`.
+ * primitive in `@ateam/shared`.
  *
  * Test strategy (Cindy lock 2026-05-28): synthesize fake error
  * objects with the `code` / `cause` shape Node produces. We do NOT
@@ -19,7 +19,7 @@
  *   - Cycle / depth guards.
  */
 import { describe, expect, it } from 'vitest';
-import { classifyTlsError } from '@silverhand/shared';
+import { classifyTlsError } from '@ateam/shared';
 
 /**
  * Tiny helper to build an Error-shaped object with a string code

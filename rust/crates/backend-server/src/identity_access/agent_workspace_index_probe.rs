@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, WorkspaceId},
     identity_access::agent_profile_mcp::AgentProfileMcpPlacementRead,
 };

@@ -22,7 +22,7 @@
         "display_label": null
       },
       "connect_token": "<connect_token>",
-      "daemon_npm_spec": "file:./maestro-daemon.tgz"
+      "daemon_npm_spec": "file:./ateam-daemon.tgz"
     }
   }
 }

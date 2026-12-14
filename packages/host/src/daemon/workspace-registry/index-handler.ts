@@ -1,4 +1,4 @@
-import { isAgentHomeWorkspaceId } from '@silverhand/shared';
+import { isAgentHomeWorkspaceId } from '@ateam/shared';
 import type {
   AgentWorkspaceIndexErrorCode,
   AgentWorkspaceIndexParams,

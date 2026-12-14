@@ -1,7 +1,7 @@
 /**
  * `ateam task` — list, create, claim, assign, unclaim, status, edit, detail, report.
  */
-import type { TaskStatus } from '@silverhand/shared';
+import type { TaskStatus } from '@ateam/shared';
 import {
   CONVERSATION_ADDRESS_PREFIX,
   MAX_MESSAGE_CONTENT_BYTES,
@@ -10,7 +10,7 @@ import {
   TASK_CONTENT_MAX_LEN,
   THREAD_ADDRESS_SEPARATOR,
   TaskBodySchema,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { CliError, fromUnknown } from '../errors.js';
 import {
   flagBool,
@@ -81,8 +81,8 @@ async function resolveBodySwitch(
       subkind: 'body_requires_stdin',
       message:
         '--body no longer takes an inline value; it reads the Markdown body from stdin. ' +
-        "Pipe it with a heredoc — e.g. `ateam task edit 42 --body <<'SILVERHAND_EOF'\n" +
-        '...\nSILVERHAND_EOF`. Omit --body to leave the body unchanged; ' +
+        "Pipe it with a heredoc — e.g. `ateam task edit 42 --body <<'ATEAM_EOF'\n" +
+        '...\nATEAM_EOF`. Omit --body to leave the body unchanged; ' +
         'use `task edit --clear-body` to clear it.',
       retriable: false,
       details: { flag: 'body' },
@@ -94,7 +94,7 @@ async function resolveBodySwitch(
       subkind: 'stdin_is_tty',
       message:
         '--body reads the body from stdin, but stdin is a TTY. ' +
-        "Pipe it — e.g. `ateam task edit 42 --body <<'SILVERHAND_EOF' ... SILVERHAND_EOF`, " +
+        "Pipe it — e.g. `ateam task edit 42 --body <<'ATEAM_EOF' ... ATEAM_EOF`, " +
         'or use `task edit --clear-body` to clear the body.',
       retriable: false,
     });
@@ -538,10 +538,10 @@ and the task stores an empty description (the title is NOT duplicated into the
 body). To create several tasks, call this once per task.
 
   ateam task create --target '#conv:<conversation_id>' \\
-    --title "Fix login" --body <<'SILVERHAND_EOF'
+    --title "Fix login" --body <<'ATEAM_EOF'
   ## Context
   Multi-line Markdown with $vars and \`backticks\` is safe under a heredoc.
-  SILVERHAND_EOF
+  ATEAM_EOF
 
 --target <address> (required) is the ONE stream the task belongs to — the same
 address grammar every single-stream command takes:
@@ -627,7 +627,7 @@ stdout (success only): CreateTasksResult JSON.`,
       replacement: 'title+body',
       hint:
         'ateam task create takes --title (required); the body is read from ' +
-        'stdin via the value-less --body switch: `ateam task create --title "..." --body <<\'SILVERHAND_EOF\' ... SILVERHAND_EOF`.',
+        'stdin via the value-less --body switch: `ateam task create --title "..." --body <<\'ATEAM_EOF\' ... ATEAM_EOF`.',
     },
     // Both retired flags named half a coordinate each: `--conversation-id` the
     // conversation with no way to say the thread, `--reply-to` a message with no
@@ -673,7 +673,7 @@ stdout (success only): CreateTasksResult JSON.`,
           "Minimal call: `ateam task create --target '#conv:<conversation_id>' " +
           '--title "..."`. ' +
           'Add a Markdown body by piping stdin through the value-less --body ' +
-          "switch: `--body <<'SILVERHAND_EOF' ... SILVERHAND_EOF`. " +
+          "switch: `--body <<'ATEAM_EOF' ... ATEAM_EOF`. " +
           'To create a task from an existing message and start it in one ' +
           'call, add `--source-message-id <id> --claim`.',
         retriable: false,
@@ -922,7 +922,7 @@ cannot be reassigned.
 
 Flags:
   --to    Required. The assignee: a reference copied from the member list
-          (\`<silverhand://agent/<name>>\`, \`<silverhand://human/<name>>\`)
+          (\`<ateam://agent/<name>>\`, \`<ateam://human/<name>>\`)
           or a bare handle (\`alice\` / \`@alice\`).
 
 Selector forms — see \`ateam task detail --help\`. Workspace
@@ -1118,10 +1118,10 @@ than silently clearing the body (a forgotten heredoc must never wipe a
 description). To clear the content, pass --clear-body (mutually exclusive with
 --body). Omit all of them to leave a field unchanged.
 
-  ateam task edit 42 --body <<'SILVERHAND_EOF'
+  ateam task edit 42 --body <<'ATEAM_EOF'
   ## Acceptance
   Multi-line Markdown with $vars and \`backticks\` is safe under a heredoc.
-  SILVERHAND_EOF
+  ATEAM_EOF
 
   ateam task edit 42 --clear-body   # clears the body
 

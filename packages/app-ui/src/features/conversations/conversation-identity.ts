@@ -45,7 +45,7 @@
  * reference back to `#conv:<id>` on each invalidation of the list. Same
  * `ready > resolving` precedence as `projectDirectPairPane`.
  */
-import type { ConversationRef, DirectPairListItem } from "@silverhand/shared";
+import type { ConversationRef, DirectPairListItem } from "@ateam/shared";
 import {
   useConversationById,
   type ConversationByIdResult,

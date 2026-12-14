@@ -238,7 +238,7 @@ impl AdoptLocalComputer {
 /// for itself:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::claim::RegisterLocalComputer;
+/// use ateam_backend_core::host_runtime::claim::RegisterLocalComputer;
 /// let _: RegisterLocalComputer = RegisterLocalComputer {
 ///     id: "chosen-by-the-adapter".to_owned(),
 ///     name: "local".to_owned(),
@@ -251,7 +251,7 @@ impl AdoptLocalComputer {
 /// above would also pass on a renamed type or a missing accessor.
 ///
 /// ```
-/// use silverhand_backend_core::host_runtime::claim::RegisterLocalComputer;
+/// use ateam_backend_core::host_runtime::claim::RegisterLocalComputer;
 /// fn execute(write: &RegisterLocalComputer) -> (&str, &str, Option<&str>) {
 ///     (write.id(), write.name(), write.display_label())
 /// }

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::project_work::{ProjectChange, ProjectCommit, ProjectSourceMessage},
 };

@@ -8,7 +8,7 @@ import { FeishuBridge } from './bridge.mjs';
 import { readLocalOrigin } from './config.mjs';
 
 const exec = promisify(execFile);
-const bundleId = 'internal.maestro.desktop';
+const bundleId = 'internal.ateam.desktop';
 const cooldown = 60_000;
 const toolEnv = () => ({
   HOME: process.env.HOME,

@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageSeq, NotificationId, ThreadRootId,
         collaboration::{
@@ -44,7 +44,7 @@ pub enum ObservationStoreError {
     #[error("the observation clock could not answer")]
     Environment(
         #[source]
-        silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ),
     #[error("stored observation coordinate {0} is malformed")]
     MalformedIdentity(&'static str),

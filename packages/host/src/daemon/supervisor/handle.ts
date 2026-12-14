@@ -14,7 +14,7 @@
  * Consumers reach the handle only through `Supervisor` methods.
  */
 import type { ChildProcess } from 'node:child_process';
-import type { AgentRunState } from '@silverhand/shared';
+import type { AgentRunState } from '@ateam/shared';
 import type { Driver } from '../../drivers/index.js';
 import type { RuntimeDelivery, RuntimeScope, RuntimeStartParams } from '../../protocol.js';
 import type { ChannelReplyTurn, PendingChannelReply } from './channel-reply.js';

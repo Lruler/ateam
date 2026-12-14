@@ -5,7 +5,7 @@
 //! re-evaluates governance, writes (or decides its no-op), strictly decodes the
 //! whole committed image and only then returns an operation-specific fact.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, MessageSeq, SendClock, SendEntropy,
         collaboration::{
@@ -76,7 +76,7 @@ fn corrupt(field: &'static str) -> ChannelLifecycleMutationStoreError {
 #[derive(Clone)]
 struct GovernedRow {
     workspace: WorkspaceId,
-    row: silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow,
+    row: ateam_backend_core::conversation_messaging::messaging::collaboration::channel_lifecycle::ChannelLifecycleRow,
 }
 
 #[derive(Clone, Copy)]

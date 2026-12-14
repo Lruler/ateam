@@ -19,7 +19,7 @@
  */
 import type { StartupFailureNotice } from "./startup-failure.js";
 
-export const STARTUP_FAILURE_ACTION_ORIGIN = "https://startup-failure.silverhand.invalid";
+export const STARTUP_FAILURE_ACTION_ORIGIN = "https://startup-failure.ateam.invalid";
 export const REVEAL_LOGS_URL = `${STARTUP_FAILURE_ACTION_ORIGIN}/reveal-logs`;
 export const QUIT_URL = `${STARTUP_FAILURE_ACTION_ORIGIN}/quit`;
 export const STARTUP_FAILURE_EXIT_CODE = 1;

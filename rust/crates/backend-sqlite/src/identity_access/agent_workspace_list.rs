@@ -6,7 +6,7 @@
 //! per-workspace `agent_dir` is NOT read here — it is a daemon fact the route
 //! stamps.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
     identity_access::agent_workspace_list::{AgentListedWorkspace, AgentWorkspaceListRead},
@@ -114,7 +114,7 @@ impl AgentWorkspaceListRead for SqliteAgentWorkspaceList {
                 name: row.try_get("name").map_err(AgentWorkspaceListError::from)?,
                 owner_agent_id,
                 archived: archived_at.is_some(),
-                updated_at: silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(
+                updated_at: ateam_backend_core::foundation::wire_number::JsSafeInteger::new(
                     row.try_get("updated_at")
                         .map_err(AgentWorkspaceListError::from)?,
                 )

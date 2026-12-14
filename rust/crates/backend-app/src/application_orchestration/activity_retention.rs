@@ -7,12 +7,12 @@ use std::{
     time::{Duration, Instant},
 };
 
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
-use silverhand_backend_server::foundation::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
+use ateam_backend_server::foundation::{
     clock::ProcessClock,
     scope_event_transport::ScopeEventHub,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 
 /// An upload no message references after this long is abandoned (a draft that
 /// was never sent, or a removed chip whose delete request failed).
@@ -151,7 +151,7 @@ mod tests {
     use super::*;
     #[tokio::test]
     async fn successful_sweeps_log_actual_counts_and_failure_does_not() {
-        use silverhand_backend_server::{
+        use ateam_backend_server::{
             conversation_messaging::messaging::collaboration::conversation_log_debug::ProductionConversationLogDebugControl,
             foundation::clock::SystemProcessClock,
         };

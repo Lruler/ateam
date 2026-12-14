@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: attachment. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: attachment. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { AttachmentCreatorKindSchema, FromKindSchema, StorageKindSchema } from '../db/schema.js';
 import { MessageSeqSchema } from '../seq.js';
@@ -190,7 +190,7 @@ export function resolveAttachmentLabels(
 export const AttachmentUploadResponseSchema = AttachmentDtoSchema;
 export type AttachmentUploadResponse = z.infer<typeof AttachmentUploadResponseSchema>;
 
-/** `silverhand file view` locate response. */
+/** `ateam file view` locate response. */
 export const AttachmentLocateDtoSchema = z.union([
   z.object({
     storage: z.literal('local'),

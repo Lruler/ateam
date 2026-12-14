@@ -1,6 +1,6 @@
 import "./task-progress-overview.css";
 import { useId } from "react";
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 import { MagicMark } from "@/features/tasks/message-delegation/magic-moment";
 import { t } from "@/lib/i18n";
 import { useCoarsePointer } from "@/navigation/layout";

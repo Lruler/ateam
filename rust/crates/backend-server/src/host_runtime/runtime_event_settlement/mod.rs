@@ -13,7 +13,7 @@ use serde::{
     de::{DeserializeOwned, Error as _},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::InboxDeliveryId,
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, HostId, UserId},
     foundation::persistence::PersistenceFailure,
@@ -227,7 +227,7 @@ impl<P> RuntimeEventSettlement<P> {
 
     pub(crate) fn publish_host_connection_changed(
         &self,
-        owner: &silverhand_backend_core::foundation::identity::UserId,
+        owner: &ateam_backend_core::foundation::identity::UserId,
         host: &HostId,
     ) -> Result<(), DaemonRuntimeEventError> {
         self.status_projection
@@ -358,10 +358,10 @@ impl crate::identity_access::project_work::ProjectRunSource for ProjectActivityS
     fn project_runtime_snapshot(
         &self,
     ) -> Result<
-        silverhand_backend_core::identity_access::project_work::ProjectRuntimeSnapshot,
+        ateam_backend_core::identity_access::project_work::ProjectRuntimeSnapshot,
         DaemonRuntimeEventError,
     > {
-        use silverhand_backend_core::identity_access::project_work::{
+        use ateam_backend_core::identity_access::project_work::{
             ProjectHostState, ProjectRunCandidate, ProjectRunStatus, ProjectRuntimeSnapshot,
         };
         let attached = self
@@ -1097,7 +1097,7 @@ where
         scope: RuntimeScope,
         conversation: &ConversationId,
         agent: &AgentId,
-        presence_viewers: &[silverhand_backend_core::foundation::identity::UserId],
+        presence_viewers: &[ateam_backend_core::foundation::identity::UserId],
         observed_at: i64,
         count: usize,
         activity_id: i64,
@@ -1598,7 +1598,7 @@ where
 
     pub(crate) fn publish_reconnected_status(
         &self,
-        snapshot: silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus,
+        snapshot: ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeReconnectStatus,
     ) -> Result<(), LiveProjectionFailure> {
         self.publish_status(
             &snapshot.targets,
@@ -1633,7 +1633,7 @@ where
 
     fn publish_presence(
         &self,
-        viewers: &[silverhand_backend_core::foundation::identity::UserId],
+        viewers: &[ateam_backend_core::foundation::identity::UserId],
         agent: &AgentId,
     ) -> Result<(), LiveProjectionFailure> {
         self.presence_effect.publish(viewers, agent)
@@ -2319,7 +2319,7 @@ fn sanitize_json_value(value: &Value, depth: usize) -> Value {
 #[cfg(test)]
 mod tests {
     use serde_json::Number;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::{
             RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,

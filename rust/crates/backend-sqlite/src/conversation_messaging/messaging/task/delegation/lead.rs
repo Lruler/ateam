@@ -3,7 +3,7 @@ use super::{append_delegations, corrupt, driver, new_id};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageContent, MessageId, SendMessageError, ThreadRootId,
         task::{

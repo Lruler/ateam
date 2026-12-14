@@ -22,10 +22,10 @@
 //!
 //! Both gates turn a broken row into a safe-500 carrying the offending column.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, BoardKey, TaskAggregate, TaskDisplaySidecars, TaskRow, TaskRowCorruption,
 };
-use silverhand_backend_core::foundation::{identity::AgentId, persistence::PersistenceFailure};
+use ateam_backend_core::foundation::{identity::AgentId, persistence::PersistenceFailure};
 use sqlx::{Row, Sqlite, Transaction, sqlite::SqliteRow};
 
 use super::{corrupt, driver};

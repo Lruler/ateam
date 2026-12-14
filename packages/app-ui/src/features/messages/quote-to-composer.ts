@@ -17,7 +17,7 @@
  * message with source-location semantics and is a separate feature.
  */
 
-const QUOTE_EVENT = "silverhand:quote-to-composer";
+const QUOTE_EVENT = "ateam:quote-to-composer";
 
 interface QuoteToComposerDetail {
   draftKey: string;

@@ -1,5 +1,5 @@
 /**
- * `HostClient` — typed RPC client for talking to `silverhand-daemon`.
+ * `HostClient` — typed RPC client for talking to `ateam-daemon`.
  *
  * Consumers see a small surface:
  *
@@ -127,7 +127,7 @@ export class ProtocolVersionMismatchError extends HostClientError {
       `daemon speaks host protocol_version=${actualLabel}; ` +
         `client expects ${opts.expected}. ` +
         `Daemon version=${daemonVersionLabel}. ` +
-        'Recovery: stop the stale silverhand-daemon and restart the app/CLI so client and daemon come from the same checkout/build.',
+        'Recovery: stop the stale ateam-daemon and restart the app/CLI so client and daemon come from the same checkout/build.',
     );
     this.name = 'ProtocolVersionMismatchError';
     this.expected = opts.expected;

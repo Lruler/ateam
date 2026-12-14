@@ -1,15 +1,15 @@
 //! SQLite joined point/detail candidate fetch.
 
-use silverhand_backend_core::conversation_messaging::messaging::MessageId;
+use ateam_backend_core::conversation_messaging::messaging::MessageId;
 use std::collections::HashSet;
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     BoardKey, LastEditor, PairKey, TaskAuthorizedPointRead, TaskConversationBoardRead,
     TaskMessageRef, TaskParticipationReads, TaskPointCandidate, TaskPointFetch, TaskReadAddress,
     TaskReadCapability, TaskReadRequest, ThreadRootId, VisibleTaskPoint, authorize_task_point_on,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Row, Sqlite, SqliteConnection};
 
 use super::super::authorities::TaskWriteAuthorityReader;
@@ -145,7 +145,7 @@ impl TaskAuthorizedPointRead for SqliteTaskStore {
         &self,
         viewer: UserId,
         conversation: ConversationId,
-        number: silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber,
+        number: ateam_backend_core::conversation_messaging::messaging::task::TaskNumber,
     ) -> Result<Option<VisibleTaskPoint>, PersistenceFailure> {
         let mut connection = self.pool.begin().await.map_err(driver)?;
         let result = async {
@@ -156,7 +156,7 @@ impl TaskAuthorizedPointRead for SqliteTaskStore {
             };
             let request = TaskReadRequest {
                 address: TaskReadAddress::ByNumber { board, number },
-                actor: silverhand_backend_core::conversation_messaging::messaging::task::TaskReadActor::User(viewer),
+                actor: ateam_backend_core::conversation_messaging::messaging::task::TaskReadActor::User(viewer),
             };
             let Some(candidate) = fetch_point_on(&mut connection, &request.address).await? else {
                 return Ok(None);
@@ -208,7 +208,7 @@ async fn conversation_board_on(
 impl TaskConversationBoardRead for SqliteTaskStore {
     async fn conversation_board(
         &self,
-        conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+        conversation: &ateam_backend_core::foundation::identity::ConversationId,
     ) -> Result<Option<BoardKey>, PersistenceFailure> {
         let mut connection = self.pool.acquire().await.map_err(driver)?;
         conversation_board_on(&mut connection, conversation).await
@@ -309,7 +309,7 @@ async fn message_ref(
         let thread: Option<String> = row.try_get("thread_root_id").map_err(driver)?;
         Ok(TaskMessageRef {
             message_id: MessageId::parse(id).map_err(|_| corrupt("messages.id"))?,
-            conversation_id: silverhand_backend_core::foundation::identity::ConversationId::parse(
+            conversation_id: ateam_backend_core::foundation::identity::ConversationId::parse(
                 conversation,
             )
             .map_err(|_| corrupt("messages.conversation_id"))?,
@@ -325,14 +325,14 @@ async fn message_ref(
 #[cfg(test)]
 mod snapshot_tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         TaskId, TaskReadActor, TaskReadRequest,
     };
     use sqlx::Connection;
 
     #[tokio::test]
     async fn cancelled_point_ports_return_a_clean_single_pool_connection() {
-        use silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber;
+        use ateam_backend_core::conversation_messaging::messaging::task::TaskNumber;
         use std::{sync::Arc, time::Duration};
         let pool = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)

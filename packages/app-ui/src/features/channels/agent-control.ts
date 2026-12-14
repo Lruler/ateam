@@ -8,8 +8,8 @@ import type {
   ClearSessionResponse,
   ConversationAgentDto,
   ConversationMembersResponse,
-} from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { agentsKey } from "@/features/channels/message-cache-core";
 import {

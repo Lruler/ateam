@@ -1,4 +1,4 @@
-import { HOST_DISPLAY_LABEL_MAX_LENGTH, UpdateHostInputSchema } from "@silverhand/shared";
+import { HOST_DISPLAY_LABEL_MAX_LENGTH, UpdateHostInputSchema } from "@ateam/shared";
 import type { ZodError } from "zod";
 import { t } from "@/lib/i18n";
 

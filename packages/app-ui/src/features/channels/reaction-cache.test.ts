@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MessageDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { type CommittedReaction, applyReactionToMessage } from "./projection-cache";
 
 // The projection fan-out that used to live in `applyReactionChangedToChannelCaches`

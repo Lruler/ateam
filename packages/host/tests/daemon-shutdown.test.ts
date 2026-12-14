@@ -20,7 +20,7 @@ it('Desktop-owned daemon SIGTERM drains both scopes, including SIGTERM-resistant
     launcher: {
       command: process.execPath,
       args: ['--import', 'tsx', resolve(import.meta.dirname, '_fixtures/shutdown-daemon.ts')],
-      env: { DONE_DATA_DIR: root },
+      env: { ATEAM_DATA_DIR: root },
     },
     socketPath: join(root, 'd.sock'),
     pidFilePath: join(root, 'd.pid'),

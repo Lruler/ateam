@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ProjectBriefSchema, type ProjectBrief, type ProjectLink } from "@silverhand/shared";
+import { ProjectBriefSchema, type ProjectBrief, type ProjectLink } from "@ateam/shared";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOST_DISPLAY_LABEL_MAX_LENGTH } from "@silverhand/shared";
+import { HOST_DISPLAY_LABEL_MAX_LENGTH } from "@ateam/shared";
 import { rejectHostLabel } from "./host-label";
 
 /**

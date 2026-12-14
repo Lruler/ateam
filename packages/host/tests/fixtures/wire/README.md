@@ -77,7 +77,7 @@ When wire bytes and zod disagree:
 2. Append a `WireFixture` entry to `wire-fixtures.ts`. Keep the
    `frame` line minimal — a fixture is a contract example, not a
    stress test. Stress tests live in unit tests against the schemas.
-3. Run `pnpm --filter @silverhand/host test wire-contract-fixtures`.
+3. Run `pnpm --filter @ateam/host test wire-contract-fixtures`.
 4. If a new schema field was introduced, update the corresponding
    zod schema in `protocol.ts` in the same change. Drift between the
    two layers is a review blocker.

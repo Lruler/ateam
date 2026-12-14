@@ -8,7 +8,7 @@ use axum::{
     http::Request,
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageAuthor, MessageId, MessageSeq, ThreadRootId,
         collaboration::conversation_threads::{

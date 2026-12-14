@@ -7,7 +7,7 @@ import type {
   CreateAgentInput,
   RuntimeAvailabilityState,
   RuntimeKind,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   AVATAR_ALLOWED_CONTENT_TYPES,
   DisplayNameSchema,
@@ -15,7 +15,7 @@ import {
   RUNTIME_CATALOG,
   runtimeDefaultModel,
   validateAvatarFile,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

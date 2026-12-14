@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ProjectOverview } from "@silverhand/shared";
+import type { ProjectOverview } from "@ateam/shared";
 import { describe, expect, it, vi } from "vitest";
 import { t } from "@/lib/i18n";
 import { ProjectChannels } from "./project-channels";

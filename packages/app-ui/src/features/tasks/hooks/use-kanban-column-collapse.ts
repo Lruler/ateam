@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 
 type BoardSurface = "conversation" | "workspace";
 

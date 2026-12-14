@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MemberDto } from "@silverhand/shared";
+import type { MemberDto } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { mapConversationMembersResult } from "./use-conversation-members";
 

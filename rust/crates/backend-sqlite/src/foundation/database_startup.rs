@@ -78,7 +78,7 @@ pub enum DatabaseStartupError {
     #[error("schema_ledger_inconsistent: migration ledger is not a prefix of the shared plan")]
     Ledger,
     #[error(
-        "schema_upgrade_disabled: step {from} -> {to}; set SILVERHAND_MIGRATE=1 to back up and upgrade"
+        "schema_upgrade_disabled: step {from} -> {to}; set ATEAM_MIGRATE=1 to back up and upgrade"
     )]
     UpgradeDisabled { from: i64, to: i64 },
     #[error("migration_backup_failed")]

@@ -9,7 +9,7 @@
 //
 // Filename is `.type-test.ts` (not `.test.ts`) so vitest does not treat it as a
 // suite; the desktop `tsc` typecheck is what validates it.
-import type { ListActivityDto, ListFavoritesDto } from "@silverhand/shared";
+import type { ListActivityDto, ListFavoritesDto } from "@ateam/shared";
 import {
   itemScopedList,
   type ProjectionForm,

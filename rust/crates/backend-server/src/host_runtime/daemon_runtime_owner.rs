@@ -12,8 +12,8 @@ use std::{
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::RuntimeUnavailable;
-use silverhand_backend_core::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::RuntimeUnavailable;
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::{
         DeliveryLeaseOwner, InboxDeliveryId, RuntimeDeliveryFailureReason, RuntimeDispatchReadPort,
         RuntimeDispatchTarget, RuntimeInboxCustodyPort,
@@ -432,8 +432,8 @@ impl<C, D> DaemonRuntimeOwner<C, D> {
 
     pub(crate) fn publish_host_connection_changed(
         &self,
-        owner: &silverhand_backend_core::foundation::identity::UserId,
-        host: &silverhand_backend_core::foundation::identity::HostId,
+        owner: &ateam_backend_core::foundation::identity::UserId,
+        host: &ateam_backend_core::foundation::identity::HostId,
     ) -> Result<(), DaemonRuntimeEventError> {
         self.events.publish_host_connection_changed(owner, host)
     }
@@ -443,7 +443,7 @@ impl<C, D> DaemonRuntimeOwner<C, D> {
         conversation: &ConversationId,
     ) -> Result<Vec<ConversationAgentRunStateSnapshot>, DaemonRuntimeEventError>
     where
-        D: silverhand_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+        D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
     {
         self.events.conversation_run_states(conversation).await
     }
@@ -476,7 +476,7 @@ impl<C, D> DaemonRuntimeOwner<C, D> {
 
 impl<C, D> DaemonRuntimeOwner<C, D>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
 {
     pub(crate) fn new(
@@ -909,7 +909,7 @@ where
                 .await
         };
         match result {
-            Ok(silverhand_backend_core::conversation_messaging::runtime_delivery::InboxSettlementDisposition::Applied)
+            Ok(ateam_backend_core::conversation_messaging::runtime_delivery::InboxSettlementDisposition::Applied)
                 if failure == Some(RuntimeDeliveryFailureReason::DriverRefused) =>
             {
                 let agent = principal.agent().clone();
@@ -1025,7 +1025,7 @@ where
         match result {
             Ok(result)
                 if result.disposition()
-                    == silverhand_backend_core::conversation_messaging::runtime_delivery::InboxSettlementDisposition::Applied =>
+                    == ateam_backend_core::conversation_messaging::runtime_delivery::InboxSettlementDisposition::Applied =>
             {
                 self.schedule_pending_recovery(host_id, connection_id);
                 if let Some(activity_id) = result.activity_id()
@@ -1114,7 +1114,7 @@ where
         {
             Ok(result) => {
                 if result.disposition()
-                    == silverhand_backend_core::host_runtime::runtime_event::RuntimeExitDisposition::Applied
+                    == ateam_backend_core::host_runtime::runtime_event::RuntimeExitDisposition::Applied
                 {
                     self.clear_session_waiters.notify_exit(&principal);
                 }
@@ -1239,7 +1239,7 @@ where
 
 impl<C, D> DaemonRuntimeHydration for DaemonRuntimeOwner<C, D>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
 {
     fn hydrate<'a>(
@@ -1256,7 +1256,7 @@ where
 
 impl<C, D> DaemonRuntimeEventEffects for DaemonRuntimeOwner<C, D>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
 {
     fn handle<'a>(

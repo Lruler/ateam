@@ -7,7 +7,7 @@ import {
   decodeTransportSeq,
   type MessageDto,
   type MessageSendAck,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, apiUpload } from "@/lib/api";
 import { setCurrentUserId, clearCurrentUser } from "@/features/session/current-user";
 import { eventWsClient } from "@/lib/ws-client";

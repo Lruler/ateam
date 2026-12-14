@@ -1,7 +1,7 @@
 use super::project::SqliteProjects;
 use futures_util::TryStreamExt;
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS,
     conversation_messaging::messaging::task::TaskId,
     foundation::{

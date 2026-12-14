@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
-import type { GitBranch, GitBranches, GitBranchChange } from "@silverhand/client";
+import type { GitBranch, GitBranches, GitBranchChange } from "@ateam/client";
 import { git, gitWrite, GitCommandError } from "./project-git-command";
 
 export async function readBranches(root: string): Promise<GitBranches> {

@@ -4,7 +4,7 @@ import type {
   AgentRuntimeSeatDto,
   ConversationActivityEvent,
   ConversationAgentStatus,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { partitionRoster } from "./agent-activity-pane";
 import { mergeActivityById } from "./agent-activity-timeline";
 import {
@@ -18,7 +18,7 @@ function conv(overrides: Partial<AgentRuntimeParticipation> = {}): AgentRuntimeP
   return {
     conversation_id: "c-1",
     workspace_id: "w-1",
-    workspace_name: "silverhand",
+    workspace_name: "ateam",
     conversation_placement_kind: "workspace",
     conversation_roster_policy: "open",
     channel_id: "c-1",
@@ -125,8 +125,8 @@ describe("presentActivityToolCall", () => {
     expect(
       presentActivityToolCall({
         name: "echo hi",
-        input: { CommandLine: "silverhand task claim 42" },
-        tool: { type: "command", command: "silverhand task claim 42" },
+        input: { CommandLine: "ateam task claim 42" },
+        tool: { type: "command", command: "ateam task claim 42" },
       }).arg,
     ).toBe("#42");
   });
@@ -182,26 +182,26 @@ describe("presentToolCall", () => {
     );
   });
 
-  it("recognises a silverhand CLI call as a product action (not raw Bash), incl. shell-wrapped", () => {
+  it("recognises a ateam CLI call as a product action (not raw Bash), incl. shell-wrapped", () => {
     // A `task status` call is recognised as an action (NOT surfaced as raw Bash),
     // and carries id + status change as arg metadata. The arg is extracted data,
     // not copy — kept exact; the verb label face is not pinned.
     const taskStatus = presentToolCall("Bash", {
-      command: "silverhand task status --task-number 1187 --status in_review",
+      command: "ateam task status --task-number 1187 --status in_review",
     });
     expect(taskStatus.verb).not.toBe("Bash");
     expect(taskStatus.arg).toBe("#1187 → in_review");
     expect(taskStatus.detail).toBeNull();
     // recognised even when wrapped in a `zsh -lc "…"` launcher (heredoc dropped)
     const wrapped = presentToolCall("Bash", {
-      command: `/bin/zsh -lc "silverhand message send <<'SILVERHAND_EOF'\nhi\nSILVERHAND_EOF"`,
+      command: `/bin/zsh -lc "ateam message send <<'ATEAM_EOF'\nhi\nATEAM_EOF"`,
     });
     expect(wrapped.verb).not.toBe("Bash");
     expect(wrapped.arg).toBeNull();
     // …and even when the broadcast cap truncated the launcher mid-heredoc, so
     // the closing quote is gone (relaxed unwrap is gated on the launcher head).
     const truncated = presentToolCall("Bash", {
-      command: `/bin/zsh -lc "silverhand message send <<'SILVERHAND_EOF'\n@Norman body body body...<truncated 456 chars>`,
+      command: `/bin/zsh -lc "ateam message send <<'ATEAM_EOF'\n@Norman body body body...<truncated 456 chars>`,
     });
     // plain / wrapped / truncated sends all resolve to the same action.
     expect(truncated.verb).toBe(wrapped.verb);
@@ -214,20 +214,20 @@ describe("presentToolCall", () => {
     // its own `message_stale` activity row. So EVERY spelling of a send is the
     // same action here: the flags describe the request, not its outcome.
     const staleResolution = presentToolCall("Bash", {
-      command: "silverhand message send --stale-resolution unaffected",
+      command: "ateam message send --stale-resolution unaffected",
     });
     expect(staleResolution.verb).toBe(wrapped.verb);
     const anyway = presentToolCall("Bash", {
-      command: "silverhand message send --anyway",
+      command: "ateam message send --anyway",
     });
     expect(anyway.verb).toBe(wrapped.verb);
     const suffixSend = presentToolCall("Bash", {
-      command: "silverhand message send && echo --anyway",
+      command: "ateam message send && echo --anyway",
     });
     expect(suffixSend.verb).toBe(wrapped.verb);
     // The real CLI verbs for digesting a conflict stay ordinary actions — they
     // are commands the agent ran, not evidence a refusal happened.
-    expect(presentToolCall("Bash", { command: "silverhand message stale-receive" }).verb).not.toBe(
+    expect(presentToolCall("Bash", { command: "ateam message stale-receive" }).verb).not.toBe(
       "Bash",
     );
   });
@@ -235,76 +235,76 @@ describe("presentToolCall", () => {
   it("message send surfaces its --target as the operand, decoded, never the body", () => {
     // Quoted target after the label: `Message send → <target>`.
     const quoted = presentToolCall("Bash", {
-      command: "silverhand message send --target '#silverhand/ui polish'",
+      command: "ateam message send --target '#ateam/ui polish'",
     });
-    expect(quoted.arg).toBe("→ #silverhand/ui polish");
+    expect(quoted.arg).toBe("→ #ateam/ui polish");
     // `--target=value` form.
     expect(
-      presentToolCall("Bash", { command: "silverhand message send --target=dm:@shiki" }).arg,
+      presentToolCall("Bash", { command: "ateam message send --target=dm:@shiki" }).arg,
     ).toBe("→ dm:@shiki");
     // The encoded name form is shown readably: `%2F` is an in-segment slash and
     // `%20` a space, while the structural `/` between segments stays a separator.
     expect(
       presentToolCall("Bash", {
-        command: "silverhand message send --target '#silverhand/UI%2FUX%20优化'",
+        command: "ateam message send --target '#ateam/UI%2FUX%20优化'",
       }).arg,
-    ).toBe("→ #silverhand/UI/UX 优化");
+    ).toBe("→ #ateam/UI/UX 优化");
     // A non-canonical escape (lowercase hex) is not decoded — the raw token shows
     // exactly as sent rather than a best-effort guess.
     expect(
       presentToolCall("Bash", {
-        command: "silverhand message send --target '#silverhand/a%2fb'",
+        command: "ateam message send --target '#ateam/a%2fb'",
       }).arg,
-    ).toBe("→ #silverhand/a%2fb");
+    ).toBe("→ #ateam/a%2fb");
     // The heredoc/STDIN body is never mixed into the summary — only the target.
     const withBody = presentToolCall("Bash", {
-      command: "silverhand message send --target '#conv:abc' <<'EOF'\nhello --target sneaky\nEOF",
+      command: "ateam message send --target '#conv:abc' <<'EOF'\nhello --target sneaky\nEOF",
     });
     expect(withBody.arg).toBe("→ #conv:abc");
     // No target → the label stands alone, no fabricated arrow.
-    expect(presentToolCall("Bash", { command: "silverhand message send" }).arg).toBeNull();
+    expect(presentToolCall("Bash", { command: "ateam message send" }).arg).toBeNull();
   });
 
   it("task actions surface task id + status change; never fabricate an id", () => {
-    const claim = presentToolCall("Bash", { command: "silverhand task claim --task-number 9" });
+    const claim = presentToolCall("Bash", { command: "ateam task claim --task-number 9" });
     expect(claim.verb).not.toBe("Bash");
     expect(claim.arg).toBe("#9");
     expect(claim.detail).toBeNull();
     const update = presentToolCall("Bash", {
-      command: "silverhand task status --task-number 42 --status done",
+      command: "ateam task status --task-number 42 --status done",
     });
     expect(update.arg).toBe("#42 → done");
     // claim and status-update are distinguishable actions.
     expect(update.verb).not.toBe(claim.verb);
     // promote-and-claim by message id → no task number, so no fabricated `#…`
     const byMessage = presentToolCall("Bash", {
-      command: "silverhand task claim --message-id abc123",
+      command: "ateam task claim --message-id abc123",
     });
     expect(byMessage.verb).not.toBe("Bash");
     expect(byMessage.arg).toBeNull();
     // #task:1945 CLI migration: point verbs take the number POSITIONALLY. The
     // reader recognises the new form identically to the retired flag, since
     // activity rows are immutable historical command text (both forms coexist).
-    expect(presentToolCall("Bash", { command: "silverhand task claim 9" }).arg).toBe("#9");
+    expect(presentToolCall("Bash", { command: "ateam task claim 9" }).arg).toBe("#9");
     expect(
-      presentToolCall("Bash", { command: "silverhand task status 42 --status done" }).arg,
+      presentToolCall("Bash", { command: "ateam task status 42 --status done" }).arg,
     ).toBe("#42 → done");
     // create takes a source-message, never a task-number operand → no `#…`
     const create = presentToolCall("Bash", {
-      command: "silverhand task create --source-message-id abc --claim",
+      command: "ateam task create --source-message-id abc --claim",
     });
     expect(create.verb).not.toBe("Bash");
     expect(create.arg).toBeNull();
     // MUST NOT leak a number from a compound prefix — only the identified
-    // `silverhand task …` command's own args are read, not the wider shell
+    // `ateam task …` command's own args are read, not the wider shell
     // text (#task:1945, Cindy: `sleep 5 && …` must show #9, never #5).
-    expect(presentToolCall("Bash", { command: "sleep 5 && silverhand task claim 9" }).arg).toBe(
+    expect(presentToolCall("Bash", { command: "sleep 5 && ateam task claim 9" }).arg).toBe(
       "#9",
     );
     // …nor from a compound SUFFIX: args stop at the next unquoted separator, so
     // a trailing `&& echo --task-number 5` can't fake `#5` on a create.
     const createSuffix = presentToolCall("Bash", {
-      command: "silverhand task create && echo --task-number 5",
+      command: "ateam task create && echo --task-number 5",
     });
     expect(createSuffix.verb).not.toBe("Bash");
     expect(createSuffix.arg).toBeNull();
@@ -315,29 +315,29 @@ describe("presentToolCall", () => {
     // e.g. `--help`) is not a mutation and stays "Task status" rather than posing
     // as one. Outcome, not verb spelling, still carries success/failure.
     expect(
-      presentToolCall("Bash", { command: "silverhand task status 42 --status done" }).verb,
+      presentToolCall("Bash", { command: "ateam task status 42 --status done" }).verb,
     ).toBe("Task update");
-    const help = presentToolCall("Bash", { command: "silverhand task status --help" });
+    const help = presentToolCall("Bash", { command: "ateam task status --help" });
     expect(help.verb).toBe("Task status");
     expect(help.arg).toBeNull();
   });
 
-  it('does NOT mislabel a quoted "silverhand …" argument as a real action', () => {
-    // silverhand only counts at command position — a search/echo argument that
+  it('does NOT mislabel a quoted "ateam …" argument as a real action', () => {
+    // ateam only counts at command position — a search/echo argument that
     // merely contains the string must stay Bash/Shell (no fabricated action).
-    expect(presentToolCall("Bash", { command: 'rg "silverhand message send"' }).verb).toBe("Bash");
-    expect(presentToolCall("Bash", { command: "echo 'silverhand task status'" }).verb).toBe("Bash");
-    expect(presentToolCall("shell", { command: "grep -r silverhand src/" }).verb).toBe("Shell");
+    expect(presentToolCall("Bash", { command: 'rg "ateam message send"' }).verb).toBe("Bash");
+    expect(presentToolCall("Bash", { command: "echo 'ateam task status'" }).verb).toBe("Bash");
+    expect(presentToolCall("shell", { command: "grep -r ateam src/" }).verb).toBe("Shell");
     // separators INSIDE a quoted argument must not count as command boundaries
     // (the scanner tracks quote state, not just the char class).
-    expect(presentToolCall("Bash", { command: 'rg "(silverhand message send)"' }).verb).toBe(
+    expect(presentToolCall("Bash", { command: 'rg "(ateam message send)"' }).verb).toBe(
       "Bash",
     );
-    expect(presentToolCall("Bash", { command: "echo '; silverhand task status'" }).verb).toBe(
+    expect(presentToolCall("Bash", { command: "echo '; ateam task status'" }).verb).toBe(
       "Bash",
     );
     // but a real call after an UNQUOTED separator IS recognised (not raw Bash)
-    expect(presentToolCall("Bash", { command: "cd /x && silverhand task claim" }).verb).not.toBe(
+    expect(presentToolCall("Bash", { command: "cd /x && ateam task claim" }).verb).not.toBe(
       "Bash",
     );
   });

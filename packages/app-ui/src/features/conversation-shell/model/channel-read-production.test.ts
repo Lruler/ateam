@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MutationObserver, QueryClient, type MutationObserverOptions } from "@tanstack/react-query";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { streamSourceAtSeq, mainlineStreamSourceHead } from "../../attention/observe";
 import { useMarkMessageChannelRead } from "../../channels/hooks";
 

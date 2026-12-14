@@ -9,7 +9,7 @@
 //! `reasoning_effort` into an identity-bound before-image and hands it to the
 //! caller-supplied DECISION closure, which decides WHETHER to write: the public tuning
 //! route injects
-//! [`silverhand_backend_core::identity_access::agent_profile_write::admit_public_tuning_edit`] (the one
+//! [`ateam_backend_core::identity_access::agent_profile_write::admit_public_tuning_edit`] (the one
 //! copy of the runtime tuning gate) against the locked before-context. The adapter does
 //! NOT mint the product verdict. A verdict is the domain's to derive: this adapter
 //! reports only DB-observable WITNESSES (the before-image it read, and the committed row
@@ -46,7 +46,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     foundation::persistence::PersistenceFailure,
     identity_access::agent_avatar::{
@@ -383,13 +383,13 @@ impl AgentProfileWriteUnitOfWork for SqliteAgentProfileWrite {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::identity_access::agent_avatar::{
+    use ateam_backend_core::identity_access::agent_avatar::{
         AgentAvatarAssignment, AgentAvatarBlobPointer,
     };
-    use silverhand_backend_core::identity_access::agent_profile_write::{
+    use ateam_backend_core::identity_access::agent_profile_write::{
         AgentTuningEdit, admit_avatar_assignment, admit_avatar_removal, admit_public_tuning_edit,
     };
-    use silverhand_backend_core::identity_access::avatar::AvatarContentType;
+    use ateam_backend_core::identity_access::avatar::AvatarContentType;
     use sqlx::sqlite::SqliteConnectOptions;
     use sqlx::{Connection, Executor, SqliteConnection};
 

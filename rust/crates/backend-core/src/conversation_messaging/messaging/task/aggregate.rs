@@ -265,11 +265,11 @@ pub struct TaskRow {
 /// field or an unconstructable value.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{
+/// use ateam_backend_core::conversation_messaging::messaging::task::{
 ///     Assignee, BoardKey, Creator, TaskAggregate, TaskContent, TaskStatus, TaskTitle,
 /// };
-/// use silverhand_backend_core::foundation::identity::{ConversationId, WorkspaceId};
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskId, TaskNumber};
+/// use ateam_backend_core::foundation::identity::{ConversationId, WorkspaceId};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskId, TaskNumber};
 ///
 /// let forged = TaskAggregate {
 ///     id: TaskId::parse("t").unwrap(),
@@ -302,7 +302,7 @@ pub struct TaskRow {
 /// stayed compiling.)
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskRow, TaskStatus};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskRow, TaskStatus};
 ///
 /// let mut task = TaskAggregate::decode(TaskRow {
 ///     id: "task_1".into(), task_number: 7, conversation_id: "conv_1".into(),
@@ -319,7 +319,7 @@ pub struct TaskRow {
 /// ```
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskRow};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskRow};
 ///
 /// let mut task = TaskAggregate::decode(TaskRow {
 ///     id: "task_1".into(), task_number: 7, conversation_id: "conv_1".into(),
@@ -339,7 +339,7 @@ pub struct TaskRow {
 /// not a renamed type, and `decode` plus the accessors are live:
 ///
 /// ```
-/// use silverhand_backend_core::conversation_messaging::messaging::task::{BoardKey, TaskAggregate, TaskRow, TaskStatus};
+/// use ateam_backend_core::conversation_messaging::messaging::task::{BoardKey, TaskAggregate, TaskRow, TaskStatus};
 ///
 /// let row = TaskRow {
 ///     id: "task_1".into(),

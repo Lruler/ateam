@@ -1,6 +1,6 @@
 //! Viewer-authorized agent-presence fan-out.
 
-use silverhand_backend_core::foundation::identity::{AgentId, UserId};
+use ateam_backend_core::foundation::identity::{AgentId, UserId};
 
 use crate::foundation::scope_event_transport::ScopeEventHub;
 use crate::host_runtime::{

@@ -5,18 +5,18 @@ describe("readableExcerpt", () => {
   it("reads references and locators as the names their chips show", () => {
     expect(
       readableExcerpt(
-        "<silverhand://agent/Norman> see <silverhand://workspace/silverhand/ui%20polish> in <silverhand://workspace/silverhand>",
+        "<ateam://agent/Norman> see <ateam://workspace/ateam/ui%20polish> in <ateam://workspace/ateam>",
       ),
-    ).toBe("@Norman see #ui polish in silverhand");
+    ).toBe("@Norman see #ui polish in ateam");
   });
 
   it("keeps anything it cannot parse as written", () => {
-    expect(readableExcerpt("<silverhand://nope/x> and plain <b>")).toBe(
-      "<silverhand://nope/x> and plain <b>",
+    expect(readableExcerpt("<ateam://nope/x> and plain <b>")).toBe(
+      "<ateam://nope/x> and plain <b>",
     );
   });
 
   it("keeps a DM locator as written", () => {
-    expect(readableExcerpt("<silverhand://dm/a/b>")).toBe("<silverhand://dm/a/b>");
+    expect(readableExcerpt("<ateam://dm/a/b>")).toBe("<ateam://dm/a/b>");
   });
 });

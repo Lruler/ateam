@@ -4,8 +4,8 @@ import type {
   ServerFrame,
   TransportEpoch,
   TransportSeq,
-} from "@silverhand/shared";
-import { AgentStreamActivityEventSchema, agentActivityScope, apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { AgentStreamActivityEventSchema, agentActivityScope, apiPaths } from "@ateam/shared";
 import { ApiError, api } from "@/lib/api";
 import { eventWsClient, onWsFrame, type WsClientStatus } from "@/lib/ws-client";
 import { interestRegistry } from "@/features/realtime/interest-registry";

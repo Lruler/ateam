@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { isAgentHomeWorkspaceId } from '@silverhand/shared';
+import { isAgentHomeWorkspaceId } from '@ateam/shared';
 import type { AgentL2SeedErrorCode, AgentL2SeedParams, AgentL2SeedResult } from '../../protocol.js';
 import { DaemonTypedError } from '../typed-error.js';
 import {
@@ -16,7 +16,7 @@ import { WorkspaceIdSegmentError } from '../workspace-path-authority.js';
  * forwards only `{ agent_id, workspace_id, template_choice }`; the daemon
  * writes the deterministic agent-centric bundle root
  * `<agent home>/workspaces/<workspace_id>/{MEMORY.md, notes/…}`
- * (relocation-v1 §3.2/§3.3) — no `<workspace>/.silverhand/...` sub-path.
+ * (relocation-v1 §3.2/§3.3) — no `<workspace>/.ateam/...` sub-path.
  *
  * relocation-v1 §7 task 4 — there is no registry establishment gate any more:
  * seeding IS what makes the deterministic coordinate available, so it fails

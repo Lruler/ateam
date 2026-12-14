@@ -10,15 +10,15 @@ import {
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDaemonLogControl, createDaemonLogger } from '../src/daemon/logger.js';
-import { SILVERHAND_LOG_LEVEL_ENV } from '@silverhand/shared';
+import { ATEAM_LOG_LEVEL_ENV } from '@ateam/shared';
 
 const dirs: string[] = [];
 
 function tempDir(): string {
-  const root = process.env.DONE_DATA_DIR;
-  if (!root) throw new Error('Tests require an isolated DONE_DATA_DIR');
+  const root = process.env.ATEAM_DATA_DIR;
+  if (!root) throw new Error('Tests require an isolated ATEAM_DATA_DIR');
   mkdirSync(root, { recursive: true });
-  const dir = mkdtempSync(join(root, 'silverhand-daemon-logger-'));
+  const dir = mkdtempSync(join(root, 'ateam-daemon-logger-'));
   dirs.push(dir);
   return dir;
 }
@@ -74,8 +74,8 @@ describe('daemon file logger levels', () => {
   });
 
   it('writes info by default so daemon lifecycle diagnostics land on disk', async () => {
-    const previous = process.env[SILVERHAND_LOG_LEVEL_ENV];
-    delete process.env[SILVERHAND_LOG_LEVEL_ENV];
+    const previous = process.env[ATEAM_LOG_LEVEL_ENV];
+    delete process.env[ATEAM_LOG_LEVEL_ENV];
     try {
       const logger = createDaemonLogger({ dir: tempDir() });
 
@@ -89,9 +89,9 @@ describe('daemon file logger levels', () => {
       expect(typeof line?.ts_unix_ms).toBe('number');
     } finally {
       if (previous === undefined) {
-        delete process.env[SILVERHAND_LOG_LEVEL_ENV];
+        delete process.env[ATEAM_LOG_LEVEL_ENV];
       } else {
-        process.env[SILVERHAND_LOG_LEVEL_ENV] = previous;
+        process.env[ATEAM_LOG_LEVEL_ENV] = previous;
       }
     }
   });

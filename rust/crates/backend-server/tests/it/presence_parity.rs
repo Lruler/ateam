@@ -26,11 +26,11 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId, viewer_read_model::presence::OnlineViewers,
 };
-use silverhand_backend_server::viewer_read_model::user_presence_http::{PRESENCE_PATH, router};
-use silverhand_backend_sqlite::viewer_read_model::user_presence_cold_read::SqliteUserPresenceColdRead;
+use ateam_backend_server::viewer_read_model::user_presence_http::{PRESENCE_PATH, router};
+use ateam_backend_sqlite::viewer_read_model::user_presence_cold_read::SqliteUserPresenceColdRead;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 

@@ -8,7 +8,7 @@ import {
   ThinkingIcon,
   WaitingIcon,
 } from "@/icons";
-import type { AgentDto, AgentRunState } from "@silverhand/shared";
+import type { AgentDto, AgentRunState } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { useAgentRunStates } from "@/features/channels/hooks";

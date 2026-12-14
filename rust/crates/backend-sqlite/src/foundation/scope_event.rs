@@ -2,7 +2,7 @@
 
 use std::{error::Error, path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{ConversationId, UserId},
     foundation::persistence::PersistenceFailure,
     foundation::scope_event::{AuthorizeEventScope, EventScope},
@@ -86,7 +86,7 @@ impl SqliteEventScopeAuthority {
                 let workspace = workspace_raw
                     .ok_or_else(|| PersistenceFailure::from_source(MissingPersistedCoordinate))?;
                 let workspace =
-                    silverhand_backend_core::foundation::identity::WorkspaceId::parse(workspace)
+                    ateam_backend_core::foundation::identity::WorkspaceId::parse(workspace)
                         .map_err(|source| {
                             PersistenceFailure::from_source(InvalidPersistedScope(source))
                         })?;
@@ -173,7 +173,7 @@ fn decode_endpoint(kind: &str, id: String) -> Result<Endpoint, PersistenceFailur
         "human" => UserId::parse(id)
             .map(Endpoint::Human)
             .map_err(|source| PersistenceFailure::from_source(InvalidPersistedScope(source))),
-        "agent" => silverhand_backend_core::foundation::identity::AgentId::parse(id)
+        "agent" => ateam_backend_core::foundation::identity::AgentId::parse(id)
             .map(|_| Endpoint::Agent)
             .map_err(|source| PersistenceFailure::from_source(InvalidPersistedScope(source))),
         _ => Err(PersistenceFailure::from_source(InvalidEndpointKind)),

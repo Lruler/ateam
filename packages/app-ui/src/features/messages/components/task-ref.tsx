@@ -7,7 +7,7 @@ import { useUpdateTaskStatus } from "@/features/tasks/hooks/hooks";
 import { TaskStatusBadge } from "@/features/tasks/components/task-status-badge";
 import { HoverPopover } from "./hover-popover";
 import { useRelativeTime } from "../hooks/use-relative-time";
-import type { TaskSummaryDto, TaskStatus } from "@silverhand/shared";
+import type { TaskSummaryDto, TaskStatus } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 import "./task-reference-studio.css";
 

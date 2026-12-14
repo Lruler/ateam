@@ -38,13 +38,13 @@ const AUTHORITY_FILE = 'packages/shared/src/app-data-layout.ts';
  * only the resolver may spell, plus `homedir()`.
  */
 const TOKENS = [
-  '.silverhand',
+  '.ateam',
   'attachments-cache',
   'workspace-data',
   'electron-user-data',
   'server-profile.bin',
   'session.bin',
-  'silverhand.db',
+  'ateam.db',
   'embedded-bootstrap',
   'server-config.json',
   'daemon-config.json',
@@ -78,11 +78,25 @@ interface OccurrenceExemption {
  */
 const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
   {
+    file: 'packages/host/src/browser-use/ego-setup.ts',
+    token: 'homedir()',
+    line: 'homedir(),',
+    reason: 'macOS per-user browser authorization record under ~/Library; not an Ateam data root',
+    count: 1,
+  },
+  {
+    file: 'packages/host/src/browser-use/ego-setup.ts',
+    token: 'homedir()',
+    line: "join(homedir(), 'Applications', APP_NAME),",
+    reason: 'probing the user Applications folder for the Ego browser install',
+    count: 1,
+  },
+  {
     file: 'packages/host/src/browser-use/config.ts',
     token: 'homedir()',
-    line: "source.SILVERHAND_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'silverhand');",
+    line: "source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');",
     reason:
-      'Browser Use owns this third-party tool state; it contains no Silverhand application records',
+      'Browser Use owns this third-party tool state; it contains no Ateam application records',
     count: 1,
   },
   {
@@ -96,7 +110,7 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
     file: 'packages/host/src/browser-use/bridge.ts',
     token: 'homedir()',
     line: 'env: { ...env, HOME: homedir() },',
-    reason: 'external Browser Use process home for Chrome discovery; no Silverhand root derivation',
+    reason: 'external Browser Use process home for Chrome discovery; no Ateam root derivation',
     count: 1,
   },
   {
@@ -117,7 +131,7 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
   {
     file: 'packages/host/src/browser-use/chrome-connection.ts',
     token: 'homedir()',
-    line: "return join(homedir(), '.maestro-chrome-connection');",
+    line: "return join(homedir(), '.ateam-chrome-connection');",
     reason:
       'tracks the Chrome native-host installation for this OS user, including a custom Chrome profile, across Ateam app profiles',
     count: 1,
@@ -141,13 +155,13 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
     token: 'homedir()',
     line: "const directory = inherited.CLAUDE_CONFIG_DIR || join(options.home ?? homedir(), '.claude');",
     reason:
-      'read-only lookup of external Claude Code user configuration, not a Silverhand app-data root',
+      'read-only lookup of external Claude Code user configuration, not a Ateam app-data root',
     count: 1,
   },
   {
     file: 'packages/host/src/drivers/pi.ts',
-    token: '.silverhand',
-    line: "const legacy = join(ctx.workspacePath, '.silverhand', 'pi-sessions', ctx.agentId);",
+    token: '.ateam',
+    line: "const legacy = join(ctx.workspacePath, '.ateam', 'pi-sessions', ctx.agentId);",
     reason:
       'read-only lookup of workspace-local Pi sessions written by earlier daemons; never derives an application root',
     count: 1,
@@ -197,9 +211,9 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
   },
   {
     file: 'packages/host/src/daemon/workspace-registry/workspace-skeleton.ts',
-    token: '.silverhand',
-    line: "const dotDir = join(workspacePath, '.silverhand');",
-    reason: 'workspace-LOCAL .silverhand convention (per-workspace L2 skeleton)',
+    token: '.ateam',
+    line: "const dotDir = join(workspacePath, '.ateam');",
+    reason: 'workspace-LOCAL .ateam convention (per-workspace L2 skeleton)',
     count: 1,
   },
   {
@@ -481,8 +495,8 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
 
   it.each([
     ['join( homedir(), ".local", "bin" ),', true],
-    ["join(homedir(), '.silverhand', 'bin'),", false],
-    ["join(homedir(), '.local', 'bin'), join(homedir(), '.silverhand'),", false],
+    ["join(homedir(), '.ateam', 'bin'),", false],
+    ["join(homedir(), '.local', 'bin'), join(homedir(), '.ateam'),", false],
   ])('exemption binding for %s is %s', (line, allowed) => {
     const original = "join(homedir(), '.local', 'bin'),";
     expect(sourceLineSignature(line) === sourceLineSignature(original)).toBe(allowed);
@@ -496,18 +510,18 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
       scanSourceForPathAuthorityViolations(`const b = join(root, "attachments-cache");`),
     ).toHaveLength(1);
     expect(
-      scanSourceForPathAuthorityViolations('const c = join(root, `silverhand.db`);'),
+      scanSourceForPathAuthorityViolations('const c = join(root, `ateam.db`);'),
     ).toHaveLength(1);
   });
 
-  it('catches fresh homedir() derivations and .silverhand roots — reporting EVERY match on the line', () => {
+  it('catches fresh homedir() derivations and .ateam roots — reporting EVERY match on the line', () => {
     expect(
-      scanSourceForPathAuthorityViolations(`const root = join(homedir(), '.silverhand');`).map(
+      scanSourceForPathAuthorityViolations(`const root = join(homedir(), '.ateam');`).map(
         (v) => v.token,
       ),
-    ).toEqual(['homedir()', '.silverhand']);
+    ).toEqual(['homedir()', '.ateam']);
     expect(
-      scanSourceForPathAuthorityViolations(`const root = join(base, '.silverhand');`),
+      scanSourceForPathAuthorityViolations(`const root = join(base, '.ateam');`),
     ).toHaveLength(1);
   });
 
@@ -576,9 +590,9 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
     // The inventory binds (file, token, exact line); scanner-side, both
     // joins on one line are reported independently, so neither the exact
     // line match nor the count can absorb the newcomer.
-    const line = `const dotDir = join(workspacePath, '.silverhand'); const evil = join(root, 'blobs');`;
+    const line = `const dotDir = join(workspacePath, '.ateam'); const evil = join(root, 'blobs');`;
     expect(scanSourceForPathAuthorityViolations(line).map((v) => v.token)).toEqual([
-      '.silverhand',
+      '.ateam',
       'app-data dir join',
     ]);
   });
@@ -589,7 +603,7 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
     // new hardcode cannot bypass the gate.
     const withPragma = [
       `// path-authority-exempt: nice try`,
-      `const bad = join(homedir(), '.silverhand');`,
+      `const bad = join(homedir(), '.ateam');`,
     ].join('\n');
     expect(scanSourceForPathAuthorityViolations(withPragma)).toHaveLength(2);
   });

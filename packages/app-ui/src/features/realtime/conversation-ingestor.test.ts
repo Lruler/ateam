@@ -10,15 +10,15 @@ import {
   MESSAGE_REACTION_CHANGED_EVENT,
   conversationSideScope,
   conversationScope,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type {
   AgentRunState,
   ConversationAgentRuntimeDto,
   MessageDto,
   ServerFrame,
   TaskSummaryDto,
-} from "@silverhand/shared";
-import { decodeMessageSeq, decodeTransportSeq } from "@silverhand/shared";
+} from "@ateam/shared";
+import { decodeMessageSeq, decodeTransportSeq } from "@ateam/shared";
 import {
   MESSAGE_STREAM_KIND_CONTRACTS,
   REPLAY_SAFETY_CONTRACTS,

@@ -1,4 +1,4 @@
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 import { describe, expect, it } from "vitest";
 import { workspaceCreateInput } from "./create-workspace-dialog";
 import type { MemberCandidate } from "./member-search";

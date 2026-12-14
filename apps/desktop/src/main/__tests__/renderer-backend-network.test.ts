@@ -9,10 +9,10 @@ describe("configureRendererBackendNetwork", () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
     const response = await fetchBackendWithNetworkPolicy(
       fetchImpl,
-      "https://silverhand.example.test/readyz",
+      "https://ateam.example.test/readyz",
     );
 
-    expect(fetchImpl).toHaveBeenCalledWith("https://silverhand.example.test/readyz", undefined);
+    expect(fetchImpl).toHaveBeenCalledWith("https://ateam.example.test/readyz", undefined);
     expect(response.status).toBe(204);
   });
 
@@ -29,16 +29,16 @@ describe("configureRendererBackendNetwork", () => {
     await expect(
       configureRendererBackendNetwork({
         session: { setProxy, resolveProxy },
-        backendUrl: "https://silverhand.example.test/api/server/info",
+        backendUrl: "https://ateam.example.test/api/server/info",
       }),
     ).resolves.toEqual({
-      backendOrigin: "https://silverhand.example.test",
+      backendOrigin: "https://ateam.example.test",
       resolvedProxy: "DIRECT",
     });
     expect(setProxy).toHaveBeenCalledWith({
       mode: "direct",
     });
-    expect(resolveProxy).toHaveBeenCalledWith("https://silverhand.example.test");
+    expect(resolveProxy).toHaveBeenCalledWith("https://ateam.example.test");
     expect(calls).toEqual(["set", "resolve"]);
   });
 
@@ -49,7 +49,7 @@ describe("configureRendererBackendNetwork", () => {
           setProxy: vi.fn(async () => undefined),
           resolveProxy: vi.fn(async () => "SOCKS5 127.0.0.1:7897"),
         },
-        backendUrl: "https://silverhand.example.test",
+        backendUrl: "https://ateam.example.test",
       }),
     ).rejects.toThrow("did not resolve DIRECT");
   });

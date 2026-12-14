@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: conversation. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: conversation. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { HandleSchema } from '../handle.js';
 import {

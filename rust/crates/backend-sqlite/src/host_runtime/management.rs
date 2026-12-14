@@ -4,7 +4,7 @@
 //! computer and registrations on one deferred snapshot. Both reuse the pool held by
 //! [`SqliteHostRuntimeStore`]; neither opens a second store or connection authority.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId},
     foundation::persistence::PersistenceFailure,
     host_runtime::{
@@ -49,7 +49,7 @@ impl UpdateComputerUnitOfWork for SqliteHostRuntimeStore {
     ) -> Result<UpdateComputerTransaction, PersistenceFailure>
     where
         D: FnOnce(
-                Option<silverhand_backend_core::host_runtime::computer::ComputerRecord>,
+                Option<ateam_backend_core::host_runtime::computer::ComputerRecord>,
             ) -> UpdateComputerDecision
             + Send,
     {
@@ -201,8 +201,8 @@ fn decode_status_agent(row: &sqlx::sqlite::SqliteRow) -> Result<HostStatusAgentF
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::UserId;
-    use silverhand_backend_core::host_runtime::{
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_core::host_runtime::{
         computer::ComputerDisplayLabel,
         status::{HostStatusStoredReadModel, readable_host_status},
         update::{

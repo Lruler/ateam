@@ -119,8 +119,8 @@ describe("profile to running backend", () => {
       expect(error.message).toContain(url);
       for (const repair of [
         "Clear saved profile",
-        "SILVERHAND_ALLOW_INSECURE_REMOTE",
-        "SILVERHAND_FORCE_EMBEDDED",
+        "ATEAM_ALLOW_INSECURE_REMOTE",
+        "ATEAM_FORCE_EMBEDDED",
       ]) {
         expect(error.message).toContain(repair);
       }

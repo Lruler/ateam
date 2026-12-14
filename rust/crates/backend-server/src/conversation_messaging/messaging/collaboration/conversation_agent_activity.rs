@@ -11,7 +11,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_activity::{
         ActivityBefore, ActivityEventId, ActivityPageRequest, ActivityPayload,
         AgentActivityReadPort, BoundConversationAgentActivityPage, ConversationActivityEvent,

@@ -6,17 +6,17 @@ import { materializeAndOpenAttachment, type AttachmentOpenIo } from "./attachmen
 vi.mock("node:os", async (original) => ({
   ...(await original<typeof import("node:os")>()),
   tmpdir: () => {
-    if (!process.env.DONE_DATA_DIR) throw new Error("isolated DONE_DATA_DIR required");
-    return process.env.DONE_DATA_DIR;
+    if (!process.env.ATEAM_DATA_DIR) throw new Error("isolated ATEAM_DATA_DIR required");
+    return process.env.ATEAM_DATA_DIR;
   },
 }));
-const parent = process.env.DONE_DATA_DIR;
-if (!parent) throw new Error("isolated DONE_DATA_DIR required");
+const parent = process.env.ATEAM_DATA_DIR;
+if (!parent) throw new Error("isolated ATEAM_DATA_DIR required");
 let root: string;
 beforeEach(() => {
   mkdirSync(parent, { recursive: true });
   root = mkdtempSync(join(parent, "attachment-open-"));
-  vi.stubEnv("DONE_DATA_DIR", root);
+  vi.stubEnv("ATEAM_DATA_DIR", root);
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -56,7 +56,7 @@ describe("external-open file boundary", () => {
         ),
       ).toEqual({ ok: true });
     }
-    const scratch = join(root, "silverhand-attachments");
+    const scratch = join(root, "ateam-attachments");
     expect(seen).toEqual([
       { path: join(scratch, "ab", "mockup.html"), bytes: [1, 2] },
       { path: join(scratch, "ab", "mockup.html"), bytes: [3] },

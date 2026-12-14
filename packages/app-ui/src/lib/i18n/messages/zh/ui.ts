@@ -68,7 +68,7 @@ export const ui: Translation<typeof en> = {
   saving: "正在保存…",
   couldNotSave: "无法保存。",
   uploadPhoto: "上传照片",
-  updateSilverhand: "更新 Ateam",
+  updateAteam: "更新 Ateam",
   allTime: "不限时间",
   confirm: "确认",
   dateFilter: "日期筛选",

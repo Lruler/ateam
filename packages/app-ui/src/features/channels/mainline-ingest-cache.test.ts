@@ -4,8 +4,8 @@ import type {
   ConversationMessagesDto,
   MessageDto,
   ThreadReplyPreviewRow,
-} from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+} from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import {
   applyMainlineMessageToChannelCaches,
   applyTaskChangedToMessage,

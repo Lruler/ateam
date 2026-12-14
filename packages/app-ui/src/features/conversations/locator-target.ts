@@ -3,7 +3,7 @@ import {
   canonicalizeStoredWorkspaceName,
   type DirectPairListItem,
   type Locator,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { isAgentSpace, type WorkspaceOwnership } from "../workspaces/workspace-ownership";
 
 /**

@@ -1,5 +1,5 @@
 [package]
-name = "silverhand-backend-core"
+name = "ateam-backend-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,5 +1,5 @@
 import { CheckIcon, ClockIcon, DragHandleIcon, SortIcon } from "@/icons";
-import type { SortMode } from "@silverhand/shared";
+import type { SortMode } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { t } from "@/lib/i18n";

@@ -4,7 +4,7 @@ import type {
   MessageProjections,
   ThreadRootReplyCountPatch,
   ThreadSummaryInvariant,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   hasActiveMainlineReader,
   mergeMainlineReplyCount,

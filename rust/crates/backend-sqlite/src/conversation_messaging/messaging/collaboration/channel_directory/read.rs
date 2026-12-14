@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_directory::{
         ActiveChannelDirectoryPort, ActiveWorkspaceChannelDirectory, ArchivedChannelRow,
         ArchivedSince, ArchivedWorkspaceChannelDirectory, ArchivedWorkspaceChannelDirectoryPort,
@@ -118,7 +118,7 @@ impl GlobalArchivedChannelDirectoryPort for SqliteChannelDirectoryRead {
 
 impl SqliteChannelDirectoryRead {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.channels.workspace_active",
         skip_all,
         fields(
@@ -135,7 +135,7 @@ impl SqliteChannelDirectoryRead {
         Result<ActiveWorkspaceChannelDirectory, WorkspaceDirectoryRefusal>,
         ChannelDirectoryStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -175,7 +175,7 @@ impl SqliteChannelDirectoryRead {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.channels.workspace_archived",
         skip_all,
         fields(
@@ -192,7 +192,7 @@ impl SqliteChannelDirectoryRead {
         Result<ArchivedWorkspaceChannelDirectory, WorkspaceDirectoryRefusal>,
         ChannelDirectoryStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))
@@ -225,7 +225,7 @@ impl SqliteChannelDirectoryRead {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.channels.global_archived",
         skip_all,
         fields(
@@ -243,7 +243,7 @@ impl SqliteChannelDirectoryRead {
         Result<GlobalArchivedChannelDirectory, GlobalArchivedDirectoryRefusal>,
         ChannelDirectoryStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))

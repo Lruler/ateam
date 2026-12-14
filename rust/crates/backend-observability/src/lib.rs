@@ -60,7 +60,7 @@ impl<F, T, E> Observe<T, E> for F where F: Future<Output = Result<T, E>> {}
 #[macro_export]
 macro_rules! operation_span {
     ($name:literal) => {
-        tracing::info_span!(target: "silverhand::diagnostics", $name,
+        tracing::info_span!(target: "ateam::diagnostics", $name,
             elapsed_ms = tracing::field::Empty,
             outcome = tracing::field::Empty,
             operation_finished = tracing::field::Empty)

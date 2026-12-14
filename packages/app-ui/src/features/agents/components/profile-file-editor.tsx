@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PROFILE_FILE_EDIT_LIMIT } from "@silverhand/shared";
+import { PROFILE_FILE_EDIT_LIMIT } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { parseApiErrorBody } from "@/lib/api-error-message";

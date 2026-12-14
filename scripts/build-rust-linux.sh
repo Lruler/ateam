@@ -35,9 +35,9 @@ printf '[linux-server] output=%s\n' "$OUTPUT"
 docker run --rm --init --platform linux/amd64 \
   --mount "type=bind,source=$ROOT,target=/src,readonly" \
   --mount "type=bind,source=$OUTPUT,target=/out" \
-  --mount type=volume,source=silverhand-rust-linux-registry,target=/usr/local/cargo/registry \
-  --mount type=volume,source=silverhand-rust-linux-rustup,target=/rustup \
-  --mount "type=volume,source=silverhand-rust-linux-target-${RUST_TOOLCHAIN//./-},target=/cargo-target" \
+  --mount type=volume,source=ateam-rust-linux-registry,target=/usr/local/cargo/registry \
+  --mount type=volume,source=ateam-rust-linux-rustup,target=/rustup \
+  --mount "type=volume,source=ateam-rust-linux-target-${RUST_TOOLCHAIN//./-},target=/cargo-target" \
   --env RUSTUP_HOME=/rustup \
   --env "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" \
   --workdir /src/rust \
@@ -50,5 +50,5 @@ docker run --rm --init --platform linux/amd64 \
   --env "BUILD_COMMIT=$COMMIT" --env "BUILD_DIRTY=$DIRTY" --env "BUILD_IMAGE=$IMAGE" \
   "$IMAGE" bash /src/scripts/build-rust-linux-container.sh
 
-printf '[linux-server] PASS: %s/silverhand-backend\n' "$OUTPUT"
+printf '[linux-server] PASS: %s/ateam-backend\n' "$OUTPUT"
 echo '[linux-server] No files uploaded and no ECS process changed.'

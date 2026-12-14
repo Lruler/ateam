@@ -18,7 +18,7 @@ import {
   apiPaths,
   type DaemonHostConfig,
   type HostClaimOrCreateInput,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { z } from "zod";
 
 const InstallationIdSchema = z.string().uuid();
@@ -126,7 +126,7 @@ export function buildHostClaimInput(input: {
  *  raw check on the original string FIRST. */
 function pathnameOf(rawPath: string): string {
   try {
-    return new URL(rawPath, "http://silverhand.local").pathname;
+    return new URL(rawPath, "http://ateam.local").pathname;
   } catch {
     return rawPath;
   }

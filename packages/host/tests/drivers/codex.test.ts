@@ -613,7 +613,7 @@ describe('CodexDriver JSON-RPC handshake', () => {
       jsonrpc: '2.0',
       method: 'initialize',
       params: {
-        clientInfo: { name: 'silverhand', version: '1.0.0' },
+        clientInfo: { name: 'ateam', version: '1.0.0' },
         capabilities: { experimentalApi: true },
       },
     });
@@ -1024,15 +1024,15 @@ describe('CodexDriver.parseLine event mapping', () => {
       JSON.stringify({
         jsonrpc: '2.0',
         method: 'item/started',
-        params: { item: { type: 'webSearch', id: 'ws-1', query: 'silverhand' } },
+        params: { item: { type: 'webSearch', id: 'ws-1', query: 'ateam' } },
       }),
     );
     expect(start).toEqual([
       {
         kind: 'tool_call',
         name: 'web_search',
-        input: { query: 'silverhand' },
-        tool: { type: 'web_search', query: 'silverhand' },
+        input: { query: 'ateam' },
+        tool: { type: 'web_search', query: 'ateam' },
         toolCallId: 'ws-1',
       },
     ]);

@@ -1,4 +1,4 @@
-import { classifyServerUrl, type ServerUrlRejectionReason } from "@silverhand/shared";
+import { classifyServerUrl, type ServerUrlRejectionReason } from "@ateam/shared";
 
 export type ServerUrlDraftValidation =
   | { kind: "empty" }

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 import { buildPromptContextFromRuntimeStartOptions } from '../src/daemon/prompt-context.js';
 import { resolveRuntimeStartPaths } from '../src/daemon/runtime-start-resolve.js';
 import { RuntimeStartWorkspaceRefSchema } from '../src/protocol.js';
@@ -14,8 +14,8 @@ describe('buildPromptContextFromRuntimeStartOptions', () => {
     ['over limit', 'a'.repeat(16 * 1024) + 'b', 'a'.repeat(16 * 1024) + '\n…(truncated)'],
     ['split UTF-8', 'a'.repeat(16 * 1024 - 1) + '界', 'a'.repeat(16 * 1024 - 1) + '\n…(truncated)'],
   ])('caps actual memory at 16 KiB without breaking UTF-8: %s', async (_label, body, expected) => {
-    const isolatedRoot = process.env.DONE_DATA_DIR;
-    if (!isolatedRoot) throw new Error('DONE_DATA_DIR must name an isolated test directory');
+    const isolatedRoot = process.env.ATEAM_DATA_DIR;
+    if (!isolatedRoot) throw new Error('ATEAM_DATA_DIR must name an isolated test directory');
     mkdirSync(isolatedRoot, { recursive: true });
     const root = mkdtempSync(join(isolatedRoot, 'prompt-cap-'));
     try {
@@ -37,7 +37,7 @@ describe('buildPromptContextFromRuntimeStartOptions', () => {
   });
 
   it('reads the role from the daemon-resolved agent home', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-prompt-context-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-prompt-context-'));
     try {
       const agentsRoot = join(root, 'computers', 'computer-1', 'agents');
       const agentHome = join(agentsRoot, 'a1');
@@ -60,7 +60,7 @@ describe('buildPromptContextFromRuntimeStartOptions', () => {
   });
 
   it('publishes the agent home only as the agent-scoped memory root', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-prompt-context-agent-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-prompt-context-agent-'));
     try {
       const agentsRoot = join(root, 'computers', 'computer-1', 'agents');
       const agentHome = join(agentsRoot, 'a1');
@@ -93,7 +93,7 @@ describe('buildPromptContextFromRuntimeStartOptions', () => {
   // are pinned here because they fail differently: the session context would carry
   // a TOKEN (visible to a schema), the memory index carries PROSE (invisible to one).
   it('recognizes the agent home by its id and publishes no container word into the prompt', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-prompt-context-kind-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-prompt-context-kind-'));
     try {
       const agentsRoot = join(root, 'computers', 'computer-1', 'agents');
       mkdirSync(join(agentsRoot, 'a1'), { recursive: true });
@@ -144,7 +144,7 @@ describe('buildPromptContextFromRuntimeStartOptions', () => {
   // input — `resolveIndexEntry` soft-fails such an entry to `path: null` rather
   // than rejecting the spawn (only the ACTIVE workspace ref is validated).
   it('does not label a foreign agent_home index entry as an Agent Space', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-prompt-context-foreign-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-prompt-context-foreign-'));
     try {
       const agentsRoot = join(root, 'computers', 'computer-1', 'agents');
       mkdirSync(join(agentsRoot, 'a1'), { recursive: true });

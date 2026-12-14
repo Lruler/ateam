@@ -1,6 +1,6 @@
 import { MessageIcon } from "@/icons";
 import { ProfileHeaderAction } from "./profile-header-action";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { UserAvatar } from "@/components/user-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { SidePanelHeader } from "@/components/layout/side-panel-header";

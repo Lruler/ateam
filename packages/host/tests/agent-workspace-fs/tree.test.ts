@@ -17,7 +17,7 @@ import {
   readAgentWorkspaceFile,
   validateVirtualPathShape,
 } from '../../src/daemon/agent-workspace-fs/index.js';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 
 /**
  * Integration tests for the new `agent_workspace_tree` daemon handler

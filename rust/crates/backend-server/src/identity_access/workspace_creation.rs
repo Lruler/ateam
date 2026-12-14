@@ -19,7 +19,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, agent_onboarding::WorkspaceOnboardingPeer, environment::SendEntropy,
     },
@@ -108,7 +108,7 @@ struct CreateBody {
     #[serde(default)]
     description: RequiredPatchField<String>,
     #[garde(skip)]
-    project: Option<silverhand_backend_core::identity_access::project::ProjectBrief>,
+    project: Option<ateam_backend_core::identity_access::project::ProjectBrief>,
     #[garde(skip)]
     #[serde(default)]
     member_agent_ids: Vec<String>,
@@ -480,8 +480,8 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::extract::Extension;
     use axum::http::Request;
-    use silverhand_backend_sqlite::conversation_messaging::messaging::HostEnvironment;
-    use silverhand_backend_sqlite::identity_access::workspace_creation::SqliteWorkspaceCreation;
+    use ateam_backend_sqlite::conversation_messaging::messaging::HostEnvironment;
+    use ateam_backend_sqlite::identity_access::workspace_creation::SqliteWorkspaceCreation;
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
@@ -584,9 +584,9 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
         async fn viewer_added_to_workspace(
             &self,
             user: &UserId,
-            _: &silverhand_backend_core::foundation::identity::WorkspaceId,
+            _: &ateam_backend_core::foundation::identity::WorkspaceId,
             role: WorkspaceRole,
-        ) -> Result<(), silverhand_backend_core::identity_access::access::ViewerAnnounceFailure>
+        ) -> Result<(), ateam_backend_core::identity_access::access::ViewerAnnounceFailure>
         {
             self.0.lock().unwrap().push((user.clone(), role));
             Ok(())
@@ -802,7 +802,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
         );
     }
     fn project_app(pool: &sqlx::SqlitePool, viewer: &str) -> Router {
-        use silverhand_backend_sqlite::identity_access::project::SqliteProjects;
+        use ateam_backend_sqlite::identity_access::project::SqliteProjects;
         workspace_create_router(WorkspaceCreateState {
             membership_events: RecordedMemberships::default(),
             writer: SqliteWorkspaceCreation::from_pool(pool.clone()),

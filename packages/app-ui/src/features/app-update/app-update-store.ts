@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { AppUpdateInstallMode, AppUpdateState } from "@silverhand/client";
+import type { AppUpdateInstallMode, AppUpdateState } from "@ateam/client";
 import { getPlatform } from "@/platform";
 
 let state: AppUpdateState | null = null;

@@ -1,7 +1,7 @@
 import { TaskBodySkeleton } from "../../../features/tasks/components/task-body-skeleton";
 import { useEffect, useRef, useState } from "react";
 import { EditIcon, OpenExternalIcon } from "@/icons";
-import type { TaskDetailDto } from "@silverhand/shared";
+import type { TaskDetailDto } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

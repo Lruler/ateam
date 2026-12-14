@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 function render(client: QueryClient, element: ReactElement, expanded: boolean) {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) =>
-      key.startsWith("silverhand:layout.sidebar-section.") ? (expanded ? "1" : "0") : null,
+      key.startsWith("ateam:layout.sidebar-section.") ? (expanded ? "1" : "0") : null,
   });
   return renderToStaticMarkup(createElement(QueryClientProvider, { client }, element));
 }

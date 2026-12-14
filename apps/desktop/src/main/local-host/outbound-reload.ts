@@ -1,7 +1,7 @@
-import { classifyServerUrl } from "@silverhand/shared";
-import type { DaemonHostConfig, ServerUrlRejectionReason } from "@silverhand/shared";
+import { classifyServerUrl } from "@ateam/shared";
+import type { DaemonHostConfig, ServerUrlRejectionReason } from "@ateam/shared";
 import type { OutboundAttachmentSnapshot } from "./outbound-attach.js";
-import type { HostOutboundReloadFailureReason, HostOutboundReloadResult } from "@silverhand/host";
+import type { HostOutboundReloadFailureReason, HostOutboundReloadResult } from "@ateam/host";
 import { startAttachWatchdog, type ExpectedAttachWindow } from "./outbound-attach.js";
 
 /**

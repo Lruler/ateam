@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConversationRef, DirectPairListItem } from "@silverhand/shared";
+import type { ConversationRef, DirectPairListItem } from "@ateam/shared";
 import type { ConversationIdentityResolution } from "@/features/conversations/conversation-identity";
 import {
   selectFocusedConversation,

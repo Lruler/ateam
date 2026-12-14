@@ -16,7 +16,7 @@
 //! test rather than the happy paths.
 
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, CapabilityDenied, ChannelAccess, ChannelAccessRefusal, DirectLineAuthority,
         DirectPairAllocation, ReferencePositions, ResolvedStream, SendActor, SendCapability,
@@ -396,7 +396,7 @@ where
             credential.agent(),
             request.target(),
             allocation,
-            silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent::Write,
+            ateam_backend_core::conversation_messaging::messaging::DeliveryIntent::Write,
         )
         .await
         .map_err(|source| {
@@ -459,11 +459,11 @@ mod tests {
         },
     };
 
-    use silverhand_backend_core::conversation_messaging::messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::{
         AddressedPrincipals, ConversationRefusal, MessageContent, MessageId, SendMessage,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::{
         conversation_messaging::messaging::ThreadRootId,
         foundation::cli_invoke_audit::CliStaleResolutionReason,
         foundation::identity::{AgentId, DaemonInstanceId},
@@ -604,7 +604,7 @@ mod tests {
             _agent: &AgentId,
             _target: &str,
             _allocation: DirectPairAllocation,
-            _intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+            _intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
         ) -> Result<Result<ResolvedStream, AddressRefusal>, Self::Error> {
             Ok(self.0.clone())
         }

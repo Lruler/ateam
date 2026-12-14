@@ -5,7 +5,7 @@
 //! capability fact from persisted participation, placement, and grant rows. The
 //! request command is never reflected back as an authority witness.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, PrincipalIdentity,
         collaboration::{

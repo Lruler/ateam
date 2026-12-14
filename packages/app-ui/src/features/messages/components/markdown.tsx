@@ -6,7 +6,7 @@ import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import { rehypeHighlightTerm } from "../model/rehype-highlight-term";
 import { rehypeSharedHighlight } from "../model/rehype-shared-highlight";
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 import {
   exceedsRenderBudget,
   markdownByteLength,
@@ -126,10 +126,10 @@ interface MarkdownProps {
  * navigate the renderer window or hand untrusted text to the shell.
  *
  * Mentions: a message names a participant with a canonical reference
- * (`<silverhand://agent/Alice>`, #task:2000) — a real Markdown autolink, so it
+ * (`<ateam://agent/Alice>`, #task:2000) — a real Markdown autolink, so it
  * arrives here as a `link` node and is recognized by `reference-href.ts`. The
  * plain `@handle` form is a permanent DISPLAY alias: `remarkMentions` rewrites
- * those text spans into link nodes carrying the internal `silverhand-mention:`
+ * those text spans into link nodes carrying the internal `ateam-mention:`
  * scheme. Both arms render the same `<Mention>` chip, so the agent map only
  * needs to be threaded one place, and neither decides who the message addresses
  * — that is read server-side from the canonical form alone, and it drives
@@ -212,7 +212,7 @@ function MarkdownInner({
         // empty string), which would cause the `a` override below to
         // miss the prefix check and render an inert link.
         //
-        // `silverhand://` (the canonical reference form, #task:2000) is
+        // `ateam://` (the canonical reference form, #task:2000) is
         // admitted at SCHEME level and case-insensitively, which is wider
         // than what draws a chip on purpose: provenance (`remarkRefs`
         // stamps the bare autolinks) and the strict parser then decide
@@ -223,7 +223,7 @@ function MarkdownInner({
         // OS.
         //
         // Restricted to `href` so the scheme reaches exactly the one
-        // override that consumes it: `![x](silverhand://agent/Alice)` has
+        // override that consumes it: `![x](ateam://agent/Alice)` has
         // no arm, so its `src` keeps going through the default sanitizer.
         urlTransform={(url, key) =>
           url.startsWith(MENTION_PREFIX) ||
@@ -239,7 +239,7 @@ function MarkdownInner({
           a: ({ href, children, node, ...rest }) => {
             // An internal chip scheme has exactly one producer — `remarkRefs`,
             // below — so a link that carries one WITHOUT its provenance flag was
-            // hand-written in the body: `[anything](silverhand-mention:Alice)`
+            // hand-written in the body: `[anything](ateam-mention:Alice)`
             // would otherwise draw Alice's chip over the author's own text, the
             // same spoof ruling C removed from the reference family. Inert text,
             // and above all never the plain-link arm, which would hand an
@@ -379,7 +379,7 @@ function MarkdownInner({
             // above — a reader must not have to know which spelling the author
             // used — but resolved only within the kind the destination names,
             // and only for a bare autolink: chipping
-            // `[Alice](silverhand://human/shiki)` would replace the author's
+            // `[Alice](ateam://human/shiki)` would replace the author's
             // label with a different principal's chip, and chipping any
             // labelled form would show as addressed something the addressing
             // side does not record as a reference.
@@ -440,7 +440,7 @@ function MarkdownInner({
               // The tokenizer guarantees the slice is `[1-9]\d*` —
               // positive integer with no leading zero. parseInt + finite
               // check is defensive belt-and-suspenders for the case
-              // where someone hand-authors `[label](silverhand-task:0)`
+              // where someone hand-authors `[label](ateam-task:0)`
               // through agent-supplied markdown the tokenizer never
               // touched. Render the original child text inertly rather
               // than fall through to the plain-link branch — that branch
@@ -529,7 +529,7 @@ function MarkdownInner({
           },
           code: ({ node, children, ...rest }) => {
             const href = node?.properties[LOCAL_PREVIEW_CODE_PROP];
-            const code = <code {...rest} data-done-local-preview={undefined}>{children}</code>;
+            const code = <code {...rest} data-ateam-local-preview={undefined}>{children}</code>;
             return typeof href === "string" ? (
               <>
                 {code}

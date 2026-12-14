@@ -1,5 +1,5 @@
-/** Public surface of `@silverhand/cli`. Most consumers should call the
- *  `silverhand` binary; these exports exist so the backend / tests can
+/** Public surface of `@ateam/cli`. Most consumers should call the
+ *  `ateam` binary; these exports exist so the backend / tests can
  *  reach the error contract and command catalogue without spawning a
  *  child process. */
 export { BackendClient } from './client.js';

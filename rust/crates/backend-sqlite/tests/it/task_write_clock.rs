@@ -5,14 +5,14 @@
 //! The committed row and its atomic event must both use the post-lock instant.
 
 use futures_util::poll;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentClaimOutcome, AgentEventNames, AgentStatusWriteOutcome, BoardKey, CreatePlacement,
     TaskClaimWrite, TaskContent, TaskCreateBatch, TaskCreateOutcome, TaskCreatePlan,
     TaskCreateWrite, TaskCreator, TaskEditWrite, TaskEditWriteOutcome, TaskEditor, TaskId,
     TaskStatus, TaskStatusWrite, TaskSystemActor, TaskTitle, TaskWriteClock, UnclaimOutcome,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::{
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_sqlite::conversation_messaging::messaging::task::{
     SqliteTaskClaimWrite, SqliteTaskCreateWrite, SqliteTaskEditWrite, SqliteTaskStatusWrite,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};

@@ -7,7 +7,7 @@ import {
   ShieldCheckIcon,
   UnarchiveIcon,
 } from "@/icons";
-import type { AgentCapability } from "@silverhand/shared";
+import type { AgentCapability } from "@ateam/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

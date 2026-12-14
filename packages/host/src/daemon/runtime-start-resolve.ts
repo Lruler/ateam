@@ -56,7 +56,7 @@ import type {
   RuntimeStartErrorCode,
   StartOptions,
 } from '../protocol.js';
-import { AGENT_HOME_WORKSPACE_ID_PREFIX, agentHomeWorkspaceId } from '@silverhand/shared';
+import { AGENT_HOME_WORKSPACE_ID_PREFIX, agentHomeWorkspaceId } from '@ateam/shared';
 import {
   bundleL2Present,
   resolveAgentDir,

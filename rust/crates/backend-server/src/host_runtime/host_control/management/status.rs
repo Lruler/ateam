@@ -15,7 +15,7 @@ use axum::{
     routing::{get, post},
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId},
     host_runtime::status::{HostStatusAgentFact, HostStatusStoredReadModel, readable_host_status},
     identity_access::agent_lifecycle::MaterializationStatus,

@@ -3,7 +3,7 @@
 use std::{error::Error, fmt};
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::RuntimeDispatchTarget,
     foundation::wire_number::JsSafeInteger,
 };

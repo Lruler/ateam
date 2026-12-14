@@ -62,7 +62,7 @@
  */
 import { statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import type { DaemonHostConfig } from '@silverhand/shared';
+import type { DaemonHostConfig } from '@ateam/shared';
 import type { EventFrame } from '../protocol.js';
 import type {
   HostOutboundAttachFailureReason,

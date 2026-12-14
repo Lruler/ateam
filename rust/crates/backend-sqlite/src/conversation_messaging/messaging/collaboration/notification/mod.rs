@@ -2,7 +2,7 @@ use crate::conversation_messaging::messaging::{
     HostEnvironment, MessagingStore,
     author::{AuthorEvidence, resolve_authors},
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageId, NotificationId, SendClock, ThreadRootId,
         collaboration::notification::*,
@@ -45,7 +45,7 @@ pub enum NotificationStoreError {
     #[error("clock failed")]
     Clock(
         #[source]
-        silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ),
 }
 impl From<NotificationStoreError> for PersistenceFailure {

@@ -24,7 +24,7 @@
 //     an agent-scoped session is never said to run "in this channel".
 //  5. UNSETTLED DRAWS NOTHING. `unknown` → `null`.
 import { describe, expect, it } from "vitest";
-import type { AgentAvailability, ConversationAgentStatus } from "@silverhand/shared";
+import type { AgentAvailability, ConversationAgentStatus } from "@ateam/shared";
 import type { GlobalPresence } from "../hooks/hooks";
 import type { AgentSlotScopeKind, MemberRuntimeStatus } from "./member-runtime-status";
 import { t } from "@/lib/i18n";

@@ -22,7 +22,7 @@ cd "$ROOT_DIR"
 PACKAGE_ARGUMENTS=("$@")
 DIR_ONLY=0
 REMOTE_ONLY=0
-ALLOW_INSECURE_REMOTE="${SILVERHAND_ALLOW_INSECURE_REMOTE:-0}"
+ALLOW_INSECURE_REMOTE="${ATEAM_ALLOW_INSECURE_REMOTE:-0}"
 SERVER_URL=""
 OUTPUT_DIR=""
 
@@ -32,13 +32,13 @@ parse_minify_flag() {
     1|true|yes|on) echo "true" ;;
     0|false|no|off) echo "false" ;;
     *)
-      echo "[package] SILVERHAND_MINIFY must be true or false (got: $raw)" >&2
+      echo "[package] ATEAM_MINIFY must be true or false (got: $raw)" >&2
       exit 2
       ;;
   esac
 }
 
-MINIFY="${SILVERHAND_MINIFY:-}"
+MINIFY="${ATEAM_MINIFY:-}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dir)
@@ -109,8 +109,8 @@ fi
 
 # Developer ID identity name without its "Developer ID Application: " prefix,
 # Set this to the distribution team name and ID. Unset selects ad-hoc signing.
-MAC_SIGN_IDENTITY="${SILVERHAND_MAC_SIGN_IDENTITY:-}"
-export SILVERHAND_MAC_SIGN_IDENTITY="$MAC_SIGN_IDENTITY"
+MAC_SIGN_IDENTITY="${ATEAM_MAC_SIGN_IDENTITY:-}"
+export ATEAM_MAC_SIGN_IDENTITY="$MAC_SIGN_IDENTITY"
 
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "[package] pnpm not found" >&2
@@ -157,7 +157,7 @@ if (remoteOnly && loopback) {
   fail('remote-only packages require a non-loopback remote URL');
 }
 if (url.protocol === 'http:' && !loopback && !allowInsecureRemote) {
-  fail('non-loopback http requires SILVERHAND_ALLOW_INSECURE_REMOTE=1');
+  fail('non-loopback http requires ATEAM_ALLOW_INSECURE_REMOTE=1');
 }
 
 process.stdout.write(url.origin);
@@ -178,18 +178,18 @@ if [[ "${ATEAM_DISTRIBUTION:-community}" == community && -f "$ROOT_DIR/scripts/e
   exec "$ROOT_DIR/scripts/build-community.sh" desktop "${PACKAGE_ARGUMENTS[@]}"
 fi
 
-export SILVERHAND_DESKTOP_REMOTE_ONLY="$REMOTE_ONLY"
-export SILVERHAND_DESKTOP_LOCAL_ONLY="$((1 - REMOTE_ONLY))"
-export SILVERHAND_DESKTOP_ALLOW_INSECURE_REMOTE="$ALLOW_INSECURE_REMOTE"
-export SILVERHAND_DESKTOP_DEFAULT_SERVER_URL="$SERVER_URL"
-export SILVERHAND_MINIFY="$MINIFY"
+export ATEAM_DESKTOP_REMOTE_ONLY="$REMOTE_ONLY"
+export ATEAM_DESKTOP_LOCAL_ONLY="$((1 - REMOTE_ONLY))"
+export ATEAM_DESKTOP_ALLOW_INSECURE_REMOTE="$ALLOW_INSECURE_REMOTE"
+export ATEAM_DESKTOP_DEFAULT_SERVER_URL="$SERVER_URL"
+export ATEAM_MINIFY="$MINIFY"
 
 if [[ "$(node -p 'process.platform + ":" + process.arch')" != "darwin:arm64" ]]; then
   echo "[package] this Desktop package requires a darwin arm64 host" >&2
   exit 2
 fi
-if [[ -n "${SILVERHAND_RUST_TARGET:-}" && "$SILVERHAND_RUST_TARGET" != "aarch64-apple-darwin" ]]; then
-  echo "[package] SILVERHAND_RUST_TARGET must match the Desktop host aarch64-apple-darwin" >&2
+if [[ -n "${ATEAM_RUST_TARGET:-}" && "$ATEAM_RUST_TARGET" != "aarch64-apple-darwin" ]]; then
+  echo "[package] ATEAM_RUST_TARGET must match the Desktop host aarch64-apple-darwin" >&2
   exit 2
 fi
 
@@ -203,7 +203,7 @@ export ELECTRON_BUILDER_BINARIES_MIRROR="${ELECTRON_BUILDER_BINARIES_MIRROR:-htt
 test -s "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSE"
 test -s "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSES.chromium.html"
 echo "[package] ELECTRON_MIRROR=$ELECTRON_MIRROR"
-echo "[package] minify JS bundles: $SILVERHAND_MINIFY"
+echo "[package] minify JS bundles: $ATEAM_MINIFY"
 if [[ "$REMOTE_ONLY" == "1" ]]; then
   echo "[package] remote-only Desktop enabled"
 else
@@ -258,7 +258,7 @@ stage_dmgbuild_bundle() {
   file="$(printf '%s\n' "$meta" | sed -n 2p)"
   sha="$(printf '%s\n' "$meta" | sed -n 3p)"
 
-  local stage_root="$HOME/Library/Caches/silverhand-build/dmgbuild"
+  local stage_root="$HOME/Library/Caches/ateam-build/dmgbuild"
   local stage_dir="$stage_root/${file%.tar.gz}"
   local dmgbuild_path="$stage_dir/dmgbuild"
 
@@ -319,26 +319,26 @@ echo "[package] building workspace packages"
 # sha + dirty flag are exported BEFORE the build so the electron-vite `main`
 # define bakes them into the bundle for local diagnostics.
 CANONICAL_VERSION="$(node -p "require('./apps/desktop/package.json').version")"
-SILVERHAND_BUILD_COMMIT=dev
-SILVERHAND_BUILD_DIRTY=0
+ATEAM_BUILD_COMMIT=dev
+ATEAM_BUILD_DIRTY=0
 if [[ "$(git -C "$ROOT_DIR" rev-parse --show-toplevel 2>/dev/null || true)" == "$ROOT_DIR" ]]; then
-  SILVERHAND_BUILD_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || echo dev)"
-  if [[ -n "$(git -C "$ROOT_DIR" status --porcelain)" ]]; then SILVERHAND_BUILD_DIRTY=1; fi
+  ATEAM_BUILD_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || echo dev)"
+  if [[ -n "$(git -C "$ROOT_DIR" status --porcelain)" ]]; then ATEAM_BUILD_DIRTY=1; fi
 elif [[ -f "$ROOT_DIR/SOURCE-SHA256" ]]; then
-  SILVERHAND_BUILD_COMMIT="$(shasum -a 256 "$ROOT_DIR/SOURCE-SHA256" | cut -d ' ' -f1)"
-  if ! shasum -a 256 -c SOURCE-SHA256 >/dev/null; then SILVERHAND_BUILD_DIRTY=1; fi
+  ATEAM_BUILD_COMMIT="$(shasum -a 256 "$ROOT_DIR/SOURCE-SHA256" | cut -d ' ' -f1)"
+  if ! shasum -a 256 -c SOURCE-SHA256 >/dev/null; then ATEAM_BUILD_DIRTY=1; fi
 fi
-export SILVERHAND_BUILD_COMMIT SILVERHAND_BUILD_DIRTY
-echo "[package] desktop release $CANONICAL_VERSION @ ${SILVERHAND_BUILD_COMMIT:0:12} (dirty=$SILVERHAND_BUILD_DIRTY)"
+export ATEAM_BUILD_COMMIT ATEAM_BUILD_DIRTY
+echo "[package] desktop release $CANONICAL_VERSION @ ${ATEAM_BUILD_COMMIT:0:12} (dirty=$ATEAM_BUILD_DIRTY)"
 
 node scripts/generate-rust-migrations.mjs --check
-pnpm --filter @silverhand/shared --filter @silverhand/cli --filter @silverhand/host build
+pnpm --filter @ateam/shared --filter @ateam/cli --filter @ateam/host build
 case "${ATEAM_DISTRIBUTION:-community}" in
-  community) pnpm --filter maestro-daemon pack:community ;;
+  community) pnpm --filter ateam-daemon pack:community ;;
   internal) echo "Only community resources are included in this source." >&2; exit 2 ;;
   *) echo "Unknown ATEAM_DISTRIBUTION (expected community or internal)" >&2; exit 2 ;;
 esac
-pnpm --filter @silverhand/desktop build
+pnpm --filter @ateam/desktop build
 
 BUILDER_CONFIG="electron-builder.yml"
 ARTIFACT_OUTPUT_DIR="release"
@@ -361,7 +361,7 @@ else
   # pins the executable + target + SHA-256 the launcher verifies before spawn (the
   # artifact-identity gate; the launcher matches manifest.target against the Electron
   # platform+arch, not merely arch). electron-builder ships the staged sidecar + manifest
-  # to `resources/done-backend/` via extraResources.
+  # to `resources/ateam-backend/` via extraResources.
   #
   # This task builds+verifies ONLY the current Desktop HOST target (shiki: no cross-compile
   # / ECS in #2343 — a Linux/ECS target comes later, separately). The manifest.target is
@@ -397,20 +397,20 @@ else
     fi
     # Offline license collection inspects the locked workspace dependency graph.
     cargo fetch --locked --target "$BACKEND_TARGET"
-    cargo build --locked --release --bin silverhand-backend --target "$BACKEND_TARGET"
+    cargo build --locked --release --bin ateam-backend --target "$BACKEND_TARGET"
   )
-  SIDECAR_SRC="$CARGO_OUTPUT_DIR/$BACKEND_TARGET/release/silverhand-backend"
+  SIDECAR_SRC="$CARGO_OUTPUT_DIR/$BACKEND_TARGET/release/ateam-backend"
   if [[ ! -x "$SIDECAR_SRC" ]]; then
     echo "[package] embedded Rust backend sidecar not found at $SIDECAR_SRC" >&2
     exit 1
   fi
-  SIDECAR_STAGE="${SILVERHAND_BACKEND_STAGE:-$ROOT_DIR/rust/target/desktop-package}"
+  SIDECAR_STAGE="${ATEAM_BACKEND_STAGE:-$ROOT_DIR/rust/target/desktop-package}"
   # electron-builder prefixes its project directory before expanding env macros.
   # Keep filesystem operations absolute and give its resource selector a relative path.
-  export SILVERHAND_BACKEND_STAGE="$(node -e 'console.log(require("node:path").relative(process.argv[1], process.argv[2]))' "$ROOT_DIR/apps/desktop" "$SIDECAR_STAGE")"
+  export ATEAM_BACKEND_STAGE="$(node -e 'console.log(require("node:path").relative(process.argv[1], process.argv[2]))' "$ROOT_DIR/apps/desktop" "$SIDECAR_STAGE")"
   mkdir -p "$SIDECAR_STAGE"
   node "$ROOT_DIR/scripts/rust-notices.mjs" "$BACKEND_TARGET" "$SIDECAR_STAGE/rust-notices.txt"
-  SIDECAR_BIN="$SIDECAR_STAGE/done-backend"
+  SIDECAR_BIN="$SIDECAR_STAGE/ateam-backend"
   cp "$SIDECAR_SRC" "$SIDECAR_BIN"
   if [[ -n "$MAC_SIGN_IDENTITY" ]]; then
     codesign --force --sign "$MAC_SIGN_IDENTITY" --options runtime --timestamp "$SIDECAR_BIN"
@@ -418,9 +418,9 @@ else
     codesign --force --sign - "$SIDECAR_BIN"
   fi
   SIDECAR_SHA256="$(shasum -a 256 "$SIDECAR_BIN" | awk '{print $1}')"
-  cat > "$SIDECAR_STAGE/done-backend.manifest.json" <<MANIFEST
+  cat > "$SIDECAR_STAGE/ateam-backend.manifest.json" <<MANIFEST
 {
-  "executable": "done-backend",
+  "executable": "ateam-backend",
   "target": "$BACKEND_TARGET",
   "arch": "$DESKTOP_ARCH",
   "sha256": "$SIDECAR_SHA256"
@@ -471,7 +471,7 @@ verify_packaged_daemon() {
   local app_path="$1"
   local expected="$2"
   local expected_version="$3"
-  local packaged="$app_path/Contents/Resources/done-daemon/daemon.mjs"
+  local packaged="$app_path/Contents/Resources/ateam-daemon/daemon.mjs"
 
   if [[ ! -f "$packaged" || ! -f "$expected" ]]; then
     echo "[package] packaged or release daemon bundle missing" >&2
@@ -485,7 +485,7 @@ verify_packaged_daemon() {
     echo "[package] packaged daemon does not contain version $expected_version" >&2
     return 1
   fi
-  echo "[package] packaged daemon matches maestro-daemon@$expected_version"
+  echo "[package] packaged daemon matches ateam-daemon@$expected_version"
 }
 
 # #task:1530 — prove the shipped artifact carries the canonical release version
@@ -538,11 +538,11 @@ verify_packaged_app_version() {
   fi
   echo "[package] packaged Electron application identity matches $asar_identity"
 
-  if [[ "$SILVERHAND_BUILD_COMMIT" != "dev" ]]; then
-    if grep -aFq "$SILVERHAND_BUILD_COMMIT" "$app_asar"; then
-      echo "[package] packaged main bundle carries build_commit ${SILVERHAND_BUILD_COMMIT:0:12}"
+  if [[ "$ATEAM_BUILD_COMMIT" != "dev" ]]; then
+    if grep -aFq "$ATEAM_BUILD_COMMIT" "$app_asar"; then
+      echo "[package] packaged main bundle carries build_commit ${ATEAM_BUILD_COMMIT:0:12}"
     else
-      echo "[package] packaged main bundle missing build_commit $SILVERHAND_BUILD_COMMIT" >&2
+      echo "[package] packaged main bundle missing build_commit $ATEAM_BUILD_COMMIT" >&2
       return 1
     fi
   fi
@@ -568,8 +568,8 @@ EXPECTED_DAEMON_BUNDLE="$ROOT_DIR/packages/host/dist/daemon.js"
 EXPECTED_DAEMON_VERSION="0.0.0-dev"
 if [[ "$REMOTE_ONLY" == "1" ]]; then
   PACKAGED_APP_NAME="Ateam-remote-server.app"
-  EXPECTED_DAEMON_BUNDLE="$ROOT_DIR/packages/silverhand-daemon/dist/daemon.js"
-  EXPECTED_DAEMON_VERSION="$(node -p "require('./packages/silverhand-daemon/package.json').version")"
+  EXPECTED_DAEMON_BUNDLE="$ROOT_DIR/packages/ateam-daemon/dist/daemon.js"
+  EXPECTED_DAEMON_VERSION="$(node -p "require('./packages/ateam-daemon/package.json').version")"
 fi
 PACKAGED_APP_PATH="$ROOT_DIR/apps/desktop/$ARTIFACT_OUTPUT_DIR/mac-arm64/$PACKAGED_APP_NAME"
 verify_packaged_daemon \
@@ -590,10 +590,10 @@ cmp "$ROOT_DIR/website/assets/portraits/credits.json" "$PACKAGED_APP_PATH/Conten
 for part in main preload renderer; do
   cmp "$ROOT_DIR/apps/desktop/out/$part/THIRD-PARTY-NOTICES.txt" "$PACKAGED_APP_PATH/Contents/Resources/third-party/$part.txt"
 done
-cmp "$ROOT_DIR/packages/silverhand-daemon/THIRD-PARTY-NOTICES.txt" "$PACKAGED_APP_PATH/Contents/Resources/third-party/daemon.txt"
-cmp "$ROOT_DIR/packages/silverhand-daemon/artifacts/maestro-daemon.tgz" "$PACKAGED_APP_PATH/Contents/Resources/maestro-daemon.tgz"
+cmp "$ROOT_DIR/packages/ateam-daemon/THIRD-PARTY-NOTICES.txt" "$PACKAGED_APP_PATH/Contents/Resources/third-party/daemon.txt"
+cmp "$ROOT_DIR/packages/ateam-daemon/artifacts/ateam-daemon.tgz" "$PACKAGED_APP_PATH/Contents/Resources/ateam-daemon.tgz"
 node "$ROOT_DIR/scripts/agent-capability-tree.mjs" \
-  "$ROOT_DIR/packages/silverhand-daemon/dist/agent-capabilities" \
+  "$ROOT_DIR/packages/ateam-daemon/dist/agent-capabilities" \
   "$PACKAGED_APP_PATH/Contents/Resources/agent-capabilities"
 
 if [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
@@ -602,8 +602,8 @@ if [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
 fi
 
 if [[ "${ATEAM_DISTRIBUTION:-community}" == community ]]; then
-  release_payload=(app.asar done-daemon/daemon.mjs silverhand-cli/cli.mjs)
-  if [[ "$REMOTE_ONLY" != 1 ]]; then release_payload+=(done-backend/done-backend); fi
+  release_payload=(app.asar ateam-daemon/daemon.mjs ateam-cli/cli.mjs)
+  if [[ "$REMOTE_ONLY" != 1 ]]; then release_payload+=(ateam-backend/ateam-backend); fi
   for member in "${release_payload[@]}"; do
     payload_file="$PACKAGED_APP_PATH/Contents/Resources/$member"
     test -s "$payload_file"

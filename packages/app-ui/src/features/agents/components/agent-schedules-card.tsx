@@ -10,7 +10,7 @@ import {
 } from "@/icons";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import type { ScheduleDto, ScheduleListStatusFilter, ScheduleStatus } from "@silverhand/shared";
+import type { ScheduleDto, ScheduleListStatusFilter, ScheduleStatus } from "@ateam/shared";
 import { toast } from "@/lib/toast";
 import { useNav } from "@/router";
 import { useConversationIdentity } from "@/features/conversations/conversation-identity";

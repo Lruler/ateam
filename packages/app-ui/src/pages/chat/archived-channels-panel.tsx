@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import dayjs from "dayjs";
 import { ArchiveIcon, SettingsIcon, UnarchiveIcon } from "@/icons";
-import type { ArchivedChannelListItemDto } from "@silverhand/shared";
-import type { AgentDto } from "@silverhand/shared";
+import type { ArchivedChannelListItemDto } from "@ateam/shared";
+import type { AgentDto } from "@ateam/shared";
 import { ChannelIcon } from "@/components/channel-icon";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { CollectionItemCard } from "@/components/layout/collection-item-card";

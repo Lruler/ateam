@@ -6,7 +6,7 @@ import {
   decodeMessageSeq,
   type ServerFrame,
   type ConversationStreamUnreadDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { conversationUnreadKey, useConversationUnread } from "./message-unread";
 import { channelThreadsKey, channelThreadsUnreadKey } from "./use-channel-threads";

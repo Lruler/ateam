@@ -3,7 +3,7 @@
 import type { WebContents } from "electron";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { PreviewElementInspection, PreviewInspectorAction } from "@silverhand/client";
+import type { PreviewElementInspection, PreviewInspectorAction } from "@ateam/client";
 
 const WORLD = 198;
 const actions = z.discriminatedUnion("kind", [

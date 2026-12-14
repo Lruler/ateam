@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MessageAuthorDto } from "@silverhand/shared";
+import type { MessageAuthorDto } from "@ateam/shared";
 import {
   authorGroupKey,
   authorStateLabel,

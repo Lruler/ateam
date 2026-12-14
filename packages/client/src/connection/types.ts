@@ -1,4 +1,4 @@
-import type { ServerInfo, TlsErrorCode, ServerConnectionProfileView } from "@silverhand/shared";
+import type { ServerInfo, TlsErrorCode, ServerConnectionProfileView } from "@ateam/shared";
 import type { LocalHostProfileApplyOutcome } from "../platform/local-host.js";
 
 export interface ConnectionInfo {

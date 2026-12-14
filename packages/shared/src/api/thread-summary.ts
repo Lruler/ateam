@@ -1,7 +1,7 @@
 // NEW for thread-discovery P2 (#task:1074). Bounded context: message /
 // reply-cluster discovery. Kept in its own file (not message.ts) to avoid
 // colliding with the in-flight task.ts / system-messages.ts `thread_root_id`
-// edits. Re-exported via api/index.ts → @silverhand/shared.
+// edits. Re-exported via api/index.ts → @ateam/shared.
 //
 // This is the contract for `GET /api/conversations/:id/threads` — the
 // per-channel "Threads" list (every reply-cluster in one channel, newest

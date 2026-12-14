@@ -1,4 +1,4 @@
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import { type CachedMessage, isCommittedMessage } from "@/features/channels/pending-message";
 
 /**

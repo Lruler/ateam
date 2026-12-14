@@ -14,7 +14,7 @@ import { AddressableHandleSchema } from './api/name.js';
  *
  * SCOPE — this is an ARGUMENT grammar, not a message-text one. Who a message
  * addresses is decided by `reference.ts` + `reference-markdown.ts` from a
- * canonical `<silverhand://<kind>/<name>>` autolink, and the display-only
+ * canonical `<ateam://<kind>/<name>>` autolink, and the display-only
  * `@name` alias is `PLAIN_MENTION_PATTERN` in `api/message.ts`.
  *
  * Grammar and normalization DO belong together here, because they are two

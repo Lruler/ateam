@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   PasswordRecoveryRequestInputSchema,
   PasswordRecoveryResetInputSchema,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { SpinnerIcon } from "@/icons";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

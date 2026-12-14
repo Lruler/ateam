@@ -4,7 +4,7 @@ import {
   type TaskBoardContainer,
   type TaskBoardCreatorFilterType,
   type TaskStatus,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { COLUMN_PAGE_SIZE } from "./column-window";
 import { type TaskFilters } from "./task-filters";
 

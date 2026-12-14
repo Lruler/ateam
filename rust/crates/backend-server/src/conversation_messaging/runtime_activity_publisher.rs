@@ -1,7 +1,7 @@
 //! Runtime activity projection onto the scope-event wire, keyed by runtime scope.
 
 use serde_json::{Value, json};
-use silverhand_backend_core::host_runtime::runtime_event::RuntimeActivityPayload;
+use ateam_backend_core::host_runtime::runtime_event::RuntimeActivityPayload;
 
 use crate::{
     foundation::{scope_event_transport::ScopeEventHub, scope_event_wire::ProductEvent},
@@ -9,7 +9,7 @@ use crate::{
         ConversationRuntimeProjectionFact, ConversationRuntimeProjectionPort, LiveProjectionFailure,
     },
 };
-use silverhand_backend_core::foundation::scope_event::EventScope;
+use ateam_backend_core::foundation::scope_event::EventScope;
 
 #[derive(Clone)]
 pub struct HubRuntimeActivityPublisher(ScopeEventHub);
@@ -29,7 +29,7 @@ impl ConversationRuntimeProjectionPort for HubRuntimeActivityPublisher {
             ConversationRuntimeProjectionFact::AgentEvent { scope, .. }
             | ConversationRuntimeProjectionFact::Activity { scope, .. }
             | ConversationRuntimeProjectionFact::RefinedToolCall { scope, .. } => match scope {
-                silverhand_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot { agent } => Some(EventScope::Agent(agent.clone())),
+                ateam_backend_core::host_runtime::runtime_credential::RuntimeScope::AgentSlot { agent } => Some(EventScope::Agent(agent.clone())),
                 _ => None,
             },
             _ => None,

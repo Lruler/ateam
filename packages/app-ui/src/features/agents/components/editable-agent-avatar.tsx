@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CameraIcon } from "@/icons";
-import { validateAvatarFile, type RuntimeKind } from "@silverhand/shared";
+import { validateAvatarFile, type RuntimeKind } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { AVATAR_PORTRAIT_IDS } from "@/lib/agent-portraits";
 import { AgentAvatar } from "@/components/agent-avatar";

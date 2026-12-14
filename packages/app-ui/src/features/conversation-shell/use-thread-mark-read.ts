@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MessageSeq } from "@silverhand/shared";
+import type { MessageSeq } from "@ateam/shared";
 import { useMarkThreadRead } from "@/features/channels/hooks";
 import type { CachedMessage } from "@/features/channels/pending-message";
 import { usePageLive } from "@/navigation/page-stack";

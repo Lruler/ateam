@@ -6,7 +6,7 @@ import {
   MAX_AGENT_ENV_VARS,
   agentEnvFitsByteLimit,
   type AgentEnvVar,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { CloseIcon, InfoIcon, PlusIcon, ViewIcon, ViewOffIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ServerFrame } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
 import { decideAgentSyncAction } from "./agent-sync";
 
 describe("decideAgentSyncAction", () => {

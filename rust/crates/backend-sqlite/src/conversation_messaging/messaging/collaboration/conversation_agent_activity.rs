@@ -1,7 +1,7 @@
 //! One-snapshot SQLite projection for persisted conversation-agent activity.
 
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         PrincipalIdentity,
         collaboration::{
@@ -36,7 +36,7 @@ impl<E> MessagingStore<E> {
     /// The only durable activity table serves both runtime scopes. Never touch
     /// messages, tasks, memory, generations or the AUTOINCREMENT ledger.
     pub async fn prune_expired_activity(&self, now_ms: i64) -> Result<u64, sqlx::Error> {
-        use silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
+        use ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_agent_activity::ACTIVITY_RETENTION_MS;
         let cutoff = now_ms.saturating_sub(ACTIVITY_RETENTION_MS);
         Ok(
             sqlx::query("DELETE FROM conversation_events WHERE created_at < ?")

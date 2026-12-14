@@ -617,7 +617,7 @@ export const internalPaths = {
   /** Agent replaces the options of its own unanswered message. */
   agentUpdateMessageOptions: (aid: string) => `/internal/agents/${aid}/message-options`,
 
-  // Canonical task endpoints used by the Silverhand CLI.
+  // Canonical task endpoints used by the Ateam CLI.
   agentListConversationTasks: (aid: string) => `/internal/agents/${aid}/tasks`,
   agentCreateConversationTasks: (aid: string) => `/internal/agents/${aid}/tasks/create`,
   agentClaimConversationTasks: (aid: string) => `/internal/agents/${aid}/tasks/claim`,
@@ -671,24 +671,24 @@ export const internalPaths = {
   /** Agent reads its own profile MCP config (#task:1135). Returns
    *  `{ raw: string | null }` — null when the agent has no `mcp.json`.
    *  Token middleware enforces `principal.agentId === aid` (self-only).
-   *  Backs `silverhand profile mcp get` and the agent-pane "Profile MCP"
+   *  Backs `ateam profile mcp get` and the agent-pane "Profile MCP"
    *  view (the pane calls the public mirror on `/api/agents/:id`). */
   agentProfileMcpGet: (aid: string) => `/internal/agents/${aid}/profile/mcp`,
   /** Agent replaces its own profile MCP config (#task:1135). Body is the
    *  raw JSON text; the backend validates it (fail-loud `invalid_config`)
    *  before dispatching the atomic host write. Self-only as above.
-   *  Backs `silverhand profile mcp set`. */
+   *  Backs `ateam profile mcp set`. */
   agentProfileMcpSet: (aid: string) => `/internal/agents/${aid}/profile/mcp`,
   /** Agent live-probes one of its own profile MCP servers (#task:1137). Body
    *  is `{ server_name, include_tools? }`; returns a `McpProbeResult`. The
    *  daemon opens a one-shot connection and closes it. Self-only via the
-   *  internal principal middleware. Backs `silverhand profile mcp probe`. */
+   *  internal principal middleware. Backs `ateam profile mcp probe`. */
   agentProfileMcpProbe: (aid: string) => `/internal/agents/${aid}/profile/mcp/probe`,
 
   /** Agent reads its own profile metadata (#task:1178). Returns an
    *  `AgentProfileDto` (display_name / description / avatar_url + identity).
    *  Token middleware enforces `principal.agentId === aid` (self-only).
-   *  Backs `silverhand profile get`. The avatar bytes themselves are
+   *  Backs `ateam profile get`. The avatar bytes themselves are
    *  served by the existing `agentAvatar` route via `avatar_url`. */
   agentProfileGet: (aid: string) => `/internal/agents/${aid}/profile`,
   /** Agent updates its own profile (#task:1178) in ONE multipart request —
@@ -698,7 +698,7 @@ export const internalPaths = {
    *  write) and the avatar bytes ride a `file` part so they never base64
    *  into JSON; the avatar service stays the MIME/size/storage validator.
    *  Same URL as the GET above (method-distinguished). Self-only as above.
-   *  Returns the updated `AgentProfileDto`. Backs `silverhand profile
+   *  Returns the updated `AgentProfileDto`. Backs `ateam profile
    *  update`. */
   agentProfileUpdate: (aid: string) => `/internal/agents/${aid}/profile`,
 
@@ -717,6 +717,6 @@ export const internalPaths = {
    *  400 talks about the request, not about who exists). Unknown handle, a
    *  handle that belongs to a human, and a target outside that workspace all
    *  answer an identical 404 — this endpoint must not become an existence
-   *  oracle. Backs `silverhand profile get --handle <name>`. */
+   *  oracle. Backs `ateam profile get --handle <name>`. */
   agentGetPeerProfile: (aid: string) => `/internal/agents/${aid}/peer-profile`,
 } as const;

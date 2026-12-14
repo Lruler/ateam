@@ -43,7 +43,7 @@ export interface RuntimeCatalogEntry {
   /**
    * Full replacement option lists for models whose effort capability differs
    * from the runtime baseline. Default and unlisted models outside approved families use the
-   * baseline: free-text model ids are open-ended, so Silverhand must not
+   * baseline: free-text model ids are open-ended, so Ateam must not
    * promise a model-specific effort without an explicit capability entry.
    */
   reasoningEffortOptionsByModel?: Readonly<Record<string, readonly ReasoningEffort[]>>;
@@ -155,7 +155,7 @@ const CATALOG: Record<RuntimeKind, RuntimeCatalogEntry> = {
     reasoningEffortOptions: ['off', 'minimal', 'low', 'medium', 'high'],
     supportsFastMode: false,
     // User-installed Pi extensions remain enabled. This flag describes only
-    // Silverhand profile-config injection, which needs an extension contract.
+    // Ateam profile-config injection, which needs an extension contract.
     supportsProfileMcp: false,
     modelSuggestions: [],
   },

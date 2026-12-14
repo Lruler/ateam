@@ -16,7 +16,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::schedule::{
         ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
     },
@@ -167,7 +167,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::schedule::{ScheduleSpec, ScheduleStatus, ScheduleView},
         foundation::identity::AgentId,
         foundation::persistence::PersistenceFailure,
@@ -179,8 +179,8 @@ mod tests {
 
     use super::*;
 
-    fn user(id: &str) -> silverhand_backend_core::foundation::identity::UserId {
-        silverhand_backend_core::foundation::identity::UserId::parse(id).expect("user id")
+    fn user(id: &str) -> ateam_backend_core::foundation::identity::UserId {
+        ateam_backend_core::foundation::identity::UserId::parse(id).expect("user id")
     }
 
     fn agent(id: &str) -> AgentId {
@@ -223,7 +223,7 @@ mod tests {
 
     fn view(id: &str, status: ScheduleStatus) -> ScheduleView {
         ScheduleView {
-            id: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse(id)
+            id: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse(id)
                 .expect("schedule id"),
             owner_agent_id: agent("a1"),
             target_conversation_id: "c1".to_owned(),

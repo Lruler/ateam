@@ -4,7 +4,7 @@ import type {
   BrowserProfileChoice,
   EgoBrowserSetupAction,
   EgoBrowserSetupCapability,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/input";
 import { GlobeIcon, SpinnerIcon } from "@/icons";

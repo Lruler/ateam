@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { MessageDelegationResult } from "@silverhand/shared";
+import type { MessageDelegationResult } from "@ateam/shared";
 import { leadGraphSignals, leadTaskGroup } from "./lead-collaboration-state";
 
 type Assignment = MessageDelegationResult["assignments"][number];

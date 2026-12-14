@@ -1,4 +1,4 @@
-import type { RuntimeKind } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
 import {
   supportsRuntimeModels,
   type useRuntimeModels,

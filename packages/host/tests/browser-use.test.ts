@@ -11,7 +11,7 @@ import {
   runtimeCatalogEntry,
   setCurrentChromeMcpEnabled,
   type RuntimeKind,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import type { DaemonLogger } from '../src/daemon/logger.js';
 
 const dirs: string[] = [];
@@ -19,7 +19,7 @@ afterEach(async () => {
   await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })));
 });
 async function dir() {
-  const d = await mkdtemp(join(tmpdir(), 'silverhand-bu-test-'));
+  const d = await mkdtemp(join(tmpdir(), 'ateam-bu-test-'));
   dirs.push(d);
   return d;
 }
@@ -61,7 +61,7 @@ async function fixture() {
   }));
   const bridge = (scope: string) =>
     new BrowserUseBridge(
-      { SILVERHAND_BROWSER_SCOPE: scope, SILVERHAND_BROWSER_USE_RUNTIME_DIR: runtime },
+      { ATEAM_BROWSER_SCOPE: scope, ATEAM_BROWSER_USE_RUNTIME_DIR: runtime },
       connect,
       // This fixture exercises the simulated harness; the real user's Chrome
       // extension configuration must not redirect calls to their live browser.
@@ -141,7 +141,7 @@ const logger = { debug() {}, warn() {}, info() {} } as unknown as DaemonLogger;
 const managed = {
   command: '/host/node',
   args: ['/host/cli.js', 'browser', 'mcp'],
-  env: { SILVERHAND_BROWSER_SCOPE: 'agent:conversation' },
+  env: { ATEAM_BROWSER_SCOPE: 'agent:conversation' },
 };
 async function spawnFixture(runtimeKind: RuntimeKind, raw?: string) {
   const home = await dir();
@@ -167,7 +167,7 @@ describe('default browser tools at every runtime start', () => {
     async (runtime) => {
       const { result, prompt } = await spawnFixture(runtime);
       const instructions = await readFile(prompt, 'utf8');
-      expect(instructions).toContain('maestro browser call');
+      expect(instructions).toContain('ateam browser call');
       expect(instructions).toContain(
         'Do not launch a visible external browser for local development',
       );
@@ -189,7 +189,7 @@ describe('default browser tools at every runtime start', () => {
     expect(result.profileMcp?.mcpServers.current_chrome).toBeUndefined();
     expect(result.profileMcp?.mcpServers.custom).toEqual({ command: 'custom' });
     expect(result.profileMcp?.mcpServers.browser_use).toEqual({ command: 'user-tool' });
-    expect(result.managedBrowserServerName).toBe('silverhand_browser_use');
+    expect(result.managedBrowserServerName).toBe('ateam_browser_use');
     expect(await readFile(join(home, 'mcp.json'), 'utf8')).toBe(raw);
   });
   it('still supplies the default when the optional profile is corrupt', async () => {
@@ -216,12 +216,12 @@ describe('default browser tools at every runtime start', () => {
         ...result,
       });
       const browser = args.find((a) =>
-        a.startsWith('mcp_servers.silverhand_profile__silverhand_browser_use='),
+        a.startsWith('mcp_servers.ateam_profile__ateam_browser_use='),
       )!;
       expect(browser).toContain('default_tools_approval_mode = "approve"');
       expect(args.indexOf(browser)).toBeLessThan(args.indexOf(cliSessionId ? 'resume' : '--'));
       expect(
-        args.find((a) => a.startsWith('mcp_servers.silverhand_profile__browser_use=')),
+        args.find((a) => a.startsWith('mcp_servers.ateam_profile__browser_use=')),
       ).not.toContain('approval');
       if (cliSessionId) expect(args).toContain(cliSessionId);
     },

@@ -6,7 +6,7 @@ import type {
   ChannelAttentionModeRowDto,
   DirectPairFavoriteRowDto,
   FavoriteRowDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { useSortable } from "@dnd-kit/sortable";
 import { ChannelRow } from "./channel-row";
 import { AppContextMenu } from "@/components/menus/app-context-menu";

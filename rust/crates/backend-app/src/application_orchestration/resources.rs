@@ -92,7 +92,7 @@ impl PassiveResources {
     pub(super) async fn open(config: &AppConfig) -> Result<Self, StartupError> {
         super::startup_protocol::emit_preparation_phase(config.startup_generation(), false)?;
         let preparation =
-            silverhand_backend_sqlite::foundation::database_startup::prepare_database(
+            ateam_backend_sqlite::foundation::database_startup::prepare_database(
                 &config.database_path,
                 config.allow_schema_upgrade,
             )
@@ -111,7 +111,7 @@ impl PassiveResources {
 
         let pool = open(
             "shared database pool",
-            silverhand_backend_sqlite::foundation::database::open_shared(&config.database_path),
+            ateam_backend_sqlite::foundation::database::open_shared(&config.database_path),
         )
         .await?;
 
@@ -152,7 +152,7 @@ impl PassiveResources {
         let user_store = SqliteUserStore::from_pool(pool.clone());
         let registration = SqliteHumanRegistration::from_pool_with_entropy(
             pool.clone(),
-            silverhand_backend_core::host_runtime::environment::OsEntropy,
+            ateam_backend_core::host_runtime::environment::OsEntropy,
         );
         let credential_store = SqliteCredentialStore::from_pool(pool.clone());
         let blob_store = open("blob store", LocalBlobStore::open(&config.blobs_root)).await?;
@@ -164,12 +164,12 @@ impl PassiveResources {
         let schedule_list_read = SqliteScheduleListRead::from_pool(pool.clone());
         let schedule_cancel = SqliteScheduleCancel::from_pool(
             pool.clone(),
-            silverhand_backend_sqlite::conversation_messaging::messaging::schedule::SystemClock,
+            ateam_backend_sqlite::conversation_messaging::messaging::schedule::SystemClock,
         );
         let workspace_scope_store = SqliteWorkspaceScopeStore::from_pool(pool.clone());
         let embedded_bootstrap_store = SqliteEmbeddedBootstrap::from_pool_with_entropy(
             pool.clone(),
-            silverhand_backend_core::host_runtime::environment::OsEntropy,
+            ateam_backend_core::host_runtime::environment::OsEntropy,
         );
 
         Ok(Self {

@@ -1,4 +1,4 @@
-import type { ClientAuthState, ClientAuthResult } from "@silverhand/client";
+import type { ClientAuthState, ClientAuthResult } from "@ateam/client";
 import { getPlatform } from "@/platform";
 import { agentStreamCache } from "@/features/agents/model/agent-stream-cache";
 import { useEffect, useState } from "react";
@@ -12,7 +12,7 @@ import {
   type RegistrationRequired,
   type UpdateUserProfileInput,
   type UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ApiError, api, apiUpload } from "@/lib/api";
 import { clearCurrentUser, setCurrentUserId } from "@/features/session/current-user";
 import { eventWsClient } from "@/lib/ws-client";

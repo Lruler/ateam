@@ -16,7 +16,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Deserializer};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::{
         auth::{AuthenticateHumanSession, SessionClock},

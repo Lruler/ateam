@@ -195,7 +195,7 @@ impl UnresolvedAuthor {
 /// construction:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::{identity_access::agents::runtime::RuntimeKind, conversation_messaging::messaging::ActiveAgent};
+/// use ateam_backend_core::{identity_access::agents::runtime::RuntimeKind, conversation_messaging::messaging::ActiveAgent};
 ///
 /// // No public fields: an active agent cannot be assembled around the runtime
 /// // invariant by hand.

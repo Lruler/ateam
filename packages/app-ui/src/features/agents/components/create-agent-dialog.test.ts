@@ -4,7 +4,7 @@ import {
   ParticipantNameSchema,
   RUNTIME_CATALOG,
   type CreateAgentInput,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   agentAvatarContentType,
   agentCreateNameCheck,

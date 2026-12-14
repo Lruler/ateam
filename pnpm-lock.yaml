@@ -38,16 +38,16 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
-      '@silverhand/app-ui':
+      '@ateam/app-ui':
         specifier: workspace:*
         version: link:../../packages/app-ui
-      '@silverhand/client':
+      '@ateam/client':
         specifier: workspace:*
         version: link:../../packages/client
-      '@silverhand/host':
+      '@ateam/host':
         specifier: workspace:*
         version: link:../../packages/host
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@tailwindcss/language-server':
@@ -98,13 +98,13 @@ importers:
       '@capacitor/ios':
         specifier: 8.5.2
         version: 8.5.2(@capacitor/core@8.5.2)
-      '@silverhand/app-ui':
+      '@ateam/app-ui':
         specifier: workspace:*
         version: link:../../packages/app-ui
-      '@silverhand/client':
+      '@ateam/client':
         specifier: workspace:*
         version: link:../../packages/client
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../../packages/shared
     devDependencies:
@@ -186,10 +186,10 @@ importers:
       '@remix-run/router':
         specifier: 1.23.2
         version: 1.23.2
-      '@silverhand/client':
+      '@ateam/client':
         specifier: workspace:*
         version: link:../client
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../shared
       '@tanstack/react-query':
@@ -295,10 +295,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@silverhand/host':
+      '@ateam/host':
         specifier: workspace:*
         version: link:../host
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../shared
       zod:
@@ -320,7 +320,7 @@ importers:
 
   packages/client:
     dependencies:
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -336,7 +336,7 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.0
         version: 1.32.2(zod@3.25.76)
-      '@silverhand/shared':
+      '@ateam/shared':
         specifier: workspace:*
         version: link:../shared
       ws:
@@ -390,7 +390,7 @@ importers:
         specifier: ^4.1.10
         version: 4.1.10(@opentelemetry/api@1.9.1)(@types/node@22.19.17)(vite@8.1.5(@types/node@22.19.17)(esbuild@0.28.0)(jiti@2.6.1)(tsx@4.21.0)(yaml@2.9.0))
 
-  packages/silverhand-daemon: {}
+  packages/ateam-daemon: {}
 
 packages:
 

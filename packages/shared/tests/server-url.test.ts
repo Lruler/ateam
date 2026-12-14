@@ -1,6 +1,6 @@
 /**
  * D3.c Commit 1 — single-source-of-truth tests for the V1 server URL
- * acceptance policy that ships in `@silverhand/shared`.
+ * acceptance policy that ships in `@ateam/shared`.
  *
  * D4.a Commit 1 extension (+ review tightening 2026-05-28):
  * classifier widened to admit `kind: 'remote'` for non-loopback
@@ -15,7 +15,7 @@
  * host the daemon actually connects to" invariant.
  *
  * Why these tests live in the shared test runner:
- *   - `@silverhand/shared` is a host-agnostic types/utility package;
+ *   - `@ateam/shared` is a host-agnostic types/utility package;
  *     contract tests against its modules belong in its own runner so
  *     ownership and gate boundaries match. (Pre-#1 these were parked
  *     under the backend runner because shared had no test config of
@@ -43,7 +43,7 @@ import {
   classifyServerUrl,
   isLoopbackHost,
   type ServerUrlClassification,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 describe('isLoopbackHost — V1 allowlist', () => {
   // The four canonical literals. Any addition here is a V1 policy

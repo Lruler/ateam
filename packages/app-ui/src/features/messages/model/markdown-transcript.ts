@@ -1,4 +1,4 @@
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import { authorStateLabel, presentAuthor } from "./author-presentation";
 
 /**

@@ -1,4 +1,4 @@
-import type { RuntimeKind } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
 import { AVATAR_PORTRAIT_IDS, defaultPortraitId, type AvatarPortraitId } from "@/lib/agent-portraits";
 
 export const PORTRAIT_AVATAR_VERSION = 3;

@@ -16,7 +16,7 @@ export interface NodeSystemCaActivation {
  *
  * `setDefaultCACertificates` is process-local — it does NOT propagate to child
  * processes. Every Node process that makes TLS calls (Electron main, daemon,
- * and the spawned `silverhand` CLI) must call this itself.
+ * and the spawned `ateam` CLI) must call this itself.
  */
 export function enableNodeSystemCa(): NodeSystemCaActivation {
   if (

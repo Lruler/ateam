@@ -94,7 +94,7 @@ describe("taskContainerKey", () => {
       workspaceId: "ws-1",
       conversationId: "c-chan",
       // @ts-expect-error — removed drawer-header carrier (#task:2124)
-      workspaceName: "silverhand",
+      workspaceName: "ateam",
     };
     // The key encodes only the coordinate; the excess fields are ignored (they
     // survive on the object at runtime, but `taskContainerKey` never reads them).

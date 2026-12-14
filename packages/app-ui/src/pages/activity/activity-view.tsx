@@ -12,7 +12,7 @@ import {
 } from "@/icons";
 import { recentTimeLabel } from "@/features/conversations/latest/recent-rows";
 import "./activity-inbox.css";
-import type { ActivityItemDto, AgentDto } from "@silverhand/shared";
+import type { ActivityItemDto, AgentDto } from "@ateam/shared";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { CollectionItemCard } from "@/components/layout/collection-item-card";
 import { ChannelIcon } from "@/components/channel-icon";

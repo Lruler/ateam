@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import * as Popover from "@radix-ui/react-popover";
 import dayjs from "dayjs";
 import { CheckIcon, CloseIcon, SpinnerIcon } from "@/icons";
-import { TASK_CONTENT_MAX_LEN, type TaskDetailDto, type TaskStatus } from "@silverhand/shared";
+import { TASK_CONTENT_MAX_LEN, type TaskDetailDto, type TaskStatus } from "@ateam/shared";
 import { Textarea } from "@/components/ui/input";
 import { ChannelIcon } from "@/components/channel-icon";
 import { MiniIconButton } from "@/features/tasks/components/mini-icon-button";

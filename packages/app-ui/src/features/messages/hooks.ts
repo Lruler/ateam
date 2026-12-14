@@ -1,6 +1,6 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import type { MessageDto } from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { channelWorkspaceOf } from "@/features/channels/channel-workspace-index";
 

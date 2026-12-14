@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { matchPath, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, ProjectSummarySchema } from "@silverhand/shared";
+import { apiPaths, ProjectSummarySchema } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { activeProjects, joinedProjectChats } from "@/features/workspaces/project-studio-model";
 import { useChannelDetail, useChannelsForWorkspace } from "@/features/workspaces/hooks";

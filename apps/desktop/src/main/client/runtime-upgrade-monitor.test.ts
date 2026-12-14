@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DESKTOP_SERVER_API_EPOCH, type DesktopApiAdvertisement } from "@silverhand/shared";
+import { DESKTOP_SERVER_API_EPOCH, type DesktopApiAdvertisement } from "@ateam/shared";
 import { createRuntimeUpgradeMonitor } from "./runtime-upgrade-monitor.js";
 
 const UPGRADE_BODY = JSON.stringify({

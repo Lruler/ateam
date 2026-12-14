@@ -7,7 +7,7 @@
 //! allowlisted function — an `as`/type alias that could rebind a guarded name, a
 //! function-value or wrapper, an occurrence inside a loop / closure / nested fn, or a
 //! macro whose tokens do not parse as an expression — is reported as a violation rather
-//! than silently passing. A violation fails `cargo check -p silverhand-backend-app` with
+//! than silently passing. A violation fails `cargo check -p ateam-backend-app` with
 //! the offending symbol, its enclosing function, and a `path:line` span.
 //!
 //! Production only: every `#[cfg(test)]` item is dropped before analysis, so a bind in a

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { MessageSeq } from "@silverhand/shared";
+import type { MessageSeq } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { channelThreadsKey } from "@/features/channels/use-channel-threads";
 import {

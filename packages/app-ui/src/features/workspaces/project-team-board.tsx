@@ -2,7 +2,7 @@ import { ChannelIcon } from "@/components/channel-icon";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, ProjectWorkSchema, type ProjectWork } from "@silverhand/shared";
+import { apiPaths, ProjectWorkSchema, type ProjectWork } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import { apiPaths, type TaskChangedEvent, type TaskSummaryDto } from "@silverhand/shared";
+import { apiPaths, type TaskChangedEvent, type TaskSummaryDto } from "@ateam/shared";
 import { api, ApiError } from "@/lib/api";
 import {
   applyTaskChangedToTaskByNumberCache,

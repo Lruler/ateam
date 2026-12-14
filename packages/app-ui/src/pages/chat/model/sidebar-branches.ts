@@ -1,4 +1,4 @@
-import { SIDEBAR_FIXED_BRANCH_IDS, sidebarWorkspaceBranchId } from "@silverhand/shared";
+import { SIDEBAR_FIXED_BRANCH_IDS, sidebarWorkspaceBranchId } from "@ateam/shared";
 import { isAgentSpace } from "@/features/workspaces/workspace-ownership";
 import type { WorkspaceItem } from "../sidebar/workspaces-panel";
 

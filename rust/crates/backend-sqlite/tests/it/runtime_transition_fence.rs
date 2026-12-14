@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{MessageContent, ReferencePositions},
     conversation_messaging::runtime_delivery::{
         ClaimPendingInbox, DeliveryLeaseOwner, RuntimeInboxCustodyPort,
@@ -18,7 +18,7 @@ use silverhand_backend_core::{
     },
     identity_access::agents::runtime::RuntimeKind,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
     foundation::host_agent_store::SqliteHostAgentStore,
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
@@ -134,7 +134,7 @@ async fn fixture() -> Fixture {
 
 async fn current_principal(
     fixture: &Fixture,
-) -> silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal {
+) -> ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal {
     fixture.custody.current(scope()).await.unwrap().unwrap()
 }
 

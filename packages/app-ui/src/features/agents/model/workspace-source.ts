@@ -1,4 +1,4 @@
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import type { AgentWorkspaceSource } from "../hooks/hooks";
 
 export const AGENT_HOME_SOURCE: AgentWorkspaceSource = { kind: "home" };

@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, FromKind, MessageId, MessageSeq, PrincipalIdentity, ThreadRootId,
         attachments::AttachmentSnapshot,
@@ -140,7 +140,7 @@ fn author_evidence(row: &SqliteRow) -> Result<AuthorEvidence, PersistenceFailure
 
 fn decode_entry(
     row: &SqliteRow,
-    author: Option<silverhand_backend_core::conversation_messaging::messaging::MessageAuthor>,
+    author: Option<ateam_backend_core::conversation_messaging::messaging::MessageAuthor>,
 ) -> Result<SavedEntry, PersistenceFailure> {
     let source_viewer = UserId::parse(
         row.try_get::<String, _>("saved_user_id")

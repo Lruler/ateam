@@ -9,8 +9,8 @@
 //! [`decode_row`](super::row::decode_row) then the cross-row
 //! [`seal_board_against_conversation`](super::row::seal_board_against_conversation).
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 
 use sqlx::Row as _;
 
@@ -76,7 +76,7 @@ impl SqliteTaskStore {
 /// trait lives in `task::write_door`, so this impl for the store is orphan-rule
 /// legal here (exactly like `TaskWriteDoorReads`); it delegates to the inherent
 /// `resolve_id_by_number` above.
-impl silverhand_backend_core::conversation_messaging::messaging::task::TaskNumberResolver
+impl ateam_backend_core::conversation_messaging::messaging::task::TaskNumberResolver
     for SqliteTaskStore
 {
     async fn resolve_id_by_number(
@@ -93,11 +93,11 @@ mod tests {
     use super::super::TaskStoreError;
     use super::SqliteTaskStore;
     use crate::current_schema;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         BoardKey, TaskId, TaskStatus,
     };
-    use silverhand_backend_core::foundation::identity::WorkspaceId;
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::foundation::identity::WorkspaceId;
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
     use sqlx::{Connection, Row, SqliteConnection};
     use tempfile::TempDir;
 

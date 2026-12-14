@@ -68,7 +68,7 @@ async function withServer(
   onHandoff: (ok: boolean) => void,
   fn: (socketPath: string) => Promise<void>,
 ): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-handoff-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-handoff-'));
   const socketPath = join(dir, 'daemon.sock');
   const logger = silentLogger();
   const server = new DaemonServer({

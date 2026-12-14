@@ -22,7 +22,7 @@ pub trait ProcessClock: Clone + Send + Sync + 'static {
 ///
 /// Spelled after its port rather than as a bare `SystemClock`, which in this workspace
 /// already names the fallible host-invite clock in
-/// [`silverhand_backend_core::host_runtime`] — a different port with a different
+/// [`ateam_backend_core::host_runtime`] — a different port with a different
 /// contract, and one a composition root must never confuse this for.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SystemProcessClock;
@@ -49,7 +49,7 @@ impl crate::identity_access::workspace_metadata_write::WorkspaceMetadataClock
 }
 
 /// The categorized-file audit sink stamps each line's `ts` (and derives its per-boot
-/// filename) through a narrow [`AuditClock`](silverhand_backend_filesystem::foundation::audit_sink::AuditClock)
+/// filename) through a narrow [`AuditClock`](ateam_backend_filesystem::foundation::audit_sink::AuditClock)
 /// capability rather than depending on this hub, so the sink's wire projection is
 /// pinnable behind a fixed clock in its own crate's tests. That capability is the SAME
 /// contract this port answers — signed Unix milliseconds, `Date.now()` parity — so the
@@ -57,7 +57,7 @@ impl crate::identity_access::workspace_metadata_write::WorkspaceMetadataClock
 /// `SystemProcessClock`. This `impl` is legal here (not in the filesystem crate) because
 /// backend-server depends on backend-filesystem, keeping the one production
 /// `SystemTime::now()` for this contract in this file.
-impl silverhand_backend_filesystem::foundation::audit_sink::AuditClock for SystemProcessClock {
+impl ateam_backend_filesystem::foundation::audit_sink::AuditClock for SystemProcessClock {
     fn now_unix_millis(&self) -> i64 {
         signed_unix_millis(SystemTime::now())
     }

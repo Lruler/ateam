@@ -9,11 +9,11 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     ReadViewer, TaskAuthorizedPointRead, TaskHistoryRead, TaskReadActor, TaskReadAddress,
     TaskReadRequest,
 };
-use silverhand_backend_core::foundation::identity::{ConversationId, UserId};
+use ateam_backend_core::foundation::identity::{ConversationId, UserId};
 
 use super::wire::{project_detail, project_summary};
 use crate::foundation::http_error::plain_500 as safe_500;
@@ -45,7 +45,7 @@ where
         return safe_500();
     };
     let Ok(id) =
-        silverhand_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
+        ateam_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
     else {
         return not_found();
     };
@@ -124,7 +124,7 @@ where
         return safe_500();
     };
     let Ok(id) =
-        silverhand_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
+        ateam_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
     else {
         return not_found();
     };
@@ -147,7 +147,7 @@ async fn read<R>(
     address: TaskReadAddress,
     viewer: UserId,
 ) -> Result<
-    Option<silverhand_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint>,
+    Option<ateam_backend_core::conversation_messaging::messaging::task::VisibleTaskPoint>,
     (),
 >
 where
@@ -201,7 +201,7 @@ mod tests {
 
     use axum::{body::Body, extract::Extension, http::Request};
     use serde::Deserialize;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::task::VisibleTaskPoint,
         foundation::persistence::PersistenceFailure,
     };
@@ -228,9 +228,9 @@ mod tests {
         async fn read_authorized_history(
             &self,
             _viewer: UserId,
-            _task: silverhand_backend_core::conversation_messaging::messaging::task::TaskId,
+            _task: ateam_backend_core::conversation_messaging::messaging::task::TaskId,
         ) -> Result<
-            Option<Vec<silverhand_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>>,
+            Option<Vec<ateam_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>>,
             PersistenceFailure,
         >{
             unreachable!("the by-number route does not read history")
@@ -249,7 +249,7 @@ mod tests {
             &self,
             _viewer: UserId,
             _conversation: ConversationId,
-            number: silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber,
+            number: ateam_backend_core::conversation_messaging::messaging::task::TaskNumber,
         ) -> Result<Option<VisibleTaskPoint>, PersistenceFailure> {
             self.0.lock().unwrap().push(number.get());
             Ok(None)
@@ -321,7 +321,7 @@ mod tests {
 
     struct FixedHistory(
         Option<
-            Vec<silverhand_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>,
+            Vec<ateam_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>,
         >,
     );
 
@@ -329,9 +329,9 @@ mod tests {
         async fn read_authorized_history(
             &self,
             _viewer: UserId,
-            _task: silverhand_backend_core::conversation_messaging::messaging::task::TaskId,
+            _task: ateam_backend_core::conversation_messaging::messaging::task::TaskId,
         ) -> Result<
-            Option<Vec<silverhand_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>>,
+            Option<Vec<ateam_backend_core::conversation_messaging::messaging::task::TaskHistoryEvent>>,
             PersistenceFailure,
         >{
             Ok(self.0.clone())
@@ -350,7 +350,7 @@ mod tests {
             &self,
             _viewer: UserId,
             _conversation: ConversationId,
-            _number: silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber,
+            _number: ateam_backend_core::conversation_messaging::messaging::task::TaskNumber,
         ) -> Result<Option<VisibleTaskPoint>, PersistenceFailure> {
             unreachable!()
         }
@@ -376,7 +376,7 @@ mod tests {
 
     #[tokio::test]
     async fn history_projects_events_and_maps_hidden_to_not_found() {
-        use silverhand_backend_core::conversation_messaging::messaging::{
+        use ateam_backend_core::conversation_messaging::messaging::{
             MessageId, task::TaskHistoryEvent,
         };
         let metadata = serde_json::json!({"subtype":"task_claim","task_id":"task-1"});

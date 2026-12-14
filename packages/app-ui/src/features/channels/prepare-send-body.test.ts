@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AttachmentDto } from "@silverhand/shared";
-import { MAX_MESSAGE_CONTENT_BYTES } from "@silverhand/shared";
+import type { AttachmentDto } from "@ateam/shared";
+import { MAX_MESSAGE_CONTENT_BYTES } from "@ateam/shared";
 import { prepareSendMessageBody } from "./hooks";
 
 function fakeAttachment(size: number): AttachmentDto {

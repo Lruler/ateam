@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeishuOnboardingSnapshot } from "@silverhand/client";
+import type { FeishuOnboardingSnapshot } from "@ateam/client";
 import type { GuardedIpcRegistrar } from "./guarded-ipc.js";
 import { registerFeishuOnboarding } from "./feishu-onboarding.js";
 import type {

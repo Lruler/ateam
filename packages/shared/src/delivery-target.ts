@@ -40,7 +40,7 @@ import {
  *    channel: "还是用之前定下的 target 语法，同时也用 channel display title") —
  *    an implementation ticket does not get to pick the agent-facing grammar, and a
  *    previous revision of this module shipped a `#…` URI
- *    that no ruling ever authorized (@Cindy B2). `silverhand://` is #task:2000's
+ *    that no ruling ever authorized (@Cindy B2). `ateam://` is #task:2000's
  *    PRINCIPAL addressing scheme; a destination is the other axis of the four-layer
  *    model, and spelling it in that vocabulary conflates the two.
  *  - `#conv:<conversation_id>` — permanent, total, and the form every stream
@@ -51,14 +51,14 @@ import {
  *
  * Readability is a CAPABILITY REQUIREMENT here, not decoration. The header is the
  * context an agent acts from on every wake, and `target=#conv:QVI9x6vU_K1a9oN9`
- * tells it only that some routing worked; `target=#silverhand/UI%2FUX%20优化`
+ * tells it only that some routing worked; `target=#ateam/UI%2FUX%20优化`
  * tells it where it is. So the id form is the
  * degenerate case, and each fall back to it is COUNTED
  * ({@link AddressFallbackReason}) rather than accepted silently.
  *
  * **A name-shaped address is a coordinate, not a permanent allocation** — the
  * cost @shiki accepted by name. A rename releases the old title immediately and
- * anyone may take it, so `…/silverhand/roadmap` can begin to name a different
+ * anyone may take it, so `…/ateam/roadmap` can begin to name a different
  * channel, with nothing able to detect that the sender meant the older one. What
  * IS provable is weaker and sufficient: at any instant one folded key resolves to
  * at most one conversation, and resolution fails closed otherwise. No
@@ -274,12 +274,12 @@ export type DeliveryTargetInput =
  *
  *  That is what makes the formatter TOTAL. A cut-the-last-separator pre-split
  *  cannot see the difference between a suffix and a TITLE that begins with
- *  `thread:` — it cuts `#silverhand/thread:notes` into a one-segment head and
+ *  `thread:` — it cuts `#ateam/thread:notes` into a one-segment head and
  *  refuses the whole token, so a legally named channel would have an address its
  *  own emitter prints and this parser rejects. Anchored per arm, the same string is
- *  two segments and no suffix (the title), while `#silverhand/room/thread:<id>` is
+ *  two segments and no suffix (the title), while `#ateam/room/thread:<id>` is
  *  two segments and a suffix, and a title of literally `thread:<id>` still suffixes
- *  correctly at `#silverhand/thread:<id>/thread:<root>`.
+ *  correctly at `#ateam/thread:<id>/thread:<root>`.
  *
  *  A trailing separator with no valid root id matches no arm, so the whole token is
  *  refused: an empty or malformed thread id must never fall back to "the main line",

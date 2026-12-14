@@ -76,7 +76,7 @@ export function packRelease({ capabilitySource = join(repository, 'resources/com
   });
   writeFileSync(join(root, 'THIRD-PARTY-NOTICES.txt'), bundleNotices(inputs, repository));
 
-  const target = join(out, 'maestro-daemon.tgz');
+  const target = join(out, 'ateam-daemon.tgz');
   const packaging = mkdtempSync(join(out, '.package-'));
   try {
     const [packed] = JSON.parse(

@@ -1,5 +1,5 @@
-const REFERENCE_RE = /<silverhand:\/\/(?:human|agent)\/([^>\s]+)>/g;
-const LOCATOR_RE = /<silverhand:\/\/(workspace|dm)\/([^>\s]+)>/g;
+const REFERENCE_RE = /<ateam:\/\/(?:human|agent)\/([^>\s]+)>/g;
+const LOCATOR_RE = /<ateam:\/\/(workspace|dm)\/([^>\s]+)>/g;
 const EMPHASIS_RE = /\*\*|__|`/g;
 
 function decodeSegment(segment: string): string {

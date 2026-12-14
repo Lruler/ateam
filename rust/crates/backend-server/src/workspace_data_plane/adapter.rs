@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, WorkspaceId},
     workspace_data_plane::{
         CapabilityPackage, CapabilityPackageId, WorkspaceDataPlane, WorkspaceFileRead,

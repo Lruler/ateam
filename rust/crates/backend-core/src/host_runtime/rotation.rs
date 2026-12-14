@@ -108,7 +108,7 @@ pub struct RotatedHostToken {
 /// The leak a response builder would write does not compile:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::rotation::DaemonRotationReceipt;
+/// use ateam_backend_core::host_runtime::rotation::DaemonRotationReceipt;
 /// fn leak(receipt: DaemonRotationReceipt) -> String {
 ///     receipt.token.reveal_once()
 /// }
@@ -119,7 +119,7 @@ pub struct RotatedHostToken {
 /// above would also pass on a renamed type.
 ///
 /// ```
-/// use silverhand_backend_core::host_runtime::rotation::DaemonRotationReceipt;
+/// use ateam_backend_core::host_runtime::rotation::DaemonRotationReceipt;
 /// let receipt = DaemonRotationReceipt {
 ///     issued_at: 1,
 ///     grace_until: 61,
@@ -160,7 +160,7 @@ pub struct RotatedConnectToken {
 /// A second read of the secret does not compile:
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::host_runtime::rotation::RotatedTokenDelivery;
+/// use ateam_backend_core::host_runtime::rotation::RotatedTokenDelivery;
 /// fn leak(delivery: RotatedTokenDelivery) -> (String, String) {
 ///     (delivery.reveal_token(), delivery.reveal_token())
 /// }
@@ -171,7 +171,7 @@ pub struct RotatedConnectToken {
 /// renamed type or a dropped accessor.
 ///
 /// ```
-/// use silverhand_backend_core::host_runtime::rotation::RotatedTokenDelivery;
+/// use ateam_backend_core::host_runtime::rotation::RotatedTokenDelivery;
 /// fn frame(delivery: RotatedTokenDelivery) -> (String, i64, i64, String) {
 ///     let computer = delivery.computer().as_str().to_owned();
 ///     let issued_at = delivery.issued_at();

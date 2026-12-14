@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { type ChannelAttentionModeRowDto } from "@silverhand/shared";
+import { type ChannelAttentionModeRowDto } from "@ateam/shared";
 import { useSortable } from "@dnd-kit/sortable";
 import { ChannelRow } from "./channel-row";
 import { AppContextMenu } from "@/components/menus/app-context-menu";

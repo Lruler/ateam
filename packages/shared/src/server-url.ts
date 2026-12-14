@@ -1,5 +1,5 @@
 /**
- * `@silverhand/shared` — server URL classification primitive used by
+ * `@ateam/shared` — server URL classification primitive used by
  * desktop renderer, desktop main, host daemon, and backend.
  *
  * V1 SCOPE (D4.a Commit 1):
@@ -262,7 +262,7 @@ export type ServerUrlRejectionReason =
   | 'non_origin_url'
   /** Non-loopback host over http://, and the caller did NOT pass
    *  `allowInsecureRemote: true` (i.e.
-   *  `SILVERHAND_ALLOW_INSECURE_REMOTE=1` is not set). Use https://
+   *  `ATEAM_ALLOW_INSECURE_REMOTE=1` is not set). Use https://
    *  for production, or set the dev env flag for unencrypted dev
    *  scaffolding (`http://10.0.0.5`, `http://mybox.local`, etc.). */
   | 'insecure_remote_http_disallowed'
@@ -299,7 +299,7 @@ export interface ClassifyServerUrlOptions {
    *     classified as remote, never loopback).
    *
    * Callers derive this from their trust boundary (for example
-   * `SILVERHAND_ALLOW_INSECURE_REMOTE=1` in development, or an
+   * `ATEAM_ALLOW_INSECURE_REMOTE=1` in development, or an
    * explicit packaged desktop build option). The value MUST NOT be
    * persisted into the server connection profile (would create
    * profile↔runtime drift if that caller-side opt-in toggled).

@@ -1,7 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useInView } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import {
   ChevronDownIcon,
   ChevronRightIcon,

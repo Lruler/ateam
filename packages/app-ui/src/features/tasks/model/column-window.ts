@@ -1,4 +1,4 @@
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 
 export const COLUMN_PAGE_SIZE = 20;
 

@@ -7,7 +7,7 @@ use axum::{
     routing::get,
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{UserId, WorkspaceId},
     identity_access::{
         project::{ProjectBrief, ProjectError, ProjectStore},

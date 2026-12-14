@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { UserDtoSchema } from "@silverhand/shared";
+import { UserDtoSchema } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { EmbeddedProfileSetup, type SetupDependencies } from "./embedded-profile-setup";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HostAdmissionFailure, HostStatusResponse } from "@silverhand/shared";
+import type { HostAdmissionFailure, HostStatusResponse } from "@ateam/shared";
 import {
   describeAdmissionFailure,
   describeHostStatus,

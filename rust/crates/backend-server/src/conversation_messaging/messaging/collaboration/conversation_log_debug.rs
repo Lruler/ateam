@@ -24,7 +24,7 @@ use axum::{
 use garde::Validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::identity::{ConversationId, UserId};
+use ateam_backend_core::foundation::identity::{ConversationId, UserId};
 
 use crate::foundation::http_error::json_error as error;
 use crate::foundation::wire_admission::ValidatedJson;
@@ -282,7 +282,7 @@ impl ConversationLogDebugControlFact {
 /// A bare status cannot cross the route's wire boundary.
 ///
 /// ```compile_fail
-/// use silverhand_backend_server::conversation_messaging::messaging::collaboration::conversation_log_debug::{
+/// use ateam_backend_server::conversation_messaging::messaging::collaboration::conversation_log_debug::{
 ///     BoundConversationLogDebugControlFact, ConversationLogDebugStatus,
 /// };
 /// fn wire(_: &BoundConversationLogDebugControlFact) {}

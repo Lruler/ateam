@@ -10,7 +10,7 @@ import {
   type ThemeId,
 } from "@/features/appearance/types";
 
-const STORAGE_KEY = "silverhand:appearance";
+const STORAGE_KEY = "ateam:appearance";
 
 function read(): AppearanceSettings {
   if (typeof localStorage === "undefined") return DEFAULT_APPEARANCE;

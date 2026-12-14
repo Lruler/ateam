@@ -1,10 +1,10 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::activity::{
         ActivityLocation, ActivityReadModel, ActivitySalience, ActivitySource,
     },
     foundation::identity::{UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::Connection;
 use std::error::Error;
 
@@ -100,11 +100,11 @@ async fn ordered_sources_dedupe_and_subtract_in_one_complete_projection() {
 
 #[tokio::test]
 async fn mixed_archive_rows_preserve_activity_and_complete_publication() {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::unread::{UnreadAudience, UnreadReadModel},
         foundation::identity::ConversationId,
     };
-    use silverhand_backend_sqlite::viewer_read_model::unread_read::SqliteUnreadReadModel;
+    use ateam_backend_sqlite::viewer_read_model::unread_read::SqliteUnreadReadModel;
 
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mixed-archive.sqlite");

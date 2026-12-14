@@ -1,9 +1,9 @@
 import { execFile, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { delimiter, dirname, join } from 'node:path';
-import { defaultAppRoot } from '@silverhand/shared/app-data-layout';
+import { defaultAppRoot } from '@ateam/shared/app-data-layout';
 import { antigravityModelProtocol } from './antigravity-models.js';
-import type { RuntimeInfo, RuntimeKind, RuntimeModelsResponse } from '@silverhand/shared';
+import type { RuntimeInfo, RuntimeKind, RuntimeModelsResponse } from '@ateam/shared';
 
 const LIMIT = 2 * 1024 * 1024;
 type Frame = Record<string, any>;
@@ -48,7 +48,7 @@ function protocol(kind: RuntimeKind, version: string | null) {
     method: 'initialize',
     params: {
       // Codex rolls models out by client name, so match the driver's.
-      clientInfo: { name: 'silverhand', version: '1.0.0' },
+      clientInfo: { name: 'ateam', version: '1.0.0' },
       ...(kind === 'grok' ? { protocolVersion: 1, clientCapabilities: {} } : {}),
     },
   };
@@ -63,7 +63,7 @@ function protocol(kind: RuntimeKind, version: string | null) {
           : ['models', ...(major >= 2 ? ['--standalone'] : [])];
   const first =
     kind === 'pi'
-      ? { id: 'silverhand-models', type: 'get_available_models' }
+      ? { id: 'ateam-models', type: 'get_available_models' }
       : kind === 'opencode'
         ? null
         : initialize;
@@ -72,7 +72,7 @@ function protocol(kind: RuntimeKind, version: string | null) {
     first,
     line(message: Frame, send: (frame: Frame) => void): Listing | undefined {
       if (kind === 'pi') {
-        if (message.type !== 'response' || message.id !== 'silverhand-models') return;
+        if (message.type !== 'response' || message.id !== 'ateam-models') return;
         if (message.success !== true)
           return /unknown command|unsupported/iu.test(String(message.error ?? ''))
             ? UNSUPPORTED

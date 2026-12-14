@@ -11,10 +11,10 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::conversation_messaging::messaging::schedule::{
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
     ScheduleListQuery, ScheduleListReadModel, ScheduleView,
 };
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Sqlite};
 
 use super::product::project_schedule_view;

@@ -42,7 +42,7 @@ use crate::{
 /// marker's own timestamp, which is the token the completing CAS matches on.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::application_orchestration::teardown::intent::AgentDeletionAttempt;
+/// use ateam_backend_core::application_orchestration::teardown::intent::AgentDeletionAttempt;
 /// // Assembled from parts, this would authorize completing a deletion no marker
 /// // on disk ever started.
 /// let _: AgentDeletionAttempt = AgentDeletionAttempt {
@@ -59,7 +59,7 @@ use crate::{
 /// the only thing left for that block to fail on is the private fields.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     foundation::identity::{AgentId, HostId},
 ///     application_orchestration::teardown::intent::AgentDeletionAttempt,
 /// };

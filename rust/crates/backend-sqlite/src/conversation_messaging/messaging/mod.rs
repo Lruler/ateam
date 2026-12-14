@@ -19,11 +19,11 @@ use std::{
 
 use std::collections::HashSet;
 
-use silverhand_backend_core::application_orchestration::agent_creation::OnboardingInboxEnsure;
-use silverhand_backend_core::conversation_messaging::messaging::post_commit::{
+use ateam_backend_core::application_orchestration::agent_creation::OnboardingInboxEnsure;
+use ateam_backend_core::conversation_messaging::messaging::post_commit::{
     InboxEnsureOutcome, LiveMessageInboxEnsure, SealedMessageInboxEnsure,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     self, ActiveAuthor, ConversationEndpoint, ConversationFacts, ConversationRefusal,
     CreatedMessage, MessageQuote, DirectPairEndpoints, DirectPairMint, DirectPairMinted, DirectPairOpenedPort,
     DirectPairParticipants, EndpointPrincipalReads, EnvironmentUnavailable, FromKind, InvalidSeq,
@@ -41,9 +41,9 @@ use silverhand_backend_core::conversation_messaging::messaging::{
         MentionedViewerRecord, PostCommitPlan, ReplyAudience,
     },
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::identity_access::agents::session_scope::AgentSessionScope;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::identity_access::agents::session_scope::AgentSessionScope;
 use sqlx::{Row, Sqlite, SqliteConnection, Transaction, sqlite::SqliteRow};
 use thiserror::Error;
 

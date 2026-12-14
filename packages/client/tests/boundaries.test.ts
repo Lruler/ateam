@@ -44,14 +44,14 @@ describe("shared client package boundaries", () => {
           if (
             name.startsWith("node:") ||
             builtins.has(name) ||
-            /^(electron|@silverhand\/(desktop|host|silverhand-daemon))($|\/)/.test(name) ||
+            /^(electron|@ateam\/(desktop|host|ateam-daemon))($|\/)/.test(name) ||
             (name.startsWith(".") && !resolve(dirname(file), name).startsWith(root + "/"))
           ) {
             offenders.push(`${file}: ${name}`);
           }
         }
-        if (ts.isPropertyAccessExpression(node) && node.getText(ast) === "window.silverhand")
-          offenders.push(`${file}: window.silverhand`);
+        if (ts.isPropertyAccessExpression(node) && node.getText(ast) === "window.ateam")
+          offenders.push(`${file}: window.ateam`);
         ts.forEachChild(node, walk);
       }
       walk(ast);
@@ -60,7 +60,7 @@ describe("shared client package boundaries", () => {
     const manifest = JSON.parse(readFileSync(join(repo, "packages", pkg, "package.json"), "utf8"));
     expect(
       Object.keys(manifest.dependencies).filter((name) =>
-        /^(electron|@silverhand\/(desktop|host|silverhand-daemon))$/.test(name),
+        /^(electron|@ateam\/(desktop|host|ateam-daemon))$/.test(name),
       ),
     ).toEqual([]);
   });

@@ -37,7 +37,7 @@ export function startDesktopEmbeddedBackend(
         sidecar,
         {
           ...config,
-          migrationPermission: process.env.SILVERHAND_MIGRATE,
+          migrationPermission: process.env.ATEAM_MIGRATE,
         },
         deps,
       ),

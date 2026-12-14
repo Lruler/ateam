@@ -6,7 +6,7 @@ import { createContext, useContext } from "react";
  * a window event keyed by the composer's `draftKey` (as Quote does). A stream
  * with no usable composer has no listener, and the click does nothing.
  */
-const MENTION_EVENT = "silverhand:mention-to-composer";
+const MENTION_EVENT = "ateam:mention-to-composer";
 
 interface MentionDetail {
   draftKey: string;

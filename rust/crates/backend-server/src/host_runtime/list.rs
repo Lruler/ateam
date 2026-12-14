@@ -23,7 +23,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     host_runtime::read::{ComputerReadModel, owned_computers},
 };
@@ -114,7 +114,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::HostId,
         foundation::persistence::PersistenceFailure,
         host_runtime::computer::{ComputerRecord, HostKind, ProvisioningSource},

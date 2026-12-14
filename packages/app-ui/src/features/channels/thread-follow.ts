@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { t } from "@/lib/i18n";
-import type { ThreadFollowerStateDto, ThreadFollowMutationDto } from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+import type { ThreadFollowerStateDto, ThreadFollowMutationDto } from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { channelThreadsKey } from "@/features/channels/use-channel-threads";
 import { conversationUnreadKey } from "@/features/channels/message-unread";

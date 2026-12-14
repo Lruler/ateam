@@ -1,10 +1,10 @@
-import { decodeTransportEpoch, decodeTransportSeq } from "@silverhand/shared";
+import { decodeTransportEpoch, decodeTransportSeq } from "@ateam/shared";
 import { describe, expect, it, vi } from "vitest";
 import type {
   AgentStreamActivityEvent,
   AgentStreamActivityListResponse,
   ServerFrame,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import type { WsClientStatus } from "@/lib/ws-client";
 import { createAgentStreamCache, upsertAgentStream } from "./agent-stream-cache";

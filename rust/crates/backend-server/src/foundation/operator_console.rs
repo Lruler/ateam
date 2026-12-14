@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use sha2::{Digest, Sha256};
-use silverhand_backend_core::application_orchestration::console_analytics::{
+use ateam_backend_core::application_orchestration::console_analytics::{
     ConsoleAnalyticsRead, ConsoleAnalyticsSnapshot, TIME_ZONE,
 };
 use std::{
@@ -82,7 +82,7 @@ where
         .and_then(|value| value.strip_prefix("Bearer "))
         .map(|value| Sha256::digest(value.as_bytes()));
     let accepted = offered.is_some_and(|offered| constant_time_equal(&offered, &state.token_hash));
-    metrics::counter!("silverhand_console_auth_requests_total", "result" => if accepted { "accepted" } else { "rejected" }).increment(1);
+    metrics::counter!("ateam_console_auth_requests_total", "result" => if accepted { "accepted" } else { "rejected" }).increment(1);
     if accepted {
         let mut response = next.run(request).await;
         response.headers_mut().insert(
@@ -101,7 +101,7 @@ where
     );
     response.headers_mut().insert(
         header::WWW_AUTHENTICATE,
-        HeaderValue::from_static("Bearer realm=\"silverhand-console\""),
+        HeaderValue::from_static("Bearer realm=\"ateam-console\""),
     );
     response
 }
@@ -239,7 +239,7 @@ where
 mod tests {
     use super::*;
     use axum::{body::Body, http::Request};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::console_analytics::{
             ActivityWindow, CategoryCount, ConsoleTotals, DailyActivity,
         },
@@ -252,14 +252,14 @@ mod tests {
     struct FakeRead(Arc<AtomicUsize>);
 
     impl ConsoleAnalyticsRead for FakeRead {
-        async fn read_users(&self, _query: silverhand_backend_core::application_orchestration::console_analytics::ConsoleUsersQuery, now_ms: i64) -> Result<silverhand_backend_core::application_orchestration::console_analytics::ConsoleUsersSnapshot, PersistenceFailure>{
+        async fn read_users(&self, _query: ateam_backend_core::application_orchestration::console_analytics::ConsoleUsersQuery, now_ms: i64) -> Result<ateam_backend_core::application_orchestration::console_analytics::ConsoleUsersSnapshot, PersistenceFailure>{
             self.0.fetch_add(1, Ordering::SeqCst);
-            Ok(silverhand_backend_core::application_orchestration::console_analytics::ConsoleUsersSnapshot {
+            Ok(ateam_backend_core::application_orchestration::console_analytics::ConsoleUsersSnapshot {
                 generated_at_ms: now_ms, total_matching: 0, users: vec![], top_users: vec![],
             })
         }
 
-        async fn read_user(&self, _user_id: String, _days: i64, _now_ms: i64) -> Result<Option<silverhand_backend_core::application_orchestration::console_analytics::ConsoleUserDetail>, PersistenceFailure>{
+        async fn read_user(&self, _user_id: String, _days: i64, _now_ms: i64) -> Result<Option<ateam_backend_core::application_orchestration::console_analytics::ConsoleUserDetail>, PersistenceFailure>{
             self.0.fetch_add(1, Ordering::SeqCst);
             Ok(None)
         }
@@ -331,7 +331,7 @@ mod tests {
             );
             assert_eq!(
                 unauthorized.headers()[header::WWW_AUTHENTICATE],
-                "Bearer realm=\"silverhand-console\""
+                "Bearer realm=\"ateam-console\""
             );
             assert_eq!(
                 calls.load(Ordering::SeqCst),

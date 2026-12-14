@@ -2,7 +2,7 @@
 // message.ts so BOTH the message context and the thread-discovery context
 // (thread-summary.ts) can share ONE author contract + resolver without an
 // import cycle (message.ts <-> thread-summary.ts). Re-exported via
-// api/index.ts -> @silverhand/shared.
+// api/index.ts -> @ateam/shared.
 import { z } from 'zod';
 import { FromKindSchema, RuntimeKindSchema, type RuntimeKind } from '../db/schema.js';
 

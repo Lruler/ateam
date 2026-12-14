@@ -567,7 +567,7 @@ impl AgentAttachmentContentUpdateCommand {
 /// authenticated runtime and requested attachment.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentContentUpdatedFact;
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentContentUpdatedFact;
 /// fn publish_without_binding(fact: &AgentAttachmentContentUpdatedFact) {
 ///     let _ = fact.changed();
 /// }

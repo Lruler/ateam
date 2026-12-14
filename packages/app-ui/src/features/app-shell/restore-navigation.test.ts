@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decodeMessageSeq } from "@silverhand/shared";
-import type { MessageUnreadPointerDto } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
+import type { MessageUnreadPointerDto } from "@ateam/shared";
 import type { ChannelLayout } from "@/router";
 import { resolveRestoreNavigation, type RestoreNavigationInputs } from "./restore-navigation";
 

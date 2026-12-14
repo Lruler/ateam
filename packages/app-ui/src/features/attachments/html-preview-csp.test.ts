@@ -86,7 +86,7 @@ describe("readPinchDelta", () => {
   it("rejects non-object payloads", () => {
     expect(readPinchDelta(null)).toBeNull();
     expect(readPinchDelta(undefined)).toBeNull();
-    expect(readPinchDelta("silverhand:html-preview:pinch")).toBeNull();
+    expect(readPinchDelta("ateam:html-preview:pinch")).toBeNull();
     expect(readPinchDelta(42)).toBeNull();
   });
 });

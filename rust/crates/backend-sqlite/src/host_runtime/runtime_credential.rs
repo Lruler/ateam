@@ -5,7 +5,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::DaemonInstanceId,
     foundation::persistence::PersistenceFailure,
     host_runtime::runtime_credential::{
@@ -225,7 +225,7 @@ impl SqliteRuntimeCustodyStore {
 
 async fn agent_transition_is_clear(
     connection: &mut SqliteConnection,
-    agent: &silverhand_backend_core::foundation::identity::AgentId,
+    agent: &ateam_backend_core::foundation::identity::AgentId,
 ) -> Result<bool, PersistenceFailure> {
     let row = sqlx::query(
         "SELECT runtime_transition_target, runtime_transition_started_at \
@@ -383,13 +383,13 @@ fn persistence(error: sqlx::Error) -> PersistenceFailure {
 #[derive(Debug, Error)]
 #[error("persisted runtime generation is invalid")]
 struct InvalidPersistedGeneration(
-    #[source] silverhand_backend_core::host_runtime::runtime_credential::InvalidRuntimeGeneration,
+    #[source] ateam_backend_core::host_runtime::runtime_credential::InvalidRuntimeGeneration,
 );
 
 #[derive(Debug, Error)]
 #[error("persisted daemon instance id is invalid")]
 struct InvalidPersistedDaemonInstance(
-    #[source] silverhand_backend_core::foundation::identity::EmptyDaemonInstanceId,
+    #[source] ateam_backend_core::foundation::identity::EmptyDaemonInstanceId,
 );
 
 #[derive(Debug, Error)]

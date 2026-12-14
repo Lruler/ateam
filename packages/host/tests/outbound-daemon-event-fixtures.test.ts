@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
-import { AgentRunStateSchema, DAEMON_ADMISSION, ParsedEventSchema } from '@silverhand/shared';
+import { AgentRunStateSchema, DAEMON_ADMISSION, ParsedEventSchema } from '@ateam/shared';
 
 import {
   OUTBOUND_DAEMON_EVENT_KINDS,

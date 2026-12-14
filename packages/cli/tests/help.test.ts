@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { facetHelp, facetVerbHelp, nounHelp, topLevelHelp, verbHelp } from '../src/help.js';
 import { COMMAND_GROUPS } from '../src/commands/index.js';
-import { silverhandCommandNouns } from '@silverhand/shared/cli-command-manifest';
+import { ateamCommandNouns } from '@ateam/shared/cli-command-manifest';
 
 describe('top-level help text', () => {
   it('describes JSON as the default and notes --json is accepted', () => {
@@ -13,11 +13,11 @@ describe('top-level help text', () => {
 
   it('does not leak transport/credential semantics to agents', () => {
     // The CLI is configured by the backend; help text agents read must
-    // not advertise SILVERHAND_* env vars, AUTH_TOKEN, or "auth"-flavored
+    // not advertise ATEAM_* env vars, AUTH_TOKEN, or "auth"-flavored
     // exit-code descriptions. Those layers are kept transparent on
     // purpose (see platform-prompt sweep + #205/#207 review).
     const text = topLevelHelp();
-    expect(text).not.toMatch(/SILVERHAND_/);
+    expect(text).not.toMatch(/ATEAM_/);
     expect(text).not.toMatch(/AUTH_TOKEN/);
     expect(text).not.toMatch(/\bauth failure\b/i);
     // The legacy "3 = auth" exit code line was the original leak; the
@@ -33,7 +33,7 @@ describe('top-level help text', () => {
   });
 
   it('binds every shared manifest noun and verb into the CLI tree', () => {
-    const expected = silverhandCommandNouns().map((noun) => ({
+    const expected = ateamCommandNouns().map((noun) => ({
       noun: noun.noun,
       verbs: [...noun.verbs],
       facets: (noun.facets ?? []).map((facet) => ({
@@ -92,8 +92,8 @@ describe('per-noun and per-verb help', () => {
     // #task:2000 — the addressing form an agent copies from help must be the
     // canonical reference autolink. The bare `@<name>` alias stays documented,
     // but only as display-only.
-    expect(text).toContain('<silverhand://agent/<name>>');
-    expect(text).toContain('<silverhand://human/<name>>');
+    expect(text).toContain('<ateam://agent/<name>>');
+    expect(text).toContain('<ateam://human/<name>>');
     expect(text).toContain('display only');
     expect(text).toContain('@<name>');
     expect(text).toContain('#conv:<id>');

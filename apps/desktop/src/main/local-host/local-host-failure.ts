@@ -1,4 +1,4 @@
-import type { DaemonFatalExitInfo } from "@silverhand/host";
+import type { DaemonFatalExitInfo } from "@ateam/host";
 import type { LocalHostClaimStatus } from "./local-host-claim.js";
 
 export function applyFatalExitToClaim(

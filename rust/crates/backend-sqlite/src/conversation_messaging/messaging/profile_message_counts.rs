@@ -1,5 +1,5 @@
 use super::MessagingStore;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::{identity::Principal, persistence::PersistenceFailure},
     identity_access::profile_message_counts::{
         MessageCountYear, ProfileMessageCountRead, ProfileMessageCounts,

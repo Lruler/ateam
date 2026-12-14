@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { UserChangedEventSchema, type ServerFrame } from "@silverhand/shared";
+import { UserChangedEventSchema, type ServerFrame } from "@ateam/shared";
 import { invalidateIdentityCarrierCaches } from "@/features/identity/identity-carrier-caches";
 import { reseatViewerFromBackend } from "@/features/session/hooks";
 import { getCurrentUserId } from "@/features/session/current-user";

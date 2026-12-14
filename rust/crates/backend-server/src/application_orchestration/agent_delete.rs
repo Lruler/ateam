@@ -74,7 +74,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         agent_delete_resume::AgentDeletionResidue,
         eligibility::{AgentTeardownEligibility, TeardownBranch, teardown_branch},
@@ -598,7 +598,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         application_orchestration::teardown::{
             agent_delete_resume::AgentDeletionResidue,
             cascade::CascadeConsent,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentDto, RegistrationRequired, UserDto } from "@silverhand/shared";
+import type { AgentDto, RegistrationRequired, UserDto } from "@ateam/shared";
 import {
   canEditAgentProfile,
   canManageAgentSchedules,

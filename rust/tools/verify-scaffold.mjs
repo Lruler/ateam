@@ -18,12 +18,12 @@ if (cargo.status !== 0) {
 
 const metadata = JSON.parse(cargo.stdout);
 const names = [
-  'silverhand-backend-app',
-  'silverhand-backend-core',
-  'silverhand-backend-filesystem',
-  'silverhand-backend-observability',
-  'silverhand-backend-server',
-  'silverhand-backend-sqlite',
+  'ateam-backend-app',
+  'ateam-backend-core',
+  'ateam-backend-filesystem',
+  'ateam-backend-observability',
+  'ateam-backend-server',
+  'ateam-backend-sqlite',
 ];
 const packages = new Map(metadata.packages.map((entry) => [entry.name, entry]));
 const workspaceNames = metadata.workspace_members
@@ -31,60 +31,60 @@ const workspaceNames = metadata.workspace_members
   .sort();
 
 assertEqual(workspaceNames, names, 'workspace members');
-assertInternalDependencies('silverhand-backend-app', null, [
-  'silverhand-backend-core',
-  'silverhand-backend-filesystem',
-  'silverhand-backend-observability',
-  'silverhand-backend-server',
-  'silverhand-backend-sqlite',
+assertInternalDependencies('ateam-backend-app', null, [
+  'ateam-backend-core',
+  'ateam-backend-filesystem',
+  'ateam-backend-observability',
+  'ateam-backend-server',
+  'ateam-backend-sqlite',
 ]);
-assertInternalDependencies('silverhand-backend-core', null, []);
-assertInternalDependencies('silverhand-backend-filesystem', null, ['silverhand-backend-core']);
-assertInternalDependencies('silverhand-backend-observability', null, []);
-assertInternalDependencies('silverhand-backend-server', null, [
-  'silverhand-backend-core',
-  'silverhand-backend-filesystem',
-  'silverhand-backend-observability',
+assertInternalDependencies('ateam-backend-core', null, []);
+assertInternalDependencies('ateam-backend-filesystem', null, ['ateam-backend-core']);
+assertInternalDependencies('ateam-backend-observability', null, []);
+assertInternalDependencies('ateam-backend-server', null, [
+  'ateam-backend-core',
+  'ateam-backend-filesystem',
+  'ateam-backend-observability',
 ]);
-assertInternalDependencies('silverhand-backend-server', 'dev', ['silverhand-backend-sqlite']);
-assertInternalDependencies('silverhand-backend-sqlite', null, [
-  'silverhand-backend-core',
-  'silverhand-backend-observability',
+assertInternalDependencies('ateam-backend-server', 'dev', ['ateam-backend-sqlite']);
+assertInternalDependencies('ateam-backend-sqlite', null, [
+  'ateam-backend-core',
+  'ateam-backend-observability',
 ]);
-assertNormalDependenciesExclude('silverhand-backend-server', [
+assertNormalDependenciesExclude('ateam-backend-server', [
   'sqlx',
   'thiserror',
   'tracing-subscriber',
 ]);
-assertNormalDependenciesExclude('silverhand-backend-sqlite', [
-  'silverhand-backend-server',
+assertNormalDependenciesExclude('ateam-backend-sqlite', [
+  'ateam-backend-server',
   'ts-rs',
 ]);
 
-const core = packages.get('silverhand-backend-core');
+const core = packages.get('ateam-backend-core');
 for (const forbidden of ['axum', 'sqlx', 'tower-http', 'ts-rs']) {
   if (core.dependencies.some((dependency) => dependency.name === forbidden)) {
     throw new Error(`backend-core must not depend on ${forbidden}`);
   }
 }
-assertNormalDependencyClosureExcludes('silverhand-backend-core', [
+assertNormalDependencyClosureExcludes('ateam-backend-core', [
   'axum',
   'libsqlite3-sys',
   'sqlx',
   'ts-rs',
 ]);
-assertNormalDependencyClosureExcludes('silverhand-backend-server', [
-  'silverhand-backend-app',
+assertNormalDependencyClosureExcludes('ateam-backend-server', [
+  'ateam-backend-app',
   'libsqlite3-sys',
   'sqlx',
 ]);
-assertNormalDependencyClosureExcludes('silverhand-backend-core', ['silverhand-backend-app']);
-assertNormalDependencyClosureExcludes('silverhand-backend-sqlite', ['silverhand-backend-app']);
-for (const adapter of ['silverhand-backend-filesystem', 'silverhand-backend-observability']) {
+assertNormalDependencyClosureExcludes('ateam-backend-core', ['ateam-backend-app']);
+assertNormalDependencyClosureExcludes('ateam-backend-sqlite', ['ateam-backend-app']);
+for (const adapter of ['ateam-backend-filesystem', 'ateam-backend-observability']) {
   assertNormalDependencyClosureExcludes(adapter, [
-    'silverhand-backend-app',
-    'silverhand-backend-server',
-    'silverhand-backend-sqlite',
+    'ateam-backend-app',
+    'ateam-backend-server',
+    'ateam-backend-sqlite',
     'axum',
     'libsqlite3-sys',
     'sqlx',

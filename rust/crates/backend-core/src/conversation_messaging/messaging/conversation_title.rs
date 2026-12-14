@@ -6,7 +6,7 @@
 //! another title's key.
 //!
 //! ```
-//! use silverhand_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
+//! use ateam_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
 //!
 //! let title = CanonicalConversationTitle::parse("  Design Review  ").unwrap();
 //! assert_eq!(title.title(), "Design Review");
@@ -14,7 +14,7 @@
 //! ```
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
+//! use ateam_backend_core::conversation_messaging::messaging::conversation_title::CanonicalConversationTitle;
 //!
 //! let _forged = CanonicalConversationTitle {
 //!     title: "General".to_owned(),

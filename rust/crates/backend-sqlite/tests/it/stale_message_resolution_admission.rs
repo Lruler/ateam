@@ -1,10 +1,10 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::stale_message_resolution::{
         StaleMessageResolutionAdmissionPort, StaleMessageResolutionAdmissionRefusal,
     },
     foundation::identity::{AgentId, ConversationId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor, SqliteConnection};
 
 use crate::current_schema;

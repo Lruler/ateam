@@ -10,7 +10,7 @@ describe("default Browser Use capability", () => {
     expect(html).toContain(t("agents.browserUseTitle"));
     expect(html).toContain(t("agents.browserUseDefault"));
     expect(html).toContain(t("agents.browserUseStatus"));
-    expect(html).toContain("maestro browser chrome-setup");
+    expect(html).toContain("ateam browser chrome-setup");
     expect(html).toContain("chrome://inspect/#remote-debugging");
     expect(html).not.toContain("<button");
   });

@@ -3,7 +3,7 @@ import type {
   LocalPreviewCapability,
   PreviewElementInspection,
   PreviewInspectorAction,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import { ArrowUpIcon, CloseIcon, EditIcon, SelectTextIcon, UndoIcon } from "@/icons";
 import { t } from "@/lib/i18n";

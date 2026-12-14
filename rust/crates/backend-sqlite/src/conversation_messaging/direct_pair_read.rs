@@ -1,9 +1,9 @@
 //! SQLite cold-read adapter for the authenticated viewer's complete Direct Messages list.
 
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use std::{collections::HashMap, path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::{
         DirectPairCounterpart, DirectPairList, DirectPairListItem, DirectPairReadModel,
         DirectPairUnreadCount,
@@ -70,7 +70,7 @@ impl SqliteDirectPairReadModel {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.direct_pairs",
         skip_all,
         fields(
@@ -83,7 +83,7 @@ impl SqliteDirectPairReadModel {
         &self,
         viewer: &UserId,
     ) -> Result<DirectPairList, DirectPairReadError> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some(DEFERRED_READ_BEGIN))
@@ -92,7 +92,7 @@ impl SqliteDirectPairReadModel {
                 .bind(viewer.as_str())
                 .bind(viewer.as_str())
                 .fetch_all(&mut *tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.direct_pairs.rows"
                 ))
                 .await?;
@@ -306,7 +306,7 @@ impl LivePrincipals {
             for row in sqlx::query(SELECT_AGENTS)
                 .bind(requested)
                 .fetch_all(&mut **tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.principals.agents"
                 ))
                 .await?
@@ -323,7 +323,7 @@ impl LivePrincipals {
             for row in sqlx::query(SELECT_USERS)
                 .bind(requested)
                 .fetch_all(&mut **tx)
-                .observe(silverhand_backend_observability::operation_span!(
+                .observe(ateam_backend_observability::operation_span!(
                     "db.principals.users"
                 ))
                 .await?

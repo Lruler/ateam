@@ -2,9 +2,9 @@ use axum::{
     body::{Body, to_bytes},
     http::Request,
 };
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_server::conversation_messaging::messaging::collaboration::attention_projection;
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_server::conversation_messaging::messaging::collaboration::attention_projection;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::Connection;
 use tower::ServiceExt;
 

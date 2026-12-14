@@ -1,7 +1,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { RuntimeKind } from '@silverhand/shared';
-import { agentHomeWorkspaceId } from '@silverhand/shared';
+import type { RuntimeKind } from '@ateam/shared';
+import { agentHomeWorkspaceId } from '@ateam/shared';
 import type {
   AgentStartOptions,
   ConversationStartOptions,
@@ -57,11 +57,11 @@ export function testStartOptions(overrides: TestStartOptionsOverrides = {}): Sta
       fast_mode: null,
     },
     env_policy: {
-      silverhand: {
+      ateam: {
         auth_token: 'test-agent-token',
       },
-      silverhand_cli: {
-        command: 'silverhand',
+      ateam_cli: {
+        command: 'ateam',
         args: [],
       },
     },
@@ -135,7 +135,7 @@ export function testRuntimeStartResolveDeps(
   return {
     // Never home-derived: a test that does not care which root is used still
     // gets an explicit, obviously-fake one rather than the real user home.
-    agentHomeRootDir: overrides.agentHomeRootDir ?? join(tmpdir(), 'silverhand-test-agents-root'),
+    agentHomeRootDir: overrides.agentHomeRootDir ?? join(tmpdir(), 'ateam-test-agents-root'),
     bundleL2Present: overrides.bundleL2Present ?? (async () => true),
     resolveComputerId: overrides.resolveComputerId ?? (() => computerId),
   };

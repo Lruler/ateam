@@ -4,15 +4,15 @@ import {
   isPreviewFilePath,
   parseLocalPreviewUrl,
   parseMentionHandle,
-} from "@silverhand/shared";
-import { isAutolink } from "@silverhand/shared/reference-markdown";
+} from "@ateam/shared";
+import { isAutolink } from "@ateam/shared/reference-markdown";
 import { AUTHORED_HREF_PROP, isReferenceScheme, PLUGIN_LINK_PROP } from "./reference-href";
 
-export const MENTION_PREFIX = "silverhand-mention:";
-export const CHANNEL_PREFIX = "silverhand-channel:";
-export const CONVERSATION_PREFIX = "silverhand-conversation:";
-export const TASK_PREFIX = "silverhand-task:";
-export const LOCAL_PREVIEW_CODE_PROP = "data-done-local-preview";
+export const MENTION_PREFIX = "ateam-mention:";
+export const CHANNEL_PREFIX = "ateam-channel:";
+export const CONVERSATION_PREFIX = "ateam-conversation:";
+export const TASK_PREFIX = "ateam-task:";
+export const LOCAL_PREVIEW_CODE_PROP = "data-ateam-local-preview";
 // Bare `#<n>` task reference (no `#task:` sigil). Agents habitually write
 // `#123` for a task; we resolve it against the workspace's task numbers and
 // render a chip ONLY when a matching task exists. Unlike the explicit
@@ -20,11 +20,11 @@ export const LOCAL_PREVIEW_CODE_PROP = "data-done-local-preview";
 // `#<n>` is ambiguous (issue numbers, quantities, versions), so an unresolved
 // one demotes to its literal text and leaves no chrome. The distinct scheme is
 // what lets the `a` override pick the demote-to-text fallback for bare refs.
-export const BARE_TASK_PREFIX = "silverhand-task-bare:";
+export const BARE_TASK_PREFIX = "ateam-task-bare:";
 
 // Walks the mdast tree and replaces inline `@handle`, `#handle`, and
 // `#conv:<conversation_id>` substrings inside text nodes with link nodes
-// that carry our internal silverhand-* URL schemes.
+// that carry our internal ateam-* URL schemes.
 // Skipped containers: `inlineCode`, `code`, and existing `link`
 // nodes (so a hand-written `[#foo](https://…)` stays intact, and a
 // literal `@x` inside `\`@bob\`` doesn't fire). Heading text is
@@ -32,7 +32,7 @@ export const BARE_TASK_PREFIX = "silverhand-task-bare:";
 // markdown `#` line never reaches us.
 //
 // It also does the one thing only a remark pass CAN do for canonical references
-// (#task:2001): decide whether a `silverhand://` link was written as a bare
+// (#task:2001): decide whether a `ateam://` link was written as a bare
 // autolink. That question is answered by slicing the source, and this is the last
 // point where the source is in hand — the `a` override downstream sees a hast
 // property. Hence the second parameter, and hence `markReferenceAutolink`

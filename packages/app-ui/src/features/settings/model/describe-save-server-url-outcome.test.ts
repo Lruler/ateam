@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LocalHostSaveServerUrlResult } from "@silverhand/client";
+import type { LocalHostSaveServerUrlResult } from "@ateam/client";
 import { describeSaveServerUrlOutcome } from "./describe-save-server-url-outcome";
 
 describe("describeSaveServerUrlOutcome — success arms", () => {
@@ -118,7 +118,7 @@ describe("describeSaveServerUrlOutcome — classify_rejected reasons", () => {
     // "loopback only" message.
     {
       reason: "insecure_remote_http_disallowed",
-      titleMatch: /https:\/\/.*SILVERHAND_ALLOW_INSECURE_REMOTE/i,
+      titleMatch: /https:\/\/.*ATEAM_ALLOW_INSECURE_REMOTE/i,
     },
     // D4.a Commit 1 review — disguised loopback. Title must mention
     // the "disguised loopback" framing so the user understands the

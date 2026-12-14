@@ -10,7 +10,7 @@ import type {
   ConversationAgentRuntimeDto,
   ConversationVisibility,
   MemberDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { UserAvatar } from "@/components/user-avatar";

@@ -26,7 +26,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     viewer_read_model::presence::{LastSeenAt, LastSeenOutOfRange, UserPresenceFacts},

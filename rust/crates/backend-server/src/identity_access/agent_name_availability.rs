@@ -35,7 +35,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::human_auth_flows::HandleNamespaceRead,
     identity_access::participant_handle_availability::{
@@ -137,7 +137,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         identity_access::user_identity::ParticipantHandle,
     };

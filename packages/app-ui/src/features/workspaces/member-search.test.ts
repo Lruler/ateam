@@ -6,7 +6,7 @@
  * as "no query yet" rather than "no matches".
  */
 import { describe, expect, it } from "vitest";
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 import { matchesCandidate, normalizeMemberQuery, type MemberCandidate } from "./member-search";
 
 const alice: MemberCandidate = {

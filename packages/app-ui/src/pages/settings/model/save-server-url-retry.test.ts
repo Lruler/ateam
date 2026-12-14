@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ProfileSaveWithTestResult } from "@silverhand/client";
+import type { ProfileSaveWithTestResult } from "@ateam/client";
 import {
   isRetryableSettingsProfileSaveResult,
   saveServerConnectionProfileWithSettingsRetry,
@@ -32,10 +32,10 @@ const okSaved = (): ProfileSaveWithTestResult => ({
     ok: true,
     kind: "system_ca_verified",
     info: { signup_enabled: true },
-    originUrl: "https://silverhand.ai",
+    originUrl: "https://ateam.ai",
   },
   profile: {
-    server_url: "https://silverhand.ai",
+    server_url: "https://ateam.ai",
     updated_at: 1_720_000_000_000,
   },
   phase2: {
@@ -55,7 +55,7 @@ describe("saveServerConnectionProfileWithSettingsRetry", () => {
     const delays: number[] = [];
 
     const result = await saveServerConnectionProfileWithSettingsRetry({
-      serverUrl: "https://silverhand.ai",
+      serverUrl: "https://ateam.ai",
       save,
       sleep: async (ms) => {
         delays.push(ms);
@@ -71,7 +71,7 @@ describe("saveServerConnectionProfileWithSettingsRetry", () => {
     const save = vi.fn(async () => networkFailed());
 
     const result = await saveServerConnectionProfileWithSettingsRetry({
-      serverUrl: "https://silverhand.ai",
+      serverUrl: "https://ateam.ai",
       save,
       sleep: async () => {},
     });
@@ -109,7 +109,7 @@ describe("saveServerConnectionProfileWithSettingsRetry", () => {
         test: {
           ok: false,
           kind: "invalid_response",
-          message: "not silverhand",
+          message: "not ateam",
         },
       },
       {
@@ -127,7 +127,7 @@ describe("saveServerConnectionProfileWithSettingsRetry", () => {
           ok: true,
           kind: "system_ca_verified",
           info: { signup_enabled: true },
-          originUrl: "https://silverhand.ai",
+          originUrl: "https://ateam.ai",
         },
       },
     ];
@@ -135,7 +135,7 @@ describe("saveServerConnectionProfileWithSettingsRetry", () => {
     for (const response of nonRetryable) {
       const save = vi.fn(async () => response);
       const result = await saveServerConnectionProfileWithSettingsRetry({
-        serverUrl: "https://silverhand.ai",
+        serverUrl: "https://ateam.ai",
         save,
         sleep: async () => {
           throw new Error("sleep should not be called");

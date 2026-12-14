@@ -8,7 +8,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { CloseIcon, ShareIcon } from "@/icons";
 import { toPng } from "html-to-image";
 import { toast } from "@/lib/toast";
-import type { AgentDto, MessageDto, TaskSummaryDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, MessageDto, TaskSummaryDto, UserDto } from "@ateam/shared";
 import { loadAttachmentBlobUrl } from "@/features/attachments/attachment-blob-cache";
 import {
   taskBoardCacheScope,

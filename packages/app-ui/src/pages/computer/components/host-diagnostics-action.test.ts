@@ -9,7 +9,7 @@
  * message that could carry a URL/token.
  */
 import { describe, expect, it } from "vitest";
-import type { HostDto, HostStatusResponse } from "@silverhand/shared";
+import type { HostDto, HostStatusResponse } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { toComputerInput, toErrorKind, toStatusInput } from "./host-diagnostics-action";
 

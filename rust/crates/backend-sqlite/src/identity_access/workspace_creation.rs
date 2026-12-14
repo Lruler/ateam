@@ -10,7 +10,7 @@
 //! SEPARATE per-agent step the route interleaves with deliver, each committing its own
 //! message.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId, WorkspaceId},
     foundation::persistence::PersistenceFailure,
     identity_access::workspace_creation::{
@@ -63,7 +63,7 @@ pub enum WorkspaceCreationStoreError {
     #[error("the environment could not mint an id for the provisioning write")]
     Environment(
         #[from]
-        silverhand_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
     ),
     #[error("onboarding message append failed")]
     Persistence(PersistenceFailure),
@@ -72,7 +72,7 @@ pub enum WorkspaceCreationStoreError {
 /// JS-safe integer gate at store->projection (#48): a stored timestamp JS can't
 /// represent exactly fails closed rather than truncating on the wire.
 fn wsc_js_safe(value: i64) -> Result<i64, WorkspaceCreationStoreError> {
-    silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(value)
+    ateam_backend_core::foundation::wire_number::JsSafeInteger::new(value)
         .map(|v| v.get())
         .map_err(|_| WorkspaceCreationStoreError::CorruptNumber)
 }
@@ -102,15 +102,15 @@ impl WorkspaceCreationWrite for SqliteWorkspaceCreation {
         clock: &C,
     ) -> Result<WorkspaceProvisionOutcome, PersistenceFailure>
     where
-        E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+        E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
             + Sync,
-        C: silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
+        C: ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
     {
-        use silverhand_backend_core::conversation_messaging::messaging::{
+        use ateam_backend_core::conversation_messaging::messaging::{
             mint_conversation_id, mint_workspace_id,
         };
-        use silverhand_backend_core::identity_access::access::DEFAULT_AGENT_CAPABILITIES;
-        use silverhand_backend_core::identity_access::workspace_creation::AcceptedMemberAgent;
+        use ateam_backend_core::identity_access::access::DEFAULT_AGENT_CAPABILITIES;
+        use ateam_backend_core::identity_access::workspace_creation::AcceptedMemberAgent;
 
         let mut tx = self
             .pool
@@ -174,7 +174,7 @@ impl WorkspaceCreationWrite for SqliteWorkspaceCreation {
                         // accepted member is a typed fault that rolls the WHOLE tx back
                         // here — BEFORE any onboarding message/deliver — never a partial
                         // fan-out that drops a later malformed member silently.
-                        let handle = silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle::parse(handle_raw)
+                        let handle = ateam_backend_core::conversation_messaging::messaging::ParticipantHandle::parse(handle_raw)
                             .map_err(|_| WorkspaceCreationStoreError::MalformedIdentity)?;
                         accepted.push(AcceptedMemberAgent {
                             agent: agent.clone(),
@@ -347,7 +347,7 @@ impl WorkspaceCreationWrite for SqliteWorkspaceCreation {
         // deliver/start effect). The clock sample is infallible; entropy is minted inside
         // the savepoint scope so its fault also preserves setup.
         let first_onboarding = if let Some(first) = accepted.first() {
-            use silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer;
+            use ateam_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer;
             let others: Vec<WorkspaceOnboardingPeer> = accepted
                 .iter()
                 .filter(|member| member.agent != first.agent)
@@ -483,9 +483,9 @@ impl WorkspaceCreationWrite for SqliteWorkspaceCreation {
         clock: &C,
     ) -> Result<CommittedOnboardingMessage, PersistenceFailure>
     where
-        E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+        E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
             + Sync,
-        C: silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
+        C: ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
     {
         let mut tx = self
             .pool
@@ -525,23 +525,23 @@ impl WorkspaceCreationWrite for SqliteWorkspaceCreation {
 /// (first-message path).
 async fn render_and_append_onboarding<E, C>(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+    conversation: &ateam_backend_core::foundation::identity::ConversationId,
     workspace_name: &str,
-    recipient_handle: &silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle,
-    others: &[silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer],
+    recipient_handle: &ateam_backend_core::conversation_messaging::messaging::ParticipantHandle,
+    others: &[ateam_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer],
     entropy: &E,
     clock: &C,
 ) -> Result<
-    silverhand_backend_core::conversation_messaging::messaging::MessageId,
+    ateam_backend_core::conversation_messaging::messaging::MessageId,
     WorkspaceCreationStoreError,
 >
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy + Sync,
-    C: silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy + Sync,
+    C: ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
 {
     use crate::conversation_messaging::messaging::append_onboarding_system_message_on;
-    use silverhand_backend_core::conversation_messaging::messaging::MessageId;
-    use silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::OnboardingSystemMessage;
+    use ateam_backend_core::conversation_messaging::messaging::MessageId;
+    use ateam_backend_core::conversation_messaging::messaging::agent_onboarding::OnboardingSystemMessage;
 
     let message_id = MessageId::mint(entropy).map_err(WorkspaceCreationStoreError::Environment)?;
     let now_ms = clock.now_ms();
@@ -567,19 +567,19 @@ where
 /// savepoint on any fault while committing the setup residue.
 async fn append_first_onboarding_in_savepoint<E, C>(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    conversation: &silverhand_backend_core::foundation::identity::ConversationId,
+    conversation: &ateam_backend_core::foundation::identity::ConversationId,
     workspace_name: &str,
-    recipient_handle: &silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle,
-    others: &[silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer],
+    recipient_handle: &ateam_backend_core::conversation_messaging::messaging::ParticipantHandle,
+    others: &[ateam_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer],
     entropy: &E,
     clock: &C,
 ) -> Result<
-    silverhand_backend_core::conversation_messaging::messaging::MessageId,
+    ateam_backend_core::conversation_messaging::messaging::MessageId,
     WorkspaceCreationStoreError,
 >
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy + Sync,
-    C: silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy + Sync,
+    C: ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock,
 {
     render_and_append_onboarding(
         tx,
@@ -628,9 +628,9 @@ fn decode_created_face(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::ParticipantHandle;
-    use silverhand_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer;
-    use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+    use ateam_backend_core::conversation_messaging::messaging::ParticipantHandle;
+    use ateam_backend_core::conversation_messaging::messaging::agent_onboarding::WorkspaceOnboardingPeer;
+    use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
     use sqlx::{Connection, Executor, SqliteConnection};
 
@@ -699,7 +699,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
 
     /// A fixed provisioning clock the writer samples after its gates.
     struct TestClock(i64);
-    impl silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
+    impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
         for TestClock
     {
         fn now_ms(&self) -> i64 {
@@ -710,7 +710,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
     /// Entropy that always fails — proves a failing mint AFTER the gates is an Err
     /// (env fault), and can NEVER pre-empt a product refusal decided before it.
     struct FailingEntropy;
-    impl silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+    impl ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
         for FailingEntropy
     {
         fn fill(
@@ -718,10 +718,10 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
             _buffer: &mut [u8],
         ) -> Result<
             (),
-            silverhand_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
+            ateam_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
         >{
             Err(
-                silverhand_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable::from_source(
+                ateam_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable::from_source(
                     std::io::Error::other("entropy down"),
                 ),
             )
@@ -745,7 +745,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
             }
         }
     }
-    impl silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+    impl ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
         for NthMintFailsEntropy
     {
         fn fill(
@@ -753,12 +753,12 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
             buffer: &mut [u8],
         ) -> Result<
             (),
-            silverhand_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
+            ateam_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable,
         >{
             let call = self.n.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
             if call == self.fail_at {
                 return Err(
-                    silverhand_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable::from_source(
+                    ateam_backend_core::conversation_messaging::messaging::environment::EnvironmentUnavailable::from_source(
                         std::io::Error::other("nth entropy down"),
                     ),
                 );
@@ -774,7 +774,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
         now: i64,
     ) -> Result<
         WorkspaceProvisionOutcome,
-        silverhand_backend_core::foundation::persistence::PersistenceFailure,
+        ateam_backend_core::foundation::persistence::PersistenceFailure,
     > {
         writer
             .provision_workspace(
@@ -1305,7 +1305,7 @@ INSERT INTO agents (id, name, display_name, runtime, host_id, created_by_user_id
 
         #[derive(Clone)]
         struct SharedClock(Arc<AtomicI64>);
-        impl silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
+        impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
             for SharedClock
         {
             fn now_ms(&self) -> i64 {

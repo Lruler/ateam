@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId,
         collaboration::saved::{
@@ -24,8 +24,8 @@ struct AuthorizedMessage<'a> {
 
 impl<E> SavedMutationPort for SqliteSavedStore<E>
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendClock
-        + silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendClock
+        + ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
         + Clone
         + Send
         + Sync
@@ -144,8 +144,8 @@ where
 
 impl<E> SqliteSavedStore<E>
 where
-    E: silverhand_backend_core::conversation_messaging::messaging::environment::SendClock
-        + silverhand_backend_core::conversation_messaging::messaging::environment::SendEntropy
+    E: ateam_backend_core::conversation_messaging::messaging::environment::SendClock
+        + ateam_backend_core::conversation_messaging::messaging::environment::SendEntropy
         + Clone
         + Send
         + Sync

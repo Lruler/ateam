@@ -15,8 +15,8 @@
 // pure function of (frame, isViewerScope) precisely so this needs no DOM.
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { ServerFrame } from "@silverhand/shared";
-import { decodeTransportEpoch, decodeTransportSeq } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
+import { decodeTransportEpoch, decodeTransportSeq } from "@ateam/shared";
 import { applyAttentionFrame, attentionBadgesKey, attentionModesKey } from "./hooks";
 
 const SELECTED = "ws_selected";

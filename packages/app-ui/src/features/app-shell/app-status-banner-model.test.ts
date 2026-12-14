@@ -3,7 +3,7 @@ import { selectAppStatusBanner } from "./app-status-banner-model";
 import type { ProtocolSkewView } from "./protocol-skew-presentation";
 
 const skewView: ProtocolSkewView = {
-  title: "Done update required",
+  title: "Ateam update required",
   detail:
     "This version is incompatible with the server. Update Ateam to restore agent connectivity.",
 };

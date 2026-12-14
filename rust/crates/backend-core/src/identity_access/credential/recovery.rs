@@ -24,7 +24,7 @@ pub const RECOVERY_WINDOW_MAX_SENDS: i64 = 5;
 pub const RECOVERY_WINDOW_MAX_ATTEMPTS: i64 = 10;
 pub const RECOVERY_RESEND_INTERVAL_MS: i64 = 60 * 1000;
 
-const PURPOSE: &[u8] = b"silverhand.password-recovery.v1";
+const PURPOSE: &[u8] = b"ateam.password-recovery.v1";
 
 /// The process-memory HMAC key. Never persisted or logged.
 #[derive(Clone)]

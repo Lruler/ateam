@@ -1,5 +1,5 @@
 /**
- * CLI contract for `silverhand message history` anchors.
+ * CLI contract for `ateam message history` anchors.
  *
  * #task:1316 changed the common no-anchor call from a validation
  * failure into "read the latest window". Multiple anchors remain a

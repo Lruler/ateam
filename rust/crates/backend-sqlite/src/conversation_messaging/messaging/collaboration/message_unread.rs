@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::message_unread::{
         ConversationMessageUnread, ConversationMessageUnreadReadPort,
         ConversationMessageUnreadRefusal, LatestUnreadPointer, NonZeroUnreadCount, UnreadCount,
@@ -176,7 +176,7 @@ impl ConversationMessageUnreadReadPort for SqliteMessageUnreadRead {
 
 impl SqliteMessageUnreadRead {
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.unread.read_workspace_inner",
         skip_all,
         fields(
@@ -193,7 +193,7 @@ impl SqliteMessageUnreadRead {
         Result<WorkspaceMessageUnread, WorkspaceMessageUnreadRefusal>,
         MessageUnreadStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
         let mut tx =
             crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED")).await?;
@@ -255,7 +255,7 @@ impl SqliteMessageUnreadRead {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.unread.read_summary_inner",
         skip_all,
         fields(
@@ -268,7 +268,7 @@ impl SqliteMessageUnreadRead {
         &self,
         viewer: &UserId,
     ) -> Result<ViewerMessageUnreadSummary, MessageUnreadStoreError> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             // One aggregate statement already provides a complete snapshot.
             let rows = sqlx::query(SUMMARY_COUNTS)
@@ -323,7 +323,7 @@ impl SqliteMessageUnreadRead {
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.unread.read_conversation_inner",
         skip_all,
         fields(
@@ -340,7 +340,7 @@ impl SqliteMessageUnreadRead {
         Result<ConversationMessageUnread, ConversationMessageUnreadRefusal>,
         MessageUnreadStoreError,
     > {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             let mut tx =
                 crate::foundation::statement_metrics::begin(&self.pool, Some("BEGIN DEFERRED"))

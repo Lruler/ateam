@@ -3,7 +3,7 @@ import type {
   AuthSignupInput,
   ServerConnectionProfileView,
   ServerInfo,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type {
   ConnectionInfo,
   LocalHostInfo,
@@ -28,15 +28,15 @@ import type {
   LocalPreviewCapability,
   LocalWorkbenchCapability,
   EgoBrowserSetupCapability,
-} from "@silverhand/client";
+} from "@ateam/client";
 import type { DesktopBuildConfig } from "../build-flags.js";
 
 export interface DesktopBackendInfo extends ConnectionInfo, LocalHostInfo {}
 
 export interface DesktopBridge {
-  feishuOnboarding: import("@silverhand/client").FeishuOnboardingCapability;
+  feishuOnboarding: import("@ateam/client").FeishuOnboardingCapability;
   egoBrowserSetup: EgoBrowserSetupCapability;
-  projectGit: import("@silverhand/client").ProjectGitCapability;
+  projectGit: import("@ateam/client").ProjectGitCapability;
   localPreview: LocalPreviewCapability;
   localWorkbench: LocalWorkbenchCapability;
   getDesktopBuildConfig(): Promise<DesktopBuildConfig>;

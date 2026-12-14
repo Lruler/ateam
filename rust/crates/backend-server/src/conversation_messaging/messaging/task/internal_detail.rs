@@ -9,13 +9,13 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentBoardResolver, AgentRead, BoardAuthorization, BoardScopeRequest, BoardScopeSource,
     ReadViewer, TaskAuthorizedPointRead, TaskParticipationReads, TaskReadActor, TaskReadAddress,
     TaskReadCapability, TaskReadRequest, TaskWriteDoorReads, authorize_agent_board,
     authorize_global_by_id,
 };
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use super::internal_write::selector::{
     BoardResolveRefusal, ResolvedBoard, WorkspaceSelector, resolve_write_board,
@@ -83,7 +83,7 @@ where
 
     let (address, actor) = if let Some(raw) = id_raw {
         let Ok(id) =
-            silverhand_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
+            ateam_backend_core::conversation_messaging::messaging::task::TaskId::parse(raw)
         else {
             return invalid();
         };
@@ -293,7 +293,7 @@ mod tests {
         http::Request,
     };
     use serde::Deserialize;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::task::{
             BoardKey, BoardResolution, PairKey, TaskByIdCapability, TaskWriteCapability,
             VisibleTaskPoint, WorkspaceMembership,
@@ -324,7 +324,7 @@ mod tests {
     impl TaskWriteDoorReads for CountingBoards {
         async fn may_mutate_task_by_id(
             &mut self,
-            _task: &silverhand_backend_core::conversation_messaging::messaging::task::TaskId,
+            _task: &ateam_backend_core::conversation_messaging::messaging::task::TaskId,
             _agent: &AgentId,
             _required: TaskByIdCapability,
         ) -> Result<bool, PersistenceFailure> {
@@ -369,7 +369,7 @@ mod tests {
             request: &BoardScopeRequest,
         ) -> Result<BoardResolution, PersistenceFailure> {
             Ok(BoardResolution::Resolved(
-                silverhand_backend_core::conversation_messaging::messaging::task::ResolvedBoard {
+                ateam_backend_core::conversation_messaging::messaging::task::ResolvedBoard {
                     agent: request.agent.clone(),
                     source: request.source.clone(),
                     board: BoardKey::Pair(PairKey::parse("a__b").unwrap()),
@@ -438,7 +438,7 @@ mod tests {
             &self,
             _viewer: UserId,
             _conversation: ConversationId,
-            _number: silverhand_backend_core::conversation_messaging::messaging::task::TaskNumber,
+            _number: ateam_backend_core::conversation_messaging::messaging::task::TaskNumber,
         ) -> Result<Option<VisibleTaskPoint>, PersistenceFailure> {
             unreachable!("internal detail uses the address-bound method")
         }
@@ -478,9 +478,9 @@ mod tests {
         let response = board_refusal(BoardResolveRefusal::AmbiguousWorkspace {
             reason: "2 workspaces named \"alpha\"; disambiguate with --workspace-id".to_owned(),
             candidates: vec![
-                silverhand_backend_core::foundation::identity::WorkspaceId::parse("ws-secret-a")
+                ateam_backend_core::foundation::identity::WorkspaceId::parse("ws-secret-a")
                     .unwrap(),
-                silverhand_backend_core::foundation::identity::WorkspaceId::parse("ws-secret-b")
+                ateam_backend_core::foundation::identity::WorkspaceId::parse("ws-secret-b")
                     .unwrap(),
             ],
         });

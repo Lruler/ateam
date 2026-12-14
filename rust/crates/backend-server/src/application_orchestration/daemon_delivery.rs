@@ -3,7 +3,7 @@
 use std::{future::Future, pin::Pin, sync::Arc, time::Duration};
 
 use axum::Router;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::runtime_delivery::{RuntimeDispatchReadPort, RuntimeInboxCustodyPort},
     foundation::identity::{ConversationId, HostId, UserId},
     host_runtime::aftermath::AgentAvailabilityAnnouncer,
@@ -112,7 +112,7 @@ impl<C, D, H> DaemonDeliveryRuntime<C, D, H> {
         DaemonRuntimeEventError,
     >
     where
-        D: silverhand_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+        D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
     {
         self.runtime.conversation_run_states(conversation).await
     }
@@ -133,10 +133,10 @@ impl<C, D, H> DaemonDeliveryRuntime<C, D, H> {
     pub(crate) async fn hydrate_run_states_for_test(
         &self,
         host: &str,
-        daemon: &silverhand_backend_core::foundation::identity::DaemonInstanceId,
+        daemon: &ateam_backend_core::foundation::identity::DaemonInstanceId,
         connection_id: &str,
         active_agents: std::collections::HashSet<
-            silverhand_backend_core::foundation::identity::AgentId,
+            ateam_backend_core::foundation::identity::AgentId,
         >,
         runtimes: Vec<crate::host_runtime::runtime_event_settlement::HydratedRuntime>,
     ) -> Result<(), DaemonRuntimeEventError>
@@ -151,7 +151,7 @@ impl<C, D, H> DaemonDeliveryRuntime<C, D, H> {
 
 impl<C, D, H> DaemonDeliveryRuntime<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -220,7 +220,7 @@ where
 
     pub fn router<A>(&self, host_ready: Arc<dyn HostReadyObserver>, availability: A) -> Router
     where
-        H: silverhand_backend_core::host_runtime::lifecycle::HostActivationPort,
+        H: ateam_backend_core::host_runtime::lifecycle::HostActivationPort,
         A: AgentAvailabilityAnnouncer,
     {
         self.transport.router(
@@ -243,7 +243,7 @@ where
     pub(crate) async fn start(
         &self,
         conversation: &ConversationId,
-        agent: &silverhand_backend_core::foundation::identity::AgentId,
+        agent: &ateam_backend_core::foundation::identity::AgentId,
     ) -> Result<(), DaemonDeliveryError> {
         self.runtime.start(conversation, agent).await
     }
@@ -251,7 +251,7 @@ where
     pub(crate) async fn start_if_idle(
         &self,
         conversation: &ConversationId,
-        agent: &silverhand_backend_core::foundation::identity::AgentId,
+        agent: &ateam_backend_core::foundation::identity::AgentId,
     ) -> Result<(), DaemonDeliveryError> {
         self.runtime.start_if_idle(conversation, agent).await
     }
@@ -259,7 +259,7 @@ where
     pub(crate) async fn deliver(
         &self,
         conversation: &ConversationId,
-        agent: &silverhand_backend_core::foundation::identity::AgentId,
+        agent: &ateam_backend_core::foundation::identity::AgentId,
     ) -> Result<(), DaemonDeliveryError> {
         self.runtime.deliver(conversation, agent).await
     }
@@ -317,7 +317,7 @@ struct ProductionHostAuthentication<H>(H);
 
 impl<H> DaemonHostAuthentication for ProductionHostAuthentication<H>
 where
-    H: HostCredentialLookup + silverhand_backend_core::host_runtime::lifecycle::HostActivationPort,
+    H: HostCredentialLookup + ateam_backend_core::host_runtime::lifecycle::HostActivationPort,
 {
     fn activate<'a>(
         &'a self,
@@ -440,7 +440,7 @@ struct ProductionHostReady<C, D, A> {
 
 impl<C, D, A> DaemonHostReadyEffect for ProductionHostReady<C, D, A>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     A: AgentAvailabilityAnnouncer,
 {
@@ -499,13 +499,13 @@ struct ProductionStatusSeedEffect<C, D> {
 
 impl<C, D> DaemonStatusSeedEffect for ProductionStatusSeedEffect<C, D>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
 {
     fn attached(
         &self,
         host: HostId,
-        daemon: silverhand_backend_core::foundation::identity::DaemonInstanceId,
+        daemon: ateam_backend_core::foundation::identity::DaemonInstanceId,
         connection_id: String,
         owner: UserId,
         authority: DaemonConnectionAuthority,

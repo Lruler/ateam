@@ -14,14 +14,14 @@ use std::{
 };
 
 use log_capture::LogBuffer;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     viewer_read_model::presence::LastSeenAt,
     viewer_read_model::presence_grace::{GraceWindow, PresenceFact},
     viewer_read_model::user_presence_last_seen::LastSeenSink,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     foundation::scope_event_transport::ConnectionLifecycle,
     host_runtime::host_agent_background::presence_grace_timer::{
         PresenceFactSink, PresenceGraceTimers,

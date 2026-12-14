@@ -37,15 +37,15 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentDisplayNameReader, BoardKey, CreatePlacement, ExistingSourceTask, TaskContent,
     TaskCreateAdmissionFailure, TaskCreateAdmissionReads, TaskCreateBatch, TaskCreateOutcome,
     TaskCreatePlan, TaskCreateWrite, TaskCreatedWitness, TaskCreator, TaskEventAssignee,
     TaskMutationWitness, TaskParticipationReads, TaskSystemActor, TaskTitle, TaskWriteCapability,
     TaskWriteDoorReads, ThreadRootId, admit_task_create,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, WorkspaceId};
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use crate::conversation_messaging::messaging::task::aftermath::{
     TaskMutationAftermath, run_agent_aftermath,
@@ -172,7 +172,7 @@ struct ValidatedItem {
     title: TaskTitle,
     content: TaskContent,
     source_message_id:
-        Option<silverhand_backend_core::conversation_messaging::messaging::task::SourceMessageId>,
+        Option<ateam_backend_core::conversation_messaging::messaging::task::SourceMessageId>,
 }
 
 struct ValidatedCreate {
@@ -197,7 +197,7 @@ impl ValidatedCreate {
             // semantic refusal here, not a `not_found` at the writer.
             let source_message_id = match item.source_message_id.into_option() {
                 Some(raw) => Some(
-                    silverhand_backend_core::conversation_messaging::messaging::task::SourceMessageId::parse(raw)
+                    ateam_backend_core::conversation_messaging::messaging::task::SourceMessageId::parse(raw)
                         .map_err(|_| ())?,
                 ),
                 None => None,
@@ -490,7 +490,7 @@ where
 async fn board_key_for<D: TaskWriteDoorReads>(
     door: &mut D,
     conversation: &ConversationId,
-) -> Result<Option<BoardKey>, silverhand_backend_core::foundation::persistence::PersistenceFailure>
+) -> Result<Option<BoardKey>, ateam_backend_core::foundation::persistence::PersistenceFailure>
 {
     door.conversation_board(conversation).await
 }
@@ -588,16 +588,16 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::extract::Extension;
     use axum::http::Request;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         CreatedEventMessageId, SourceMessageId, TaskCreateConversationState, TaskCreateSourceRef,
         TaskId, TaskNumber, TaskStatus, WorkspaceMembership,
     };
-    use silverhand_backend_core::foundation::identity::DaemonInstanceId;
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::identity::DaemonInstanceId;
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
-    use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+    use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
     use std::convert::Infallible;
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -685,7 +685,7 @@ mod tests {
             &mut self,
             _task: &TaskId,
             _agent: &AgentId,
-            _required: silverhand_backend_core::conversation_messaging::messaging::task::TaskByIdCapability,
+            _required: ateam_backend_core::conversation_messaging::messaging::task::TaskByIdCapability,
         ) -> Result<bool, PersistenceFailure> {
             Ok(true)
         }
@@ -701,7 +701,7 @@ mod tests {
             _c: &ConversationId,
         ) -> Result<Option<BoardKey>, PersistenceFailure> {
             Ok(Some(BoardKey::Pair(
-                silverhand_backend_core::conversation_messaging::messaging::task::PairKey::parse(
+                ateam_backend_core::conversation_messaging::messaging::task::PairKey::parse(
                     "a__b",
                 )
                 .unwrap(),
@@ -789,7 +789,7 @@ mod tests {
         async fn is_user_participant(
             &mut self,
             _conversation: &ConversationId,
-            _user: &silverhand_backend_core::foundation::identity::UserId,
+            _user: &ateam_backend_core::foundation::identity::UserId,
         ) -> Result<bool, PersistenceFailure> {
             Ok(true)
         }
@@ -810,11 +810,11 @@ mod tests {
             _a: &AgentId,
         ) -> Result<
             Option<
-                silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames,
+                ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames,
             >,
             PersistenceFailure,
         > {
-            Ok(Some(silverhand_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
+            Ok(Some(ateam_backend_core::conversation_messaging::messaging::task::AgentEventNames::new("alice", "Alice")))
         }
     }
 
@@ -835,13 +835,13 @@ mod tests {
                         .enumerate()
                         .map(|(i, plan)| {
                             TaskCreatedWitness::new(TaskMutationWitness {
-                                kind: silverhand_backend_core::conversation_messaging::messaging::task::TaskEventKind::Create,
+                                kind: ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Create,
                                 task_id: TaskId::parse(format!("task-{}", i + 1)).unwrap(),
                                 task_number: TaskNumber::new((i + 1) as i64).unwrap(),
-                                event_message: silverhand_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
+                                event_message: ateam_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage::new(
                                     CreatedEventMessageId::parse(format!("msg-{}", i + 1)).unwrap(),
                                     batch.conversation_id().clone(), plan.thread_root_id.clone(),
-                                    silverhand_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, i as i64 + 1, 1,
+                                    ateam_backend_core::conversation_messaging::messaging::task::TaskEventMessage { content: "event".into(), metadata: "{}".into() }, i as i64 + 1, 1,
                                 ),
                                 conversation_id: batch.conversation_id().clone(),
                                 board: batch.board().clone(),

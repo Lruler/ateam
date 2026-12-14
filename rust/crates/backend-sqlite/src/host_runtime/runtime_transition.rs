@@ -5,8 +5,8 @@
 //! row it actually touched from its own `RETURNING` clause — the acquired lock's
 //! `id`/`target`/`started_at`, or the committed after-image's every column — and the
 //! core free functions
-//! ([`begin_runtime_transition`](silverhand_backend_core::host_runtime::runtime_transition::begin_runtime_transition),
-//! [`complete_runtime_transition`](silverhand_backend_core::host_runtime::runtime_transition::complete_runtime_transition))
+//! ([`begin_runtime_transition`](ateam_backend_core::host_runtime::runtime_transition::begin_runtime_transition),
+//! [`complete_runtime_transition`](ateam_backend_core::host_runtime::runtime_transition::complete_runtime_transition))
 //! bind the subject and seal it against the request. The adapter cannot claim success
 //! for a row it did not touch: no `RETURNING` row means no witness.
 //!
@@ -27,7 +27,7 @@
 //! cleared together in every statement, satisfying the schema's paired CHECK and its
 //! insert/update triggers.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, ConversationId},
     foundation::persistence::PersistenceFailure,
     host_runtime::runtime_credential::RuntimeScope,
@@ -407,7 +407,7 @@ impl RuntimeTransitionSeatRead for SqliteHostAgentStore {
 mod tests {
     use std::{path::PathBuf, time::Duration};
 
-    use silverhand_backend_core::host_runtime::runtime_transition::{
+    use ateam_backend_core::host_runtime::runtime_transition::{
         BeginTransition, CompleteTransition, abort_runtime_transition, begin_runtime_transition,
         complete_runtime_transition,
     };

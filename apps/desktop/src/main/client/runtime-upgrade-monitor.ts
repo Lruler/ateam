@@ -4,7 +4,7 @@ import {
   MINIMUM_SERVER_API_EPOCH,
   UpgradeRequiredBodySchema,
   type DesktopApiAdvertisement,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 export interface RuntimeUpgradeMonitorDeps {
   /** Fetch the current `desktop_api` advertisement (server-info, exempt path). */

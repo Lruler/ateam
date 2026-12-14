@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { UnreadUpdatedMessagePayloadSchema } from "@silverhand/shared";
-import type { ServerFrame } from "@silverhand/shared";
+import { UnreadUpdatedMessagePayloadSchema } from "@ateam/shared";
+import type { ServerFrame } from "@ateam/shared";
 import { isCurrentViewerScope, onWsFrame } from "@/lib/ws-client";
 import {
   invalidateMessageUnreadQueries,

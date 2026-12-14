@@ -34,7 +34,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         CapabilityDenied, SendCapability,
         collaboration::stale_message_resolution::{
@@ -46,7 +46,7 @@ use silverhand_backend_core::{
     foundation::persistence::PersistenceFailure,
     host_runtime::runtime_credential::RuntimeScope,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     conversation_messaging::messaging::collaboration::stale_message_resolution::{
         StaleMessageResolutionObservation, StaleMessageResolutionObserver,
         TracingStaleMessageResolutionObserver, router as stale_message_resolution_router,
@@ -57,7 +57,7 @@ use silverhand_backend_server::{
         RuntimeStartTransport, require_runtime_credential,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::messaging::{
         MessagingStore,
         collaboration::stale_message_resolution::SqliteStaleMessageResolutionAdmission,

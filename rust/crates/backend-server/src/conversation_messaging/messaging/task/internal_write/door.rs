@@ -13,11 +13,11 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentExistenceReader, TaskByIdCapability, TaskId, TaskNumber, TaskNumberResolver,
     TaskWriteCapability, TaskWriteDoorReads,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
 
 use super::selector::{
     BoardResolveRefusal, ResolvedBoard, WorkspaceSelector, resolve_write_board_with_source_board,

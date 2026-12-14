@@ -1,5 +1,5 @@
 /**
- * WebSocket frame type definitions for the Silverhand single-connection event bus.
+ * WebSocket frame type definitions for the Ateam single-connection event bus.
  *
  * Transport contract:
  * - Client connects with the main-owned session cookie scoped to the

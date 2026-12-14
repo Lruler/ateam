@@ -11,7 +11,7 @@ import {
   ViewIcon,
   type IconComponent,
 } from "@/icons";
-import type { TaskStatus } from "@silverhand/shared";
+import type { TaskStatus } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { AppContextMenu, AppContextMenuItem } from "@/components/menus/app-context-menu";
 import { t } from "@/lib/i18n";

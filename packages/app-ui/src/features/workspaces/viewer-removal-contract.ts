@@ -56,7 +56,7 @@
 // form-agnostic behavioural backstop that scans the entire cache for any
 // surviving wsId) already cover the off-registry residue for the current files.
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import type { ListActivityDto, ListFavoritesDto } from "@silverhand/shared";
+import type { ListActivityDto, ListFavoritesDto } from "@ateam/shared";
 import {
   activityKey,
   attentionBadgesKey,

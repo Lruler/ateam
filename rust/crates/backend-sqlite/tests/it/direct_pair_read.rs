@@ -1,12 +1,12 @@
 use std::error::Error;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::{DirectPairCounterpart, DirectPairReadModel},
     conversation_messaging::messaging::{ActiveAuthor, PrincipalIdentity},
     foundation::identity::UserId,
     identity_access::agents::runtime::RuntimeKind,
 };
-use silverhand_backend_sqlite::conversation_messaging::direct_pair_read::{
+use ateam_backend_sqlite::conversation_messaging::direct_pair_read::{
     DirectPairReadError, SqliteDirectPairReadModel,
 };
 use sqlx::Connection;

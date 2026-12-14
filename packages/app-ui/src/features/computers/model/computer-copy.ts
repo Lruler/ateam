@@ -22,7 +22,7 @@ export const computerCopy = () =>
     dialogTitle: t("computers.addAComputer"),
     dialogIntro: t("computers.runThisCommandOn"),
     connectionCommandLabel: t("computers.connectionCommand"),
-    connectionPackageName: "maestro-daemon",
+    connectionPackageName: "ateam-daemon",
     bundledInstallHint: t("computers.bundledInstallHint"),
     reveal: t("computers.reveal"),
     hide: t("computers.hide"),

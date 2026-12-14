@@ -30,8 +30,8 @@ function manifest(overrides: Record<string, unknown> = {}): string {
 }
 
 beforeEach(async () => {
-  const parent = process.env.DONE_DATA_DIR;
-  if (!parent) throw new Error("sidecar tests require isolated DONE_DATA_DIR");
+  const parent = process.env.ATEAM_DATA_DIR;
+  if (!parent) throw new Error("sidecar tests require isolated ATEAM_DATA_DIR");
   await mkdir(parent, { recursive: true });
   root = await mkdtemp(join(parent, "sidecar-"));
   await mkdir(join(root, "artifact"));
@@ -157,9 +157,9 @@ describe("packaged sidecar verification", () => {
 it.each([
   [
     true,
-    "/Applications/Ateam.app/Contents/Resources/done-backend/done-backend.manifest.json",
+    "/Applications/Ateam.app/Contents/Resources/ateam-backend/ateam-backend.manifest.json",
   ],
-  [false, "/project/rust/target/release/done-backend.manifest.json"],
+  [false, "/project/rust/target/release/ateam-backend.manifest.json"],
 ] as const)("locates the manifest for packaged=%s", (isPackaged, expected) => {
   expect(
     resolveBackendSidecarManifestPath({

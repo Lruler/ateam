@@ -4,7 +4,7 @@ import {
   CompleteEmbeddedProfileSetupInputSchema,
   EmbeddedProfileSetupResponseSchema,
   type UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, apiUpload, ApiError } from "@/lib/api";
 import { parseApiErrorBody } from "@/lib/api-error-message";
 import type { ProfileSetupValues } from "./profile-setup-form";

@@ -1,7 +1,7 @@
 /**
  * Driver-side type contracts shared between backend (prompt assembly,
  * sanitization) and host (parse fanout). The actual `Driver` interface
- * and concrete implementations live in `@silverhand/host/drivers` since
+ * and concrete implementations live in `@ateam/host/drivers` since
  * they use Node-only APIs (`crypto`, `child_process`, `NodeJS.ProcessEnv`).
  *
  * `ParsedEvent` is the unified event union a driver's `parseLine`
@@ -9,7 +9,7 @@
  *
  *   - The host's RealSupervisor — emits each parsed event as a
  *     `runtime_parsed_event` frame on the daemon→backend wire (see
- *     `@silverhand/host` `protocol.ts`). This crossing is the reason
+ *     `@ateam/host` `protocol.ts`). This crossing is the reason
  *     the union needs a runtime zod schema: the host validates outbound
  *     frames (`ParsedEventSchema.parse(parsed)` before encoding); the
  *     backend validates inbound frames again on the other end.

@@ -1,4 +1,4 @@
-import type { ProjectWork, TaskDetailDto } from "@silverhand/shared";
+import type { ProjectWork, TaskDetailDto } from "@ateam/shared";
 import { expect, it } from "vitest";
 import { projectTaskExecutionEvidence } from "./use-task-execution-evidence";
 

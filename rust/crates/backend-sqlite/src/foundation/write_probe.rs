@@ -28,7 +28,7 @@
 //! probe cannot outlive the store's usability — the gate for that lives beside the
 //! store, where the handle is private.
 
-use silverhand_backend_core::foundation::persistence::{PersistenceFailure, WriteProbe};
+use ateam_backend_core::foundation::persistence::{PersistenceFailure, WriteProbe};
 use thiserror::Error;
 
 const IMMEDIATE_WRITE_BEGIN: &str = "BEGIN IMMEDIATE";
@@ -78,7 +78,7 @@ impl WriteProbe for SqliteWriteProbe {
             .err()
             .map(|SqliteWriteProbeError::Sql(error)| error);
         metrics::histogram!(
-            "silverhand_db_readiness_probe_duration_seconds",
+            "ateam_db_readiness_probe_duration_seconds",
             "outcome" => super::statement_metrics::outcome(error),
         )
         .record(started.elapsed().as_secs_f64());
@@ -106,7 +106,7 @@ mod tests {
         dir: &TempDir,
         busy_timeout: Duration,
     ) -> (std::path::PathBuf, MessagingStore) {
-        let path = dir.path().join("silverhand.sqlite");
+        let path = dir.path().join("ateam.sqlite");
         crate::current_schema::create_current_schema(&path)
             .await
             .close()

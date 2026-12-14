@@ -1,4 +1,4 @@
-import type { AppUpdateInstallMode, AppUpdateState } from "@silverhand/client";
+import type { AppUpdateInstallMode, AppUpdateState } from "@ateam/client";
 
 /** The install mechanism; supplied once a release channel exists. */
 export interface AppUpdateEngine {

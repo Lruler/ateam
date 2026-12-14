@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DaemonHostConfig } from "@silverhand/shared";
-import type { HostOutboundReloadResult } from "@silverhand/host";
+import type { DaemonHostConfig } from "@ateam/shared";
+import type { HostOutboundReloadResult } from "@ateam/host";
 import {
   performOutboundReload,
   bindAttachmentAccessor,

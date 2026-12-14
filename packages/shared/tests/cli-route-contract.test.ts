@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import routes from '../src/cli-route-contract.json';
 import { internalPaths } from '../src/api/paths';
-import { SILVERHAND_COMMAND_DOMAINS } from '../src/cli-command-manifest';
+import { ATEAM_COMMAND_DOMAINS } from '../src/cli-command-manifest';
 
 describe('CLI audit route contract', () => {
   it('covers the public internal paths in both directions', () => {
@@ -29,7 +29,7 @@ describe('CLI audit route contract', () => {
 
   it('attributes every route to a discoverable CLI command', () => {
     const known = new Set<string>();
-    for (const domain of SILVERHAND_COMMAND_DOMAINS) {
+    for (const domain of ATEAM_COMMAND_DOMAINS) {
       for (const noun of domain.nouns) {
         for (const verb of noun.verbs) known.add(`${noun.noun} ${verb}`);
         if ('facets' in noun) {
@@ -51,7 +51,7 @@ it('retired TS server packages cannot re-enter the workspace', () => {
   }
   const desktop = JSON.parse(readFileSync(resolve(root, 'apps/desktop/package.json'), 'utf8'));
   for (const deps of [desktop.dependencies, desktop.devDependencies]) {
-    expect(deps).not.toHaveProperty('@silverhand/backend');
-    expect(deps).not.toHaveProperty('@silverhand/server');
+    expect(deps).not.toHaveProperty('@ateam/backend');
+    expect(deps).not.toHaveProperty('@ateam/server');
   }
 });

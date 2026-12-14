@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { ServerFrame } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { decideAgentSyncAction } from "@/features/agents/model/agent-sync";
 import {

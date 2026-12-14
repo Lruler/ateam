@@ -14,7 +14,7 @@ use axum::{
 };
 use futures_util::stream;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock, SendEntropy,
         collaboration::channel_directory::{
@@ -28,7 +28,7 @@ use silverhand_backend_core::{
     },
     foundation::identity::{ConversationId, UserId, WorkspaceId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 use tracing_subscriber::fmt::MakeWriter;
@@ -110,7 +110,7 @@ struct PublishDriver;
 impl HumanChannelCreateAftermath for Effects {
     async fn workspace_channels_changed(
         &self,
-        _: &silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::BoundHumanChannelCreation,
+        _: &ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::BoundHumanChannelCreation,
     ) -> Result<(), ChannelCreationPublicationFailure> {
         self.events.lock().unwrap().push("publish");
         if self.fail {
@@ -124,7 +124,7 @@ impl HumanChannelCreateAftermath for Effects {
 
     fn title_address_taken(
         &self,
-        _: &silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::BoundHumanChannelCreation,
+        _: &ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::BoundHumanChannelCreation,
     ) {
         self.events.lock().unwrap().push("audit");
     }

@@ -6,12 +6,12 @@ use lettre::{
     message::{Mailbox, MultiPart},
     transport::smtp::Error as SmtpError,
 };
-use silverhand_backend_server::identity_access::password_recovery::{
+use ateam_backend_server::identity_access::password_recovery::{
     MailSendFailure, RecoveryMailer,
 };
 
-const SMTP_URL_ENV: &str = "SILVERHAND_SMTP_URL";
-const MAIL_FROM_ENV: &str = "SILVERHAND_MAIL_FROM";
+const SMTP_URL_ENV: &str = "ATEAM_SMTP_URL";
+const MAIL_FROM_ENV: &str = "ATEAM_MAIL_FROM";
 const SMTP_TIMEOUT: Duration = Duration::from_secs(10);
 const RECOVERY_HTML: &str = include_str!("mail/recovery-code.html");
 
@@ -30,13 +30,13 @@ impl std::fmt::Debug for MailConfig {
 
 #[derive(Debug, thiserror::Error)]
 pub enum MailConfigError {
-    #[error("SILVERHAND_SMTP_URL and SILVERHAND_MAIL_FROM must be set together")]
+    #[error("ATEAM_SMTP_URL and ATEAM_MAIL_FROM must be set together")]
     Incomplete,
     #[error(
-        "SILVERHAND_SMTP_URL must be smtps://… (implicit TLS) or smtp://…?tls=required (STARTTLS)"
+        "ATEAM_SMTP_URL must be smtps://… (implicit TLS) or smtp://…?tls=required (STARTTLS)"
     )]
     InvalidUrl,
-    #[error("SILVERHAND_MAIL_FROM is not a valid mailbox")]
+    #[error("ATEAM_MAIL_FROM is not a valid mailbox")]
     InvalidFrom,
 }
 

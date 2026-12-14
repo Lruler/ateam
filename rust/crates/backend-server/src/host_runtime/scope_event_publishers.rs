@@ -2,7 +2,7 @@
 
 use std::{error::Error, fmt};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId},
     foundation::scope_event::EventScope,
     host_runtime::agent_availability_read::AgentAvailabilityReadModel,
@@ -41,7 +41,7 @@ impl ScopeEventHub {
     /// stays private, preventing cross-crate callers from selecting another hub.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_server::{
+    /// use ateam_backend_server::{
     ///     foundation::scope_event_transport::ScopeEventHub,
     ///     host_runtime::scope_event_publishers::HubAgentAvailabilityAnnouncer,
     /// };
@@ -51,7 +51,7 @@ impl ScopeEventHub {
     /// ```
     ///
     /// ```
-    /// use silverhand_backend_server::foundation::scope_event_transport::ScopeEventHub;
+    /// use ateam_backend_server::foundation::scope_event_transport::ScopeEventHub;
     ///
     /// let hub = ScopeEventHub::production().unwrap();
     /// let _ = hub.agent_availability_announcer((), ());

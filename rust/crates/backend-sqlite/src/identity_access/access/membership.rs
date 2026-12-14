@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::membership::{
         CommittedMembershipNotice, MembershipAuditParticipant, member_removed_audit,
     },
@@ -224,7 +224,7 @@ async fn insert_departure_notices(
     workspace: &WorkspaceId,
     member_kind: &str,
     member_id: &str,
-    notice: &silverhand_backend_core::conversation_messaging::messaging::collaboration::membership::MembershipAudit,
+    notice: &ateam_backend_core::conversation_messaging::messaging::collaboration::membership::MembershipAudit,
     now: i64,
 ) -> Result<Vec<CommittedMembershipNotice>, PersistenceFailure> {
     let query = if member_kind == "agent" {
@@ -260,7 +260,7 @@ async fn insert_departure_notices(
                     .map_err(PersistenceFailure::from_source)?,
                 workspace_id: workspace.clone(),
                 message_id:
-                    silverhand_backend_core::conversation_messaging::messaging::MessageId::parse(
+                    ateam_backend_core::conversation_messaging::messaging::MessageId::parse(
                         message,
                     )
                     .map_err(PersistenceFailure::from_source)?,
@@ -1146,7 +1146,7 @@ mod tests {
         let notice = sqlx::query("SELECT content,json_extract(metadata,'$.actor_kind') actor_kind,json_extract(metadata,'$.member_kind') member_kind,json_extract(metadata,'$.member_id') member_id FROM messages WHERE conversation_id='channel' AND json_extract(metadata,'$.subtype')='conversation_member_removed'").fetch_one(&mut db).await.unwrap();
         assert_eq!(
             notice.get::<String, _>("content"),
-            "<silverhand://human/creator> left this conversation."
+            "<ateam://human/creator> left this conversation."
         );
         assert_eq!(notice.get::<String, _>("actor_kind"), "user");
         assert_eq!(notice.get::<String, _>("member_kind"), "human");

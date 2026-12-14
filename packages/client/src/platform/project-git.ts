@@ -1,4 +1,4 @@
-import type { ProjectRepository } from "@silverhand/shared";
+import type { ProjectRepository } from "@ateam/shared";
 
 export interface GitWorktreeFile {
   key: string;

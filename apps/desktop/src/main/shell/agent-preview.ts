@@ -2,7 +2,7 @@
 
 import type { WebContents } from "electron";
 import { randomUUID } from "node:crypto";
-import type { AgentPreviewAction, AgentPreviewResult } from "@silverhand/shared";
+import type { AgentPreviewAction, AgentPreviewResult } from "@ateam/shared";
 
 const WORLD = 199;
 type PageAction = (

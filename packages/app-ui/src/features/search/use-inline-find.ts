@@ -1,8 +1,8 @@
 import { usePageLive } from "@/navigation/page-stack";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { SearchDto } from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+import type { SearchDto } from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 
 export const INLINE_FIND_LIMIT = 500;

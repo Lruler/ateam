@@ -2,7 +2,7 @@
 //! from the `routes.ts` embedded handler. The backend-app composition mounts [`router`]
 //! once at the top level and serves through
 //! `into_make_service_with_connect_info::<SocketAddr>()`. The handler is a thin transport over
-//! [`silverhand_backend_core::embedded_bootstrap::bootstrap_session`].
+//! [`ateam_backend_core::embedded_bootstrap::bootstrap_session`].
 //!
 //! ## Every pre-verdict failure collapses to an indistinguishable 404
 //!
@@ -33,7 +33,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     embedded_bootstrap::{
         BootstrapPorts, EmbeddedBootstrap, EmbeddedBootstrapUnitOfWork, bootstrap_session,
     },
@@ -301,7 +301,7 @@ mod tests {
         extract::connect_info::MockConnectInfo,
         http::Request,
     };
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         embedded_bootstrap::BootstrapChoice,
         foundation::identity::UserId,
         foundation::persistence::PersistenceFailure,

@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: agent. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: agent. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import {
   AgentSessionScopeSchema,
@@ -279,7 +279,7 @@ export const UpdateAgentEnvInputSchema = z.object({
 });
 export type UpdateAgentEnvInput = z.infer<typeof UpdateAgentEnvInputSchema>;
 
-// ── Self-profile (`silverhand profile get|update`, #task:1178) ─────────
+// ── Self-profile (`ateam profile get|update`, #task:1178) ─────────
 //
 // The executing subject's view of its OWN profile metadata. This is a
 // SUBSET of AgentDto (identity + the editable text fields + the derived
@@ -300,7 +300,7 @@ export const AgentProfileDtoSchema = z.object({
 });
 export type AgentProfileDto = z.infer<typeof AgentProfileDtoSchema>;
 
-// Text fields of `silverhand profile update`. Avatar is intentionally
+// Text fields of `ateam profile update`. Avatar is intentionally
 // ABSENT — bytes ride the multipart avatar route, never base64 in JSON.
 // Mirrors the display_name / description subset of UpdateAgentInputSchema
 // so the two write paths share one validation contract (single source of
@@ -318,7 +318,7 @@ export type UpdateProfileInput = z.infer<typeof UpdateProfileInputSchema>;
  * backend on any identity write that changes what the agent directory
  * shows — UPDATE, CREATION, and DELETION:
  *   - update: human `PATCH /api/agents/:id`, human avatar upload/delete,
- *     the agent's own `silverhand profile update` (display_name /
+ *     the agent's own `ateam profile update` (display_name /
  *     description / avatar), and a completed runtime transition — the
  *     callers of `AgentService.publishChanged`.
  *   - create: a genuine agent provisioning, published once as a

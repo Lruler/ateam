@@ -11,7 +11,7 @@
 //! cascades erase the workspace, its conversations and their attachments, which is
 //! why the capture is taken first: the storage keys vanish with the rows.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::{
         cascade::CascadeConsent,
         contract::TeardownFailure,
@@ -89,7 +89,7 @@ impl AgentTeardownUnitOfWork for SqliteHostAgentStore {
 mod tests {
     use std::{path::PathBuf, time::Duration};
 
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, HostId},
         host_runtime::runtime_credential::RuntimeScope,
         host_runtime::runtime_event::RuntimeObservedStatus,

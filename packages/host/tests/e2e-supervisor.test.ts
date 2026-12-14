@@ -51,7 +51,7 @@ interface E2eFixture {
 }
 
 async function setupFixture(opts?: { failStartupDelivery?: boolean }): Promise<E2eFixture> {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-e2e-supervisor-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-e2e-supervisor-'));
   const socketPath = join(dir, 'daemon.sock');
   const pidFilePath = join(dir, 'daemon.pid');
   const logDir = join(dir, 'logs');

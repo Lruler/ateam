@@ -1,5 +1,5 @@
-import type { DaemonHostConfig, ServerConnectionProfile } from "@silverhand/shared";
-import type { HostOutboundReloadFailureReason, HostOutboundReloadResult } from "@silverhand/host";
+import type { DaemonHostConfig, ServerConnectionProfile } from "@ateam/shared";
+import type { HostOutboundReloadFailureReason, HostOutboundReloadResult } from "@ateam/host";
 import { startAttachWatchdog, type ExpectedAttachWindow } from "./outbound-attach.js";
 import type {
   GetHostAttachmentFn,

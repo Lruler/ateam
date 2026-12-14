@@ -1,4 +1,4 @@
-import type { ConversationAgentRuntimeDto, ConversationAgentStatus } from "@silverhand/shared";
+import type { ConversationAgentRuntimeDto, ConversationAgentStatus } from "@ateam/shared";
 import type { RosterMembership } from "../hooks/hooks";
 
 /**

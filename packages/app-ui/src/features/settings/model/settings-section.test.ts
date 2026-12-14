@@ -124,12 +124,12 @@ describe("settings-section store — logout does not hand the section to the nex
     const storage = workingStorage();
     const store = await loadStore(storage);
     store.persistSettingsSection("connection");
-    expect(storage.getItem("silverhand:settings-section")).toBe("connection");
+    expect(storage.getItem("ateam:settings-section")).toBe("connection");
 
     store.clearSettingsSection();
 
     expect(store.readSettingsSection()).toBe("account");
-    expect(storage.getItem("silverhand:settings-section")).toBeNull();
+    expect(storage.getItem("ateam:settings-section")).toBeNull();
   });
 
   it("clears the section even when storage refuses the removal", async () => {

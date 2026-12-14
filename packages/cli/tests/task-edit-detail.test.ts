@@ -1,5 +1,5 @@
 /**
- * `silverhand task edit` / `task detail` command guards + wire mapping.
+ * `ateam task edit` / `task detail` command guards + wire mapping.
  * Locks: the task number arrives as a POSITIONAL operand (validated
  * client-side before any request), edit requires at least one of
  * --title / --body / --clear-body and maps to the last-write-wins wire

@@ -8,15 +8,15 @@
 //! assignee, keeps status, and notifies a human assignee. Plus the concurrency control: two agents racing to claim a
 //! free task settle as exactly one Claimed and one AlreadyClaimed.
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentClaimOutcome, AgentEventNames, AssignOutcome, AssignTarget, TaskAssigner, TaskClaimWrite,
     TaskId, TaskStatus, UnclaimOutcome,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     ParticipantHandle, PrincipalKind,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, UserId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskClaimWrite;
+use ateam_backend_core::foundation::identity::{AgentId, UserId};
+use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskClaimWrite;
 use sqlx::{Connection, Row, SqliteConnection};
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;

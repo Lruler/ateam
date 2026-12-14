@@ -10,7 +10,7 @@ import type {
   RuntimeKind,
   SwitchAgentRuntimeInput,
   UpdateAgentInput,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   RUNTIME_CATALOG,
   reasoningEffortLabel,
@@ -19,7 +19,7 @@ import {
   runtimeCliLabel,
   runtimeSupportsFastMode,
   runtimeSupportsReasoningEffort,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ModelSelect, type ModelSelection } from "./model-select";
 import { useRuntimeModels } from "@/features/computers/hooks/use-runtime-models";
 import { RuntimeModelStatus } from "./runtime-model-status";

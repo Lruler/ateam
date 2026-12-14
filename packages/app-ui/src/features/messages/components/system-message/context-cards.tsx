@@ -9,7 +9,7 @@ import {
   readChannelContextMetadata,
   readChildContextMetadata,
   readThreadAnchorMetadata,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { makeUserNameResolver } from "@/features/users/hooks";
 import { formatUserDisplayName } from "@/features/session/current-user";
 import { Markdown } from "@/features/messages/components/markdown";

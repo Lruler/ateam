@@ -3,7 +3,7 @@ import type {
   AgentRuntimeParticipation,
   AgentRuntimeSeatDto,
   AgentRuntimeStateDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   agentChannelTargets,
   agentRunAction,

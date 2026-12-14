@@ -1,5 +1,5 @@
 use super::{SqliteConsoleAnalyticsError, SqliteConsoleAnalyticsRead};
-use silverhand_backend_core::application_orchestration::console_analytics::{
+use ateam_backend_core::application_orchestration::console_analytics::{
     CalendarWindow, ConsoleUserActivity, ConsoleUserDay, ConsoleUserDetail, ConsoleUsersQuery,
     ConsoleUsersSnapshot, TOP_USERS_LIMIT, USER_PAGE_SIZE,
 };
@@ -179,7 +179,7 @@ impl SqliteConsoleAnalyticsRead {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::application_orchestration::console_analytics::ConsoleAnalyticsRead;
+    use ateam_backend_core::application_orchestration::console_analytics::ConsoleAnalyticsRead;
     use sqlx::{Connection, Executor};
 
     #[tokio::test]

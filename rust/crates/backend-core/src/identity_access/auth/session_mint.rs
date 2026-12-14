@@ -18,7 +18,7 @@ const SESSION_SECRET_BYTES: usize = 32;
 /// live surface of the plaintext; it is not a global unrepresentability claim.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::identity_access::auth::IssuedSessionSecret;
+/// use ateam_backend_core::identity_access::auth::IssuedSessionSecret;
 /// fn duplicate(secret: &IssuedSessionSecret) -> IssuedSessionSecret {
 ///     secret.clone()
 /// }

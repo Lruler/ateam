@@ -21,7 +21,7 @@
 //     This is the arm every consumer used to destroy with `= []`.
 //  3. NO ROSTER MEANS THE OTHER AUTHORITY, decided from the placement alone.
 import { describe, expect, it } from "vitest";
-import type { ConversationAgentRuntimeDto, ConversationAgentStatus } from "@silverhand/shared";
+import type { ConversationAgentRuntimeDto, ConversationAgentStatus } from "@ateam/shared";
 import {
   presenceAuthorityFor,
   projectMemberRuntimeStatus,

@@ -1,11 +1,11 @@
 //! Unclaim: agent release (rewinds to `todo`) and human unassign (status kept).
 
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentEventNames, Assignee, AssignmentRefusal, TaskEventKind, TaskId, TaskSystemActor,
     UnclaimOutcome, agent_release_status_change, assignment_open, compose_unclaim_event,
 };
-use silverhand_backend_core::foundation::identity::{AgentId, UserId};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::{AgentId, UserId};
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::{QueryBuilder, Sqlite};
 
 use super::super::row::{SELECT_TASK_JOINED, agent_event_names, decode_row};

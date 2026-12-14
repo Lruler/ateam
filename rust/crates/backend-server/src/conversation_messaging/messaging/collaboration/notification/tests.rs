@@ -375,7 +375,7 @@ impl NotificationReadPort for FixturePorts {
                 WorkspaceId::parse("workspace-1").unwrap(),
                 UnreadAnchor {
                     conversation: ConversationId::parse("conversation-1").unwrap(),
-                    message: silverhand_backend_core::conversation_messaging::messaging::MessageId::parse("message-1")
+                    message: ateam_backend_core::conversation_messaging::messaging::MessageId::parse("message-1")
                         .unwrap(),
                     thread_root: None,
                 },
@@ -484,7 +484,7 @@ impl NotificationReadPort for SenderPorts {
         _: &UserId,
         _: NotificationListQuery,
     ) -> Result<Vec<ListedNotification>, Self::Error> {
-        use silverhand_backend_core::conversation_messaging::messaging::{
+        use ateam_backend_core::conversation_messaging::messaging::{
             MessageAuthor, MessageId,
         };
         Ok(vec![ListedNotification {

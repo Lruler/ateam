@@ -16,13 +16,13 @@
 //! load-bearing: a stamp that is itself JS-safe but whose away deadline would overflow
 //! must still be refused, proving the bound is the DEADLINE, not the raw stamp range.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_presence::{self, ActivityInstant},
     host_runtime::agent_presence_read::{AgentPresenceFacts, AgentPresenceReadModel},
 };
-use silverhand_backend_sqlite::host_runtime::agent_presence_read::SqliteAgentPresenceColdRead;
+use ateam_backend_sqlite::host_runtime::agent_presence_read::SqliteAgentPresenceColdRead;
 use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 
 use crate::current_schema;

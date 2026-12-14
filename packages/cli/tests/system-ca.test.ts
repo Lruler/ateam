@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ensureSystemCaTrusted } from '../src/system-ca.js';
-import type { NodeSystemCaActivation } from '@silverhand/host/node-system-ca';
+import type { NodeSystemCaActivation } from '@ateam/host/node-system-ca';
 
 const { activate } = vi.hoisted(() => ({ activate: vi.fn() }));
-vi.mock('@silverhand/host/node-system-ca', () => ({ enableNodeSystemCa: activate }));
+vi.mock('@ateam/host/node-system-ca', () => ({ enableNodeSystemCa: activate }));
 beforeEach(() => {
   activate.mockReset();
 });

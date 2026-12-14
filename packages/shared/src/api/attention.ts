@@ -1,7 +1,7 @@
 // Attention bounded context — read-side (CQRS) projection of the human's
 // "queue waiting on me" (#task:1227). Bounded context: Attention (internal);
 // user-facing surface/feature name: Activity. Re-exported via api/index.ts →
-// @silverhand/shared. Canonical: docs/activity-lifecycle-v1.md.
+// @ateam/shared. Canonical: docs/activity-lifecycle-v1.md.
 //
 // Attention owns exactly TWO write-side aggregates, both per-viewer user
 // DECISIONS (建表准入测试, §4.2):

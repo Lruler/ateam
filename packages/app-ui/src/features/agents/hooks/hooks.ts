@@ -27,14 +27,14 @@ import type {
   SwitchAgentRuntimeInput,
   SwitchAgentRuntimeResponse,
   UpdateAgentInput,
-} from "@silverhand/shared";
-import { AgentGetResponseSchema, AVATAR_DESIGN_FIELD, apiPaths } from "@silverhand/shared";
+} from "@ateam/shared";
+import { AgentGetResponseSchema, AVATAR_DESIGN_FIELD, apiPaths } from "@ateam/shared";
 import {
   AGENT_AVAILABILITY_CHANGED_EVENT,
   AgentAvailabilityChangedEventSchema,
   AGENT_PRESENCE_CHANGED_EVENT,
   AgentPresenceChangedEventSchema,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, apiUpload, ApiError } from "@/lib/api";
 import { parseApiErrorBody } from "@/lib/api-error-message";
 import { avatarDesignKey } from "@/features/avatar-maker/hooks/use-avatar-design";
@@ -678,7 +678,7 @@ export function useCurrentChromeConfig(agentId: string) {
  *
  * One mutation instance per ServerRow so each row's pending/result state is
  * isolated. `server_name` is the RAW name (the host connects to the real
- * endpoint, not the `silverhand_profile__` runtime alias).
+ * endpoint, not the `ateam_profile__` runtime alias).
  */
 export function useMcpProbe(agentId: string) {
   return useMutation({

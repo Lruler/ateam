@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { RuntimeKind } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { useAvatarDesign, type AvatarDesignSubject } from "../hooks/use-avatar-design";

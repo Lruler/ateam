@@ -1,5 +1,5 @@
 /**
- * `@silverhand/host` — public surface.
+ * `@ateam/host` — public surface.
  *
  * Two consumers:
  *

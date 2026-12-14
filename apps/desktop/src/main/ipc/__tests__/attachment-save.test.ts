@@ -3,8 +3,8 @@ import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { handleAttachmentSave } from "../attachment-save";
 
-const parent = process.env.DONE_DATA_DIR;
-if (!parent) throw new Error("isolated DONE_DATA_DIR required");
+const parent = process.env.ATEAM_DATA_DIR;
+if (!parent) throw new Error("isolated ATEAM_DATA_DIR required");
 let root: string;
 beforeEach(async () => {
   await fs.mkdir(parent, { recursive: true });

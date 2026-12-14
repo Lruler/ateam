@@ -1,6 +1,6 @@
 use std::{error::Error, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId, ResolvedStream,
         collaboration::attachment::{
@@ -20,7 +20,7 @@ use silverhand_backend_core::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     },
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::attachment::AgentAttachmentStoreError,
 };
 use sqlx::{Connection, Executor, Row, SqliteConnection};
@@ -109,7 +109,7 @@ fn store_source(error: &PersistenceFailure) -> &AgentAttachmentStoreError {
 }
 
 async fn update_command(
-    store: &silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::attachment::SqliteAgentAttachment,
+    store: &ateam_backend_sqlite::conversation_messaging::messaging::collaboration::attachment::SqliteAgentAttachment,
     runtime: &AgentAttachmentRuntime,
     key: &str,
 ) -> AgentAttachmentContentUpdateCommand {
@@ -124,7 +124,7 @@ async fn update_command(
 }
 
 async fn create_command(
-    store: &silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::attachment::SqliteAgentAttachment,
+    store: &ateam_backend_sqlite::conversation_messaging::messaging::collaboration::attachment::SqliteAgentAttachment,
     id: &str,
     key: &str,
 ) -> AgentAttachmentCreateCommand {
@@ -431,13 +431,13 @@ async fn agent_home_and_direct_pair_use_their_placement_authorities_without_work
             .admit_upload(&agent("a"), &conversation("pair"))
             .await
             .unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentUploadRefusal::NotFound)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentUploadRefusal::NotFound)
     );
     assert_eq!(
         store
             .admit_upload(&agent("b"), &conversation("home-channel"))
             .await
             .unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentUploadRefusal::NotFound)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AgentAttachmentUploadRefusal::NotFound)
     );
 }

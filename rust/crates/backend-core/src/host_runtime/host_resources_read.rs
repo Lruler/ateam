@@ -78,7 +78,7 @@ pub struct HostAgentResourceFact {
 /// a review note.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::ComputerOwnershipFacts,
 ///     host_runtime::host_resources_read::HostResourcesFacts,
 ///     foundation::identity::HostId,
@@ -96,7 +96,7 @@ pub struct HostAgentResourceFact {
 /// gate above would also pass on a renamed type or a bad import.
 ///
 /// ```
-/// use silverhand_backend_core::{
+/// use ateam_backend_core::{
 ///     identity_access::capability::computer_access::ComputerOwnershipFacts,
 ///     host_runtime::host_resources_read::{HostResourcesFacts, visible_host_resources},
 ///     foundation::identity::{HostId, UserId},

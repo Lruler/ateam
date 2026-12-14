@@ -1,5 +1,5 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: internal-agent. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: internal-agent. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { HandleSchema, normalizeHandle } from '../handle.js';
 import {
@@ -67,7 +67,7 @@ export const AgentSendMessageInputSchema = z
     stale_event_id: z.string().min(1).optional(),
     stale_resolution_reason: AgentSendStaleResolutionReasonSchema.optional(),
     /** Explicit agent escape hatch for stale-context sends. Used by
-     *  `silverhand message send --anyway`; the backend logs the bypass but
+     *  `ateam message send --anyway`; the backend logs the bypass but
      *  does not run the freshness guard for this one send. */
     freshness_bypass: z.boolean().optional(),
     /** Optional attachment ids previously returned by `upload_file`.
@@ -434,7 +434,7 @@ export type AgentReadHistoryDto = z.infer<typeof AgentReadHistoryDtoSchema>;
  *
  *  The field stays (rather than being deleted like the Place DTOs' word)
  *  because a real reader has a real question the rest of the DTO cannot
- *  answer: `silverhand workspace list` hands this JSON to an agent verbatim,
+ *  answer: `ateam workspace list` hands this JSON to an agent verbatim,
  *  and "which of these is my own home" is exactly what decides whether the
  *  entry's MEMORY.md is that agent's L1 or a workspace L2. Recognize it with
  *  `isAgentHomeWorkspaceOf`/`isAgentHomeWorkspaceId`, never by re-deriving a
@@ -602,9 +602,9 @@ export type AgentSearchMessagesDto = z.infer<typeof AgentSearchMessagesDtoSchema
 
 export const CliTraceInputSchema = z
   .object({
-    /** `silverhand <noun>...` if the noun parsed. */
+    /** `ateam <noun>...` if the noun parsed. */
     noun: z.string().max(64).optional(),
-    /** `silverhand <noun> <verb>...` if both parsed. */
+    /** `ateam <noun> <verb>...` if both parsed. */
     verb: z.string().max(64).optional(),
     /** Names of the flags observed on the command line. NEVER values. */
     flags_seen: z.array(z.string().max(64)).max(64).optional(),

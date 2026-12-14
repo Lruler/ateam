@@ -113,7 +113,7 @@ impl DirectoryWorkspaceKind {
 /// `DirectoryWorkspaceKind::agent_home` through the public enum arm.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::{foundation::identity::AgentId, conversation_messaging::messaging::collaboration::channel_directory::{AgentHomeWorkspace, DirectoryWorkspaceKind}};
+/// use ateam_backend_core::{foundation::identity::AgentId, conversation_messaging::messaging::collaboration::channel_directory::{AgentHomeWorkspace, DirectoryWorkspaceKind}};
 /// let forged = DirectoryWorkspaceKind::AgentHome(AgentHomeWorkspace {
 ///     owner: AgentId::parse("a").unwrap(), owner_name: String::new()
 /// });
@@ -600,7 +600,7 @@ impl ArchivedChannelRow {
 /// enter persistence by directly constructing an enum variant.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::ArchivedSince;
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::ArchivedSince;
 /// let forged = ArchivedSince::ExactSafe(-1);
 /// ```
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -770,7 +770,7 @@ pub enum WorkspaceDirectoryRefusal {
 /// Active and archived facts are deliberately different success types.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::channel_directory::{ActiveWorkspaceChannelDirectory, ArchivedWorkspaceChannelDirectory};
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::channel_directory::{ActiveWorkspaceChannelDirectory, ArchivedWorkspaceChannelDirectory};
 /// fn archived(_: ArchivedWorkspaceChannelDirectory) {}
 /// fn cannot_splice(active: ActiveWorkspaceChannelDirectory) { archived(active); }
 /// ```

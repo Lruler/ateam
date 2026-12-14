@@ -7,8 +7,8 @@ import {
   AuthSessionResponseSchema,
   HostRotateTokenEmbeddedResponseSchema,
   HostRevokeResponseSchema,
-} from "@silverhand/shared";
-import { SessionGeneration } from "@silverhand/client";
+} from "@ateam/shared";
+import { SessionGeneration } from "@ateam/client";
 
 // Run the real composition functions with network/filesystem boundaries supplied,
 // without loading Electron or touching the user's server/profile.

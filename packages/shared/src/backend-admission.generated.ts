@@ -4,6 +4,6 @@ export const BACKEND_ADMISSION = {
   desktopMinClient: 5,
   desktopMinServer: 5,
   eventWebSocketPath: "/api/ws/events",
-  eventWebSocketSessionCookie: "silverhand_event_ws_session",
-  desktopApiEpochHeader: "x-silverhand-desktop-api-epoch",
+  eventWebSocketSessionCookie: "ateam_event_ws_session",
+  desktopApiEpochHeader: "x-ateam-desktop-api-epoch",
 } as const;

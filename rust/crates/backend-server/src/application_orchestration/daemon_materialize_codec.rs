@@ -3,7 +3,7 @@
 use std::{error::Error, fmt};
 
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::wire_number::JsSafeInteger,
     host_runtime::agent_materialize::{AgentMaterializeReceipt, AgentMaterializeTarget},
 };
@@ -59,7 +59,7 @@ pub(crate) fn decode_result(value: &Value) -> Option<AgentMaterializeReceipt> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, HostId, WorkspaceId},
         host_runtime::agent_materialize::AgentMaterializeTemplate,
         identity_access::agents::runtime::RuntimeKind,

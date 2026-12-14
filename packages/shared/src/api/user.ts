@@ -1,12 +1,12 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
-// Bounded context: user. Re-exported via api/index.ts → @silverhand/shared.
+// Bounded context: user. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
 import { AddressableHandleSchema, ParticipantNameSchema } from './name.js';
 
 // Profile-only "human" identity. Auth/credentials live in a separate
 // (V2-only) `user_auth_identities` table; this DTO is what the renderer
 // reads via /api/me. `avatar_url` is a server-rendered URL (currently
-// `silverhand-blob://<storage_key>`); the renderer never assembles
+// `ateam-blob://<storage_key>`); the renderer never assembles
 // storage keys directly.
 export const UserDtoSchema = z.object({
   id: z.string(),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { agentSkillNameFromPath, isAgentSkillName, type AgentDto } from "@silverhand/shared";
+import { agentSkillNameFromPath, isAgentSkillName, type AgentDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { EditIcon } from "@/icons";
 import { cn } from "@/lib/cn";

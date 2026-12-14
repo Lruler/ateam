@@ -1,5 +1,5 @@
 [package]
-name = "silverhand-backend-observability"
+name = "ateam-backend-observability"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

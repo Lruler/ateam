@@ -1,5 +1,5 @@
 use crate::conversation_messaging::messaging::{HostEnvironment, MessagingStore};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         SendClock,
         collaboration::attention_preference::{
@@ -91,7 +91,7 @@ pub enum AttentionPreferenceStoreError {
     #[error("clock failed")]
     Clock(
         #[source]
-        silverhand_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
+        ateam_backend_core::conversation_messaging::messaging::EnvironmentUnavailable,
     ),
 }
 impl From<AttentionPreferenceStoreError> for PersistenceFailure {

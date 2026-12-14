@@ -8,14 +8,14 @@ Use macOS for the desktop workflow. Install Node.js 22.13+ (22.x), pnpm 10.32.1,
 
 ```sh
 pnpm install --frozen-lockfile
-DONE_DATA_DIR="$HOME/.ateam-contributor-dev" pnpm dev
+ATEAM_DATA_DIR="$HOME/.ateam-contributor-dev" pnpm dev
 ```
 
 A fresh profile has no teammates or project history. Create a project and open its group chat. To run a model, install and authenticate a supported CLI on the computer hosting that agent. The team overview remains usable without provider credentials.
 
 ## Verify a change
 
-- Use `pnpm --filter @silverhand/app-ui test` and `pnpm --filter @silverhand/app-ui typecheck` for shared React changes. Follow [Testing](docs/testing.md) for backend and desktop changes.
+- Use `pnpm --filter @ateam/app-ui test` and `pnpm --filter @ateam/app-ui typecheck` for shared React changes. Follow [Testing](docs/testing.md) for backend and desktop changes.
 - Test both language packs. For navigation changes, open a deep link and return to the original conversation. Check keyboard focus, a narrow window and the existing dark theme.
 - Use synthetic test projects. Leave personal profiles, captured conversations, tokens, terminal output with secrets and company-specific tools out of a contribution.
 - For a change to agent visibility, test a viewer who cannot open the underlying conversation. Preserve that restriction in counts, lists and links.

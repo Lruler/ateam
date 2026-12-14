@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Deserialize;
-use silverhand_backend_core::application_orchestration::console_analytics::{
+use ateam_backend_core::application_orchestration::console_analytics::{
     ConsoleAnalyticsRead, ConsoleUserActivity, ConsoleUsersQuery, TIME_ZONE, USER_PAGE_SIZE,
 };
 use std::time::{SystemTime, UNIX_EPOCH};

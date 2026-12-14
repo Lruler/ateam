@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import * as Select from "@radix-ui/react-select";
 import { ChevronDownIcon } from "@/icons";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";

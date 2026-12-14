@@ -36,7 +36,7 @@
  * while every side effect stays in the effect.
  */
 
-import type { MessageUnreadPointerDto, MessageSeq } from "@silverhand/shared";
+import type { MessageUnreadPointerDto, MessageSeq } from "@ateam/shared";
 import type { ChannelLayout } from "@/router";
 import { resolveChannelOpen } from "@/features/conversation-shell/model/channel-open";
 import { pickDefaultChannel } from "@/features/app-shell/archive-fallback";

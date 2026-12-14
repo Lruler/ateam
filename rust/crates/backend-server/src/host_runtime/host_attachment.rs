@@ -12,7 +12,7 @@
 //! ([`PersistenceFailure`]), never a detached host. A genuinely absent attachment
 //! is `attached: false`, which is a fact the reachability rule reads as `Detached`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::HostId, foundation::persistence::PersistenceFailure,
     host_runtime::availability::HostAttachmentFacts,
 };

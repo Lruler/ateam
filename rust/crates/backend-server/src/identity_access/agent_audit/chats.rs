@@ -5,7 +5,7 @@ use axum::{
     extract::{Extension, Path, State},
     response::{IntoResponse, Response},
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::blob_store::BlobStore,
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_audit_read::{AgentAuditEvent, AgentAuditReadModel, AgentAuditSink},

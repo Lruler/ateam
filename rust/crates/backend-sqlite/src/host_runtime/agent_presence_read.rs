@@ -1,6 +1,6 @@
 //! SQLite adapter for the agent-presence cold read.
 //!
-//! It supplies the facts [`silverhand_backend_core::host_runtime::agent_presence_read`] declares:
+//! It supplies the facts [`ateam_backend_core::host_runtime::agent_presence_read`] declares:
 //! the agent's `last_activity_at` and the two set-shaped ACL arms, resolved together
 //! on ONE `BEGIN DEFERRED` snapshot so the visibility a caller is judged against and
 //! the activity stamp the away deadline is projected from come from one view of the
@@ -16,7 +16,7 @@
 //! ## The away deadline is not read here
 //!
 //! This adapter reads only the STORED `last_activity_at`; the wire `away_at` is the
-//! clock-free [`silverhand_backend_core::host_runtime::agent_presence`] policy the core
+//! clock-free [`ateam_backend_core::host_runtime::agent_presence`] policy the core
 //! bundle applies, the SAME boundary the runtime-delivery writer uses. No TTL
 //! arithmetic lives in this adapter.
 //!
@@ -31,7 +31,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_presence::ActivityInstant,

@@ -10,7 +10,7 @@ import {
   DAEMON_HOST_CONFIG_FILENAME,
   HOST_WS_CLOSE_REASON_DISCONNECTED,
   HOST_WS_CLOSE_REASON_REVOKED,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { KNOWN_CAPABILITIES_V1, type EventFrame } from '../src/protocol.js';
 import { OUTBOUND_PROTOCOL_VERSION, encodeOutboundFrame } from '../src/outbound-protocol.js';
 import {
@@ -798,7 +798,7 @@ function startClient(
   serverUrl: string,
   overrides: Partial<OutboundDaemonClientOptions> = {},
 ): { client: OutboundDaemonClient; logger: CapturingDaemonLogger; dir: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-outbound-client-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-outbound-client-'));
   const configPath = join(dir, DAEMON_HOST_CONFIG_FILENAME);
   writeFileSync(
     configPath,
@@ -836,7 +836,7 @@ function testReadyEvent(): Extract<EventFrame, { event: 'ready' }> {
     instance_id: 'instance-1',
     host_descriptor: { name: 'local', kind: 'local' },
     capabilities: [...KNOWN_CAPABILITIES_V1],
-    socket_path: '/tmp/silverhand-test.sock',
+    socket_path: '/tmp/ateam-test.sock',
     daemon_pid: 123,
     started_at: 1700000000000,
   };
@@ -851,7 +851,7 @@ function readConfig(dir: string): Record<string, unknown> {
 
 class CapturingDaemonLogger implements DaemonLogger {
   readonly entries: Array<Record<string, unknown> & { level: string; msg?: string }> = [];
-  readonly filePath = '/tmp/silverhand-outbound-client-test.log';
+  readonly filePath = '/tmp/ateam-outbound-client-test.log';
   readonly logControl = createDaemonLogControl('debug');
 
   debug(obj: unknown, msg?: string): void {

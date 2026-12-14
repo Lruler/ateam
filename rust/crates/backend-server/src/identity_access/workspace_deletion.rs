@@ -17,7 +17,7 @@ use axum::{
     routing::delete,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::workspace_deletion::{
         WorkspaceDeletionOutcome, WorkspaceDeletionWrite, WorkspaceTeardownPlan,
@@ -58,7 +58,7 @@ pub trait ConversationRunTerminalization: Send + Sync + 'static {
     fn terminalize_conversations_closed(
         &self,
         conversations: &std::collections::HashSet<
-            silverhand_backend_core::foundation::identity::ConversationId,
+            ateam_backend_core::foundation::identity::ConversationId,
         >,
     ) -> Result<(), ConversationRunTerminalizeError>;
 }
@@ -77,7 +77,7 @@ impl ConversationRunTerminalization
     fn terminalize_conversations_closed(
         &self,
         conversations: &std::collections::HashSet<
-            silverhand_backend_core::foundation::identity::ConversationId,
+            ateam_backend_core::foundation::identity::ConversationId,
         >,
     ) -> Result<(), ConversationRunTerminalizeError> {
         self.terminalize_conversations_closed(conversations)
@@ -122,7 +122,7 @@ where
     if id.is_empty() {
         return error(StatusCode::BAD_REQUEST, "workspace id required");
     }
-    let workspace_id = match silverhand_backend_core::foundation::identity::WorkspaceId::parse(&id)
+    let workspace_id = match ateam_backend_core::foundation::identity::WorkspaceId::parse(&id)
     {
         Ok(workspace_id) => workspace_id,
         // A structurally-empty id is caught above; parse never fails on a
@@ -202,7 +202,7 @@ mod tests {
     use super::*;
     use axum::body::Body;
     use axum::http::Request;
-    use silverhand_backend_core::foundation::identity::WorkspaceId;
+    use ateam_backend_core::foundation::identity::WorkspaceId;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
@@ -230,7 +230,7 @@ mod tests {
             _workspace_id: &WorkspaceId,
         ) -> Result<
             WorkspaceDeletionOutcome,
-            silverhand_backend_core::foundation::persistence::PersistenceFailure,
+            ateam_backend_core::foundation::persistence::PersistenceFailure,
         > {
             Ok(self.outcome.clone())
         }

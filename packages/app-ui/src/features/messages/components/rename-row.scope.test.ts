@@ -1,8 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { MessageDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { SystemMessage } from "./system-message";
 import { t } from "@/lib/i18n";
 

@@ -4,7 +4,7 @@ import type {
   LocalHostMutationResult as DesktopHostMutationResult,
   ProfileSaveWithTestResult,
   LocalHostPartialApplyRetryResult as PartialApplyRetryResult,
-} from "@silverhand/client";
+} from "@ateam/client";
 import type {
   ClientAuthState as DesktopAuthState,
   ClientAuthResult as DesktopAuthResult,
@@ -13,9 +13,9 @@ import type {
   BackendProxyRequest,
   BackendProxyResponse,
   BackendUploadRequest,
-} from "@silverhand/client";
-import { SessionGeneration } from "@silverhand/client";
-import { classifyMeFetchOutcome, type SessionValidationResult } from "@silverhand/client";
+} from "@ateam/client";
+import { SessionGeneration } from "@ateam/client";
+import { classifyMeFetchOutcome, type SessionValidationResult } from "@ateam/client";
 import { desktopDaemonLauncher } from "./local-host/daemon-launcher";
 import {
   app,
@@ -41,8 +41,8 @@ import {
   HostProxyConfigSchema,
   HostRevokeResponseSchema,
   HostRotateTokenEmbeddedResponseSchema,
-  X_SILVERHAND_LEGACY_USER_ID_HEADER,
-  X_SILVERHAND_PRINCIPAL_HEADER,
+  X_ATEAM_LEGACY_USER_ID_HEADER,
+  X_ATEAM_PRINCIPAL_HEADER,
   apiPaths,
   authPaths,
   classifyDesktopServerApiCompatibility,
@@ -62,9 +62,9 @@ import {
   type ServerConnectionProfileView,
   type ServerInfo,
   type UserDto,
-} from "@silverhand/shared";
-import { DONE_DATA_DIR_ENV } from "@silverhand/shared/app-data-layout";
-import { createFileLogger, type FileLogger } from "@silverhand/shared/node-file-logger";
+} from "@ateam/shared";
+import { ATEAM_DATA_DIR_ENV } from "@ateam/shared/app-data-layout";
+import { createFileLogger, type FileLogger } from "@ateam/shared/node-file-logger";
 import { startDesktopEmbeddedBackend } from "./embedded/embedded-launcher.js";
 import type {
   EmbeddedRustBackendHandle,
@@ -82,7 +82,7 @@ import {
   DESKTOP_REMOTE_ONLY,
   PACKAGED_DEFAULT_SERVER_URL,
 } from "../build-flags.js";
-import type { LocalHostWsAttachment } from "@silverhand/client";
+import type { LocalHostWsAttachment } from "@ateam/client";
 import { describeLocalHostWsAttachment } from "./local-host/local-host-ws-attachment.js";
 import {
   enableNodeSystemCa,
@@ -90,13 +90,12 @@ import {
   OUTBOUND_PROTOCOL_VERSION,
   spawnDaemonChild,
   type DaemonHandle,
-} from "@silverhand/host";
+} from "@ateam/host";
 import { describeStartupFailure } from "./shell/startup-failure.js";
 import { showStartupFailureWindow } from "./shell/startup-failure-window.js";
 import {
-  electronUserDataPath,
   loadOrCreateServerConfig,
-  silverhandDir,
+  ateamDir,
   writeServerConfig,
   invalidateEmbeddedServerUrl,
   desktopAppPaths,
@@ -213,16 +212,9 @@ let backend: BackendHandle | null = null;
 let daemon: DaemonHandle | null = null;
 let hostClient: HostClient | null = null;
 
-const dataRoot = silverhandDir();
-const userDataPath = electronUserDataPath(
-  app.getPath("appData"),
-  DESKTOP_REMOTE_ONLY ? "Done-remote-server" : "Done",
-  dataRoot,
-);
-app.setPath("userData", userDataPath);
-app.setPath("sessionData", userDataPath);
+const dataRoot = ateamDir();
 // Pin the workspace root for this process and its descendants before startup.
-process.env[DONE_DATA_DIR_ENV] = dataRoot;
+process.env[ATEAM_DATA_DIR_ENV] = dataRoot;
 let logger: FileLogger | null = null;
 let mainWindow: BrowserWindow | null = null;
 const clientSessionGeneration = new SessionGeneration();
@@ -279,11 +271,11 @@ const appUpdate = createAppUpdateController({
   error: (m) => logger?.error({ component: "app-update" }, String(m)),
 });
 
-/** Set `SILVERHAND_HEADLESS=1` to boot the backend without a window.
+/** Set `ATEAM_HEADLESS=1` to boot the backend without a window.
  *  Useful for curl-driven smoke tests and integration scripts — see
  *  `pnpm dev:headless`. The process keeps the backend alive until
  *  SIGINT / SIGTERM. */
-const HEADLESS = process.env.SILVERHAND_HEADLESS === "1";
+const HEADLESS = process.env.ATEAM_HEADLESS === "1";
 
 function desktopAllowsInsecureRemote(): boolean {
   return (
@@ -306,7 +298,7 @@ const remoteDebugging = configureRemoteDebugging();
  *
  * Dev mode keeps the historical default of 9222 when the renderer dev server
  * is active. Packaged builds are opt-in only: set
- * `SILVERHAND_REMOTE_DEBUG_PORT=<port>` to open the endpoint for profiling.
+ * `ATEAM_REMOTE_DEBUG_PORT=<port>` to open the endpoint for profiling.
  */
 function configureRemoteDebugging(): RemoteDebuggingConfig {
   const explicit = readRemoteDebugPortEnv();
@@ -344,15 +336,15 @@ function configureRemoteDebugging(): RemoteDebuggingConfig {
 
   app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
   app.commandLine.appendSwitch("remote-debugging-port", String(port));
-  process.stderr.write(`[silverhand] remote debugging on 127.0.0.1:${port}\n`);
+  process.stderr.write(`[ateam] remote debugging on 127.0.0.1:${port}\n`);
   return { enabled: true, port, envName: explicit?.name };
 }
 
 function readRemoteDebugPortEnv(): { name: string; value: string } | null {
   const candidates = [
-    "SILVERHAND_REMOTE_DEBUG_PORT",
-    "SILVERHAND_CDP_PORT",
-    "SILVERHAND_REMOTE_DEBUGGING_PORT",
+    "ATEAM_REMOTE_DEBUG_PORT",
+    "ATEAM_CDP_PORT",
+    "ATEAM_REMOTE_DEBUGGING_PORT",
   ] as const;
   for (const name of candidates) {
     const value = process.env[name];
@@ -459,7 +451,7 @@ interface DaemonPaths {
   logDir: string;
   runtimePidRootDir: string;
   computersRootDir: string;
-  silverhandStateRootDir: string;
+  ateamStateRootDir: string;
   daemonIdentityPath: string;
   hostConfigPath: string;
   controlPlaneServerUrlPath: string;
@@ -475,7 +467,7 @@ function daemonPaths(): DaemonPaths {
     logDir: paths.logs,
     runtimePidRootDir: paths.run.runtimePids,
     computersRootDir: paths.computersRoot,
-    silverhandStateRootDir: paths.appRoot,
+    ateamStateRootDir: paths.appRoot,
     daemonIdentityPath: paths.run.identity,
     hostConfigPath: paths.desktop.computerBinding,
     controlPlaneServerUrlPath: paths.run.controlPlaneServerUrl,
@@ -1498,8 +1490,8 @@ function proxyHeaders(input: Record<string, string> | undefined): Headers {
   const headers = new Headers();
   const blocked = new Set([
     "authorization",
-    X_SILVERHAND_PRINCIPAL_HEADER.toLowerCase(),
-    X_SILVERHAND_LEGACY_USER_ID_HEADER.toLowerCase(),
+    X_ATEAM_PRINCIPAL_HEADER.toLowerCase(),
+    X_ATEAM_LEGACY_USER_ID_HEADER.toLowerCase(),
     "host",
     "content-length",
     "connection",
@@ -1670,12 +1662,12 @@ async function bootstrap(): Promise<void> {
     logger = createFileLogger({
       dir: desktopAppPaths().logs,
       alsoConsole: !app.isPackaged,
-      base: { app: "done-desktop" },
+      base: { app: "ateam-desktop" },
     });
     logger.info(
       {
         logFile: logger.filePath,
-        dataDir: silverhandDir(),
+        dataDir: ateamDir(),
         pathPatch: pathResult,
         nodeSystemCa: nodeSystemCaActivation,
       },
@@ -1717,7 +1709,7 @@ async function bootstrap(): Promise<void> {
       );
     }
     if (DESKTOP_REMOTE_ONLY && forceEmbedded) {
-      logger.warn({}, "SILVERHAND_FORCE_EMBEDDED=1 ignored because this package is remote-only");
+      logger.warn({}, "ATEAM_FORCE_EMBEDDED=1 ignored because this package is remote-only");
     }
     const bootDecision = decideBackendBootMode({
       profileView: effectiveBootProfile.profileView,
@@ -1805,7 +1797,7 @@ async function bootstrap(): Promise<void> {
       logDir: paths.logDir,
       runtimePidRootDir: paths.runtimePidRootDir,
       computersRootDir: paths.computersRootDir,
-      silverhandStateRootDir: paths.silverhandStateRootDir,
+      ateamStateRootDir: paths.ateamStateRootDir,
       daemonIdentityPath: paths.daemonIdentityPath,
       // 30s tolerates slower machines while retaining a finite stuck-start boundary.
       readyTimeoutMs: 30_000,
@@ -1822,7 +1814,7 @@ async function bootstrap(): Promise<void> {
         socketPath: daemon.socketPath,
         daemonVersion: daemon.daemonVersion,
       },
-      "done-daemon spawned",
+      "ateam-daemon spawned",
     );
     hostClient = new HostClient({ socketPath: paths.socketPath });
     try {
@@ -1833,16 +1825,16 @@ async function bootstrap(): Promise<void> {
       await daemon?.kill({ gracefulMs: 1_000 }).catch(() => undefined);
       daemon = null;
       throw new Error(
-        "done-daemon: HostClient failed to connect to the spawned daemon. " +
+        "ateam-daemon: HostClient failed to connect to the spawned daemon. " +
           "There is no runtime fallback — daemon is the only supported runtime path. " +
-          "Recovery: ensure done-daemon is spawnable / its socket is reachable. " +
+          "Recovery: ensure ateam-daemon is spawnable / its socket is reachable. " +
           `Underlying error: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
     daemon.onExit((info) => {
       logger?.error(
         { kind: info.kind, reason: info.reason, code: info.code },
-        "done-daemon exited fatally",
+        "ateam-daemon exited fatally",
       );
       localHostClaim = applyFatalExitToClaim(localHostClaim, info);
     });
@@ -1935,7 +1927,7 @@ async function bootstrap(): Promise<void> {
           const appPaths = desktopAppPaths();
           const bootstrapTokenPath = embeddedBootstrapPath();
           const serverConfig = config as Awaited<ReturnType<typeof loadOrCreateServerConfig>>;
-          const daemonNpmSpec = process.env.SILVERHAND_DAEMON_NPM_SPEC?.trim();
+          const daemonNpmSpec = process.env.ATEAM_DAEMON_NPM_SPEC?.trim();
           const rendererOrigin =
             rendererEntry.kind === "dev-server" ? new URL(rendererEntry.url).origin : null;
           const handle = await startDesktopEmbeddedBackend(
@@ -2675,19 +2667,13 @@ registerProjectGit(
       throw new Error('git_access_changed');
     const result = (await response.json()) as {
       can_edit: boolean;
-      brief: { repositories?: import('@silverhand/shared').ProjectRepository[] };
+      brief: { repositories?: import('@ateam/shared').ProjectRepository[] };
     };
     return { canEdit: result.can_edit, repos: result.brief.repositories ?? [] };
   },
 );
 registerAppUpdateIpcHandlers(guardedIpc, () => appUpdate);
 registerSelectionExportIpcHandlers(guardedIpc);
-
-// Exactly one desktop instance may own the local daemon and embedded data at a
-// time. A second instance exits immediately; the first keeps working.
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-}
 
 app
   .whenReady()
@@ -2700,14 +2686,14 @@ app
     if (HEADLESS) {
       // One-line machine-readable handshake on stdout. Test scripts pipe
       // and JSON.parse this. Human-readable extras go to stderr below.
-      const embedded = requireEmbeddedBackend("HEADLESS handshake (SILVERHAND_HEADLESS=1)");
+      const embedded = requireEmbeddedBackend("HEADLESS handshake (ATEAM_HEADLESS=1)");
 
       process.stdout.write(
         JSON.stringify({
           url: embedded.url,
           port: embedded.port,
           bootstrap_token_path: embeddedBootstrapPath(),
-          silverhand_dir: silverhandDir(),
+          ateam_dir: ateamDir(),
         }) + "\n",
       );
       console.error("[main] headless backend ready — Ctrl-C to stop");

@@ -5,12 +5,12 @@ import {
   type ListChannelThreadsResponse,
   type ThreadSummary,
   type ThreadSummaryInvariant,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { wsConversationScope } from "@/features/realtime/conversation-scope";
 import { useInterest } from "@/features/realtime/interest-registry";
 
-export type { ThreadSummary } from "@silverhand/shared";
+export type { ThreadSummary } from "@ateam/shared";
 
 /**
  * Channel Threads-list data (#task:1073, P2). Lists every reply-cluster in
@@ -18,7 +18,7 @@ export type { ThreadSummary } from "@silverhand/shared";
  * without scrolling the whole stream.
  *
  * Backed by `GET /api/conversations/:id/threads` (#task:1074). Shape:
- * `ListChannelThreadsResponse` from `@silverhand/shared`.
+ * `ListChannelThreadsResponse` from `@ateam/shared`.
  */
 
 export const channelThreadsKey = (channelId: string) =>

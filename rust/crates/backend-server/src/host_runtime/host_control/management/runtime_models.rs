@@ -14,7 +14,7 @@ use axum::{
     routing::get,
 };
 use serde::Deserialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{HostId, UserId},
     host_runtime::read::{ComputerReadModel, find_owned_computer},
 };

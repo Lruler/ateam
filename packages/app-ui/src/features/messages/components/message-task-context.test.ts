@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { decodeMessageSeq, type DirectPairListItem, type MessageDto, type TaskDetailDto } from "@silverhand/shared";
+import { decodeMessageSeq, type DirectPairListItem, type MessageDto, type TaskDetailDto } from "@ateam/shared";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";

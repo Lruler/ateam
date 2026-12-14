@@ -217,7 +217,7 @@ impl SendMessageOutcome {
     /// argument was — a gate that stays green while the isolation is broken.
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::{MainCommittedSend, SendMessageOutcome};
+    /// use ateam_backend_core::conversation_messaging::messaging::{MainCommittedSend, SendMessageOutcome};
     ///
     /// fn publication_input(_: MainCommittedSend<'_>) {}
     ///
@@ -229,7 +229,7 @@ impl SendMessageOutcome {
     /// and the sender-only half is not a reply view either:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::{ReplyCommittedSend, SendMessageOutcome};
+    /// use ateam_backend_core::conversation_messaging::messaging::{ReplyCommittedSend, SendMessageOutcome};
     ///
     /// fn reply_publication_input(_: ReplyCommittedSend<'_>) {}
     ///
@@ -243,7 +243,7 @@ impl SendMessageOutcome {
     /// type and not a missing name or an uninferable port.
     ///
     /// ```
-    /// use silverhand_backend_core::conversation_messaging::messaging::{
+    /// use ateam_backend_core::conversation_messaging::messaging::{
     ///     MainCommittedSend, ReplyCommittedSend, SendMessageOutcome,
     /// };
     ///
@@ -306,7 +306,7 @@ impl ThreadReplyFact {
     /// A caller outside this crate cannot assemble one field by field:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::ThreadReplyFact;
+    /// use ateam_backend_core::conversation_messaging::messaging::ThreadReplyFact;
     ///
     /// let fact = ThreadReplyFact {
     ///     list_entry: todo!(),
@@ -316,7 +316,7 @@ impl ThreadReplyFact {
     /// nor mutate one that already exists:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::ThreadReplyFact;
+    /// use ateam_backend_core::conversation_messaging::messaging::ThreadReplyFact;
     ///
     /// fn tamper(fact: &mut ThreadReplyFact) {
     ///     fact.list_entry = todo!();
@@ -327,7 +327,7 @@ impl ThreadReplyFact {
     /// mismatched root, so the divergence has no way to enter:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::{ThreadReplyFact, ThreadRootId};
+    /// use ateam_backend_core::conversation_messaging::messaging::{ThreadReplyFact, ThreadRootId};
     ///
     /// let fact = ThreadReplyFact::committed(ThreadRootId::parse("root-A").unwrap(), todo!());
     /// ```
@@ -429,7 +429,7 @@ impl ThreadListEntry {
     /// A caller outside this crate cannot assemble one field by field:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::ThreadListEntry;
+    /// use ateam_backend_core::conversation_messaging::messaging::ThreadListEntry;
     ///
     /// let entry = ThreadListEntry {
     ///     root_id: todo!(),
@@ -448,7 +448,7 @@ impl ThreadListEntry {
     /// nor mutate one that already exists:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::ThreadListEntry;
+    /// use ateam_backend_core::conversation_messaging::messaging::ThreadListEntry;
     ///
     /// fn tamper(entry: &mut ThreadListEntry) {
     ///     entry.replier_total = 0;
@@ -640,7 +640,7 @@ impl MessageCreatedFact {
     /// A view cannot be assembled by hand:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::MainCommittedSend;
+    /// use ateam_backend_core::conversation_messaging::messaging::MainCommittedSend;
     ///
     /// let view = MainCommittedSend {
     ///     message: todo!(),
@@ -652,7 +652,7 @@ impl MessageCreatedFact {
     /// Nor can a fact that already exists be given a different plan:
     ///
     /// ```compile_fail
-    /// use silverhand_backend_core::conversation_messaging::messaging::{MessageCreatedFact, post_commit::PostCommitPlan};
+    /// use ateam_backend_core::conversation_messaging::messaging::{MessageCreatedFact, post_commit::PostCommitPlan};
     ///
     /// fn replace(fact: &mut MessageCreatedFact, plan: PostCommitPlan) {
     ///     fact.post_commit = plan;

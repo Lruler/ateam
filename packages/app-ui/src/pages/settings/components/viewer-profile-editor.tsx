@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { SpinnerIcon, UserIcon } from "@/icons";
-import { validateAvatarFile, type UserDto } from "@silverhand/shared";
+import { validateAvatarFile, type UserDto } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import { AVATAR_PORTRAIT_IDS } from "@/lib/agent-portraits";
 import { AvatarMakerGlyph } from "@/features/avatar-maker/components/avatar-maker-glyph";

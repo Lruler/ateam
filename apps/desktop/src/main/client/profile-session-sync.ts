@@ -4,7 +4,7 @@ import {
   EmbeddedProfileSetupResponseSchema,
   UserDtoSchema,
   type UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 
 export interface ProfileSessionSyncRequest {
   path: string;
@@ -75,7 +75,7 @@ function viewerDtoResponseShape(request: ProfileSessionSyncRequest): ViewerDtoRe
 }
 
 function pathnameOf(path: string): string {
-  return new URL(path, "http://silverhand.local").pathname;
+  return new URL(path, "http://ateam.local").pathname;
 }
 
 function parseJson(text: string): unknown {

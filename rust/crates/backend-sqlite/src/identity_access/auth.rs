@@ -15,7 +15,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     host_runtime::environment::{EntropySource, OsEntropy},
@@ -24,7 +24,7 @@ use silverhand_backend_core::{
         SessionValidationPort,
     },
 };
-use silverhand_backend_observability::Observe;
+use ateam_backend_observability::Observe;
 use sqlx::Row;
 use thiserror::Error;
 
@@ -79,7 +79,7 @@ async fn read_from_pool(
 ) -> Result<Option<(UserId, i64)>, PersistenceFailure> {
     let mut connection = pool
         .acquire()
-        .observe(silverhand_backend_observability::operation_span!(
+        .observe(ateam_backend_observability::operation_span!(
             "db.pool.acquire"
         ))
         .await
@@ -162,7 +162,7 @@ where
     }
 
     #[tracing::instrument(
-        target = "silverhand::diagnostics",
+        target = "ateam::diagnostics",
         name = "db.auth.verify_and_touch",
         skip_all,
         fields(
@@ -176,7 +176,7 @@ where
         token_hash: SessionTokenHash,
         validation: SessionValidation,
     ) -> Result<Option<UserId>, PersistenceFailure> {
-        let observation = silverhand_backend_observability::Operation::current();
+        let observation = ateam_backend_observability::Operation::current();
         let result = async {
             // WAL readers do not queue behind an unrelated writer. This snapshot is
             // the admission point for recent activity, including uncommitted revokes.
@@ -365,7 +365,7 @@ fn persistence(error: sqlx::Error) -> PersistenceFailure {
 
 #[derive(Debug, Error)]
 #[error("persisted session user id is invalid")]
-struct InvalidPersistedUserId(#[source] silverhand_backend_core::foundation::identity::EmptyUserId);
+struct InvalidPersistedUserId(#[source] ateam_backend_core::foundation::identity::EmptyUserId);
 
 #[derive(Debug, Error)]
 #[error("authenticated session references a missing user")]
@@ -374,7 +374,7 @@ struct DanglingSessionUser;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::identity_access::auth::{SessionTokenHash, SessionTtl};
+    use ateam_backend_core::identity_access::auth::{SessionTokenHash, SessionTtl};
     use sqlx::sqlite::SqliteConnectOptions;
     use sqlx::{Connection, Executor, SqliteConnection};
     use std::sync::Mutex;

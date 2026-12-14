@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractMessageReferences } from "@silverhand/shared/reference-markdown";
+import { extractMessageReferences } from "@ateam/shared/reference-markdown";
 import { findComposerLinks } from "./composer-links";
 import {
   editDraftMentions,
@@ -9,7 +9,7 @@ import {
 } from "./composer-mentions";
 import { ComposerMentionHistory } from "./composer-mention-history";
 
-const token = "<maestro://workspace/研发/联调%20验收>";
+const token = "<ateam://workspace/研发/联调%20验收>";
 const channel = (start: number, target = token): Extract<DraftMention, { kind: "channel" }> => ({
   start,
   label: "#联调 验收",
@@ -28,7 +28,7 @@ describe("composer links", () => {
     expect(prepareMentionSend(`    ${text}  `, []).encode(resolve)).toBe(text);
     const mixed = `${text} #联调 验收 @Alice`;
     const prepared = prepareMentionSend(mixed, [channel(mixed.indexOf("#联调"))]);
-    expect(prepared.encode(resolve)).toBe(`${text} ${token} <silverhand://agent/Alice>`);
+    expect(prepared.encode(resolve)).toBe(`${text} ${token} <ateam://agent/Alice>`);
   });
 
   it("uses the message dialect for bare URLs, named links and reference links, leaving code and images alone", () => {
@@ -49,7 +49,7 @@ describe("composer links", () => {
   });
 
   it("keeps editor offsets for emoji and BOM, and never treats URL fragments or labelled internal URLs as channel refs", () => {
-    const source = `\uFEFF👋 ${token} #conv:AbC123_-xyZ789qR https://example.com/#conv:AbC123_-xyZ789qR [fake](maestro://workspace/研发/联调%20验收) \`${token}\``;
+    const source = `\uFEFF👋 ${token} #conv:AbC123_-xyZ789qR https://example.com/#conv:AbC123_-xyZ789qR [fake](ateam://workspace/研发/联调%20验收) \`${token}\``;
     expect(findComposerLinks(source).map((r) => [r.kind, source.slice(r.start, r.end)])).toEqual([
       ["channel", token],
       ["channel", "#conv:AbC123_-xyZ789qR"],
@@ -65,7 +65,7 @@ describe("selected channel labels", () => {
     const picks: DraftMention[] = [
       channel(text.indexOf("#")),
       { start: text.indexOf("@"), label: "@Alice", kind: "agent", handle: "Alice" },
-      channel(text.lastIndexOf("#"), "<maestro://workspace/其他项目/联调%20验收>"),
+      channel(text.lastIndexOf("#"), "<ateam://workspace/其他项目/联调%20验收>"),
     ];
     const message = prepareMentionSend(text, picks);
     expect(message.highlights(resolve)).toEqual(
@@ -73,7 +73,7 @@ describe("selected channel labels", () => {
     );
     const sent = message.encode(resolve);
     expect(sent).toContain(token);
-    expect(sent).toContain("<maestro://workspace/其他项目/联调%20验收>");
+    expect(sent).toContain("<ateam://workspace/其他项目/联调%20验收>");
     expect(extractMessageReferences(sent)).toEqual([{ kind: "agent", handle: "Alice" }]);
     expect(prepareMentionSend("#联调 验收", [channel(0)]).canResolve(false)).toBe(true);
   });
@@ -99,7 +99,7 @@ describe("selected channel labels", () => {
     const edited = text.replace("验收", "测试");
     const editedPicks = editDraftMentions(text, edited, edited.indexOf("测试") + 2, [pick]);
     expect(prepareMentionSend(edited, editedPicks).highlights(resolve)).toEqual([]);
-    expect(prepareMentionSend(edited, editedPicks).encode(resolve)).not.toContain("maestro://");
+    expect(prepareMentionSend(edited, editedPicks).encode(resolve)).not.toContain("ateam://");
   });
 
   it("never turns a person-like word inside an edited channel label into a recipient", () => {
@@ -107,22 +107,22 @@ describe("selected channel labels", () => {
     const pick: DraftMention = {
       ...channel(0),
       label: "#讨论 @Alice",
-      token: "<maestro://workspace/研发/讨论%20@Alice>",
+      token: "<ateam://workspace/研发/讨论%20@Alice>",
     };
     const after = before.replace("#讨论", "#新讨论");
     const changed = editDraftMentions(before, after, 2, [pick]);
     expect(prepareMentionSend(after, changed).encode(resolve)).toBe(
-      "&#35;新讨论 @Alice 然后 <silverhand://agent/Alice>",
+      "&#35;新讨论 @Alice 然后 <ateam://agent/Alice>",
     );
     const twice = after.replace("新", "再新");
     const changedAgain = editDraftMentions(after, twice, 3, changed);
     const sent = prepareMentionSend(twice, changedAgain).encode(resolve);
-    expect(sent).toContain("@Alice 然后 <silverhand://agent/Alice>");
+    expect(sent).toContain("@Alice 然后 <ateam://agent/Alice>");
     expect(extractMessageReferences(sent)).toEqual([{ kind: "agent", handle: "Alice" }]);
     const tail = before.slice(3);
     const tailPicks = editDraftMentions(before, tail, 0, [pick]);
     expect(prepareMentionSend(tail, tailPicks).encode(resolve)).toBe(
-      "@Alice 然后 <silverhand://agent/Alice>",
+      "@Alice 然后 <ateam://agent/Alice>",
     );
   });
 

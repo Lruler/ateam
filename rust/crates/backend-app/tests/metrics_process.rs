@@ -26,20 +26,20 @@ fn address() -> SocketAddr {
 }
 
 fn command(root: &std::path::Path, api: SocketAddr, metrics: &str) -> Command {
-    std::fs::create_dir_all(root.join("silverhand")).unwrap();
+    std::fs::create_dir_all(root.join("ateam")).unwrap();
     std::fs::create_dir_all(root.join("tmp")).unwrap();
 
-    let mut c = Command::new(env!("CARGO_BIN_EXE_silverhand-backend"));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_ateam-backend"));
     c.env_clear()
-        .env("SILVERHAND_DIR", root.join("silverhand"))
+        .env("ATEAM_DIR", root.join("ateam"))
         .env("TMPDIR", root.join("tmp"))
-        .env("SILVERHAND_DATABASE_PATH", root.join("data/silverhand.db"))
-        .env("SILVERHAND_BLOBS_ROOT", root.join("data/blobs"))
-        .env("SILVERHAND_LOG_DIR", root.join("logs"))
-        .env("SILVERHAND_LISTEN_ADDR", api.to_string())
-        .env("SILVERHAND_ALLOWED_ORIGINS", "http://localhost")
-        .env("SILVERHAND_DEPLOYMENT_PROFILE", "remote-only")
-        .env("SILVERHAND_METRICS_LISTEN", metrics)
+        .env("ATEAM_DATABASE_PATH", root.join("data/ateam.db"))
+        .env("ATEAM_BLOBS_ROOT", root.join("data/blobs"))
+        .env("ATEAM_LOG_DIR", root.join("logs"))
+        .env("ATEAM_LISTEN_ADDR", api.to_string())
+        .env("ATEAM_ALLOWED_ORIGINS", "http://localhost")
+        .env("ATEAM_DEPLOYMENT_PROFILE", "remote-only")
+        .env("ATEAM_METRICS_LISTEN", metrics)
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     c
@@ -48,7 +48,7 @@ fn command(root: &std::path::Path, api: SocketAddr, metrics: &str) -> Command {
 fn console_command(root: &std::path::Path, api: SocketAddr, metrics: SocketAddr) -> Command {
     let mut process = command(root, api, &metrics.to_string());
     process.env(
-        "SILVERHAND_CONSOLE_TOKEN",
+        "ATEAM_CONSOLE_TOKEN",
         "01234567890123456789012345678901",
     );
     process
@@ -192,17 +192,17 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     let mut text = String::new();
     for _ in 0..100 {
         text = request(metrics, "GET", "/metrics", None, "").1;
-        if text.contains("silverhand_host_ws_closes_total{") {
+        if text.contains("ateam_host_ws_closes_total{") {
             break;
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
-    assert!(text.contains("# TYPE silverhand_http_request_duration_seconds histogram"));
+    assert!(text.contains("# TYPE ateam_http_request_duration_seconds histogram"));
     assert!(text.contains("deployment_mode=\"standalone\""));
     assert_eq!(
         sample(
             &text,
-            "silverhand_host_ws_protocol_mismatch_total{",
+            "ateam_host_ws_protocol_mismatch_total{",
             &[&format!("actual_version=\"{}\"", version - 1)]
         ),
         1.
@@ -210,7 +210,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     assert_eq!(
         sample(
             &text,
-            "silverhand_host_ws_connections_current{",
+            "ateam_host_ws_connections_current{",
             &["state=\"websocket_open\""]
         ),
         0.
@@ -218,7 +218,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     assert_eq!(
         sample(
             &text,
-            "silverhand_host_ws_closes_total{",
+            "ateam_host_ws_closes_total{",
             &["reason=\"update_required\"", "code=\"1002\""]
         ),
         1.
@@ -226,7 +226,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     assert!(
         sample(
             &text,
-            "silverhand_db_statement_duration_seconds_count{",
+            "ateam_db_statement_duration_seconds_count{",
             &[
                 "query_name=\"hosts.list_for_user\"",
                 "operation=\"all\"",
@@ -237,7 +237,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     assert!(
         sample(
             &text,
-            "silverhand_db_readiness_probe_duration_seconds_count{",
+            "ateam_db_readiness_probe_duration_seconds_count{",
             &["outcome=\"ok\""]
         ) >= 1.
     );
@@ -254,7 +254,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
         assert!(!text.contains(secret_value), "metric leaked {secret_value}");
     }
     assert!(text.contains("process_resident_memory_bytes"));
-    assert!(text.contains("silverhand_tokio_scheduling_delay_seconds"));
+    assert!(text.contains("ateam_tokio_scheduling_delay_seconds"));
 
     // Malformed ready versions share one bounded bucket and never create a
     // per-host admission failure. Unrelated frames must not enter that bucket.
@@ -311,7 +311,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
         assert_eq!(
             sample(
                 &scrape,
-                "silverhand_host_ws_protocol_mismatch_total{",
+                "ateam_host_ws_protocol_mismatch_total{",
                 &["actual_version=\"invalid\""]
             ),
             expected_invalid,
@@ -319,7 +319,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
         );
         let mismatch_total: f64 = scrape
             .lines()
-            .filter(|line| line.starts_with("silverhand_host_ws_protocol_mismatch_total{"))
+            .filter(|line| line.starts_with("ateam_host_ws_protocol_mismatch_total{"))
             .map(|line| {
                 line.split_whitespace()
                     .last()
@@ -375,7 +375,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
         text = request(metrics, "GET", "/metrics", None, "").1;
         if sample(
             &text,
-            "silverhand_host_ws_ready_connections_current{",
+            "ateam_host_ws_ready_connections_current{",
             &[&format!("protocol_version=\"{version}\"")],
         ) == 1.
         {
@@ -390,7 +390,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
         text = request(metrics, "GET", "/metrics", None, "").1;
         if sample(
             &text,
-            "silverhand_host_ws_connections_current{",
+            "ateam_host_ws_connections_current{",
             &["state=\"websocket_open\""],
         ) == 0.
         {
@@ -402,7 +402,7 @@ async fn executable_metrics_preserve_wire_boundaries_and_track_real_work() {
     assert_eq!(
         sample(
             &text,
-            "silverhand_host_ws_ready_connections_current{",
+            "ateam_host_ws_ready_connections_current{",
             &[&format!("protocol_version=\"{version}\"")]
         ),
         0.
@@ -442,7 +442,7 @@ fn invalid_or_occupied_metrics_listener_refuses_before_database_creation() {
         let root = tempfile::tempdir().unwrap();
         let status = command(root.path(), address(), invalid).status().unwrap();
         assert!(!status.success());
-        assert!(!root.path().join("data/silverhand.db").exists());
+        assert!(!root.path().join("data/ateam.db").exists());
     }
     let root = tempfile::tempdir().unwrap();
     let occupied = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -456,7 +456,7 @@ fn invalid_or_occupied_metrics_listener_refuses_before_database_creation() {
         .unwrap()
         .success()
     );
-    assert!(!root.path().join("data/silverhand.db").exists());
+    assert!(!root.path().join("data/ateam.db").exists());
 }
 
 #[test]
@@ -534,12 +534,12 @@ fn invalid_console_configuration_refuses_before_database_creation() {
     ] {
         let root = tempfile::tempdir().unwrap();
         let status = command(root.path(), address(), &metrics)
-            .env("SILVERHAND_CONSOLE_TOKEN", token)
+            .env("ATEAM_CONSOLE_TOKEN", token)
             .status()
             .unwrap();
 
         assert!(!status.success());
-        assert!(!root.path().join("data/silverhand.db").exists());
+        assert!(!root.path().join("data/ateam.db").exists());
     }
 }
 
@@ -550,7 +550,7 @@ fn console_is_opt_in_and_independent_of_metrics() {
     let token = "01234567890123456789012345678901";
     let mut process = Process(
         command(root.path(), api, "")
-            .env("SILVERHAND_CONSOLE_TOKEN", token)
+            .env("ATEAM_CONSOLE_TOKEN", token)
             .spawn()
             .unwrap(),
     );
@@ -580,13 +580,13 @@ fn console_is_opt_in_and_independent_of_metrics() {
 fn console_refuses_embedded_profile_even_with_a_valid_token() {
     let root = tempfile::tempdir().unwrap();
     let status = command(root.path(), address(), "")
-        .env("SILVERHAND_DEPLOYMENT_PROFILE", "embedded")
+        .env("ATEAM_DEPLOYMENT_PROFILE", "embedded")
         .env(
-            "SILVERHAND_CONSOLE_TOKEN",
+            "ATEAM_CONSOLE_TOKEN",
             "01234567890123456789012345678901",
         )
         .status()
         .unwrap();
     assert!(!status.success());
-    assert!(!root.path().join("data/silverhand.db").exists());
+    assert!(!root.path().join("data/ateam.db").exists());
 }

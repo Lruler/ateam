@@ -4,7 +4,7 @@
 //! `(archived_at IS NOT NULL) ASC, updated_at DESC` — the exact
 //! `listAgentVisibleChannels` query.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::agent_channel_list::{
         AgentChannelListRead, AgentListedChannel, ListChannelsRefusal, ListChannelsResult,
     },
@@ -243,7 +243,7 @@ fn decode_channel(row: &sqlx::sqlite::SqliteRow) -> Result<AgentListedChannel, P
         visibility,
         archived: archived_at.is_some(),
         is_member: is_member != 0,
-        updated_at: silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(
+        updated_at: ateam_backend_core::foundation::wire_number::JsSafeInteger::new(
             row.try_get("updated_at")
                 .map_err(AgentChannelListError::from)?,
         )

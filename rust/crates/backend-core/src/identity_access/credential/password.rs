@@ -27,7 +27,7 @@ pub const TARGET_HASH_MILLIS: u64 = 250;
 /// The honest producer identifier this backend stamps into provenance. It
 /// deliberately is NOT `@node-rs/argon2`: these rows are produced by the Rust
 /// implementation and must say so.
-pub const RUST_PRODUCER: &str = "silverhand/argon2-rustcrypto";
+pub const RUST_PRODUCER: &str = "ateam/argon2-rustcrypto";
 
 /// Salt length in bytes (matches the TS `randomBytes(16)` precedent).
 const SALT_BYTES: usize = 16;
@@ -129,7 +129,7 @@ pub struct EmptyCandidateLadder;
 /// The credential context's hashing port — **async so the synchronous Argon2id
 /// KDF can be offloaded off the request reactor**. Argon2id is a deliberately
 /// ~250ms CPU computation; the production adapter (the server's single
-/// [`SpawnBlockingHasher`](../../../silverhand_backend_server/index.html)) runs it
+/// [`SpawnBlockingHasher`](../../../ateam_backend_server/index.html)) runs it
 /// on a blocking pool so concurrent signup/login cannot starve unrelated
 /// health/readiness/WS futures. Fakes implement this directly with immediate
 /// futures; core never offloads (it must not depend on any runtime).

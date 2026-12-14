@@ -8,7 +8,7 @@
 //! outside its closed set (`runtime`, `session_scope`) is corrupt storage surfaced
 //! as a read failure, never defaulted into a decision input.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::AgentId,
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_runtime_switch::{SwitchAgentSnapshot, SwitchAgentSnapshotRead},

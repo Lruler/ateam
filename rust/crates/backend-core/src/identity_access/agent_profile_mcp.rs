@@ -139,7 +139,7 @@ pub enum McpProbePhase {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct McpProbeCommand {
     /// The RAW (user-visible) server name to connect to — never the
-    /// `silverhand_<scope>__` runtime name.
+    /// `ateam_<scope>__` runtime name.
     pub server_name: String,
     /// Whether to walk the optional `tools/list` stage after `initialize`.
     pub include_tools: bool,

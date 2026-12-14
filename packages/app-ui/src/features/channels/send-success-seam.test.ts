@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { MessageAuthorDto, MessageDto, MessageEventPayload } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageAuthorDto, MessageDto, MessageEventPayload } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import { applySendSuccess } from "./hooks";
 import { appendPendingMessage, messagesKey, type MessagesCache } from "./message-cache-core";
 import type { PendingMessage } from "./pending-message";

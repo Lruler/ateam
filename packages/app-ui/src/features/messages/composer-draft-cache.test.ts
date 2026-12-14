@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AttachmentDto } from "@silverhand/shared";
+import type { AttachmentDto } from "@ateam/shared";
 
 vi.mock("../../lib/api", () => ({
   apiUpload: vi.fn(),

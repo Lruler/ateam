@@ -11,7 +11,7 @@ import {
   MessageResultIcon,
   SearchIcon,
 } from "@/icons";
-import type { AgentDto, SearchResultDto } from "@silverhand/shared";
+import type { AgentDto, SearchResultDto } from "@ateam/shared";
 import { Input } from "@/components/ui/input";
 import {
   FilterPanel,

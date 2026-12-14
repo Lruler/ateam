@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_lifecycle::{
         ChannelDetailReadPort, ChannelDetailRefusal,
     },
@@ -33,11 +33,11 @@ use crate::{
 
 impl<C, D, H> DaemonDeliveryRuntime<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
-    D: silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeDispatchReadPort
-        + silverhand_backend_core::conversation_messaging::runtime_delivery::RuntimeInboxCustodyPort
-        + silverhand_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
-    H: silverhand_backend_core::host_runtime::custody::HostCredentialLookup,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    D: ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeDispatchReadPort
+        + ateam_backend_core::conversation_messaging::runtime_delivery::RuntimeInboxCustodyPort
+        + ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+    H: ateam_backend_core::host_runtime::custody::HostCredentialLookup,
 {
     pub fn agent_run_states_router<A>(&self, admission: A) -> Router
     where
@@ -176,7 +176,7 @@ impl Error for RunStateSnapshotFailure {
 
 impl<C, D, H> ConversationAgentRunStateSource for DaemonDeliveryRuntime<C, D, H>
 where
-    D: silverhand_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
+    D: ateam_backend_core::host_runtime::runtime_event::DaemonEventDurablePort,
     C: Sync,
     H: Sync,
 {

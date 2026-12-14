@@ -1,4 +1,4 @@
-import type { TaskBoardContainer as TaskBoardContainerAxis } from "@silverhand/shared";
+import type { TaskBoardContainer as TaskBoardContainerAxis } from "@ateam/shared";
 import { isAgentSpace, type WorkspaceOwnership } from "@/features/workspaces/workspace-ownership";
 import { t } from "@/lib/i18n";
 

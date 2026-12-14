@@ -79,7 +79,7 @@ export async function runChromeHost(origin: string | undefined): Promise<number>
         if (targetId.length > 256) return res.writeHead(400).end();
       }
       if (!targetId) return res.writeHead(400).end();
-      request({ method: 'maestro.release', params: { targetId } }, (result) => {
+      request({ method: 'ateam.release', params: { targetId } }, (result) => {
         res.writeHead(result.error ? 502 : 204).end();
       });
     } catch {
@@ -107,7 +107,7 @@ export async function runChromeHost(origin: string | undefined): Promise<number>
           if (
             !Number.isSafeInteger(message.id) ||
             typeof message.method !== 'string' ||
-            message.method.startsWith('maestro.')
+            message.method.startsWith('ateam.')
           ) {
             client.close(1008);
             return;

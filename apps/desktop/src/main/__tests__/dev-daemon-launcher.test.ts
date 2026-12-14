@@ -6,7 +6,7 @@ import { desktopDaemonLauncher } from "../local-host/daemon-launcher.js";
 const repo = resolve(__dirname, "../../../../..");
 
 describe("Desktop daemon launcher", () => {
-  it("uses the Done process name and builds the dev package before Desktop starts", () => {
+  it("uses the Ateam process name and builds the dev package before Desktop starts", () => {
     expect(
       desktopDaemonLauncher({
         isPackaged: true,
@@ -16,8 +16,8 @@ describe("Desktop daemon launcher", () => {
       }),
     ).toEqual({
       command: "/Electron",
-      args: ["/Resources/done-daemon/daemon.mjs"],
-      argv0: "done-daemon",
+      args: ["/Resources/ateam-daemon/daemon.mjs"],
+      argv0: "ateam-daemon",
       env: { ELECTRON_RUN_AS_NODE: "1" },
     });
     expect(
@@ -29,13 +29,13 @@ describe("Desktop daemon launcher", () => {
       }),
     ).toEqual({
       command: "/Electron",
-      args: ["/repo/packages/silverhand-daemon/dist/daemon.js"],
-      argv0: "done-daemon",
+      args: ["/repo/packages/ateam-daemon/dist/daemon.js"],
+      argv0: "ateam-daemon",
       env: { ELECTRON_RUN_AS_NODE: "1" },
     });
     const script = readFileSync(join(repo, "scripts/dev.sh"), "utf8");
-    expect(script.indexOf("pnpm --filter maestro-daemon build")).toBeGreaterThan(-1);
-    expect(script.indexOf("pnpm --filter maestro-daemon build")).toBeLessThan(
+    expect(script.indexOf("pnpm --filter ateam-daemon build")).toBeGreaterThan(-1);
+    expect(script.indexOf("pnpm --filter ateam-daemon build")).toBeLessThan(
       script.indexOf("exec pnpm"),
     );
   });

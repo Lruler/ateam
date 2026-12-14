@@ -35,7 +35,7 @@
 
 use std::path::{Path, PathBuf};
 
-use silverhand_backend_core::identity_access::agents::runtime::RuntimeKind;
+use ateam_backend_core::identity_access::agents::runtime::RuntimeKind;
 
 use super::machine::{DetectionPlatform, MachineFacts};
 use super::version::run_command;
@@ -82,8 +82,8 @@ const LOGIN_SHELL_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Markers around the shell's answer, so unrelated startup chatter is not parsed as
 /// a search path.
-const SHELL_PATH_START: &str = "__silverhand_path_start__";
-const SHELL_PATH_END: &str = "__silverhand_path_end__";
+const SHELL_PATH_START: &str = "__ateam_path_start__";
+const SHELL_PATH_END: &str = "__ateam_path_end__";
 
 /// Every directory to look in, in resolution order, each appearing once.
 pub(super) async fn candidate_directories(facts: &MachineFacts) -> Vec<PathBuf> {

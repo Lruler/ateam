@@ -6,7 +6,7 @@ import {
   readTaskSystemMetadata,
   isTaskAssignmentEvent,
   readTaskSystemMetadataPartial,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { formatUserDisplayName } from "@/features/session/current-user";
 import { TaskRef } from "@/features/messages/components/task-ref";
 import { type RendererProps, useUserResolver } from "./shared";

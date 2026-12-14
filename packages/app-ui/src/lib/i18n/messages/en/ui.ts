@@ -65,7 +65,7 @@ export const ui = {
   saving: "Saving…",
   couldNotSave: "Could not save.",
   uploadPhoto: "Upload photo",
-  updateSilverhand: "Update Ateam",
+  updateAteam: "Update Ateam",
   allTime: "All time",
   confirm: "Confirm",
   dateFilter: "Date filter",

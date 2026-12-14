@@ -1,6 +1,6 @@
 import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { RuntimeModelsResponse } from '@silverhand/shared';
+import type { RuntimeModelsResponse } from '@ateam/shared';
 
 type Frame = Record<string, any>;
 type ModelDetails = Pick<

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMatch } from "react-router-dom";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
 import { useQuery } from "@tanstack/react-query";
-import { apiPaths, ProjectSummarySchema } from "@silverhand/shared";
+import { apiPaths, ProjectSummarySchema } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProjectIcon } from "@/components/project-icon";

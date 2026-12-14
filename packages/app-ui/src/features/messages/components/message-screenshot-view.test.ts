@@ -8,8 +8,8 @@ import type {
   MessageDto,
   ReactionAggregateDto,
   UserDto,
-} from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+} from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type { ChannelReference } from "./channel-ref";
 import type { WorkspaceChannelReference } from "./conversation-ref";
 import type { StaticTaskRefSummary } from "./task-ref";

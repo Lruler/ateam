@@ -5,8 +5,8 @@
 // renderer never owns any read/eliminate state of its own (answerability,
 // §5.3). Lives in the Attention bounded context because eliminate is an
 // Attention concern; messaging hooks (channel/thread mark-read) delegate here.
-import type { ActivityItemDto, ObserveSource, ObserveDto, MessageSeq } from "@silverhand/shared";
-import { apiPaths, asReadSeq } from "@silverhand/shared";
+import type { ActivityItemDto, ObserveSource, ObserveDto, MessageSeq } from "@ateam/shared";
+import { apiPaths, asReadSeq } from "@ateam/shared";
 import { api } from "@/lib/api";
 
 /** POST the eliminate primitive. One source = a single clear; many = a Mark-all

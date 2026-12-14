@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HostDto } from "@silverhand/shared";
+import type { HostDto } from "@ateam/shared";
 import { computerActions, type ComputerActionsInput } from "./computer-actions";
 
 const VIEWER = "viewer-1";

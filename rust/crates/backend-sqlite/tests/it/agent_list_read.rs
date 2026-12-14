@@ -21,7 +21,7 @@
 
 use std::collections::BTreeSet;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     foundation::persistence::PersistenceFailure,
     identity_access::agent_detail_read::AgentDetailReadModel,
@@ -29,7 +29,7 @@ use silverhand_backend_core::{
     identity_access::agent_list_read::AgentListReadModel,
     identity_access::capability::agent_view::{VisibleStages, can_view_agent},
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     identity_access::agent_detail_read::SqliteAgentDetailColdRead,
     identity_access::agent_list_read::SqliteAgentListColdRead,
 };

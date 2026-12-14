@@ -10,12 +10,12 @@ use std::{
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::collaboration::notification::{
+use ateam_backend_core::conversation_messaging::messaging::collaboration::notification::{
     CommittedNotificationClear, NotificationAftermath, NotificationClearFailure,
     NotificationClearPort, NotificationClearSelector, clear_notifications,
 };
-use silverhand_backend_core::viewer_read_model::presence::LastSeenAt;
-use silverhand_backend_core::{
+use ateam_backend_core::viewer_read_model::presence::LastSeenAt;
+use ateam_backend_core::{
     conversation_messaging::direct_pair_read::DirectPairReadModel,
     conversation_messaging::messaging::{
         AddressedPrincipals, AttachmentId, CapabilityDenied, CommittedMessageView, CreatedMessage,
@@ -58,7 +58,7 @@ use silverhand_backend_core::{
     identity_access::workspace_metadata_write::WorkspaceMetadataChangedSink,
     viewer_read_model::presence_grace::{GraceWindow, PresenceFact},
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::direct_pair_read::SqliteDirectPairReadModel,
     conversation_messaging::messaging::MessagingStore,
     conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore,
@@ -159,7 +159,7 @@ fn mention_command() -> SendMessage {
             source_conversation: ConversationId::parse("conversation-1").unwrap(),
             target_conversation: ConversationId::parse("conversation-1").unwrap(),
             actor: SendActor::User(user()),
-            content: MessageContent::parse("<silverhand://agent/agent> ping").unwrap(),
+            content: MessageContent::parse("<ateam://agent/agent> ping").unwrap(),
             destination: SendDestination::MainLine,
             attachment_refs: Vec::new(),
             freshness_bypass: false,
@@ -580,7 +580,7 @@ fn direct_pair_router(
         agent: agent(),
         custody: RuntimeCustody::new(
             RuntimeGeneration::new(1).unwrap(),
-            silverhand_backend_core::foundation::identity::DaemonInstanceId::parse("daemon-1")
+            ateam_backend_core::foundation::identity::DaemonInstanceId::parse("daemon-1")
                 .unwrap(),
         ),
     }))
@@ -1351,7 +1351,7 @@ async fn a_committed_mention_copy_publishes_once_through_the_production_viewer_s
     let outcome = store.send_message(mention_command()).await.unwrap();
     assert!(matches!(
         outcome.committed().mention_copies(),
-        [silverhand_backend_core::conversation_messaging::messaging::mention_cc::MentionCopyOutcome::Copied { .. }]
+        [ateam_backend_core::conversation_messaging::messaging::mention_cc::MentionCopyOutcome::Copied { .. }]
     ));
     let hub = ScopeEventHub::test("epoch-1");
     let effects = OtherEffects::default();
@@ -2234,7 +2234,7 @@ fn fanout_command() -> SendMessage {
             target_conversation: channel(),
             actor: SendActor::User(user()),
             content: MessageContent::parse(
-                "<silverhand://human/mentioned> <silverhand://agent/external> ping",
+                "<ateam://human/mentioned> <ateam://agent/external> ping",
             )
             .unwrap(),
             destination: SendDestination::MainLine,
@@ -2275,7 +2275,7 @@ fn names_a_bystander_command() -> SendMessage {
             source_conversation: channel(),
             target_conversation: channel(),
             actor: SendActor::User(user()),
-            content: MessageContent::parse("<silverhand://human/bystander> ping").unwrap(),
+            content: MessageContent::parse("<ateam://human/bystander> ping").unwrap(),
             destination: SendDestination::MainLine,
             attachment_refs: Vec::new(),
             freshness_bypass: false,
@@ -2669,7 +2669,7 @@ async fn a_unicode_human_reference_delivers_a_mention_to_the_account() {
             source_conversation: channel(),
             target_conversation: channel(),
             actor: SendActor::User(user()),
-            content: MessageContent::parse("请 <silverhand://human/小满> 确认").unwrap(),
+            content: MessageContent::parse("请 <ateam://human/小满> 确认").unwrap(),
             destination: SendDestination::MainLine,
             attachment_refs: Vec::new(),
             freshness_bypass: false,
@@ -3287,7 +3287,7 @@ async fn agent_changed_rides_the_app_scope_with_the_id_only_payload() {
 /// second event.
 #[tokio::test]
 async fn hub_agent_changed_sink_lands_the_agent_changed_frame_on_a_real_subscription() {
-    use silverhand_backend_core::identity_access::agent_profile_write::AgentChangedSink as _;
+    use ateam_backend_core::identity_access::agent_profile_write::AgentChangedSink as _;
 
     let hub = ScopeEventHub::test("epoch-1");
     let mut app = hub.subscribe(EventScope::App).unwrap().receiver;
@@ -3366,8 +3366,8 @@ async fn workspace_metadata_changed_rides_the_viewer_scope_without_a_role() {
 /// module's own gate locks.
 #[tokio::test]
 async fn workspace_rename_publication_rides_the_conversation_message_frame() {
-    use silverhand_backend_core::conversation_messaging::messaging::MessageSeq;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::{
+    use ateam_backend_core::conversation_messaging::messaging::MessageSeq;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::workspace_rename_messaging::{
         CommittedWorkspaceRenameMessage, WorkspaceRenameMessageCreatedAt,
         WorkspaceRenameMessageDraft,
     };
@@ -3441,7 +3441,7 @@ impl WorkspaceHumanAudienceReadPort for StubHumanAudience {
     async fn human_member_ids(
         &self,
         _workspace_id: &WorkspaceId,
-    ) -> Result<Vec<UserId>, silverhand_backend_core::foundation::persistence::PersistenceFailure>
+    ) -> Result<Vec<UserId>, ateam_backend_core::foundation::persistence::PersistenceFailure>
     {
         Ok(self.0.clone())
     }
@@ -3514,7 +3514,7 @@ impl ComputerAgentsReadPort for StubComputerAgents {
 struct StubAgentView(
     std::collections::HashMap<
         String,
-        silverhand_backend_core::host_runtime::agent_availability_read::AgentViewFacts,
+        ateam_backend_core::host_runtime::agent_availability_read::AgentViewFacts,
     >,
 );
 
@@ -3523,7 +3523,7 @@ impl AgentAvailabilityReadModel for StubAgentView {
         &self,
         agent: &AgentId,
     ) -> Result<
-        Option<silverhand_backend_core::host_runtime::agent_availability_read::AgentViewFacts>,
+        Option<ateam_backend_core::host_runtime::agent_availability_read::AgentViewFacts>,
         PersistenceFailure,
     > {
         Ok(self.0.get(agent.as_str()).cloned())
@@ -3533,7 +3533,7 @@ impl AgentAvailabilityReadModel for StubAgentView {
         &self,
         _host: &HostId,
     ) -> Result<
-        Option<silverhand_backend_core::host_runtime::availability::HostReachabilityFacts>,
+        Option<ateam_backend_core::host_runtime::availability::HostReachabilityFacts>,
         PersistenceFailure,
     > {
         Ok(None)
@@ -3547,12 +3547,12 @@ fn availability_view(
     creator: Option<&str>,
     direct_pairs: &[&str],
     workspaces: &[&str],
-    status: silverhand_backend_core::identity_access::agent_lifecycle::MaterializationStatus,
-) -> silverhand_backend_core::host_runtime::agent_availability_read::AgentViewFacts {
-    use silverhand_backend_core::identity_access::capability::agent_view::{
+    status: ateam_backend_core::identity_access::agent_lifecycle::MaterializationStatus,
+) -> ateam_backend_core::host_runtime::agent_availability_read::AgentViewFacts {
+    use ateam_backend_core::identity_access::capability::agent_view::{
         AgentViewerArms, AgentVisibility,
     };
-    silverhand_backend_core::host_runtime::agent_availability_read::AgentViewFacts::from_source(
+    ateam_backend_core::host_runtime::agent_availability_read::AgentViewFacts::from_source(
         AgentId::parse(source).unwrap(),
         AgentVisibility {
             viewers: AgentViewerArms::new(
@@ -3582,7 +3582,7 @@ fn availability_agent_ids(frames: &[ScopedEvent]) -> Vec<String> {
 
 #[tokio::test]
 async fn availability_announcer_fans_out_per_agent_to_each_agents_own_viewer_audience() {
-    use silverhand_backend_core::identity_access::agent_lifecycle::MaterializationStatus;
+    use ateam_backend_core::identity_access::agent_lifecycle::MaterializationStatus;
     // Computer host-1 carries three agents. Two are active with different
     // audiences; the third is a non-active row that a viewer would still be
     // able to see if it were active. The announcer is handed ONLY the computer
@@ -3673,7 +3673,7 @@ async fn availability_announcer_fans_out_per_agent_to_each_agents_own_viewer_aud
 
 #[tokio::test]
 async fn availability_view_resolved_for_the_wrong_agent_is_a_failure_that_reaches_no_viewer() {
-    use silverhand_backend_core::identity_access::agent_lifecycle::MaterializationStatus;
+    use ateam_backend_core::identity_access::agent_lifecycle::MaterializationStatus;
     // The splice this guards against: the roster asks for agent-a, but the view
     // model resolves facts whose decoded `source()` is agent-b. Its ACL admits
     // viewer-99. Without the source==request bind, agent-a's `agent_id` payload
@@ -4883,7 +4883,7 @@ async fn one_enrollment_leaves_a_durable_row_and_a_live_frame_through_the_authen
  {
     #[derive(Clone, Copy)]
     struct FixedClock(i64);
-    impl silverhand_backend_core::identity_access::access::EnrollmentClock for FixedClock {
+    impl ateam_backend_core::identity_access::access::EnrollmentClock for FixedClock {
         fn now_unix_millis(&self) -> i64 {
             self.0
         }
@@ -4912,7 +4912,7 @@ async fn one_enrollment_leaves_a_durable_row_and_a_live_frame_through_the_authen
         db.close().await.unwrap();
     }
 
-    let store = silverhand_backend_sqlite::identity_access::access::SqliteAccessStore::open(&path)
+    let store = ateam_backend_sqlite::identity_access::access::SqliteAccessStore::open(&path)
         .await
         .unwrap();
 
@@ -4936,11 +4936,11 @@ async fn one_enrollment_leaves_a_durable_row_and_a_live_frame_through_the_authen
     // The production use case, driven through the REAL store and the REAL hub as
     // its sink — the same path the mounted surface will call.
     let (_membership, announce) =
-        silverhand_backend_core::identity_access::access::add_workspace_human_member(
+        ateam_backend_core::identity_access::access::add_workspace_human_member(
             &store,
             &hub.workspace_membership_publisher(),
             &FixedClock(JOIN_MS),
-            &silverhand_backend_core::foundation::identity::Principal::Human {
+            &ateam_backend_core::foundation::identity::Principal::Human {
                 user_id: UserId::parse("admin-1").unwrap(),
             },
             WorkspaceId::parse("workspace-1").unwrap(),
@@ -4952,7 +4952,7 @@ async fn one_enrollment_leaves_a_durable_row_and_a_live_frame_through_the_authen
     assert!(
         matches!(
             announce,
-            silverhand_backend_core::identity_access::access::ViewerAnnounce::Delivered
+            ateam_backend_core::identity_access::access::ViewerAnnounce::Delivered
         ),
         "the hub accepted the announce"
     );
@@ -5102,18 +5102,18 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
 
     #[derive(Clone, Copy)]
     struct AtClock(i64);
-    impl silverhand_backend_core::identity_access::auth::SessionClock for AtClock {
+    impl ateam_backend_core::identity_access::auth::SessionClock for AtClock {
         fn now_unix_millis(&self) -> i64 {
             self.0
         }
     }
-    impl silverhand_backend_core::identity_access::access::EnrollmentClock for AtClock {
+    impl ateam_backend_core::identity_access::access::EnrollmentClock for AtClock {
         fn now_unix_millis(&self) -> i64 {
             self.0
         }
     }
 
-    impl silverhand_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
+    impl ateam_backend_core::identity_access::workspace_creation::WorkspaceProvisionClock
         for AtClock
     {
         fn now_ms(&self) -> i64 {
@@ -5125,15 +5125,15 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
     impl crate::identity_access::workspace_creation::WorkspaceCreationAftermath for NoAgents {
         async fn deliver(
             &self,
-            _: &silverhand_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
-            _: &silverhand_backend_core::conversation_messaging::messaging::MessageId,
+            _: &ateam_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
+            _: &ateam_backend_core::conversation_messaging::messaging::MessageId,
         ) -> Result<(), crate::identity_access::workspace_creation::OnboardingDeliverFailed>
         {
             panic!("human-only creation must not deliver to agents")
         }
         fn start(
             &self,
-            _: &silverhand_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
+            _: &ateam_backend_core::identity_access::workspace_creation::WorkspaceOnboardingTarget,
         ) {
             panic!("human-only creation must not start agents")
         }
@@ -5241,13 +5241,13 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
     // The real session authority, shared by every principal on this test: the two
     // HTTP surfaces AND the WS perimeter resolve their caller through it.
     let session_store =
-        silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore::open(&path)
+        ateam_backend_sqlite::identity_access::auth::SqliteSessionStore::open(&path)
             .await
             .unwrap();
     let ttl =
-        silverhand_backend_core::identity_access::auth::SessionTtl::from_millis(1_000).unwrap();
+        ateam_backend_core::identity_access::auth::SessionTtl::from_millis(1_000).unwrap();
     let authenticator = || {
-        silverhand_backend_core::identity_access::auth::HumanSessionAuthenticator::new(
+        ateam_backend_core::identity_access::auth::HumanSessionAuthenticator::new(
             session_store.clone(),
             AtClock(NOW_MS),
             ttl,
@@ -5257,7 +5257,7 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
     // The WS perimeter on a real listener: real scope authority, and its principal
     // comes from the SAME real session authority via the seeded cookie bearer.
     let scope_authority =
-        silverhand_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(&path)
+        ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(&path)
             .await
             .unwrap();
     let (ws_app, controller) = router(
@@ -5274,11 +5274,11 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
     // The two HTTP surfaces, each behind the REAL human-session perimeter over the
     // seeded sessions. The access route's sink is the shared hub; the workspaces
     // route reads the same database's cold authority.
-    let store = silverhand_backend_sqlite::identity_access::access::SqliteAccessStore::open(&path)
+    let store = ateam_backend_sqlite::identity_access::access::SqliteAccessStore::open(&path)
         .await
         .unwrap();
     let cold_read =
-        silverhand_backend_sqlite::identity_access::workspace_cold_read::SqliteWorkspaceColdRead::open(&path)
+        ateam_backend_sqlite::identity_access::workspace_cold_read::SqliteWorkspaceColdRead::open(&path)
             .await
             .unwrap();
     let enroll_app = crate::identity_access::auth::require_human_session(
@@ -5334,14 +5334,14 @@ async fn assert_membership_hint_reaches_viewer(create_workspace: bool) {
             )
             .await
             .unwrap();
-        use silverhand_backend_sqlite::identity_access::workspace_creation::SqliteWorkspaceCreation;
+        use ateam_backend_sqlite::identity_access::workspace_creation::SqliteWorkspaceCreation;
 
         let writer = SqliteWorkspaceCreation::from_pool(pool);
         let create_app = crate::identity_access::auth::require_human_session(
             workspace_create_router(WorkspaceCreateState {
                 writer,
                 entropy:
-                    silverhand_backend_sqlite::conversation_messaging::messaging::HostEnvironment,
+                    ateam_backend_sqlite::conversation_messaging::messaging::HostEnvironment,
                 clock: AtClock(JOIN_MS),
                 aftermath: NoAgents,
                 membership_events: hub.workspace_membership_publisher(),
@@ -5642,7 +5642,7 @@ async fn thread_reply_announces_unread_through_production_aftermath() {
     let (app, controller) = router(
         hub.clone(),
         Sessions,
-        silverhand_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(&path)
+        ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(&path)
             .await
             .unwrap(),
         Arc::new(NoopConnectionLifecycle),
@@ -5701,7 +5701,7 @@ async fn thread_reply_announces_unread_through_production_aftermath() {
             next_json(&mut socket).await["kind"],
             "conversation_latest_changed"
         );
-        let probe = silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::ConversationUnreadReadPort::read(&store.conversation_unread(), &user(), &channel()).await;
+        let probe = ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_unread::ConversationUnreadReadPort::read(&store.conversation_unread(), &user(), &channel()).await;
         assert!(probe.is_ok(), "read failure: {probe:?}");
         let mut request = axum::http::Request::builder()
             .uri("/api/conversations/conversation-1/unread")
@@ -5771,7 +5771,7 @@ async fn agent_dm_thread_unread_is_immediate_before_wait_or_mainline_send() {
         let (app, controller) = router(
             hub.clone(),
             Sessions,
-            silverhand_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(
+            ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority::open(
                 &path,
             )
             .await

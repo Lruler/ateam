@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { AgentDto, MessageDto } from "@silverhand/shared";
+import type { AgentDto, MessageDto } from "@ateam/shared";
 import { useSendMessage } from "@/features/channels/send-message";
 import { createLogicalSend, type LogicalSend } from "@/features/channels/logical-send";
 import { useThreadCluster } from "@/features/channels/message-window";

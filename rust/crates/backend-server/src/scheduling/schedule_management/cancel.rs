@@ -19,7 +19,7 @@ use axum::{
 };
 use serde::Serialize;
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::schedule::{
         ScheduleCancelOutcome, ScheduleCancelUnitOfWork, ScheduleId,
     },
@@ -184,7 +184,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::schedule::{ScheduleSpec, ScheduleStatus, ScheduleView},
         foundation::identity::{AgentId, WorkspaceId},
         foundation::persistence::PersistenceFailure,

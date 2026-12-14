@@ -17,7 +17,7 @@ export function stageExtension(source, destination) {
   } finally { rmSync(staged, { recursive: true, force: true }); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!['cli', 'silverhand-daemon'].includes(process.argv[2])) throw new Error('Expected cli or silverhand-daemon');
+  if (!['cli', 'ateam-daemon'].includes(process.argv[2])) throw new Error('Expected cli or ateam-daemon');
   const root = fileURLToPath(new URL('..', import.meta.url));
   stageExtension(join(root, 'packages/host/src/browser-use/chrome-extension'), join(root, 'packages', process.argv[2], 'dist/chrome-extension'));
 }

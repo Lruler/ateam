@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SpinnerIcon } from "@/icons";
-import type { HostCreateResponse } from "@silverhand/shared";
+import type { HostCreateResponse } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,
@@ -201,7 +201,7 @@ export function NewComputerDialog({
   //   - create still in flight → the open session is marked abandoned and the
   //     orphan is cancelled on resolve (a pre-attach draft, always safe to
   //     delete).
-  // The Done path closes via the raw `onOpenChange` prop, bypassing this
+  // The Ateam path closes via the raw `onOpenChange` prop, bypassing this
   // handler entirely, so the happy path never routes through a delete.
   const handleOpenChange = (next: boolean): void => {
     if (!next && flow.phase === "committing") return;

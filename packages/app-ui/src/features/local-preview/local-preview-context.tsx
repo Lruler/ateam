@@ -15,8 +15,8 @@ import type {
   LocalPreviewCapability,
   LocalWorkbenchCapability,
   LocalWorkbenchFolder,
-} from '@silverhand/client';
-import { classifyPreviewFile } from '@silverhand/shared';
+} from '@ateam/client';
+import { classifyPreviewFile } from '@ateam/shared';
 import { t } from '@/lib/i18n';
 import { ModalScope } from '@/lib/modal-scope';
 import { toast } from '@/lib/toast';

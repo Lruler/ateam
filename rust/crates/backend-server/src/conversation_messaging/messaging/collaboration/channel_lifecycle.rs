@@ -14,7 +14,7 @@ use axum::{
     routing::get,
 };
 use serde_json::json;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::channel_lifecycle::{
         BoundChannelDetail, ChannelDetailReadPort, ChannelDetailRefusal, ChannelLifecyclePlacement,
         ChannelLifecycleRow,
@@ -135,7 +135,7 @@ mod tests {
         http::Request,
     };
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             collaboration::{
                 channel_directory::{ChannelStatus, ChannelVisibility, DirectoryRoster},
@@ -149,7 +149,7 @@ mod tests {
         foundation::identity::{ConversationId, UserId, WorkspaceId},
         identity_access::access::WorkspaceRole,
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{Connection, Executor, SqliteConnection, sqlite::SqliteConnectOptions};
     use tower::ServiceExt;
 

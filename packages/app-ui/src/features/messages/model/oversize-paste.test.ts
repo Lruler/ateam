@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_MESSAGE_CONTENT_BYTES } from "@silverhand/shared";
+import { MAX_MESSAGE_CONTENT_BYTES } from "@ateam/shared";
 import { MAX_ATTACHMENTS, shouldInterceptOversizedPaste } from "./oversize-paste";
 
 const OVER = "a".repeat(MAX_MESSAGE_CONTENT_BYTES + 1);

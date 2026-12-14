@@ -32,17 +32,17 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentBoardResolver, AgentReadableBoards, BoardScopeSource, TaskCandidateFetch,
     TaskCandidateQuery, TaskListAccess, TaskListForbidden, TaskParticipationReads,
     TaskReadCapability, TaskWriteDoorReads, list_visible_tasks, resolve_task_list_boards,
 };
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     DeliveryIntent, DirectPairAllocation, TargetAddress,
 };
-use silverhand_backend_core::foundation::identity::WorkspaceId;
-use silverhand_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
-use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+use ateam_backend_core::foundation::identity::WorkspaceId;
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
+use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
 
 use crate::conversation_messaging::messaging::router::address_refusal;
 
@@ -59,7 +59,7 @@ use crate::foundation::http_error::plain_500 as internal;
 /// different handles. The four authority traits below are the same [`MessagingStore`] the
 /// send door already holds; the fetch is the SQLite task store.
 ///
-/// [`MessagingStore`]: silverhand_backend_core
+/// [`MessagingStore`]: ateam_backend_core
 pub struct TaskListState<B, F, T> {
     /// The board-resolution, `read_tasks` capability, and per-row participation authority.
     pub boards: B,

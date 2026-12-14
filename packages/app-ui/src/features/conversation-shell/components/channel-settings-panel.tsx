@@ -5,7 +5,7 @@ import { toast } from "@/lib/toast";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { ChevronRightIcon, PowerIcon, RefreshIcon } from "@/icons";
-import type { ChannelDetailResponse } from "@silverhand/shared";
+import type { ChannelDetailResponse } from "@ateam/shared";
 import { useNav, useRouteState } from "@/router";
 import { paneChrome } from "@/components/layout/pane-chrome";
 import { SidePanelHeader, SidePanelHeaderTitle } from "@/components/layout/side-panel-header";

@@ -1,6 +1,6 @@
-import { MessageOptionsSchema } from '@silverhand/shared';
+import { MessageOptionsSchema } from '@ateam/shared';
 /**
- * Wire protocol between `silverhand-daemon` (process boundary) and
+ * Wire protocol between `ateam-daemon` (process boundary) and
  * `HostClient` (callers inside `backend` / `electron main`).
  *
  * Why this is its own module (and not buried inside `client` or
@@ -80,14 +80,14 @@ import {
   RuntimeCatalogResponseSchema,
   RuntimeModelsResponseSchema,
   RuntimeKindSchema,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 
 // ── Protocol handshake ─────────────────────────────────────────────
 //
 // `HOST_PROTOCOL_VERSION` is an EQUALITY SENTINEL on the CLI/backend ↔ local
 // daemon boundary: clients fail loud during `hello` if the daemon speaks a
 // different version. It is not a package-version bump. The NUMBER lives in the
-// single protocol-version authority (`@silverhand/shared` →
+// single protocol-version authority (`@ateam/shared` →
 // `protocol-versions.ts`); this module owns the framing/contract, not the digit.
 //
 // Why exact-equality (no skew window, unlike the desktop API epoch): a breaking
@@ -733,12 +733,12 @@ export const RuntimeScopeSchema = z.discriminatedUnion('kind', [
 ]);
 export type RuntimeScope = z.infer<typeof RuntimeScopeSchema>;
 
-const SilverhandCliLauncherSchema = z
+const AteamCliLauncherSchema = z
   .object({
     command: z.string().min(1),
     args: z.array(z.string()),
     /**
-     * Explicit launcher metadata for the per-spawn `silverhand` shim.
+     * Explicit launcher metadata for the per-spawn `ateam` shim.
      * Named `env_vars` so the protocol can keep `env` itself reserved
      * for the forbidden pre-composed child environment map.
      */
@@ -795,7 +795,7 @@ const RuntimeStartAgentRefSchema = z
 /**
  * Reasoning-effort as it travels on the `runtime_start` wire — the shared OPEN,
  * length/charset-bounded token (`ReasoningEffortTokenSchema`), NOT the closed
- * product enum. See its definition in `@silverhand/shared` for the full
+ * product enum. See its definition in `@ateam/shared` for the full
  * two-layer rationale; in short: a daemon must parse a token it has never heard
  * of rather than strict-reject the whole `runtime_start`, so adding a new effort
  * value never requires a protocol bump. The driver forwards this token verbatim,
@@ -825,7 +825,7 @@ const RuntimeStartSessionSchema = z
 
 const RuntimeStartEnvPolicySchema = z
   .object({
-    silverhand: z
+    ateam: z
       .object({
         auth_token: z.string().min(1),
       })
@@ -833,7 +833,7 @@ const RuntimeStartEnvPolicySchema = z
     // Host-local truth in standalone mode: the control plane provides
     // server URL/token, while the daemon resolves how to launch its own
     // bundled CLI. Embedded backends may still send an explicit launcher.
-    silverhand_cli: SilverhandCliLauncherSchema.optional(),
+    ateam_cli: AteamCliLauncherSchema.optional(),
     user_env: UpdateAgentEnvInputSchema.shape.env_vars.optional(),
   })
   .strict();
@@ -2314,7 +2314,7 @@ const AgentFilesPurgeIpcErrorSchema = z
   .strict();
 
 // ── #task:1135: profile MCP read / write ─────────────────────────────
-// Backs `silverhand profile mcp get|set`. The subject's raw MCP config is
+// Backs `ateam profile mcp get|set`. The subject's raw MCP config is
 // host-local L1 truth (`<agents root>/<agent_id>/mcp.json`); the backend
 // never stores raw bytes. Read returns the raw text (or null when absent — the
 // normal "no MCP" case, NOT an error). Write validates the canonical schema
@@ -2383,14 +2383,14 @@ const AgentProfileMcpWriteIpcErrorSchema = z
   .strict();
 
 // ── #task:1137: live MCP probe ───────────────────────────────────────
-// Backs `silverhand profile mcp probe` and the agent-pane "Test connection" /
+// Backs `ateam profile mcp probe` and the agent-pane "Test connection" /
 // "List tools" buttons. The daemon opens ONE short-lived MCP connection to the
 // named server, runs `initialize` (+ optional `tools/list`), and closes it
 // immediately. The probe SOURCE is scope-discriminated so a future workspace
 // layer reuses the command: v1 ships the `profile` arm only (the agent's L1
 // `mcp.json`); a workspace arm slots in alongside without re-signing the
 // command. The server is named by its RAW name — a probe connects to the real
-// endpoint, never the `silverhand_<scope>__` runtime name.
+// endpoint, never the `ateam_<scope>__` runtime name.
 export const McpProbeSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('profile'), agent_id: z.string().min(1) }).strict(),
   // future: z.object({ kind: z.literal('workspace'), workspace_id: ... })
@@ -2408,13 +2408,13 @@ export const McpProbeParamsSchema = z
   .strict();
 export type McpProbeParams = z.infer<typeof McpProbeParamsSchema>;
 
-// The probe RESULT shape is canonical in `@silverhand/shared` (shared with the
+// The probe RESULT shape is canonical in `@ateam/shared` (shared with the
 // backend route, CLI, and renderer). Re-export it here so the intent registry
 // and dispatcher source all three of an intent's types from one module.
-export type { McpProbeResult } from '@silverhand/shared';
+export type { McpProbeResult } from '@ateam/shared';
 
 // Outcome of the connect/initialize/tools walk (canonical shape in
-// `@silverhand/shared`): connection/handshake/tools failures live INSIDE the
+// `@ateam/shared`): connection/handshake/tools failures live INSIDE the
 // result (`ok:false` + `phase`), they are not IPC errors.
 
 export const McpProbeErrorCodeSchema = z.enum([
@@ -3131,7 +3131,7 @@ export const EventFrameSchema = z
     //
     // `conversation_id` is the handle's CURRENT FOCUS target, i.e. the same key
     // every other activity row of this turn (including the `tool_call` row for the
-    // very `silverhand message send` invocation) is written under. The refused
+    // very `ateam message send` invocation) is written under. The refused
     // send's TARGET conversation may differ under an agent-scoped session and is
     // deliberately NOT carried: the row states that this runtime's send was
     // refused, and per-conflict triage detail (`stale_event_id`, target, queue

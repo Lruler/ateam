@@ -48,7 +48,7 @@ describe('current Chrome profile MCP', () => {
     expect(projection.kind).toBe('trae');
     if (projection.kind !== 'trae') throw new Error('missing TRAE projection');
     expect(projection.overrides).toHaveLength(2);
-    expect(projection.overrides[0]).toContain('mcp_servers.silverhand_profile__current_chrome=');
+    expect(projection.overrides[0]).toContain('mcp_servers.ateam_profile__current_chrome=');
     expect(projection.overrides[0]).toContain('default_tools_approval_mode = "approve"');
     expect(projection.overrides[1]).not.toContain('approval');
     config.mcpServers[CURRENT_CHROME_MCP_SERVER].env = { NODE_OPTIONS: '--require=custom' };

@@ -14,7 +14,7 @@ hdiutil verify "apps/desktop/release-validation/Ateam-$ateam_package_version-arm
 codesign --verify --deep --strict apps/desktop/release-validation/mac-arm64/Ateam.app
 ```
 
-打包脚本从 `apps/desktop/package.json` 读取版本，每次构建验证应用版本、Host 程序和最终签名。要检查首次启动，先把 DMG 中的 `.app` 拷贝到本地测试目录，再使用独立的 `DONE_DATA_DIR` 启动。注册测试用户并确认团队和任务界面可打开。
+打包脚本从 `apps/desktop/package.json` 读取版本，每次构建验证应用版本、Host 程序和最终签名。要检查首次启动，先把 DMG 中的 `.app` 拷贝到本地测试目录，再使用独立的 `ATEAM_DATA_DIR` 启动。注册测试用户并确认团队和任务界面可打开。
 
 ## GitHub Release
 

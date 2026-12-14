@@ -1,6 +1,6 @@
 //! Messaging-owned post-commit daemon wake effects.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::agent_creation::OnboardingInboxEnsure,
     conversation_messaging::messaging::{
         CreatedMessage, MessageId,
@@ -51,7 +51,7 @@ pub struct DaemonDeliveryEffects<C, D, H> {
 
 impl<C, D, H> DaemonDeliveryRuntime<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -68,7 +68,7 @@ impl<C, D, H> DaemonDeliveryEffects<C, D, H> {
 
 impl<C, D, H> RuntimeStart for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -86,7 +86,7 @@ where
 
 impl<C, D, H> RuntimeDelivery for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -104,7 +104,7 @@ where
 
 impl<C, D, H> DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -136,7 +136,7 @@ impl<Ensure, C, D, H> LiveConversationRuntimeDelivery
     for ConversationMessageDeliveryAdapter<Ensure, C, D, H>
 where
     Ensure: LiveMessageInboxEnsure,
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -161,7 +161,7 @@ impl<Ensure, C, D, H> SealedConversationRuntimeDelivery
     for ConversationMessageDeliveryAdapter<Ensure, C, D, H>
 where
     Ensure: SealedMessageInboxEnsure,
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -198,7 +198,7 @@ impl<Ensure, C, D, H> crate::application_orchestration::agent_create::Onboarding
     for OnboardingDeliveryAdapter<Ensure, C, D, H>
 where
     Ensure: OnboardingInboxEnsure,
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -218,7 +218,7 @@ where
 
 impl<C, D, H> MainDelivery for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -236,7 +236,7 @@ where
 
 impl<C, D, H> ReplyDelivery for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -254,7 +254,7 @@ where
 
 impl<C, D, H> WorkspaceRenameDeliveryPort for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {
@@ -274,7 +274,7 @@ where
 
 impl<C, D, H> IdleStart for DaemonDeliveryEffects<C, D, H>
 where
-    C: silverhand_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
+    C: ateam_backend_core::host_runtime::runtime_credential::RuntimeCustodyPort,
     D: RuntimeDispatchReadPort + RuntimeInboxCustodyPort + DaemonEventDurablePort,
     H: HostCredentialLookup,
 {

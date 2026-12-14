@@ -29,7 +29,7 @@ use axum::{
     routing::get,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::WorkspaceId,
     foundation::name_canonicalization::is_ecmascript_trim_whitespace,
     host_runtime::runtime_credential::RuntimePrincipal,
@@ -262,7 +262,7 @@ mod tests {
         http::Request,
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::AvatarRevision,
         foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
         foundation::persistence::PersistenceFailure,

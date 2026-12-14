@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import type { InfiniteData } from "@tanstack/react-query";
-import { decodeMessageSeq } from "@silverhand/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import type {
   ListChannelThreadsResponse,
   ThreadSummary,
   ThreadSummaryInvariant,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import {
   channelThreadsKey,
   compareThreadSummary,

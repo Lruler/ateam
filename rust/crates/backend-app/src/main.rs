@@ -2,8 +2,8 @@ use std::process::ExitCode;
 
 mod logging;
 
-use silverhand_backend_app::{AppConfig, describe, production_json_layer, run};
-use silverhand_backend_server::{
+use ateam_backend_app::{AppConfig, describe, production_json_layer, run};
+use ateam_backend_server::{
     conversation_messaging::messaging::collaboration::conversation_log_debug::ProductionConversationLogDebugControl,
     foundation::{clock::SystemProcessClock, safe_log_field::safe_display},
 };

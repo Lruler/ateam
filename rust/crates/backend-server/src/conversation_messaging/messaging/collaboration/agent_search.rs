@@ -19,7 +19,7 @@ use axum::{
     routing::post,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::agent_search::{
         AgentSearchHit, AgentSearchQuery, AgentSearchRead, SearchRefusal, SearchScopeSelector,
     },
@@ -317,15 +317,15 @@ mod tests {
     use super::*;
     use axum::body::{Body, to_bytes};
     use axum::http::Request as HttpRequest;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::agent_search::AgentSearchScope;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::agent_search::{
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::agent_search::AgentSearchScope;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::agent_search::{
         AgentSearchResult, ResolvedSearchScope,
     };
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         AgentId, ConversationId, DaemonInstanceId,
     };
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimeScope,
     };
     use std::sync::Mutex;

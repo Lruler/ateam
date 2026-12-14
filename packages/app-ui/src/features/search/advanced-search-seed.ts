@@ -1,4 +1,4 @@
-import type { DirectPairCounterpart } from "@silverhand/shared";
+import type { DirectPairCounterpart } from "@ateam/shared";
 import {
   senderFilterForEndpoint,
   type SenderFilterValue,

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ParsedEventSchema, setCurrentChromeMcpEnabled } from '@silverhand/shared';
+import { ParsedEventSchema, setCurrentChromeMcpEnabled } from '@ateam/shared';
 
 import { TraeDriver } from '../../src/drivers/trae.js';
 import { getDriver, type DriverSpawnContext } from '../../src/drivers/index.js';
@@ -18,7 +18,7 @@ function context(overrides: Partial<DriverSpawnContext> = {}): DriverSpawnContex
   const dir = mkdtempSync(join(tmpdir(), 'trae-driver-'));
   dirs.push(dir);
   const systemPromptPath = join(dir, 'system-prompt.md');
-  writeFileSync(systemPromptPath, 'Identity: "Silverhand"\nUse the silverhand CLI to reply.\n');
+  writeFileSync(systemPromptPath, 'Identity: "Ateam"\nUse the ateam CLI to reply.\n');
   return {
     agentId: 'agent-1',
     agentName: 'tester',
@@ -57,7 +57,7 @@ describe('TRAE CLI 2.0 invocation', () => {
       expect(loaded.profileMcp).toBeDefined();
       const args = new TraeDriver().buildArgs({ ...ctx, profileMcp: loaded.profileMcp });
       const position = args.findIndex((arg) =>
-        arg.startsWith('mcp_servers.silverhand_profile__current_chrome='),
+        arg.startsWith('mcp_servers.ateam_profile__current_chrome='),
       );
       expect(position).toBeGreaterThan(0);
       expect(args[position - 1]).toBe('-c');
@@ -126,8 +126,8 @@ describe('TRAE CLI 2.0 invocation', () => {
     'allows its own L1 memory directory for session %s',
     (cliSessionId) => {
       const ctx = context({
-        workspacePath: '/silverhand/agents/agent-1/workspaces/project',
-        agentHomePath: '/silverhand/agents/agent-1',
+        workspacePath: '/ateam/agents/agent-1/workspaces/project',
+        agentHomePath: '/ateam/agents/agent-1',
         cliSessionId,
       });
       const args = new TraeDriver().buildArgs(ctx);

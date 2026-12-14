@@ -30,8 +30,8 @@
  */
 
 import type { ChannelLayout } from "@/router";
-import type { MessageSeq } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { MessageSeq } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import {
   DEFAULT_TABS,
   isDefaultTabs,
@@ -42,13 +42,13 @@ import {
   type Tab,
 } from "../conversation-shell/model/conversation-tabs";
 
-export const LAST_CHANNEL_KEY = "silverhand:layout.last-channel-by-workspace";
-export const LAST_WORKSPACE_KEY = "silverhand:layout.last-workspace";
-export const LAST_CHAT_PLACE_KEY = "silverhand:layout.last-chat-place";
-export const LAST_LAYOUT_KEY = "silverhand:layout.last-layout-by-channel";
-export const CLOSE_WATERMARK_KEY = "silverhand:layout.close-watermark-by-channel";
-export const CONVERSATION_TABS_KEY = "silverhand:layout.conversation-tabs";
-const LEGACY_FUNCTIONAL_TABS_KEY = "silverhand:layout.functional-tabs";
+export const LAST_CHANNEL_KEY = "ateam:layout.last-channel-by-workspace";
+export const LAST_WORKSPACE_KEY = "ateam:layout.last-workspace";
+export const LAST_CHAT_PLACE_KEY = "ateam:layout.last-chat-place";
+export const LAST_LAYOUT_KEY = "ateam:layout.last-layout-by-channel";
+export const CLOSE_WATERMARK_KEY = "ateam:layout.close-watermark-by-channel";
+export const CONVERSATION_TABS_KEY = "ateam:layout.conversation-tabs";
+const LEGACY_FUNCTIONAL_TABS_KEY = "ateam:layout.functional-tabs";
 
 function loadStringValue(key: string): string | null {
   try {

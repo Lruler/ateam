@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import type { AgentDto } from "@silverhand/shared";
+import type { AgentDto } from "@ateam/shared";
 import { PlusIcon } from "@/icons";
 import { AppContextMenu, AppContextMenuItem } from "@/components/menus/app-context-menu";
 import { ConversationRowLayout, SidebarUnreadDot } from "@/components/layout/sidebar-shared";

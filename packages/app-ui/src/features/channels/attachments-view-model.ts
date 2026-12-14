@@ -3,7 +3,7 @@ import type {
   AttachmentListItem,
   AttachmentListItemSource,
   UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { localeTag, t } from "@/lib/i18n";
 
 /**

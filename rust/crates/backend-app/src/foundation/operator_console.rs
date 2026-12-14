@@ -3,7 +3,7 @@
 use crate::{AppConfig, ConfigError, StartupError};
 use axum::Router;
 use sha2::{Digest, Sha256};
-use silverhand_backend_sqlite::application_orchestration::SqliteConsoleAnalyticsRead;
+use ateam_backend_sqlite::application_orchestration::SqliteConsoleAnalyticsRead;
 
 pub(crate) fn parse_token(
     raw: Option<&str>,
@@ -32,7 +32,7 @@ pub(crate) async fn router(config: &AppConfig) -> Result<Option<Router>, Startup
             name: "operator console analytics",
             source: Box::new(source),
         })?;
-    let router = silverhand_backend_server::foundation::operator_console::router(
+    let router = ateam_backend_server::foundation::operator_console::router(
         read,
         token_hash,
         include_str!("operator-console.html"),

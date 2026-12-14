@@ -16,7 +16,7 @@
 use std::error::Error;
 use std::future::Future;
 
-use silverhand_backend_core::foundation::identity::{AgentId, ConversationId};
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId};
 
 /// Why a schedule target address did not resolve to a usable destination. The
 /// codes and their statuses mirror the TypeScript delivery-target route mapping

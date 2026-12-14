@@ -11,7 +11,7 @@ use std::{
     time::Duration,
 };
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::{
         BoundRuntimeControlSeat, ClearSessionOutcome, ClearSessionProviderRefusal,
         HardStopRuntimeOutcome, HardStopRuntimeProviderRefusal, RuntimeControlPort,
@@ -681,7 +681,7 @@ pub(crate) async fn clear_captured(
     data_plane: &OwningHostDataPlane,
     custody: HostDataPlaneCustody,
     scope: &RuntimeScope,
-    generation: silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration,
+    generation: ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration,
     timeout: Duration,
 ) -> Result<ClearDispatchOutcome, RuntimeControlAdapterFailure> {
     let params = runtime_clear_session_codec::encode(scope, generation)
@@ -736,7 +736,7 @@ pub(crate) enum ClearDispatchOutcome {
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::foundation::identity::{
+    use ateam_backend_core::foundation::identity::{
         AgentId, ConversationId, DaemonInstanceId,
     };
 
@@ -746,7 +746,7 @@ mod tests {
         RuntimePrincipal::for_scope(
             scope,
             RuntimeCustody::new(
-                silverhand_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(
+                ateam_backend_core::host_runtime::runtime_credential::RuntimeGeneration::new(
                     generation,
                 )
                 .unwrap(),

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { ConversationMessagesDto, MessageDto } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { ConversationMessagesDto, MessageDto } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import {
   applyClusterMessageToCaches,
   applyThreadFollowersMessage,

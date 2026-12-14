@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChannelAttentionModeRowDto } from "@silverhand/shared";
+import type { ChannelAttentionModeRowDto } from "@ateam/shared";
 import { collapsedRevealRows } from "../../../features/workspaces/home-grouping";
 import { directRowBadge, favoriteRowBadge } from "./sidebar-row-badges";
 

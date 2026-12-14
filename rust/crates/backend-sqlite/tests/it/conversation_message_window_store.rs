@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId,
         collaboration::conversation_message_window::{
@@ -9,8 +9,8 @@ use silverhand_backend_core::{
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
-use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindowStoreError;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindowStoreError;
 use sqlx::{Connection, Executor};
 
 use crate::current_schema;
@@ -63,10 +63,10 @@ async fn read(
     request: ConversationMessageWindowRequest,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindow,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindow,
         MessageWindowRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -87,10 +87,10 @@ async fn read_conversation(
     request: ConversationMessageWindowRequest,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindow,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::ConversationMessageWindow,
         MessageWindowRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -193,7 +193,7 @@ async fn mainline_thread_public_neutralization_and_sidecars_share_one_snapshot()
         MessageWindowStreamRequest::Mainline,
         1,
         MessageWindowAnchor::Before(
-            silverhand_backend_core::conversation_messaging::messaging::MessageSeq::try_from(2)
+            ateam_backend_core::conversation_messaging::messaging::MessageSeq::try_from(2)
                 .unwrap(),
         ),
     )
@@ -212,7 +212,7 @@ async fn mainline_thread_public_neutralization_and_sidecars_share_one_snapshot()
         MessageWindowStreamRequest::Mainline,
         1,
         MessageWindowAnchor::After(
-            silverhand_backend_core::conversation_messaging::messaging::MessageSeq::try_from(1)
+            ateam_backend_core::conversation_messaging::messaging::MessageSeq::try_from(1)
                 .unwrap(),
         ),
     )
@@ -465,7 +465,7 @@ async fn linked_task_uses_its_actual_conversation_and_rejects_cross_conversation
     assert!(matches!(
         source,
         ConversationMessageWindowStoreError::Projection(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::MessageWindowCorruption::LinkedTask
+            ateam_backend_core::conversation_messaging::messaging::collaboration::conversation_message_window::MessageWindowCorruption::LinkedTask
         )
     ));
 

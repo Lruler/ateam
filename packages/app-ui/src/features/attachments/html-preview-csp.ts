@@ -36,8 +36,8 @@
  * responses unreadable, but whether such a request carries the TARGET site's
  * ambient cookie is decided by Chromium's SameSite / third-party-cookie policy,
  * not by this sandbox — so a blind-request / CSRF surface toward other origins
- * remains. Silverhand's own API token is not in the frame and its WS cookie is
- * SameSite=Strict, so the "cannot reach Silverhand's own data" boundary holds.
+ * remains. Ateam's own API token is not in the frame and its WS cookie is
+ * SameSite=Strict, so the "cannot reach Ateam's own data" boundary holds.
  * This is NOT network isolation (shiki accepted B; Cindy review 2026-08-21).
  *
  * Note: a `<meta>`-delivered CSP cannot express `frame-ancestors` or `sandbox`;
@@ -76,7 +76,7 @@ export const HTML_PREVIEW_CSP = [
  * two-finger scroll still scrolls the author page. It sits in body position
  * after the policy, so the "nothing active precedes the CSP" invariant holds.
  */
-export const HTML_PREVIEW_PINCH_TYPE = "silverhand:html-preview:pinch";
+export const HTML_PREVIEW_PINCH_TYPE = "ateam:html-preview:pinch";
 export const HTML_PREVIEW_PINCH_VERSION = 1;
 /** A single wheel event's `deltaY` is clamped to this before it can move scale,
  *  so a spoofed or flooded value cannot jump the zoom. */
@@ -101,7 +101,7 @@ export const HTML_PREVIEW_TRUSTED_PREFIX =
   `<meta http-equiv="Content-Security-Policy" content="${HTML_PREVIEW_CSP}">` +
   `</head><body>${HTML_PREVIEW_PINCH_BRIDGE}`;
 
-export const HTML_PREVIEW_ESCAPE_TYPE = "silverhand:html-preview:escape";
+export const HTML_PREVIEW_ESCAPE_TYPE = "ateam:html-preview:escape";
 const HTML_PREVIEW_ESCAPE_BRIDGE =
   `<script>window.addEventListener('keydown',function(e){` +
   `if(e.isTrusted&&e.key==='Escape')parent.postMessage(${JSON.stringify(HTML_PREVIEW_ESCAPE_TYPE)},'*');` +

@@ -388,7 +388,7 @@ impl BoundAttachmentCreated {
 /// authenticated request coordinate.
 ///
 /// ```compile_fail
-/// use silverhand_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentContentUpdatedFact;
+/// use ateam_backend_core::conversation_messaging::messaging::collaboration::attachment::AttachmentContentUpdatedFact;
 /// fn publish_without_binding(fact: &AttachmentContentUpdatedFact) {
 ///     let _ = fact.changed();
 /// }

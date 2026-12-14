@@ -32,8 +32,8 @@ const logger = () => createFileLogger({ dir, alsoConsole: false });
 
 describe('daily file logger', () => {
   beforeEach(() => {
-    const root = process.env.DONE_DATA_DIR;
-    if (!root) throw new Error('Tests require an isolated DONE_DATA_DIR');
+    const root = process.env.ATEAM_DATA_DIR;
+    if (!root) throw new Error('Tests require an isolated ATEAM_DATA_DIR');
     mkdirSync(root, { recursive: true });
     dir = mkdtempSync(join(root, 'daily-logs-'));
     vi.useFakeTimers({ toFake: ['Date'] });

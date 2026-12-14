@@ -216,7 +216,7 @@ export function parseConversationAddressSegment(
   return parseTitleSegment(segment, TARGET_SEGMENT_CODEC);
 }
 
-/** The same title in the prose-URI carrier — `silverhand://workspace/<ws>/<title>`
+/** The same title in the prose-URI carrier — `ateam://workspace/<ws>/<title>`
  *  (#task:2119). A separate function rather than a carrier argument so that a call
  *  site cannot pick the wrong escape set by omission. */
 export function formatConversationUriSegment(title: CanonicalConversationTitle): string {

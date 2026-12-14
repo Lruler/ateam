@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RuntimeKindSchema } from "@silverhand/shared";
+import { RuntimeKindSchema } from "@ateam/shared";
 import { agentAvatarImage } from "@/components/agent-avatar";
 import {
   AVATAR_PORTRAITS,

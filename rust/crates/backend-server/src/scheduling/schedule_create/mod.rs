@@ -3,7 +3,7 @@
 //!
 //! The thin adapter for the create face: inbound wire admission ([`admission`])
 //! into the core
-//! [`ScheduleCreateRequest`](silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateRequest),
+//! [`ScheduleCreateRequest`](ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCreateRequest),
 //! the resolved-destination + capability admission consumed as the scheduling-owned
 //! narrow [`ports`], the [`route`] handler that sequences them (resolve → capability
 //! → core plan → atomic insert), and the status/error mapping. The already-mounted

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         FromKind, MessageAuthor, MessageId, MessageSeq, ThreadRootId,
         collaboration::conversation_threads::{

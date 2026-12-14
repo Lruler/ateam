@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { memo, useEffect, useState } from "react";
-import type { MessageDto, UserDto } from "@silverhand/shared";
+import type { MessageDto, UserDto } from "@ateam/shared";
 import { SystemMessage } from "./system-message";
 import type { ChannelReference } from "./channel-ref";
 import type { WorkspaceChannelReference } from "./conversation-ref";

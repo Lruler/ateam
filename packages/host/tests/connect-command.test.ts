@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assembleConnectCommand, buildConnectArgv } from '@silverhand/shared';
+import { assembleConnectCommand, buildConnectArgv } from '@ateam/shared';
 import {
   defaultConnectRuntimePaths,
   discoverStopTarget,
@@ -14,7 +14,7 @@ import {
   stopRuntimePaths,
 } from '../src/daemon/connect-command';
 
-describe('silverhand-daemon connect command', () => {
+describe('ateam-daemon connect command', () => {
   it('parses the product command without host id', () => {
     const parsed = parseConnectArgv([
       '--server-url',
@@ -64,9 +64,9 @@ describe('silverhand-daemon connect command', () => {
         '--server-url',
         'http://127.0.0.1:18080',
         '--connect-token-env',
-        'SILVERHAND_DAEMON_CONNECT_TOKEN',
+        'ATEAM_DAEMON_CONNECT_TOKEN',
       ],
-      { SILVERHAND_DAEMON_CONNECT_TOKEN: 'ct_from_env' },
+      { ATEAM_DAEMON_CONNECT_TOKEN: 'ct_from_env' },
     );
 
     expect(parsed).toEqual({
@@ -89,14 +89,14 @@ describe('silverhand-daemon connect command', () => {
           '--server-url',
           'http://127.0.0.1:18080',
           '--connect-token-env',
-          'SILVERHAND_DAEMON_CONNECT_TOKEN',
+          'ATEAM_DAEMON_CONNECT_TOKEN',
         ],
         {},
       ),
     ).toMatchObject({
       ok: false,
       exitCode: 1,
-      message: '--connect-token-env SILVERHAND_DAEMON_CONNECT_TOKEN is not set',
+      message: '--connect-token-env ATEAM_DAEMON_CONNECT_TOKEN is not set',
     });
   });
 
@@ -117,13 +117,13 @@ describe('silverhand-daemon connect command', () => {
     });
   });
 
-  // Single-source guard: the edge-side argv builder (`@silverhand/shared`) and
+  // Single-source guard: the edge-side argv builder (`@ateam/shared`) and
   // the daemon-side parser (here) must stay exact inverses. If either drifts on
   // a flag name, this round trip breaks — that is the whole point of hoisting
   // the arg-name contract to shared instead of duplicating literals.
   it('round-trips buildConnectArgv → parseConnectArgv (assemble⇄parse single source)', () => {
     const cases = [
-      { serverUrl: 'https://silverhand.ai', connectToken: 'ct_abc123' },
+      { serverUrl: 'https://ateam.ai', connectToken: 'ct_abc123' },
       { serverUrl: 'http://127.0.0.1:18080', connectToken: 'ct_x/y+z=' },
     ];
     for (const input of cases) {
@@ -142,16 +142,16 @@ describe('silverhand-daemon connect command', () => {
     }
   });
 
-  it.each(['file:./maestro-daemon.tgz', '@silverhand-ai/daemon@latest'])(
+  it.each(['file:./ateam-daemon.tgz', '@ateam-ai/daemon@latest'])(
     'uses the installed binary for the default recipe %s',
     (daemonNpmSpec) => {
       const command = assembleConnectCommand({
         daemonNpmSpec,
-        serverUrl: 'https://silverhand.ai',
+        serverUrl: 'https://ateam.ai',
         connectToken: 'ct_abc123',
       });
       expect(command).toBe(
-        'maestro-daemon connect --server-url https://silverhand.ai --connect-token ct_abc123',
+        'ateam-daemon connect --server-url https://ateam.ai --connect-token ct_abc123',
       );
     },
   );
@@ -169,9 +169,9 @@ describe('silverhand-daemon connect command', () => {
   });
 
   it('parses the explicit stop data root', () => {
-    expect(parseStopArgv(['--data-root', '/tmp/silverhand computer'])).toEqual({
+    expect(parseStopArgv(['--data-root', '/tmp/ateam computer'])).toEqual({
       ok: true,
-      options: { dataRoot: '/tmp/silverhand computer' },
+      options: { dataRoot: '/tmp/ateam computer' },
     });
   });
 
@@ -199,10 +199,10 @@ describe('silverhand-daemon connect command', () => {
   });
 
   it('formats a copy-pasteable stop command for the exact data root', () => {
-    const command = formatStopCommand('/tmp/silverhand computer');
+    const command = formatStopCommand('/tmp/ateam computer');
     expect(command).toContain(process.execPath);
     expect(command).toContain(process.argv[1]);
-    expect(command).toMatch(/ stop --data-root '\/tmp\/silverhand computer'$/);
+    expect(command).toMatch(/ stop --data-root '\/tmp\/ateam computer'$/);
     expect(command).not.toContain('npx');
   });
 
@@ -218,14 +218,14 @@ describe('silverhand-daemon connect command', () => {
       '--connect-token',
       'ct_123',
       '--data-root',
-      '/home/u/.silverhand/computers/host_1',
+      '/home/u/.ateam/computers/host_1',
       '--data-root-origin',
       'default',
     ]);
     expect(parsed).toMatchObject({
       ok: true,
       options: {
-        dataRoot: '/home/u/.silverhand/computers/host_1',
+        dataRoot: '/home/u/.ateam/computers/host_1',
         dataRootOrigin: 'default',
       },
     });
@@ -257,9 +257,9 @@ describe('silverhand-daemon connect command', () => {
   });
 
   it('an explicit --data-root inside the reserved computers/ namespace is rejected before any side effect', async () => {
-    const stateRoot = mkdtempSync(join(tmpdir(), 'silverhand-reserved-'));
-    const prevEnv = process.env.DONE_DATA_DIR;
-    process.env.DONE_DATA_DIR = stateRoot;
+    const stateRoot = mkdtempSync(join(tmpdir(), 'ateam-reserved-'));
+    const prevEnv = process.env.ATEAM_DATA_DIR;
+    process.env.ATEAM_DATA_DIR = stateRoot;
     const stderrWrites: string[] = [];
     const origWrite = process.stderr.write.bind(process.stderr);
     process.stderr.write = ((chunk: string | Uint8Array) => {
@@ -285,8 +285,8 @@ describe('silverhand-daemon connect command', () => {
       expect(existsSync(join(stateRoot, 'logs'))).toBe(false);
     } finally {
       process.stderr.write = origWrite;
-      if (prevEnv === undefined) delete process.env.DONE_DATA_DIR;
-      else process.env.DONE_DATA_DIR = prevEnv;
+      if (prevEnv === undefined) delete process.env.ATEAM_DATA_DIR;
+      else process.env.ATEAM_DATA_DIR = prevEnv;
       rmSync(stateRoot, { recursive: true, force: true });
     }
   });
@@ -297,9 +297,9 @@ describe('silverhand-daemon connect command', () => {
     // hostId IT resolved and refuse any mismatch — otherwise the flag
     // would grant any path the default-profile (app-scoped run/log)
     // treatment.
-    const stateRoot = mkdtempSync(join(tmpdir(), 'silverhand-forged-'));
-    const prevEnv = process.env.DONE_DATA_DIR;
-    process.env.DONE_DATA_DIR = stateRoot;
+    const stateRoot = mkdtempSync(join(tmpdir(), 'ateam-forged-'));
+    const prevEnv = process.env.ATEAM_DATA_DIR;
+    process.env.ATEAM_DATA_DIR = stateRoot;
     const stderrWrites: string[] = [];
     const origWrite = process.stderr.write.bind(process.stderr);
     process.stderr.write = ((chunk: string | Uint8Array) => {
@@ -336,17 +336,17 @@ describe('silverhand-daemon connect command', () => {
     } finally {
       vi.unstubAllGlobals();
       process.stderr.write = origWrite;
-      if (prevEnv === undefined) delete process.env.DONE_DATA_DIR;
-      else process.env.DONE_DATA_DIR = prevEnv;
+      if (prevEnv === undefined) delete process.env.ATEAM_DATA_DIR;
+      else process.env.ATEAM_DATA_DIR = prevEnv;
       rmSync(stateRoot, { recursive: true, force: true });
     }
   });
 
   it('the default profile maps to app-scoped run/logs and slot-scoped durable state', () => {
-    const stateRoot = '/home/u/.silverhand';
+    const stateRoot = '/home/u/.ateam';
     const p = defaultConnectRuntimePaths('host/1', stateRoot);
     expect(p.socketPath).toBe(`${stateRoot}/run/connect-host_1/daemon.sock`);
-    expect(p.pidFilePath).toBe(`${stateRoot}/run/connect-host_1/silverhand-daemon.pid`);
+    expect(p.pidFilePath).toBe(`${stateRoot}/run/connect-host_1/ateam-daemon.pid`);
     expect(p.runStateDir).toBe(`${stateRoot}/run/connect-host_1`);
     expect(p.runtimePidRootDir).toBe(`${stateRoot}/run/connect-host_1/runtime-pids`);
     expect(p.logDir).toBe(`${stateRoot}/logs/connect-host_1`);
@@ -358,7 +358,7 @@ describe('silverhand-daemon connect command', () => {
   it('an explicit data root stays flat and self-contained (never redirected)', () => {
     const p = explicitConnectRuntimePaths('/data/custom');
     expect(p.socketPath).toBe('/data/custom/daemon.sock');
-    expect(p.pidFilePath).toBe('/data/custom/silverhand-daemon.pid');
+    expect(p.pidFilePath).toBe('/data/custom/ateam-daemon.pid');
     expect(p.runStateDir).toBe('/data/custom');
     expect(p.runtimePidRootDir).toBe('/data/custom/runtime-pids');
     expect(p.logDir).toBe('/data/custom/logs');
@@ -367,23 +367,23 @@ describe('silverhand-daemon connect command', () => {
   });
 
   it('stop maps a reserved-namespace root to the default profile BY INVARIANT and anything else flat', () => {
-    const stateRoot = '/home/u/.silverhand';
+    const stateRoot = '/home/u/.ateam';
     expect(stopRuntimePaths(`${stateRoot}/computers/host_1`, stateRoot).pidFilePath).toBe(
-      `${stateRoot}/run/connect-host_1/silverhand-daemon.pid`,
+      `${stateRoot}/run/connect-host_1/ateam-daemon.pid`,
     );
     expect(stopRuntimePaths('/data/custom', stateRoot).pidFilePath).toBe(
-      '/data/custom/silverhand-daemon.pid',
+      '/data/custom/ateam-daemon.pid',
     );
   });
 
   it('discovers a single live daemon target and fails loud on multiple', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-connect-test-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-connect-test-'));
     const one = join(root, 'one');
     const two = join(root, 'two');
     mkdirSync(one);
     mkdirSync(two);
-    writeFileSync(join(one, 'silverhand-daemon.pid'), '101\n', { mode: 0o600 });
-    writeFileSync(join(two, 'silverhand-daemon.pid'), '202\n', { mode: 0o600 });
+    writeFileSync(join(one, 'ateam-daemon.pid'), '101\n', { mode: 0o600 });
+    writeFileSync(join(two, 'ateam-daemon.pid'), '202\n', { mode: 0o600 });
     const signalPid = (pid: number): 'alive' | 'gone' | 'eperm' =>
       pid === 101 || pid === 202 ? 'alive' : 'gone';
     const runPs = async (pid: number): Promise<string> =>

@@ -13,14 +13,14 @@ use axum::{
     routing::get,
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::auth::{HumanSessionAuthenticator, SessionClock, SessionTtl},
 };
-use silverhand_backend_server::identity_access::auth::{
+use ateam_backend_server::identity_access::auth::{
     PublicJsonUnauthorized, require_human_session,
 };
-use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -185,7 +185,7 @@ async fn request(
         builder = builder.header("authorization", authorization);
     }
     if let Some(legacy_user) = legacy_user {
-        builder = builder.header("x-silverhand-user-id", legacy_user);
+        builder = builder.header("x-ateam-user-id", legacy_user);
     }
     let response = app
         .clone()

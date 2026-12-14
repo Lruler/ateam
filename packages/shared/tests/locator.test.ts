@@ -42,43 +42,43 @@ import {
 } from '../src/index.js';
 import { extractMessageReferences, rewriteShorthandReferences } from '../src/reference-markdown.js';
 
-const WS = 'silverhand://workspace';
-const DM = 'silverhand://dm';
+const WS = 'ateam://workspace';
+const DM = 'ateam://dm';
 const ROOT_ID_TEXT = 'Wf3kQ2p8Lm1aBc7D';
 const ROOT_ID = requireAddressableId(ROOT_ID_TEXT, 'test thread root');
 
 describe('locator grammar — accepted shapes (#task:2119)', () => {
   const ACCEPTED: readonly (readonly [string, Locator, string])[] = [
     [
-      `${WS}/silverhand`,
-      { kind: 'workspace', workspace: fixedWorkspaceName('silverhand') },
+      `${WS}/ateam`,
+      { kind: 'workspace', workspace: fixedWorkspaceName('ateam') },
       'a workspace root',
     ],
     [
-      `${WS}/silverhand/设计`,
+      `${WS}/ateam/设计`,
       {
         kind: 'channel',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         channel: fixedConversationTitle('设计'),
         threadRootId: null,
       },
       'CJK stays raw — the coordinate is meant to be read',
     ],
     [
-      `${WS}/silverhand/UI%2FUX%20优化`,
+      `${WS}/ateam/UI%2FUX%20优化`,
       {
         kind: 'channel',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         channel: fixedConversationTitle('UI/UX 优化'),
         threadRootId: null,
       },
       'the structural slash and the space are escaped, the rest is not',
     ],
     [
-      `${WS}/silverhand/设计/${ROOT_ID}`,
+      `${WS}/ateam/设计/${ROOT_ID}`,
       {
         kind: 'channel',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         channel: fixedConversationTitle('设计'),
         threadRootId: ROOT_ID,
       },
@@ -117,38 +117,38 @@ describe('locator grammar — accepted shapes (#task:2119)', () => {
     expect(
       formatLocatorToken({
         kind: 'workspace',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
       }),
-    ).toBe(`<${WS}/silverhand>`);
+    ).toBe(`<${WS}/ateam>`);
   });
 });
 
 describe('locator grammar — refusals (#task:2119)', () => {
   const REFUSED: readonly (readonly [string, string])[] = [
-    ['silverhand://workspace', 'root word with no name at all'],
+    ['ateam://workspace', 'root word with no name at all'],
     [`${WS}/`, 'an empty name segment'],
-    [`${WS}/silverhand/`, 'a trailing slash: an empty channel segment'],
-    [`${WS}/silverhand/设计/${ROOT_ID}/more`, 'a fourth segment'],
-    [`${WS}/silverhand/设计/short`, 'a thread leaf that is not an addressable id'],
-    [`${WS}/silverhand/设计/${ROOT_ID.toLowerCase()}x`, 'a 17-character leaf'],
+    [`${WS}/ateam/`, 'a trailing slash: an empty channel segment'],
+    [`${WS}/ateam/设计/${ROOT_ID}/more`, 'a fourth segment'],
+    [`${WS}/ateam/设计/short`, 'a thread leaf that is not an addressable id'],
+    [`${WS}/ateam/设计/${ROOT_ID.toLowerCase()}x`, 'a 17-character leaf'],
     [`${DM}/Cindy`, 'one endpoint is not a pair'],
     [`${DM}/Cindy/shiki/Norman`, 'three endpoints, or a bad thread leaf'],
     [`${DM}/Cindy/Cindy`, 'a self-pair has no second participant'],
     [`${DM}/2fast/shiki`, 'a handle may not start with a digit'],
     [`${DM}/Cindy/%E4%BC%98%E5%8C%96`, 'a percent-escaped Unicode handle is not canonical'],
-    [`${WS}/silverhand?x=1`, 'a query string: the raw `?` is not canonical here'],
-    [`${WS}/silverhand#top`, 'a fragment: same'],
-    [`${WS}/silverhand/UI/UX`, 'an unescaped slash inside a name splits the arity'],
-    [`${WS}/silverhand/ui%2fux`, 'lowercase hex — a second spelling'],
-    [`${WS}/silverhand/%41`, 'over-escaping a character the codec leaves raw'],
-    [`${WS}/silverhand /设计`, 'a raw space, which would also break the autolink'],
-    ['silverhand://channel/design', 'not a root word this grammar has'],
-    ['silverhand://Workspace/silverhand', 'the root word is case-sensitive'],
-    ['Silverhand://workspace/silverhand', 'the scheme is case-sensitive'],
-    ['silverhand:/workspace/silverhand', 'a malformed scheme'],
-    [` ${WS}/silverhand`, 'leading whitespace'],
-    [`${WS}/silverhand `, 'trailing whitespace'],
-    ['https://example.com/workspace/silverhand', 'a different scheme entirely'],
+    [`${WS}/ateam?x=1`, 'a query string: the raw `?` is not canonical here'],
+    [`${WS}/ateam#top`, 'a fragment: same'],
+    [`${WS}/ateam/UI/UX`, 'an unescaped slash inside a name splits the arity'],
+    [`${WS}/ateam/ui%2fux`, 'lowercase hex — a second spelling'],
+    [`${WS}/ateam/%41`, 'over-escaping a character the codec leaves raw'],
+    [`${WS}/ateam /设计`, 'a raw space, which would also break the autolink'],
+    ['ateam://channel/design', 'not a root word this grammar has'],
+    ['ateam://Workspace/ateam', 'the root word is case-sensitive'],
+    ['Ateam://workspace/ateam', 'the scheme is case-sensitive'],
+    ['ateam:/workspace/ateam', 'a malformed scheme'],
+    [` ${WS}/ateam`, 'leading whitespace'],
+    [`${WS}/ateam `, 'trailing whitespace'],
+    ['https://example.com/workspace/ateam', 'a different scheme entirely'],
   ];
 
   for (const [href, why] of REFUSED) {
@@ -177,11 +177,11 @@ describe('locator names that need the URI escape set (#task:2119)', () => {
     it(`round-trips a channel named ${JSON.stringify(title)}`, () => {
       const locator: Locator = {
         kind: 'channel',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         channel: fixedConversationTitle(title),
         threadRootId: null,
       };
-      const href = `${WS}/silverhand/${encoded}`;
+      const href = `${WS}/ateam/${encoded}`;
       expect(formatLocator(locator)).toBe(href);
       expect(parseLocator(href)).toEqual(locator);
       // And the token survives Markdown as ONE autolink whose url is exactly the
@@ -216,8 +216,8 @@ describe('locator names that need the URI escape set (#task:2119)', () => {
  */
 describe('locator names carry a fold key, never an id (#task:2119)', () => {
   it('folds case for resolution while preserving what the author typed', () => {
-    const lower = parseLocator(`${WS}/silverhand`);
-    const upper = parseLocator(`${WS}/SILVERHAND`);
+    const lower = parseLocator(`${WS}/ateam`);
+    const upper = parseLocator(`${WS}/ATEAM`);
     expect(lower?.kind).toBe('workspace');
     expect(upper?.kind).toBe('workspace');
     if (lower?.kind !== 'workspace' || upper?.kind !== 'workspace') return;
@@ -225,8 +225,8 @@ describe('locator names carry a fold key, never an id (#task:2119)', () => {
     expect(upper.workspace.key).toBe(lower.workspace.key);
     // …while the display bytes stay the author's. The formatter round-trips both,
     // which is why two case spellings are two byte-strings and one coordinate.
-    expect(upper.workspace.name).toBe('SILVERHAND');
-    expect(formatLocator(upper)).toBe(`${WS}/SILVERHAND`);
+    expect(upper.workspace.name).toBe('ATEAM');
+    expect(formatLocator(upper)).toBe(`${WS}/ATEAM`);
   });
 });
 
@@ -284,9 +284,9 @@ describe('locators and references are disjoint (#task:2119)', () => {
       expect(parseLocator(href)).toBeNull();
     }
     const locators = [
-      `${WS}/silverhand`,
-      `${WS}/silverhand/设计`,
-      `${WS}/silverhand/设计/${ROOT_ID}`,
+      `${WS}/ateam`,
+      `${WS}/ateam/设计`,
+      `${WS}/ateam/设计/${ROOT_ID}`,
       `${DM}/Cindy/shiki`,
       `${DM}/Cindy/shiki/${ROOT_ID}`,
     ];
@@ -301,13 +301,13 @@ describe('locators and references are disjoint (#task:2119)', () => {
     // what thread auto-follow and mention CC read, so this is the assertion that a
     // channel locator cannot wake a runtime or add a follower.
     const body = [
-      `see <${WS}/silverhand/设计> and <${DM}/Cindy/shiki>`,
-      `and the thread <${WS}/silverhand/设计/${ROOT_ID}>`,
+      `see <${WS}/ateam/设计> and <${DM}/Cindy/shiki>`,
+      `and the thread <${WS}/ateam/设计/${ROOT_ID}>`,
     ].join('\n\n');
     expect(extractMessageReferences(body)).toEqual([]);
     // A real reference in the same body still addresses, so the emptiness above is
     // about the locators and not about the extractor being broken.
-    expect(extractMessageReferences(`${body}\n\n<silverhand://agent/Alice>`)).toEqual([
+    expect(extractMessageReferences(`${body}\n\n<ateam://agent/Alice>`)).toEqual([
       { kind: 'agent', handle: 'Alice' },
     ]);
   });
@@ -325,16 +325,16 @@ describe('locator bytes survive the send path unchanged (#task:2119)', () => {
   const resolveAll = () => 'agent' as const;
 
   const BODIES = [
-    `see <${WS}/silverhand/UI%2FUX%20优化> for the redesign`,
+    `see <${WS}/ateam/UI%2FUX%20优化> for the redesign`,
     `<${DM}/Cindy/shiki> holds the decision`,
-    `thread: <${WS}/silverhand/设计/${ROOT_ID}>`,
-    `and the workspace root <${WS}/silverhand>`,
+    `thread: <${WS}/ateam/设计/${ROOT_ID}>`,
+    `and the workspace root <${WS}/ateam>`,
   ];
 
   it('preserves every locator carrier while rewriting a genuine shorthand', () => {
     for (const body of BODIES) {
       expect(rewriteShorthandReferences(`@Norman ${body}`, resolveAll)).toBe(
-        `<silverhand://agent/Norman> ${body}`,
+        `<ateam://agent/Norman> ${body}`,
       );
     }
   });
@@ -395,7 +395,7 @@ describe('a non-canonical Locator is unconstructible (#task:2119)', () => {
     };
     const shortLeaf: Locator = {
       kind: 'channel',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       channel: fixedConversationTitle('设计'),
       // @ts-expect-error — a bare string is not AddressableId: this is B2, closed.
       threadRootId: 'short',
@@ -408,13 +408,13 @@ describe('a non-canonical Locator is unconstructible (#task:2119)', () => {
       { kind: 'workspace', workspace: fixedWorkspaceName('#? <>') },
       {
         kind: 'channel',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         channel: fixedConversationTitle('UI/UX 优化'),
         threadRootId: null,
       },
       {
         kind: 'channel',
-        workspace: fixedWorkspaceName('SILVERHAND'),
+        workspace: fixedWorkspaceName('ATEAM'),
         channel: fixedConversationTitle('设计'),
         threadRootId: ROOT_ID,
       },

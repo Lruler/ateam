@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { UserDto } from "@silverhand/shared";
+import type { UserDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { cacheViewer } from "@/features/session/hooks";
 import { serverEnvironmentQuery } from "@/features/session/server-environment";

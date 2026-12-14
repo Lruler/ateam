@@ -3,7 +3,7 @@ import type {
   AuthLoginInput,
   AuthSignupInput,
   ServerConnectionProfileView,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type {
   ClientAuthState,
   ClientAuthResult,
@@ -23,7 +23,7 @@ import type {
   AppUpdateInstallMode,
   AppUpdateState,
   EventWsDiagnostic,
-} from "@silverhand/client";
+} from "@ateam/client";
 import { desktopBuildConfig, type DesktopBuildConfig } from "../build-flags.js";
 import type { DesktopBackendInfo, DesktopBridge } from "./contract.js";
 let previewPinchZoomEnabled = false;
@@ -167,7 +167,7 @@ const api: DesktopBridge = {
     ackTerminal: (id, sequence) => ipcRenderer.send("workbench:terminalAck", id, sequence),
     closeTerminal: (id) => ipcRenderer.send("workbench:terminalClose", id),
     onTerminalEvent: (handler) => {
-      const listener = (_event: IpcRendererEvent, event: import("@silverhand/client").LocalTerminalEvent) =>
+      const listener = (_event: IpcRendererEvent, event: import("@ateam/client").LocalTerminalEvent) =>
         handler(event);
       ipcRenderer.on("workbench:terminalEvent", listener);
       return () => ipcRenderer.removeListener("workbench:terminalEvent", listener);
@@ -270,7 +270,7 @@ const api: DesktopBridge = {
     notificationId?: string;
   }): Promise<void> => ipcRenderer.invoke("notification:show", opts),
   /** Subscribe to native-notification click events. Main fires this
-   *  when the user clicks an OS-level Silverhand notification, after
+   *  when the user clicks an OS-level Ateam notification, after
    *  focusing the window. The id matches what the renderer originally
    *  passed to `showSystemNotification`. */
   onNotificationClicked: (handler: (notificationId: string) => void): (() => void) => {
@@ -306,4 +306,4 @@ const api: DesktopBridge = {
     ipcRenderer.invoke("export:copyPng", input),
 };
 
-contextBridge.exposeInMainWorld("silverhand", api);
+contextBridge.exposeInMainWorld("ateam", api);

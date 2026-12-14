@@ -30,7 +30,7 @@ import { resolveRendererEntry, type RendererEntry } from "../shell/renderer-entr
  * BEFORE the listener runs — `handle` throws, `on` silently drops.
  */
 
-const ENTRY_FILE = "/Applications/Silverhand.app/Contents/Resources/app/out/renderer/index.html";
+const ENTRY_FILE = "/Applications/Ateam.app/Contents/Resources/app/out/renderer/index.html";
 const DEV_ENTRY = { kind: "dev-server" as const, url: "http://localhost:5173" };
 const FILE_ENTRY = { kind: "packaged-file" as const, filePath: ENTRY_FILE };
 const entryUrl = pathToFileURL(ENTRY_FILE).toString();
@@ -182,7 +182,7 @@ describe("renderer entry URL contract", () => {
 
   it("rejects opaque-origin dev URLs on both sides of the contract", () => {
     // resolver fails loud
-    for (const bad of ["data:text/html,<p>x", "silverhand://app", "not a url"]) {
+    for (const bad of ["data:text/html,<p>x", "ateam://app", "not a url"]) {
       expect(() =>
         resolveRendererEntry({ devServerUrl: bad, mainDirname: "/x/out/main" }),
       ).toThrow();

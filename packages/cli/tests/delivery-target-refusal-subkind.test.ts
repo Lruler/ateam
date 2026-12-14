@@ -30,7 +30,7 @@ import {
   CONVERSATION_TARGET_SUFFIX_REFUSAL_CODE,
   DELIVERY_TARGET_REFUSAL_CODES,
   SLOT_REACH_REFUSAL_CODE,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { exitCodeFor, mapHttpError } from '../src/errors.js';
 
 /** The wire shape `internal-agent/delivery-target.ts` sends: the fixed sentence

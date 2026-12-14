@@ -1,5 +1,5 @@
-use silverhand_backend_core::foundation::identity::{ConversationId, UserId};
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_core::foundation::identity::{ConversationId, UserId};
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::conversation_participation::ConversationParticipationRefusal,
 };
 use sqlx::{Connection, Executor, SqliteConnection};

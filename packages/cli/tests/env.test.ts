@@ -4,10 +4,10 @@ import { CliError } from '../src/errors.js';
 
 describe('loadEnv', () => {
   const happyEnv = {
-    SILVERHAND_CONVERSATION_ID: 'c-1',
-    SILVERHAND_AGENT_ID: 'a-1',
-    SILVERHAND_SERVER_URL: 'http://127.0.0.1:8080',
-    SILVERHAND_AUTH_TOKEN: 'tok-abc',
+    ATEAM_CONVERSATION_ID: 'c-1',
+    ATEAM_AGENT_ID: 'a-1',
+    ATEAM_SERVER_URL: 'http://127.0.0.1:8080',
+    ATEAM_AUTH_TOKEN: 'tok-abc',
   } as const;
 
   it('returns a populated CliEnv when all four vars are set', () => {
@@ -22,7 +22,7 @@ describe('loadEnv', () => {
   });
 
   it('creates an AgentSlot environment without inventing an ambient conversation', () => {
-    const { SILVERHAND_CONVERSATION_ID: _ambient, ...agentSlotEnv } = happyEnv;
+    const { ATEAM_CONVERSATION_ID: _ambient, ...agentSlotEnv } = happyEnv;
     expect(loadEnv(agentSlotEnv)).toEqual({
       conversationId: null,
       slot: 'agent',
@@ -43,14 +43,14 @@ describe('loadEnv', () => {
     const e = caught as CliError;
     expect(e.code).toBe('validation_error');
     expect(e.retriable).toBe(false);
-    expect(e.message).not.toContain('SILVERHAND_CONVERSATION_ID');
-    expect(e.message).toContain('SILVERHAND_AGENT_ID');
-    expect(e.message).toContain('SILVERHAND_SERVER_URL');
-    expect(e.message).toContain('SILVERHAND_AUTH_TOKEN');
+    expect(e.message).not.toContain('ATEAM_CONVERSATION_ID');
+    expect(e.message).toContain('ATEAM_AGENT_ID');
+    expect(e.message).toContain('ATEAM_SERVER_URL');
+    expect(e.message).toContain('ATEAM_AUTH_TOKEN');
   });
 
   it('rejects an invalid SERVER_URL', () => {
-    expect(() => loadEnv({ ...happyEnv, SILVERHAND_SERVER_URL: 'not-a-url' })).toThrow(
+    expect(() => loadEnv({ ...happyEnv, ATEAM_SERVER_URL: 'not-a-url' })).toThrow(
       /is not a valid URL/,
     );
   });

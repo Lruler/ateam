@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentAuditChatSummary } from "@silverhand/shared";
+import type { AgentAuditChatSummary } from "@ateam/shared";
 import {
   collectMemberConversationIds,
   decideAgentChatRowAccess,

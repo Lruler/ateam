@@ -207,7 +207,7 @@ mod tests {
             "192.167.1.1",
             "169.253.0.1",
             "128.0.0.1",
-            "silverhand.example.com",
+            "ateam.example.com",
             "2001:db8::1",
         ] {
             assert_eq!(scope(public), "public", "{public}");

@@ -91,8 +91,8 @@ describe('the canonical address is the conversation id', () => {
     // name registry to know which stream a durable field points at. The readable
     // form is an INPUT spelling and lives in `parseDeliveryTargetInput` (below).
     for (const raw of [
-      `${NAMED_STREAM_ADDRESS_PREFIX}silverhand/general`,
-      `${NAMED_STREAM_ADDRESS_PREFIX}silverhand/general/thread:${ROOT}`,
+      `${NAMED_STREAM_ADDRESS_PREFIX}ateam/general`,
+      `${NAMED_STREAM_ADDRESS_PREFIX}ateam/general/thread:${ROOT}`,
     ]) {
       expect(parseDeliveryTarget(raw), raw).toBeNull();
     }
@@ -103,26 +103,26 @@ describe('the canonical address is the conversation id', () => {
     // unique installation-wide) and #task:2016 the second segment (a title, unique
     // inside its workspace), so a readable coordinate exists — as ONE envelope, and
     // it is the ADJUDICATED one: `#<workspace>/<title>`, the same `#` a message body
-    // uses to name a place. `silverhand://conversation/…` is in this refused list on
+    // uses to name a place. `ateam://conversation/…` is in this refused list on
     // purpose: a revision of this codec shipped it without any ruling (@Cindy B2),
-    // and `silverhand://` is #task:2000's PRINCIPAL scheme — a destination spelled in
+    // and `ateam://` is #task:2000's PRINCIPAL scheme — a destination spelled in
     // that vocabulary conflates the two axes of the addressing model.
     // Every other name-shaped form ever proposed stays refused by both parsers,
     // including a `dm:` spelling that names the principal KIND: handles are globally
     // unique across users ⊕ agents (v21), so a kind segment adds no disambiguation.
-    expect(parseDeliveryTargetInput('#silverhand/general')).toMatchObject({
+    expect(parseDeliveryTargetInput('#ateam/general')).toMatchObject({
       kind: 'named_stream',
     });
     for (const raw of [
-      '#silverhand/general/thread:m_1', // a root id, not a message-id spelling
+      '#ateam/general/thread:m_1', // a root id, not a message-id spelling
       '#general',
-      'silverhand/general',
-      'silverhand://general',
-      '#silverhand', // a root with no channel
-      '#silverhand/general/extra',
-      'silverhand://conversation/silverhand/general', // never adjudicated
-      'silverhand://channel/silverhand/general',
-      'SILVERHAND://conversation/silverhand/general',
+      'ateam/general',
+      'ateam://general',
+      '#ateam', // a root with no channel
+      '#ateam/general/extra',
+      'ateam://conversation/ateam/general', // never adjudicated
+      'ateam://channel/ateam/general',
+      'ATEAM://conversation/ateam/general',
       'home:@Alice/general',
       'inbox:@Alice',
       'dm:human/@shiki',
@@ -173,14 +173,14 @@ describe('the readable form names a coordinate, not an allocation', () => {
     }) as const;
 
   it('renders and parses `#<workspace>/<title>`', () => {
-    const rendered = formatStreamAddressToken(target(CONV), naming('silverhand', 'general'));
+    const rendered = formatStreamAddressToken(target(CONV), naming('ateam', 'general'));
     expect(rendered).toEqual({
-      token: '#silverhand/general',
+      token: '#ateam/general',
       fallback: null,
     });
     expect(parseDeliveryTargetInput(rendered.token)).toEqual({
       kind: 'named_stream',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       title: fixedConversationTitle('general'),
       threadRootId: null,
     });
@@ -189,12 +189,12 @@ describe('the readable form names a coordinate, not an allocation', () => {
   it('carries a reply cluster on the same token, as the id form does', () => {
     const rendered = formatStreamAddressToken(
       target(CONV, ROOT),
-      naming('silverhand', 'UI/UX 优化'),
+      naming('ateam', 'UI/UX 优化'),
     );
-    expect(rendered.token).toBe(`#silverhand/UI%2FUX%20优化/thread:${ROOT}`);
+    expect(rendered.token).toBe(`#ateam/UI%2FUX%20优化/thread:${ROOT}`);
     expect(parseDeliveryTargetInput(rendered.token)).toEqual({
       kind: 'named_stream',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       title: fixedConversationTitle('UI/UX 优化'),
       threadRootId: ROOT,
     });
@@ -205,7 +205,7 @@ describe('the readable form names a coordinate, not an allocation', () => {
     // not survive `target=<token>` would be a machine read face that cannot be
     // split — the #task:2000 failure mode. `%2F` in particular must never be read
     // back as the segment separator.
-    for (const workspace of ['silverhand', 'a', 'Æon 100%', '仓库/主线', 'a'.repeat(64)]) {
+    for (const workspace of ['ateam', 'a', 'Æon 100%', '仓库/主线', 'a'.repeat(64)]) {
       for (const title of [
         'general',
         'UI/UX 优化',
@@ -244,16 +244,16 @@ describe('the readable form names a coordinate, not an allocation', () => {
     // give one title two addresses with no store consulted, and per-workspace
     // uniqueness of the folded key would stop making the ADDRESS unique.
     for (const raw of [
-      '#silverhand/%67eneral', // over-escaped
-      '#silverhand/UI%2fUX', // lowercase hex
-      '#silverhand/general%', // dangling escape
-      '#silverhand/%20general', // an encoded pad is not the title
-      '#silverhand/general%20',
+      '#ateam/%67eneral', // over-escaped
+      '#ateam/UI%2fUX', // lowercase hex
+      '#ateam/general%', // dangling escape
+      '#ateam/%20general', // an encoded pad is not the title
+      '#ateam/general%20',
       '#/general', // an empty segment names nothing
-      '#silverhand/',
-      `#silverhand/${'a'.repeat(129)}`, // outside the domain
+      '#ateam/',
+      `#ateam/${'a'.repeat(129)}`, // outside the domain
       `#${'a'.repeat(65)}/general`,
-      '#silverhand/gene\u200Dral', // invisible, refused whole
+      '#ateam/gene\u200Dral', // invisible, refused whole
     ]) {
       expect(parseDeliveryTargetInput(raw), raw).toBeNull();
       expect(parseDeliveryTarget(raw), raw).toBeNull();
@@ -264,7 +264,7 @@ describe('the readable form names a coordinate, not an allocation', () => {
     // A legal title is NOT promised to fit: 128 pictographs are 512 bytes on their
     // own. The escape is TOTAL and the id form is permanent, so a user's naming
     // freedom is never narrowed to keep a transport happy.
-    const long = formatStreamAddressToken(target(CONV), naming('silverhand', '🚀'.repeat(128)));
+    const long = formatStreamAddressToken(target(CONV), naming('ateam', '🚀'.repeat(128)));
     expect(long).toEqual({ token: `#conv:${CONV}`, fallback: 'token_budget' });
     expect(parseDeliveryTarget(long.token)).toEqual(target(CONV));
   });
@@ -275,8 +275,8 @@ describe('the readable form names a coordinate, not an allocation', () => {
     // key selects is the resolver's answer. That is the whole shape of
     // "case-insensitivity belongs to the lookup domain" \u2014 the tolerance is in the
     // stored key both sides derive identically, never in the grammar.
-    const cased = parseDeliveryTargetInput('#Silverhand/General');
-    const lower = parseDeliveryTargetInput('#silverhand/general');
+    const cased = parseDeliveryTargetInput('#Ateam/General');
+    const lower = parseDeliveryTargetInput('#ateam/general');
     expect(cased?.kind).toBe('named_stream');
     expect(lower?.kind).toBe('named_stream');
     const namedCased = cased as NamedStreamTarget;
@@ -330,7 +330,7 @@ describe('the readable form names a coordinate, not an allocation', () => {
     // shorthand, which only `parseDeliveryTargetInput` accepts — and that is the
     // parser the CLI runs on what a person copies out of a header.
     const namings = [
-      naming('silverhand', 'general'),
+      naming('ateam', 'general'),
       { kind: 'unnameable', reason: 'agent_home' } as const,
       { kind: 'direct_pair', otherHandle: 'shiki' } as const,
       { kind: 'id_only' } as const,
@@ -486,8 +486,8 @@ describe('strict parsing', () => {
     // because it is an incomplete head, i.e. a two-segment name whose title is
     // `thread:` (see the round-trip corpus), and it names no main line to fall to.
     for (const raw of [
-      `#silverhand/general/thread:`,
-      `#silverhand/general/thread:${ID_TOO_SHORT}`,
+      `#ateam/general/thread:`,
+      `#ateam/general/thread:${ID_TOO_SHORT}`,
       `#conv:${CONV}/thread:aBcDeFgHiJkLm N`,
       `#conv:${CONV}/thread:aBcDeFgHiJkLm/N`,
       'dm:@shiki/thread:',
@@ -504,16 +504,16 @@ describe('strict parsing', () => {
     // has, so nothing scans for the last separator. A scan cannot tell a suffix
     // from a title that begins with `thread:`, and would refuse a token the
     // formatter itself emits — the totality the header depends on.
-    const titled = parseDeliveryTargetInput(`#silverhand/thread:${ROOT}`);
+    const titled = parseDeliveryTargetInput(`#ateam/thread:${ROOT}`);
     expect(titled).toEqual({
       kind: 'named_stream',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       title: fixedConversationTitle(`thread:${ROOT}`),
       threadRootId: null,
     });
-    expect(parseDeliveryTargetInput(`#silverhand/thread:${ROOT}/thread:${ROOT_ALT}`)).toEqual({
+    expect(parseDeliveryTargetInput(`#ateam/thread:${ROOT}/thread:${ROOT_ALT}`)).toEqual({
       kind: 'named_stream',
-      workspace: fixedWorkspaceName('silverhand'),
+      workspace: fixedWorkspaceName('ateam'),
       title: fixedConversationTitle(`thread:${ROOT}`),
       threadRootId: ROOT_ALT,
     });
@@ -530,7 +530,7 @@ describe("the conversation head is derivable, in the actor's own spelling", () =
   it('drops a reply-cluster suffix and preserves every head form', () => {
     for (const head of [
       `#conv:${CONV}`,
-      `${NAMED_STREAM_ADDRESS_PREFIX}silverhand/ui-ux`,
+      `${NAMED_STREAM_ADDRESS_PREFIX}ateam/ui-ux`,
       'dm:@shiki',
     ]) {
       // Idempotent on an address that already names a conversation...
@@ -547,8 +547,8 @@ describe("the conversation head is derivable, in the actor's own spelling", () =
       'channel',
       CONV,
       `thread:${ROOT}`,
-      '#silverhand/general/thread:', // a suffix that names no root is not a head either
-      '#silverhand/general/extra',
+      '#ateam/general/thread:', // a suffix that names no root is not a head either
+      '#ateam/general/extra',
       `#conv:${CONV} `,
     ]) {
       expect(conversationAddressOf(raw), raw).toBeNull();
@@ -673,21 +673,21 @@ describe('decodeTargetForDisplay', () => {
       { conversationId: addressableId(CONV)!, threadRootId: null },
       {
         kind: 'named',
-        workspace: fixedWorkspaceName('silverhand'),
+        workspace: fixedWorkspaceName('ateam'),
         title: fixedConversationTitle(title),
       },
     );
     expect(fallback).toBeNull();
     // The escaped bytes come back to their characters; the raw members are
     // unchanged; the structural `/` between segments stays a separator.
-    expect(decodeTargetForDisplay(token)).toBe(`#silverhand/${title}`);
+    expect(decodeTargetForDisplay(token)).toBe(`#ateam/${title}`);
   });
 
   it('decodes each segment while separators and the thread suffix stay grammar', () => {
-    expect(decodeTargetForDisplay('#silverhand/UI%2FUX%20优化')).toBe('#silverhand/UI/UX 优化');
+    expect(decodeTargetForDisplay('#ateam/UI%2FUX%20优化')).toBe('#ateam/UI/UX 优化');
     // The `/thread:<id>` suffix is grammar, not a name byte — passed through.
-    expect(decodeTargetForDisplay(`#silverhand/room${THREAD_ADDRESS_SEPARATOR}${CONV_ALT}`)).toBe(
-      `#silverhand/room${THREAD_ADDRESS_SEPARATOR}${CONV_ALT}`,
+    expect(decodeTargetForDisplay(`#ateam/room${THREAD_ADDRESS_SEPARATOR}${CONV_ALT}`)).toBe(
+      `#ateam/room${THREAD_ADDRESS_SEPARATOR}${CONV_ALT}`,
     );
   });
 
@@ -702,9 +702,9 @@ describe('decodeTargetForDisplay', () => {
 
   it('returns the raw token for a non-canonical escape rather than guessing', () => {
     for (const raw of [
-      '#silverhand/a%2fb', // lowercase hex — a second spelling, not decoded
-      '#silverhand/a%', // truncated escape
-      '#silverhand/a%ZZb', // unknown escape
+      '#ateam/a%2fb', // lowercase hex — a second spelling, not decoded
+      '#ateam/a%', // truncated escape
+      '#ateam/a%ZZb', // unknown escape
       'not-a-target', // not the named arm at all
     ]) {
       expect(decodeTargetForDisplay(raw), raw).toBe(raw);
@@ -716,7 +716,7 @@ describe('decodeTargetForDisplay', () => {
     // grammar refuses it, so this is not a target any surface could carry and it
     // stays raw rather than rendering a name the resolver would reject.
     for (const raw of [
-      '#silverhand/%20room', // decoded title has a leading space
+      '#ateam/%20room', // decoded title has a leading space
       '#%20team/room', // decoded workspace has a leading space
     ]) {
       expect(decodeTargetForDisplay(raw), raw).toBe(raw);

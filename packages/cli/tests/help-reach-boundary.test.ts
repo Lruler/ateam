@@ -41,7 +41,7 @@ import {
   SLOT_REACH_REFUSAL_CODE,
   reachTaughtCommands,
   type AddressedOperation,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { verbHelp } from '../src/help.js';
 import { reachHelpErrorEntry, reachHelpParagraph } from '../src/reach-help.js';
 

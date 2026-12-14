@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RegistrationRequired, UserDto } from "@silverhand/shared";
+import type { RegistrationRequired, UserDto } from "@ateam/shared";
 import { canEditUserProfile } from "./permissions";
 
 function makeViewer(overrides: Partial<UserDto> = {}): UserDto {

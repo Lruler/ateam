@@ -1,9 +1,9 @@
-export const SILVERHAND_LOG_LEVEL_ENV = 'SILVERHAND_LOG_LEVEL';
+export const ATEAM_LOG_LEVEL_ENV = 'ATEAM_LOG_LEVEL';
 
-export const SILVERHAND_LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const;
-export type SilverhandLogLevel = (typeof SILVERHAND_LOG_LEVELS)[number];
+export const ATEAM_LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const;
+export type AteamLogLevel = (typeof ATEAM_LOG_LEVELS)[number];
 
-export const DEFAULT_SILVERHAND_LOG_LEVEL: SilverhandLogLevel = 'warn';
+export const DEFAULT_ATEAM_LOG_LEVEL: AteamLogLevel = 'warn';
 
 export const TEMP_CONVERSATION_DEBUG_WINDOW_MS = 10 * 60 * 1000;
 
@@ -22,9 +22,9 @@ export const FORBIDDEN_LOG_FIELDS = [
 
 export const FORBIDDEN_LOG_FIELD_PREFIXES = ['env_'] as const;
 
-export function parseSilverhandLogLevel(value: string | undefined): SilverhandLogLevel {
+export function parseAteamLogLevel(value: string | undefined): AteamLogLevel {
   if (value === 'error' || value === 'warn' || value === 'info' || value === 'debug') return value;
-  return DEFAULT_SILVERHAND_LOG_LEVEL;
+  return DEFAULT_ATEAM_LOG_LEVEL;
 }
 
 export function sanitizeLogFields(fields: Record<string, unknown>): Record<string, unknown> {

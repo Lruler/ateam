@@ -11,7 +11,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Map, Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::message_unread::{
         BoundConversationMessageUnread, BoundViewerMessageUnreadSummary,
         BoundWorkspaceMessageUnread, ConversationMessageUnreadReadPort,
@@ -270,7 +270,7 @@ fn pointer_wire(value: &LatestUnreadPointer) -> Value {
 }
 
 fn safe_number(value: i64) -> bool {
-    silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(value).is_ok()
+    ateam_backend_core::foundation::wire_number::JsSafeInteger::new(value).is_ok()
 }
 
 fn internal() -> Response {
@@ -280,7 +280,7 @@ fn internal() -> Response {
 #[cfg(test)]
 mod numeric_tests {
     use super::*;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::message_unread::{
             ConversationMessageUnread, NonZeroUnreadCount, UnreadCount, UnreadRollup,
             ViewerMessageUnreadSummary, WorkspaceConversationUnread, WorkspaceMessageUnread,

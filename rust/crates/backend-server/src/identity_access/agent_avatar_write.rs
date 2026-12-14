@@ -44,8 +44,8 @@
 //! past `cap + 1`) so a malformed/truncated part ANYWHERE — even after a valid `file` —
 //! is the transport `400`, mirroring `await c.req.formData()` parsing the entire body
 //! before `form.get('file')`. The byte cap is single-sourced from
-//! [`silverhand_backend_core::identity_access::avatar::AVATAR_MAX_BYTES`], and the MIME allowlist is owned
-//! solely by [`silverhand_backend_core::identity_access::avatar::AvatarContentType::parse`] (which
+//! [`ateam_backend_core::identity_access::avatar::AVATAR_MAX_BYTES`], and the MIME allowlist is owned
+//! solely by [`ateam_backend_core::identity_access::avatar::AvatarContentType::parse`] (which
 //! lowercases and exact-matches), so this route adds no second normalizer.
 
 use axum::{
@@ -56,7 +56,7 @@ use axum::{
     routing::post,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_avatar::AgentAvatarBlobStore,
     identity_access::agent_avatar_write::{
@@ -577,7 +577,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::persistence::PersistenceFailure,
         identity_access::agent_avatar::{
             AgentAvatarBlobPointer, AgentAvatarBlobRead, AgentAvatarRow, OwnedAgentAvatarBlob,

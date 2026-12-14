@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isAgentSkillName, type AgentWorkspaceTreeNode } from '@silverhand/shared';
+import { isAgentSkillName, type AgentWorkspaceTreeNode } from '@ateam/shared';
 import {
   parseAndResolveVirtualPath,
   resolveValidatedSegments,

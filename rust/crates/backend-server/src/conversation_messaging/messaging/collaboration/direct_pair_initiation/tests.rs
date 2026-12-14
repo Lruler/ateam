@@ -13,7 +13,7 @@ use axum::{
 };
 use futures_util::stream;
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressedPrincipals, CreatedMessage, DirectLineAuthority, DirectPairMint, DirectPairMinted,
         DirectPairOpenedFact, DirectPairOpenedPort, DirectPairParticipants, EnvironmentUnavailable,
@@ -31,7 +31,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, UserId},
     foundation::persistence::PersistenceFailure,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 
@@ -793,7 +793,7 @@ async fn multipart_app(
     directory: &tempfile::TempDir,
     store: MessagingStore<FixedEnvironment>,
 ) -> axum::Router {
-    let blobs = silverhand_backend_filesystem::foundation::blob_store::LocalBlobStore::open(
+    let blobs = ateam_backend_filesystem::foundation::blob_store::LocalBlobStore::open(
         directory.path().join("blobs"),
     )
     .await
@@ -820,7 +820,7 @@ async fn call_multipart(
     payload: Value,
     files: &[(&str, &str, &[u8])],
 ) -> (StatusCode, Value) {
-    let boundary = "silverhand-first-send-boundary";
+    let boundary = "ateam-first-send-boundary";
     let mut body = Vec::new();
     body.extend_from_slice(
         format!(

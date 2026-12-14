@@ -7,7 +7,7 @@ vi.mock("@/platform", () => ({
   }),
 }));
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentStreamActivityEvent, AgentStreamActivityListResponse } from "@silverhand/shared";
+import type { AgentStreamActivityEvent, AgentStreamActivityListResponse } from "@ateam/shared";
 import { EventWsClient } from "@/lib/ws-client";
 import { createInterestRegistry } from "@/features/realtime/interest-registry";
 import { createAgentStreamCache } from "./agent-stream-cache";

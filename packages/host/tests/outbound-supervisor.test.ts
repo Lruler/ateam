@@ -35,7 +35,7 @@ import { OutboundSupervisor, type OutboundClientLike } from '../src/daemon/outbo
 import { createDaemonLogControl, type DaemonLogger } from '../src/daemon/logger.js';
 import type { EventFrame, ResponseFrame } from '../src/protocol.js';
 import { HOST_PROTOCOL_VERSION } from '../src/protocol.js';
-import type { DaemonHostConfig } from '@silverhand/shared';
+import type { DaemonHostConfig } from '@ateam/shared';
 
 interface FakeClient extends OutboundClientLike {
   readonly configPath: string;
@@ -100,7 +100,7 @@ interface SupervisorFixture {
 }
 
 function makeFixture(): SupervisorFixture {
-  const tmp = mkdtempSync(join(tmpdir(), 'silverhand-outbound-sup-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'ateam-outbound-sup-'));
   const spawned: FakeClient[] = [];
   const lifecycle: SupervisorFixture['lifecycle'] = [];
   const readyEvent = (): Extract<EventFrame, { event: 'ready' }> => ({

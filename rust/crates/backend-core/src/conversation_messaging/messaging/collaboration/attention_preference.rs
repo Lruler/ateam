@@ -248,7 +248,7 @@ pub async fn commit_workspace_attention_preference<P: AttentionPreferencePort>(
 
 /// The removed public from-parts/cross-arm constructors stay absent.
 /// ```compile_fail
-/// # use silverhand_backend_core::conversation_messaging::messaging::collaboration::attention_preference::*;
+/// # use ateam_backend_core::conversation_messaging::messaging::collaboration::attention_preference::*;
 /// let _ = CommittedChannelAttentionPreference::from_authoritative_channel;
 /// ```
 const _: () = ();

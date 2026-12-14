@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { DirectPairListItem } from "@silverhand/shared";
+import type { DirectPairListItem } from "@ateam/shared";
 import { decideDraftHandoff, type DraftHandoffFacts } from "./hooks";
 import {
   mergeDirectLineRows,

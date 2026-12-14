@@ -14,9 +14,9 @@ import {
  * #task:2000 — the POSITION half of the reference contract: which references in
  * a message body carry mention semantics.
  *
- * Behind its own subpath export (`@silverhand/shared/reference-markdown`) and
+ * Behind its own subpath export (`@ateam/shared/reference-markdown`) and
  * deliberately NOT re-exported from the package barrel: this is the only module
- * in `@silverhand/shared` that pulls in a Markdown parser, and the barrel is
+ * in `@ateam/shared` that pulls in a Markdown parser, and the barrel is
  * imported by the CLI and the daemon, which never need it.
  *
  * ONE AUTHORITY. Every consumer of "who is addressed" — viewer `mention_self`
@@ -126,11 +126,11 @@ const NON_PROSE_TYPES: ReadonlySet<string> = new Set(['code', 'inlineCode', 'blo
  *
  * The predicate is a CONJUNCTION, and both halves must hold:
  *
- *   1. the node is a CommonMark autolink — `<silverhand://agent/Alice>` — in
+ *   1. the node is a CommonMark autolink — `<ateam://agent/Alice>` — in
  *      prose position, and
  *   2. {@link parseReference} accepts its destination.
  *
- * Anything else — `[Alice](silverhand://human/shiki)`, a reference link, an
+ * Anything else — `[Alice](ateam://human/shiki)`, a reference link, an
  * uppercase scheme, a destination with a query or a trailing path segment —
  * addresses nobody. Fail-closed in both directions: a body that misses either
  * half addresses no one.
@@ -144,7 +144,7 @@ const NON_PROSE_TYPES: ReadonlySet<string> = new Set(['code', 'inlineCode', 'blo
  * surface is also an addressing one. An autolink cannot lie: its text IS its
  * destination. The renderer refuses the same shape for a reason of its own
  * (#task:2001, shiki 2026-08-13): WITHIN this scheme it chips exactly what this
- * function admits, so a `silverhand://` spelling cannot look addressed without
+ * function admits, so a `ateam://` spelling cannot look addressed without
  * being addressed. The plain `@handle` alias stays outside that equivalence —
  * it renders as a chip and addresses nobody, permanently and by design.
  *
@@ -395,7 +395,7 @@ export function findShorthandRanges(source: string): ShorthandMatch[] {
  * addressed nobody: the exact silent failure this transform exists to remove.
  *
  * An odd run is left alone, and that is not the same bug mirrored. Rewriting it
- * would emit `\<silverhand://…>`, whose `<` is escaped in turn, so the reader
+ * would emit `\<ateam://…>`, whose `<` is escaped in turn, so the reader
  * would see the raw destination in place of the name the author wrote — the
  * rewrite would both fail to address anyone AND change what the message says.
  * Leaving it puts an escaped `@handle` in the same accepted family as one inside
@@ -449,7 +449,7 @@ export function findShorthandCandidates(source: string): string[] {
  *
  * WHY at send rather than at insertion into the draft (shiki's ruling): the
  * textarea shows what the author typed. A picker that inserted
- * `<silverhand://human/shiki>` would make the draft stop resembling the message,
+ * `<ateam://human/shiki>` would make the draft stop resembling the message,
  * which costs every author on every mention to spare a reader who is looking at
  * a raw body. So authoring bytes and stored bytes differ by design; the
  * difference is visible only where raw bodies are (CLI history, copy, export).

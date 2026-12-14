@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::message_options::{
         AnswerCommand, AnswerEventMessage, AnswerRefusal, AnswerWithdrawnFact, AnsweredFact,
         Answerer, MessageAnswer, MessageOptions, MessageOptionsPort, MessageOptionsState,
@@ -182,7 +182,7 @@ async fn locate(
         return Ok(Located::Refused(hidden(AnswerRefusal::MessageNotFound)));
     };
     let malformed = || MessageOptionsStoreError::Malformed;
-    let conversation = silverhand_backend_core::foundation::identity::ConversationId::parse(
+    let conversation = ateam_backend_core::foundation::identity::ConversationId::parse(
         row.try_get::<String, _>("conversation_id")?,
     )
     .map_err(|_| malformed())?;
@@ -311,7 +311,7 @@ async fn append_event(
         .thread_root
         .as_ref()
         .map(|root| {
-            silverhand_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
+            ateam_backend_core::conversation_messaging::messaging::ThreadRootId::parse(
                 root.as_str(),
             )
         })

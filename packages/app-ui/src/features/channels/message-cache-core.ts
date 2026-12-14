@@ -5,8 +5,8 @@
 // reads THIS file for that slice). Leaf module — no dependency on sibling
 // channel modules.
 import type { InfiniteData } from "@tanstack/react-query";
-import type { ConversationMessagesDto, MessageDto, MessageSeq } from "@silverhand/shared";
-import { decodeMessageSeq } from "@silverhand/shared";
+import type { ConversationMessagesDto, MessageDto, MessageSeq } from "@ateam/shared";
+import { decodeMessageSeq } from "@ateam/shared";
 import {
   isPendingMessage,
   type CachedMessage,

@@ -77,7 +77,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_detail_read::AgentDetailReadModel,
     identity_access::agent_profile_write::{
@@ -210,7 +210,7 @@ where
         &agent,
         detail
             .as_ref()
-            .map(silverhand_backend_core::identity_access::agent_detail_read::AgentDetailFacts::visibility),
+            .map(ateam_backend_core::identity_access::agent_detail_read::AgentDetailFacts::visibility),
         &VisibleStages::active_only(),
     );
     let Some(detail) = detail.filter(|_| decision.is_allowed()) else {
@@ -501,7 +501,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use serde_json::{Value, json};
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         foundation::identity::{AgentId, UserId},
         foundation::persistence::PersistenceFailure,
         identity_access::agent_avatar::AgentAvatarRow,
@@ -731,12 +731,12 @@ mod tests {
         async fn agent_changed(
             &self,
             _agent: &AgentId,
-        ) -> Result<(), silverhand_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure>
+        ) -> Result<(), ateam_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure>
 {
             self.calls.fetch_add(1, SeqCst);
             if self.fail {
                 Err(
-                    silverhand_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure::from_source(
+                    ateam_backend_core::identity_access::agent_profile_write::AgentChangedAnnounceFailure::from_source(
                         io::Error::other("bus down"),
                     ),
                 )
@@ -1267,7 +1267,7 @@ mod corpus {
     use garde::Validate;
     use serde::Serialize;
     use serde_json::{Value, json};
-    use silverhand_backend_core::identity_access::agent_profile_write::{FieldEdit, RequiredEdit};
+    use ateam_backend_core::identity_access::agent_profile_write::{FieldEdit, RequiredEdit};
 
     use super::{AgentPatchRaw, AgentTuningEdit, DESCRIPTION_MAX_UTF16, REASONING_TOKEN_MAX};
 

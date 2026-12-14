@@ -4,7 +4,7 @@ import type {
   AgentRuntimeStateDto,
   DirectPairListItem,
   MeResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { canEditAgentProfile } from "./permissions";
 
 /** The viewer-owned pair list proves endpoint membership; runtime readability does not. */

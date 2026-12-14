@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { RuntimeModelNameSchema } from '@silverhand/shared';
+import { RuntimeModelNameSchema } from '@ateam/shared';
 
 const SettingsSchema = z.object({ env: z.record(z.string()).optional() });
 const ModelsPageSchema = z.object({
@@ -93,7 +93,7 @@ export async function queryClaudeModels(options: ClaudeModelsOptions = {}): Prom
     const headers = new Headers({
       accept: 'application/json',
       'anthropic-version': '2023-06-01',
-      'user-agent': 'silverhand/claude-model-discovery',
+      'user-agent': 'ateam/claude-model-discovery',
     });
     if (env.ANTHROPIC_AUTH_TOKEN) {
       headers.set('authorization', `Bearer ${env.ANTHROPIC_AUTH_TOKEN}`);

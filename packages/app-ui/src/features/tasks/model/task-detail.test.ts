@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { TaskDetailDto, TaskSummaryDto } from "@silverhand/shared";
+import type { TaskDetailDto, TaskSummaryDto } from "@ateam/shared";
 import { ApiError } from "@/lib/api";
 import {
   classifyTaskDetailFailure,

@@ -7,7 +7,7 @@ import {
   type ServerFrame,
   type UserPresence,
   type UserPresenceDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { onWsFrame, subscribeWsScope } from "@/lib/ws-client";
 import { t } from "@/lib/i18n";

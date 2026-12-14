@@ -1,5 +1,5 @@
 import { AlarmIcon } from "@/icons";
-import { readScheduleFireMetadata } from "@silverhand/shared";
+import { readScheduleFireMetadata } from "@ateam/shared";
 import { useRelativeTime } from "@/features/messages/hooks/use-relative-time";
 import type { RendererProps } from "./shared";
 import { localeTag, t, tRich } from "@/lib/i18n";

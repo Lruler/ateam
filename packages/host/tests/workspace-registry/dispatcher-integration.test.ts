@@ -122,7 +122,7 @@ const registryIntentCases: RegistryIntentCase[] = [
       entries: [
         {
           workspace_id: 'ws_1',
-          agent_dir: '/tmp/ws_1/.silverhand/agents/aid_x',
+          agent_dir: '/tmp/ws_1/.ateam/agents/aid_x',
         },
       ],
       unresolved: [],

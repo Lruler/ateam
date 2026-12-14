@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ComposerActivity } from "@silverhand/client";
+import type { ComposerActivity } from "@ateam/client";
 import { BotIcon } from "@/icons";
 import { agentAvatarImage } from "@/components/agent-avatar";
 import { iconMarkup } from "@/components/layout/native-page-bar";

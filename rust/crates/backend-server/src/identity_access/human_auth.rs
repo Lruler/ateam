@@ -8,8 +8,8 @@
 //! * `PATCH /api/me`      — the caller's own `display_name` (behind the perimeter).
 //!
 //! These handlers are thin transports over the application flows in
-//! [`silverhand_backend_core::identity_access::human_auth_flows`] and
-//! [`silverhand_backend_core::identity_access::user_identity`]: the domain owns the security
+//! [`ateam_backend_core::identity_access::human_auth_flows`] and
+//! [`ateam_backend_core::identity_access::user_identity`]: the domain owns the security
 //! ordering (hash → handle → email), the uniform credential answer, the
 //! committed-fact seal, the change gate, and the `user_changed` announce fate.
 //! This module's only jobs are request-boundary admission — the frozen
@@ -52,7 +52,7 @@
 //!
 //! ## Faults take the lane's safe `500`, never a JSON envelope
 //!
-//! Every [`HumanAuthError`](silverhand_backend_core::identity_access::human_auth_flows::HumanAuthError)
+//! Every [`HumanAuthError`](ateam_backend_core::identity_access::human_auth_flows::HumanAuthError)
 //! arm, a revoke persistence fault, and an untrustworthy committed row take the
 //! crate-wide bare `text/plain` `Internal Server Error`, so no adapter detail can
 //! leak and a misconfiguration is never dressed as a product answer.
@@ -66,7 +66,7 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::PrincipalKind,
     foundation::identity::UserId,
     identity_access::auth::{

@@ -1,4 +1,4 @@
-import type { HostAvailability, HostDto } from "@silverhand/shared";
+import type { HostAvailability, HostDto } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 /**

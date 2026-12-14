@@ -37,19 +37,19 @@ function runCli(
   return new Promise((resolvePromise, reject) => {
     const child = spawn(TSX_BIN, [CLI_SRC, ...argv], {
       stdio: ['pipe', 'pipe', 'pipe'],
-      // Strip SILVERHAND_* env so the dispatcher must hit the A1 guard
+      // Strip ATEAM_* env so the dispatcher must hit the A1 guard
       // BEFORE loadEnv runs. (The guard does run before loadEnv, but
       // belt-and-suspenders: if anyone ever flips that order, this test
       // turns into a clean failure rather than a missing-env distraction.)
       // Tests that need to reach a `cmd.run` body (the verb's own
       // pre-flight checks) can pass `opts.env` to inject dummy
-      // SILVERHAND_* vars so `loadEnv` succeeds.
+      // ATEAM_* vars so `loadEnv` succeeds.
       env: {
         ...process.env,
-        SILVERHAND_CONVERSATION_ID: undefined as unknown as string,
-        SILVERHAND_AGENT_ID: undefined as unknown as string,
-        SILVERHAND_SERVER_URL: undefined as unknown as string,
-        SILVERHAND_AUTH_TOKEN: undefined as unknown as string,
+        ATEAM_CONVERSATION_ID: undefined as unknown as string,
+        ATEAM_AGENT_ID: undefined as unknown as string,
+        ATEAM_SERVER_URL: undefined as unknown as string,
+        ATEAM_AUTH_TOKEN: undefined as unknown as string,
         ...(opts.env ?? {}),
       },
     });
@@ -129,7 +129,7 @@ describe('dispatcher A1 hard guard (real subprocess)', { timeout: 20_000 }, () =
     expect(body.error).toEqual({
       code: 'validation_error',
       message:
-        'ateam CLI is missing required env: SILVERHAND_AGENT_ID, SILVERHAND_SERVER_URL, SILVERHAND_AUTH_TOKEN',
+        'ateam CLI is missing required env: ATEAM_AGENT_ID, ATEAM_SERVER_URL, ATEAM_AUTH_TOKEN',
       retriable: false,
     });
   });
@@ -144,7 +144,7 @@ describe('dispatcher A1 hard guard (real subprocess)', { timeout: 20_000 }, () =
     expect(body.error).toEqual({
       code: 'validation_error',
       message:
-        'ateam CLI is missing required env: SILVERHAND_AGENT_ID, SILVERHAND_SERVER_URL, SILVERHAND_AUTH_TOKEN',
+        'ateam CLI is missing required env: ATEAM_AGENT_ID, ATEAM_SERVER_URL, ATEAM_AUTH_TOKEN',
       retriable: false,
     });
   });
@@ -222,7 +222,7 @@ describe('dispatcher A1 hard guard (real subprocess)', { timeout: 20_000 }, () =
   // not the prose. Locked here so the contract can't drift.
   it('rejects task create with no --title via missing_required_flag', async () => {
     // The check lives inside `cmd.run` (after `loadEnv`), so we have to
-    // supply dummy SILVERHAND_* env or the env-missing throw fires
+    // supply dummy ATEAM_* env or the env-missing throw fires
     // first. The test still proves the structured shape — code +
     // subkind + details + message — exactly what the daily report
     // groups on.
@@ -230,10 +230,10 @@ describe('dispatcher A1 hard guard (real subprocess)', { timeout: 20_000 }, () =
     // supplies a valid address in order to reach the --title gate at all.
     const r = await runCli(['task', 'create', '--target', '#conv:Conversation0001'], {
       env: {
-        SILVERHAND_CONVERSATION_ID: 'conv-test',
-        SILVERHAND_AGENT_ID: 'agent-test',
-        SILVERHAND_SERVER_URL: 'http://127.0.0.1:1', // unreachable; we never reach the request
-        SILVERHAND_AUTH_TOKEN: 'tok-test',
+        ATEAM_CONVERSATION_ID: 'conv-test',
+        ATEAM_AGENT_ID: 'agent-test',
+        ATEAM_SERVER_URL: 'http://127.0.0.1:1', // unreachable; we never reach the request
+        ATEAM_AUTH_TOKEN: 'tok-test',
       },
     });
     expect(r.code).toBe(1);

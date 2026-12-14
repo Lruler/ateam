@@ -11,8 +11,8 @@ import { REPORT_SCHEMA_VERSION, interpolate, loadScenario, summarizePhase } from
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const DEFAULT_CDP = 'http://127.0.0.1:9222';
-const DEFAULT_OUT_ROOT = '/tmp/silverhand-client-performance';
-const PROFILE_MARKER = '.silverhand-client-performance-profile-v2.json';
+const DEFAULT_OUT_ROOT = '/tmp/ateam-client-performance';
+const PROFILE_MARKER = '.ateam-client-performance-profile-v2.json';
 const FIXTURE_VERSION = 2;
 const FIXTURE_SCALES = Object.freeze({
   smoke: { chatMessageCount: 240, threadReplyCount: 50, taskCount: 120 },
@@ -62,7 +62,7 @@ async function runAttached(options) {
   }
   if (mode === 'release-profile' || mode === 'release') {
     console.warn(
-      'Attached mode cannot prove which DONE_DATA_DIR the target owns; fixture seeding is disabled. ' +
+      'Attached mode cannot prove which ATEAM_DATA_DIR the target owns; fixture seeding is disabled. ' +
         'Use `profile` for an isolated, deterministic baseline.',
     );
   }
@@ -171,7 +171,7 @@ async function prepareHostBundle() {
     'Building the host daemon bundle used by release-profile…',
     'Host daemon build',
     'pnpm',
-    ['--filter', '@silverhand/host', 'build'],
+    ['--filter', '@ateam/host', 'build'],
   );
 }
 
@@ -289,7 +289,7 @@ async function runScenario(context) {
     }
   } finally {
     rl?.close();
-    await evaluate(client, `globalThis.__silverhandClientPerfV1?.stop()`);
+    await evaluate(client, `globalThis.__ateamClientPerfV1?.stop()`);
     if (trace) await endTrace(client, trace.completion);
   }
 
@@ -336,18 +336,18 @@ async function runScenario(context) {
 function launchProfileProcess({ mode, profileDir, port, executable, unminified }) {
   const env = {
     ...process.env,
-    DONE_DATA_DIR: profileDir,
-    SILVERHAND_REMOTE_DEBUG_PORT: String(port),
+    ATEAM_DATA_DIR: profileDir,
+    ATEAM_REMOTE_DEBUG_PORT: String(port),
   };
   // Electron's own CLI uses this variable internally, but inheriting it into
   // the profiled app makes the Electron binary behave like plain Node.
   delete env.ELECTRON_RUN_AS_NODE;
-  if (unminified) env.SILVERHAND_MINIFY = 'false';
+  if (unminified) env.ATEAM_MINIFY = 'false';
   let program;
   let childArgs;
   if (mode === 'release-profile') {
     program = 'pnpm';
-    childArgs = ['--filter', '@silverhand/desktop', 'start'];
+    childArgs = ['--filter', '@ateam/desktop', 'start'];
   } else {
     const path = required({ executable }, 'executable');
     program = resolve(path);
@@ -360,8 +360,8 @@ function launchProfileProcess({ mode, profileDir, port, executable, unminified }
 async function prepareProfileDir(raw, scale) {
   const dir = resolve(raw);
   if (!isAbsolute(raw)) fail('--profile-dir must be an absolute path');
-  if (!basename(dir).includes('silverhand-perf')) {
-    fail('--profile-dir basename must contain "silverhand-perf" (destructive-profile guard)');
+  if (!basename(dir).includes('ateam-perf')) {
+    fail('--profile-dir basename must contain "ateam-perf" (destructive-profile guard)');
   }
   await mkdir(dir, { recursive: true });
   const entries = await readdir(dir);
@@ -425,7 +425,7 @@ async function waitForAuthenticatedRenderer(client, timeoutMs) {
     try {
       last = await evaluate(
         client,
-        `(async () => globalThis.silverhand?.getAuthState ? await globalThis.silverhand.getAuthState() : null)()`,
+        `(async () => globalThis.ateam?.getAuthState ? await globalThis.ateam.getAuthState() : null)()`,
       );
       if (last?.status === 'authenticated') return;
     } catch {
@@ -446,9 +446,9 @@ function fixtureSeedSource(scale, counts) {
     ...counts,
   });
   return `(${async function seed(config) {
-    const storageKey = `silverhand.client-performance.fixture.v${config.version}`;
+    const storageKey = `ateam.client-performance.fixture.v${config.version}`;
     const request = async (path, init = {}) => {
-      const response = await globalThis.silverhand.backendRequest({
+      const response = await globalThis.ateam.backendRequest({
         path,
         method: init.method,
         headers: init.bodyText ? { 'Content-Type': 'application/json' } : {},
@@ -596,7 +596,7 @@ function fixtureSeedSource(scale, counts) {
 
 function installProbeSource() {
   return `(${function install() {
-    globalThis.__silverhandClientPerfV1?.stop?.();
+    globalThis.__ateamClientPerfV1?.stop?.();
     const state = {
       active: false,
       startedAt: 0,
@@ -643,12 +643,12 @@ function installProbeSource() {
     };
     state.raf = requestAnimationFrame(frame);
     const nodes = () => document.getElementsByTagName('*').length;
-    globalThis.__silverhandClientPerfV1 = {
+    globalThis.__ateamClientPerfV1 = {
       reset(phaseId) {
         state.active = true;
         state.startedAt = performance.now();
         state.phaseId = phaseId;
-        performance.mark(`silverhand-perf:${phaseId}:start`);
+        performance.mark(`ateam-perf:${phaseId}:start`);
         state.frameGapsMs = [];
         state.longTasksMs = [];
         state.eventDurationsMs = [];
@@ -659,7 +659,7 @@ function installProbeSource() {
       snapshot(actionToPaintMs) {
         const endedAt = performance.now();
         state.active = false;
-        performance.mark(`silverhand-perf:${state.phaseId}:end`);
+        performance.mark(`ateam-perf:${state.phaseId}:end`);
         return {
           actionToPaintMs,
           measuredMs: endedAt - state.startedAt,
@@ -677,7 +677,7 @@ function installProbeSource() {
         state.active = false;
         cancelAnimationFrame(state.raf);
         for (const observer of state.observers) observer.disconnect();
-        delete globalThis.__silverhandClientPerfV1;
+        delete globalThis.__ateamClientPerfV1;
       },
     };
     return { ok: true };
@@ -686,7 +686,7 @@ function installProbeSource() {
 
 function phaseSource(phaseId, action, settleMs, observeMs) {
   return `(${async function execute(phaseId, action, settleMs, observeMs) {
-    const probe = globalThis.__silverhandClientPerfV1;
+    const probe = globalThis.__ateamClientPerfV1;
     if (!probe) throw new Error('performance probe is not installed');
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const paint = () =>
@@ -970,8 +970,8 @@ function printHelp() {
 Usage:
   pnpm perf:client targets [--cdp http://127.0.0.1:9222]
   pnpm perf:client run --mode dev --scenario chat-core [--cdp URL] [--workspace-id ID --channel-id ID]
-  pnpm perf:client profile --mode release-profile --scale standard --profile-dir /tmp/silverhand-perf-standard --scenario chat-core
-  pnpm perf:client profile --mode release --scale stress --executable /path/to/Ateam --profile-dir /tmp/silverhand-perf-stress --scenario task-core
+  pnpm perf:client profile --mode release-profile --scale standard --profile-dir /tmp/ateam-perf-standard --scenario chat-core
+  pnpm perf:client profile --mode release --scale stress --executable /path/to/Ateam --profile-dir /tmp/ateam-perf-stress --scenario task-core
 
 Modes:
   dev              HMR/CDP diagnosis only; reports are never baseline eligible.
@@ -981,7 +981,7 @@ Modes:
 Flags:
   --port N          CDP port for owned profiles (default 9233).
   --scale NAME      Isolated fixture size: smoke, standard (default), or stress.
-  --output DIR      Report directory (default /tmp/silverhand-client-performance/...).
+  --output DIR      Report directory (default /tmp/ateam-client-performance/...).
   --yes             Run phases without the readiness prompt.
   --retained-heap   Force V8 GC outside each measured phase before heap samples.
   --cpu-profile     Save one V8 CPU profile per measured phase.

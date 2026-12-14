@@ -14,7 +14,7 @@
 // OPTIMISTIC path only — flipping the workspace suppressor re-resolves every
 // channel row in the workspace, and waiting a round-trip to re-silence N rows
 // after a direct manipulation reads as lag.
-import type { ChannelAttentionMode } from "@silverhand/shared";
+import type { ChannelAttentionMode } from "@ateam/shared";
 import type { UnreadBadgeTier } from "@/components/layout/sidebar-shared";
 import { t } from "@/lib/i18n";
 

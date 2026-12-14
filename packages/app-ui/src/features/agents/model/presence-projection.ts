@@ -1,4 +1,4 @@
-import type { AgentAvailability, ConversationAgentStatus } from "@silverhand/shared";
+import type { AgentAvailability, ConversationAgentStatus } from "@ateam/shared";
 import type { GlobalPresence } from "../hooks/hooks";
 import type { AgentSlotScopeKind, MemberRuntimeStatus } from "./member-runtime-status";
 import { t } from "@/lib/i18n";

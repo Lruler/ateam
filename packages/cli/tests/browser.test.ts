@@ -17,11 +17,11 @@ function run(
     egoSelection?: string;
   } = {},
 ) {
-  const dir = mkdtempSync(join(tmpdir(), 'silverhand-browser-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'ateam-browser-cli-'));
   dirs.push(dir);
   if (options.chromeConfigured) {
     writeFileSync(
-      join(dir, '.maestro-chrome-connection'),
+      join(dir, '.ateam-chrome-connection'),
       '/custom/chrome/NativeMessagingHosts/host.json\n',
     );
   }
@@ -38,11 +38,11 @@ function run(
       env: {
         PATH: process.env.PATH,
         HOME: dir,
-        ...(options.withAppDataRoot ? { DONE_DATA_DIR: dir } : {}),
-        ...(options.overrideAppDataRoot && { DONE_DATA_DIR: options.overrideAppDataRoot }),
-        SILVERHAND_BROWSER_SCOPE: 'offline-check',
-        SILVERHAND_BROWSER_USE_RUNTIME_DIR: dir,
-        SILVERHAND_BROWSER_USE_COMMAND: '/missing/browser-harness-mcp',
+        ...(options.withAppDataRoot ? { ATEAM_DATA_DIR: dir } : {}),
+        ...(options.overrideAppDataRoot && { ATEAM_DATA_DIR: options.overrideAppDataRoot }),
+        ATEAM_BROWSER_SCOPE: 'offline-check',
+        ATEAM_BROWSER_USE_RUNTIME_DIR: dir,
+        ATEAM_BROWSER_USE_COMMAND: '/missing/browser-harness-mcp',
       },
       stdio: ['pipe', 'pipe', 'pipe'],
     },
@@ -150,7 +150,7 @@ describe('host-local browser CLI boundary', () => {
     const output = JSON.parse(result.stdout);
     expect(output.isError).toBe(true);
     expect(output.content[0].text).toContain('uv tool install');
-    expect(result.stderr).not.toContain('SILVERHAND_AUTH_TOKEN');
+    expect(result.stderr).not.toContain('ATEAM_AUTH_TOKEN');
   });
   it.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
     'requires reconnection after the configured Ateam extension disconnects',

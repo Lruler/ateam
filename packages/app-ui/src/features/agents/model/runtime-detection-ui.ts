@@ -1,4 +1,4 @@
-import type { RuntimeAvailabilityState } from "@silverhand/shared";
+import type { RuntimeAvailabilityState } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 // Pure decision core for the create-dialog runtime picker (#task:1376). Kept

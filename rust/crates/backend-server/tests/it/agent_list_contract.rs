@@ -23,9 +23,9 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_server::identity_access::agent_list::router;
-use silverhand_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_server::identity_access::agent_list::router;
+use ateam_backend_sqlite::identity_access::agent_list_read::SqliteAgentListColdRead;
 use sqlx::{Connection, Executor};
 use tower::ServiceExt;
 

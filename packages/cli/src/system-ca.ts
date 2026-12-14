@@ -1,11 +1,11 @@
-import { enableNodeSystemCa, type NodeSystemCaActivation } from '@silverhand/host/node-system-ca';
+import { enableNodeSystemCa, type NodeSystemCaActivation } from '@ateam/host/node-system-ca';
 
 /**
  * Trust the OS / corporate CA store from the CLI process.
  *
  * The desktop main process and the daemon each call `enableNodeSystemCa()` at
  * startup, but `tls.setDefaultCACertificates()` is process-local: the daemon
- * spawns `silverhand` as a separate Electron-as-Node process (execPath +
+ * spawns `ateam` as a separate Electron-as-Node process (execPath +
  * ELECTRON_RUN_AS_NODE=1), so that activation never reaches this process's
  * `fetch()`. Without re-running it here the CLI falls back to Node's bundled CA
  * bundle and enterprise roots installed in the macOS Keychain are not trusted —

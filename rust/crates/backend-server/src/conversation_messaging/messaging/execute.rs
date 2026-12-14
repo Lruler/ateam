@@ -12,7 +12,7 @@
 //! stage takes the actor as data: it has no arm per principal, so there is no place
 //! for the two paths to drift.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         DirectLineAuthority, FromKind, MessageReference, PrincipalKind, ReferencePositions,
         SendActor, SendDestination, SendMessage, SendMessageDraft, SendMessageError,
@@ -191,8 +191,8 @@ fn unresolved_tokens(references: &[MessageReference]) -> String {
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-    use silverhand_backend_core::{
+    use ateam_backend_core::foundation::persistence::PersistenceFailure;
+    use ateam_backend_core::{
         conversation_messaging::messaging::{
             AddressedPrincipals, CreatedMessage, FromKind, MessageContent, MessageCreatedFact,
             MessageId, MessageSeq,
@@ -211,7 +211,7 @@ mod tests {
             &self,
             _command: SendMessage,
         ) -> Result<SendMessageOutcome, SendMessageError> {
-            Err(silverhand_backend_core::conversation_messaging::messaging::ConversationRefusal::NotFound.into())
+            Err(ateam_backend_core::conversation_messaging::messaging::ConversationRefusal::NotFound.into())
         }
     }
 

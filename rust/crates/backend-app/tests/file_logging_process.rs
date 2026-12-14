@@ -5,13 +5,13 @@ fn both_profiles_persist_startup_errors_without_stdout_or_secret_leakage() {
     for profile in ["embedded", "remote-only"] {
         let root = tempfile::tempdir().unwrap();
         let logs = root.path().join("logs");
-        let output = Command::new(env!("CARGO_BIN_EXE_silverhand-backend"))
+        let output = Command::new(env!("CARGO_BIN_EXE_ateam-backend"))
             .env_clear()
             .env("HOME", root.path())
-            .env("SILVERHAND_DIR", root.path())
-            .env("SILVERHAND_LOG_DIR", &logs)
-            .env("SILVERHAND_DEPLOYMENT_PROFILE", profile)
-            .env("SILVERHAND_STARTUP_GENERATION", "must-not-be-logged")
+            .env("ATEAM_DIR", root.path())
+            .env("ATEAM_LOG_DIR", &logs)
+            .env("ATEAM_DEPLOYMENT_PROFILE", profile)
+            .env("ATEAM_STARTUP_GENERATION", "must-not-be-logged")
             // Missing mandatory database configuration is a startup refusal.
             .output()
             .unwrap();
@@ -26,7 +26,7 @@ fn both_profiles_persist_startup_errors_without_stdout_or_secret_leakage() {
         let event: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
         assert_eq!(event["level"], "ERROR");
         assert!(event["fields"]["error_chain"].is_string());
-        assert!(!root.path().join("silverhand.db").exists());
+        assert!(!root.path().join("ateam.db").exists());
     }
 }
 
@@ -35,11 +35,11 @@ fn unusable_log_directory_fails_before_startup() {
     let root = tempfile::tempdir().unwrap();
     let not_directory = root.path().join("file");
     fs::write(&not_directory, "preserve").unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_silverhand-backend"))
+    let output = Command::new(env!("CARGO_BIN_EXE_ateam-backend"))
         .env_clear()
         .env("HOME", root.path())
-        .env("SILVERHAND_DIR", root.path())
-        .env("SILVERHAND_LOG_DIR", &not_directory)
+        .env("ATEAM_DIR", root.path())
+        .env("ATEAM_LOG_DIR", &not_directory)
         .output()
         .unwrap();
     assert!(!output.status.success());

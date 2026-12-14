@@ -1,4 +1,4 @@
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, PrincipalIdentity,
         collaboration::human_search::{
@@ -8,8 +8,8 @@ use silverhand_backend_core::{
     },
     foundation::identity::{ConversationId, UserId},
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
-use silverhand_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::HumanSearchStoreError;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_sqlite::conversation_messaging::messaging::collaboration::human_search::HumanSearchStoreError;
 use sqlx::{Connection, Executor, Row};
 
 use crate::current_schema;
@@ -82,10 +82,10 @@ async fn read(
     query: HumanSearchQuery,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchPage,
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchPage,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     read_as(path, "viewer", query).await
 }
@@ -96,10 +96,10 @@ async fn read_as(
     query: HumanSearchQuery,
 ) -> Result<
     Result<
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchPage,
-        silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchPage,
+        ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal,
     >,
-    silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    ateam_backend_core::foundation::persistence::PersistenceFailure,
 >{
     MessagingStore::open(path)
         .await
@@ -127,7 +127,7 @@ async fn drop_table_triggers(db: &mut sqlx::SqliteConnection, table: &str) {
 }
 
 fn source(
-    error: &silverhand_backend_core::foundation::persistence::PersistenceFailure,
+    error: &ateam_backend_core::foundation::persistence::PersistenceFailure,
 ) -> &HumanSearchStoreError {
     std::error::Error::source(error)
         .and_then(|source| source.downcast_ref())
@@ -258,7 +258,7 @@ async fn actual_direct_pair_placement_corruption_is_not_washed_into_a_valid_ref(
     assert!(matches!(
         source(&failure),
         HumanSearchStoreError::Projection(
-            silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchCorruption::Conversation
+            ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchCorruption::Conversation
         )
     ));
 
@@ -298,7 +298,7 @@ async fn loaded_thread_root_must_be_an_actual_root_and_repair_restores_search() 
     );
     assert!(matches!(
         read(&path, thread_query.clone()).await.unwrap(),
-        Err(silverhand_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal::ThreadRootNotFound)
+        Err(ateam_backend_core::conversation_messaging::messaging::collaboration::human_search::HumanSearchRefusal::ThreadRootNotFound)
     ));
 
     let mut db = sqlx::SqliteConnection::connect(path.to_str().unwrap())

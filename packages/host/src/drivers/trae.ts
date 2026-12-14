@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { toTraeMcpOverrides } from '@silverhand/shared';
+import { toTraeMcpOverrides } from '@ateam/shared';
 import { claudeTool } from './tools.js';
 
 import type { Driver, DriverSpawnContext, ParsedEvent, ToolOutcome } from './index.js';
@@ -44,12 +44,12 @@ export class TraeDriver implements Driver {
       'never',
       '-c',
       `developer_instructions=${JSON.stringify(standingPrompt)}`,
-      // Agents call the injected Silverhand CLI over HTTP to report results.
+      // Agents call the injected Ateam CLI over HTTP to report results.
       // Keep filesystem writes sandboxed while permitting that communication.
       '-c',
       'sandbox_workspace_write.network_access=true',
     ];
-    // Silverhand's L1 role/memory lives above a project's cwd. Allow only
+    // Ateam's L1 role/memory lives above a project's cwd. Allow only
     // this host-resolved agent home; never infer a parent from untrusted text.
     if (ctx.agentHomePath && ctx.agentHomePath !== ctx.workspacePath)
       args.push('--add-dir', ctx.agentHomePath);

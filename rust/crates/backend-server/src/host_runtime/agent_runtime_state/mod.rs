@@ -54,7 +54,7 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     host_runtime::agent_runtime_state_read::{
         AgentRuntimeStateReadModel, AgentRuntimeStateView, PresentationFocus, RuntimeFocusView,
@@ -203,7 +203,7 @@ async fn resolve_focus<R, C, F>(
     agent: &AgentId,
     viewer: &UserId,
     snapshot_generation: Option<RuntimeGeneration>,
-) -> Result<PresentationFocus, silverhand_backend_core::foundation::persistence::PersistenceFailure>
+) -> Result<PresentationFocus, ateam_backend_core::foundation::persistence::PersistenceFailure>
 where
     R: AgentRuntimeStateReadModel,
     C: RuntimeCustodyReadPort,

@@ -22,10 +22,10 @@
 import {
   defaultAppRoot,
   resolveComputerSlotFromComputersRoot,
-} from '@silverhand/shared/app-data-layout';
+} from '@ateam/shared/app-data-layout';
 import { claimPidFile, installShutdownHandlers, releasePidFile } from './lifecycle.js';
 import { readFileSync } from 'node:fs';
-import type { DaemonHostConfig } from '@silverhand/shared';
+import type { DaemonHostConfig } from '@ateam/shared';
 import { IntentDispatcher } from './dispatcher.js';
 import { AgentHomeMutationCoordinator } from './agent-home-mutation-coordinator.js';
 import { DaemonServer } from './server.js';
@@ -79,9 +79,9 @@ import type { SupervisorContract } from './supervisor-contract.js';
 import { readDaemonProxyConfig, writeDaemonProxyConfig } from './proxy-config.js';
 import { computerProxyConfigPath } from './computer-profile.js';
 import {
-  resolveLocalSilverhandCliLauncher,
-  type SilverhandCliLauncher,
-} from './silverhand-cli-launcher.js';
+  resolveLocalAteamCliLauncher,
+  type AteamCliLauncher,
+} from './ateam-cli-launcher.js';
 
 export interface RunDaemonOptions {
   /** Absolute path where the daemon should bind its Unix socket. */
@@ -119,7 +119,7 @@ export interface RunDaemonOptions {
    *  one is created at `logDir/daemon.YYYY-MM-DD.log` (UTC daily rotation). */
   logger?: DaemonLogger;
   /** Root for per-runtime pidfiles. Production defaults to
-   *  `~/.silverhand/daemon/runtime-pids`; tests pass a temp dir.
+   *  `~/.ateam/daemon/runtime-pids`; tests pass a temp dir.
    *  `null` disables the phase-1 pidfile feature for protocol-only
    *  fixtures. */
   runtimePidRootDir?: string | null;
@@ -142,18 +142,18 @@ export interface RunDaemonOptions {
    */
   agentHomeRootDir?: string | null;
   /**
-   * #task:1598 — the EXPLICIT global silverhand root of this computer. Desktop
+   * #task:1598 — the EXPLICIT global ateam root of this computer. Desktop
    * passes its app root; connect passes the global home root. Never derived
    * from identity paths. relocation-v1 §7-4: it no longer roots any
    * requested-path guard (that guard retired with the registry's write path);
    * its live consumer is the per-computer proxy-config coordinate.
    */
-  silverhandStateRootDir?: string | null;
+  ateamStateRootDir?: string | null;
   /**
    * Explicit daemon-local proxy config file. Standalone `connect --data-root`
    * uses this to keep every runtime artifact under its chosen data root.
    * Embedded desktop leaves it null so the daemon resolves the file from the
-   * current computer binding under `<silverhand>/computers/<profile>/`.
+   * current computer binding under `<ateam>/computers/<profile>/`.
    */
   proxyConfigPath?: string | null;
   /**
@@ -177,7 +177,7 @@ export interface RunDaemonOptions {
    *     the resolver's `localComputer.run.identity` through
    *     `--daemon-identity-path`.
    *   - omitted — bare-daemon fallback `defaultDaemonIdentityPath()`
-   *     (`~/.silverhand/daemon/identity.json` via the resolver).
+   *     (`~/.ateam/daemon/identity.json` via the resolver).
    *
    * On first read for any non-null path, the file is created with the
    * bootstrap identity (atomic tmp+rename, mode 0o600). Subsequent
@@ -253,7 +253,7 @@ export interface RunDaemonOptions {
          */
         runtimeStartResolveDeps: RuntimeStartResolveDeps;
         proxyConfigPath: () => string | null;
-        localSilverhandCliLauncher: SilverhandCliLauncher | null;
+        localAteamCliLauncher: AteamCliLauncher | null;
         appDataRoot: string;
         controlPlaneServerUrl: () => string | null;
       }) => SupervisorContract)
@@ -315,7 +315,7 @@ function resolveControlPlaneServerUrl(input: {
     }
   } catch {
     // `local-embedded` is a workspace-registry namespace, not an HTTP
-    // control-plane origin. It must never reach SILVERHAND_SERVER_URL or
+    // control-plane origin. It must never reach ATEAM_SERVER_URL or
     // daemon-side backend fetch URLs.
   }
   return null;
@@ -347,10 +347,10 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
     createDaemonLogger({
       dir: opts.logDir,
       alsoStderr: opts.alsoStderr ?? false,
-      base: { component: 'done-daemon', daemon_version: DAEMON_VERSION },
+      base: { component: 'ateam-daemon', daemon_version: DAEMON_VERSION },
     });
-  const localSilverhandCliLauncher = resolveLocalSilverhandCliLauncher();
-  if (localSilverhandCliLauncher) {
+  const localAteamCliLauncher = resolveLocalAteamCliLauncher();
+  if (localAteamCliLauncher) {
     logDaemon(logger, {
       action: 'cli_launcher_resolved',
       pid: process.pid,
@@ -365,7 +365,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
   const claim = claimPidFile(opts.pidFilePath);
   if (claim.status === 'conflict') {
     const err = new Error(
-      `another silverhand-daemon is already running (pid=${claim.conflictingPid})`,
+      `another ateam-daemon is already running (pid=${claim.conflictingPid})`,
     );
     (err as NodeJS.ErrnoException).code = 'EALREADY';
     logger.error(
@@ -457,8 +457,8 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
   //
   // #task:1596 durability rule still holds for what this function DOES root:
   // durable state (agent L1/L2 under the agents root) must never live under
-  // the identity file's directory (desktop's wipeable `~/.silverhand/run`) nor
-  // the historical `~/.silverhand/daemon`. The embedder passes the durable
+  // the identity file's directory (desktop's wipeable `~/.ateam/run`) nor
+  // the historical `~/.ateam/daemon`. The embedder passes the durable
   // coordinate explicitly — `agentHomeRootDir`, or `computersRootDir` for the
   // binding-keyed slot below.
   // Non-slot root selection (explicit override / bare default). With
@@ -473,7 +473,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
   // home root. relocation-v1 §7-4: its former job — rooting the registry's
   // requested-path guard — went away with `validateRequestedPath`; what still
   // reads it is the per-computer proxy-config path below.
-  const silverhandStateRoot = opts.silverhandStateRootDir ?? defaultAppRoot();
+  const ateamStateRoot = opts.ateamStateRootDir ?? defaultAppRoot();
   const fallbackEmbeddedHostId = daemonIdentity?.daemon_id ?? 'local';
   const liveOutboundBinding = (): OutboundBinding | null =>
     directOutboundBinding ?? outboundSupervisor.currentBinding();
@@ -546,7 +546,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
   // durable coordinate at all. Neither may fall through to a home-relative
   // default: that is how the retired top-level `agents/` authority gets
   // silently rebuilt — in the real user home, since the old default read
-  // `DONE_DATA_DIR`/`homedir()` rather than the embedder's root. Explicit
+  // `ATEAM_DATA_DIR`/`homedir()` rather than the embedder's root. Explicit
   // roots (connect, desktop post-attach, tests) are the ONLY way in.
   // The message states the missing ROOT, not a missing registration: a bare
   // daemon can hold an accepted binding and still have no agents root (no
@@ -566,7 +566,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
     if (opts.proxyConfigPath) return opts.proxyConfigPath;
     const binding = computerContext?.binding ?? null;
     if (binding == null) return null;
-    return computerProxyConfigPath(binding, silverhandStateRoot);
+    return computerProxyConfigPath(binding, ateamStateRoot);
   };
   // D4.e-6 — runtime_start path resolution deps. The wire options are
   // semantic-only; `resolveRuntimeStartPaths` resolves the L2/cwd PATH to the
@@ -612,8 +612,8 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
         daemonSocketPath: opts.socketPath,
         runtimeStartResolveDeps,
         proxyConfigPath: resolveProxyConfigPath,
-        localSilverhandCliLauncher,
-        appDataRoot: silverhandStateRoot,
+        localAteamCliLauncher,
+        appDataRoot: ateamStateRoot,
         controlPlaneServerUrl: () =>
           resolveControlPlaneServerUrl({
             controlPlaneBinding: resolveControlPlaneUrlBinding(),
@@ -768,7 +768,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
       });
     },
     // #task:1135 — agent_profile_mcp_read / _write: the host-local truth
-    // behind `silverhand profile mcp get|set`. L1 resolves under the agents
+    // behind `ateam profile mcp get|set`. L1 resolves under the agents
     // root above; the write handler
     // re-validates the canonical schema and replaces `mcp.json` atomically.
     agentProfileMcpReadHandler: async (params) =>

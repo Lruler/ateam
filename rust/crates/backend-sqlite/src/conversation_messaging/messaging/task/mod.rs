@@ -14,7 +14,7 @@
 //!  - `row` — the committed-row decode and the cross-row board seal every read
 //!    shares (what a trustworthy `tasks` row IS), and the shared row projection;
 //!  - `point_read` — the single-task fact keyed by `tasks.id`;
-//!  - `board_list` — the [`TaskCandidateFetch`](silverhand_backend_core::conversation_messaging::messaging::task::TaskCandidateFetch)
+//!  - `board_list` — the [`TaskCandidateFetch`](ateam_backend_core::conversation_messaging::messaging::task::TaskCandidateFetch)
 //!    adapter: the plural candidate fetch a board list trims (coordinate filters
 //!    only; participation, ordering, and limit are the core's).
 //!  - `human_board_read` — the public board/count/facet read model, with human
@@ -51,8 +51,8 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use silverhand_backend_core::conversation_messaging::messaging::task::TaskWriteClock;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::conversation_messaging::messaging::task::TaskWriteClock;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use thiserror::Error;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);

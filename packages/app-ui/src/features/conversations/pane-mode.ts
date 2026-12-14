@@ -36,7 +36,7 @@ import type {
   AgentDto,
   ConversationPlacementKind,
   DirectPairCounterpart,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import type { ConversationPaneDescriptor } from "./pane-descriptor";
 
 /**

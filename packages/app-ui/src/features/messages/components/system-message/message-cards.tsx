@@ -12,7 +12,7 @@ import {
   readConversationMemberChangeMetadata,
   readRenameMetadata,
   readSessionClearedMetadata,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { useMessage } from "@/features/messages/hooks";
 import { formatUserDisplayName, isCurrentUserId } from "@/features/session/current-user";
 import { Markdown } from "@/features/messages/components/markdown";

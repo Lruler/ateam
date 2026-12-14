@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import * as Select from "@radix-ui/react-select";
 import { ChevronDownIcon, SearchIcon } from "@/icons";
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { UserAvatar } from "@/components/user-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";

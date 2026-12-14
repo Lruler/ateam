@@ -1,4 +1,4 @@
-import type { AgentDto, UserDto } from "@silverhand/shared";
+import type { AgentDto, UserDto } from "@ateam/shared";
 
 export interface MentionDirectory {
   agentsByName?: ReadonlyMap<string, AgentDto>;

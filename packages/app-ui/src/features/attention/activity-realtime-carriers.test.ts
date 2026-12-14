@@ -25,8 +25,8 @@
 // this needs no DOM, the same idiom as `attention-frame-gap.test.ts`.
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type { ServerFrame } from "@silverhand/shared";
-import { decodeTransportEpoch, decodeTransportSeq } from "@silverhand/shared";
+import type { ServerFrame } from "@ateam/shared";
+import { decodeTransportEpoch, decodeTransportSeq } from "@ateam/shared";
 import { ACTIVITY_INVALIDATING_EVENT_KINDS, activityKey, applyActivityFrame } from "./hooks";
 
 const EPOCH = decodeTransportEpoch("e1");

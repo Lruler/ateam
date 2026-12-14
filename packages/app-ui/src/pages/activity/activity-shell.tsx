@@ -26,7 +26,7 @@ export function ActivityShell({
     handleJumpToMessageStable,
   } = model;
   const activityList = useResizableWidth({
-    storageKey: "silverhand.layout.activity-list-width",
+    storageKey: "ateam.layout.activity-list-width",
     defaultWidth: 360,
     min: 280,
     max: 560,
@@ -57,7 +57,7 @@ export function ActivityShell({
                 content={content}
                 ready={appSection === "activity"}
                 fullscreen={fullscreen}
-                storageKey="silverhand.layout.activity-split-ratio"
+                storageKey="ateam.layout.activity-split-ratio"
               />
             </>
           ) : null}

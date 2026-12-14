@@ -3,6 +3,6 @@
 //! A thin adapter over the existing [`ScheduleListReadModel`] authority, gated by
 //! the shared internal-scheduling identity binding. Backend-app composes/mounts it.
 //!
-//! [`ScheduleListReadModel`]: silverhand_backend_core::conversation_messaging::messaging::schedule::ScheduleListReadModel
+//! [`ScheduleListReadModel`]: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleListReadModel
 
 pub mod route;

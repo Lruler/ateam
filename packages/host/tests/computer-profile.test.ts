@@ -6,7 +6,7 @@ import { computerProxyConfigPath, defaultConnectDataRoot } from '../src/daemon/c
 
 describe('computer profile paths', () => {
   it('uses a stable host-id-only default data root for connect launches', () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-computer-profile-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-computer-profile-'));
     try {
       expect(defaultConnectDataRoot('host_1', root)).toBe(join(root, 'computers', 'host_1'));
     } finally {
@@ -15,7 +15,7 @@ describe('computer profile paths', () => {
   });
 
   it('uses the same host-id-only profile for proxy config', () => {
-    const root = mkdtempSync(join(tmpdir(), 'silverhand-computer-profile-'));
+    const root = mkdtempSync(join(tmpdir(), 'ateam-computer-profile-'));
     try {
       expect(computerProxyConfigPath({ host_id: 'host_1' }, root)).toBe(
         join(root, 'computers', 'host_1', 'proxy-config.json'),

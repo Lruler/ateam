@@ -21,8 +21,8 @@ describe("desktop-session-storage", () => {
   let root: string;
 
   beforeEach(() => {
-    const artifacts = process.env.DONE_DATA_DIR;
-    if (!artifacts) throw new Error("session storage test requires isolated DONE_DATA_DIR");
+    const artifacts = process.env.ATEAM_DATA_DIR;
+    if (!artifacts) throw new Error("session storage test requires isolated ATEAM_DATA_DIR");
     mkdirSync(artifacts, { recursive: true });
     root = mkdtempSync(join(artifacts, "desktop-session-storage-"));
   });

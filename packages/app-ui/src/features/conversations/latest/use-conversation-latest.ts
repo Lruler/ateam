@@ -6,7 +6,7 @@ import {
   apiPaths,
   type ConversationLatestDto,
   type ConversationLatestListResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 import { isCurrentViewerScope, onWsFrame, subscribeViewerScope } from "@/lib/ws-client";
 import { applyLatestEvent, applyLatestSnapshot, type LatestMap } from "./latest-merge";

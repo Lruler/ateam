@@ -1,10 +1,10 @@
 use super::*;
-use silverhand_backend_core::identity_access::{
+use ateam_backend_core::identity_access::{
     auth::{SessionAudit, SessionIssue, SessionTokenHash},
     credential::{PasswordChangeStore, PasswordHasher},
 };
-use silverhand_backend_core::{foundation::identity::UserId, identity_access::auth::SessionClock};
-use silverhand_backend_sqlite::identity_access::credential::{
+use ateam_backend_core::{foundation::identity::UserId, identity_access::auth::SessionClock};
+use ateam_backend_sqlite::identity_access::credential::{
     SqliteCredentialStore, serialize_password_hash_params,
 };
 

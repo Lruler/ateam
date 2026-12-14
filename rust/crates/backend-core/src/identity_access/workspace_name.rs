@@ -30,7 +30,7 @@
 //! and the shared primitive returns neither a title type nor a title issue.
 //!
 //! ```
-//! use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+//! use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
 //!
 //! let name = CanonicalWorkspaceName::parse("  Straße  ").unwrap();
 //! assert_eq!(name.name(), "Straße");
@@ -38,7 +38,7 @@
 //! ```
 //!
 //! ```compile_fail
-//! use silverhand_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
+//! use ateam_backend_core::identity_access::workspace_name::CanonicalWorkspaceName;
 //!
 //! let _forged = CanonicalWorkspaceName {
 //!     name: "Real".to_owned(),

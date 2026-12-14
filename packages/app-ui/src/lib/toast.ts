@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { toast as sonner } from "sonner";
-import type { ToastCapability, ToastNotice } from "@silverhand/client";
+import type { ToastCapability, ToastNotice } from "@ateam/client";
 import { getPlatform } from "@/platform";
 
 // The one way the app raises a toast. A platform that draws its own (iOS, where

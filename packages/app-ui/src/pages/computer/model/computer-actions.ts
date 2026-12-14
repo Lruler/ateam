@@ -1,4 +1,4 @@
-import type { HostDto } from "@silverhand/shared";
+import type { HostDto } from "@ateam/shared";
 
 /**
  * The four mutually-exclusive lifecycle/credential verbs the Computer

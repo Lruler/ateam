@@ -1,9 +1,9 @@
 use crate::{AppConfig, StartupError, remove_stale_bootstrap_token, write_bootstrap_token_file};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     host_runtime::environment::OsEntropy,
     identity_access::auth::{EntropySessionTokenMint, SessionTokenMint},
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     embedded_bootstrap, foundation::deployment_profile::DeploymentProfile,
 };
 

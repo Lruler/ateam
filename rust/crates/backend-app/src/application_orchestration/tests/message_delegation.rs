@@ -32,15 +32,15 @@ async fn accept(
                 "--workspace-id",
                 WORKSPACE_ID,
             ])
-            .env("SILVERHAND_SERVER_URL", format!("http://{address}"))
+            .env("ATEAM_SERVER_URL", format!("http://{address}"))
             .env(
-                "SILVERHAND_AUTH_TOKEN",
+                "ATEAM_AUTH_TOKEN",
                 token.strip_prefix("Bearer ").unwrap(),
             )
-            .env("SILVERHAND_AGENT_ID", agent)
-            .env_remove("SILVERHAND_CONVERSATION_ID");
+            .env("ATEAM_AGENT_ID", agent)
+            .env_remove("ATEAM_CONVERSATION_ID");
         if conversation_scoped {
-            cmd.env("SILVERHAND_CONVERSATION_ID", CONVERSATION_ID);
+            cmd.env("ATEAM_CONVERSATION_ID", CONVERSATION_ID);
         }
         let result = tokio::task::spawn_blocking(move || cmd.output())
             .await
@@ -263,7 +263,7 @@ async fn message_delegations_are_atomic_targeted_replayable_and_keep_the_origina
                         assert!(text.contains("Verify legend") && !text.contains("Write guide"));
                         token = Some(format!(
                             "Bearer {}",
-                            p["spawn_options"]["env_policy"]["silverhand"]["auth_token"]
+                            p["spawn_options"]["env_policy"]["ateam"]["auth_token"]
                                 .as_str()
                                 .unwrap()
                         ));
@@ -272,7 +272,7 @@ async fn message_delegations_are_atomic_targeted_replayable_and_keep_the_origina
                         assert!(text.contains("Write guide") && !text.contains("Verify legend"));
                         token_b = Some(format!(
                             "Bearer {}",
-                            p["spawn_options"]["env_policy"]["silverhand"]["auth_token"]
+                            p["spawn_options"]["env_policy"]["ateam"]["auth_token"]
                                 .as_str()
                                 .unwrap()
                         ));
@@ -415,7 +415,7 @@ async fn message_delegations_are_atomic_targeted_replayable_and_keep_the_origina
 }
 
 async fn claim_lead_delivery(pool: &sqlx::SqlitePool, database: &Path, at: i64) -> String {
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::{
             messaging::{MessageContent, ReferencePositions},
             runtime_delivery::{ClaimPendingInbox, DeliveryLeaseOwner, RuntimeInboxCustodyPort},
@@ -426,7 +426,7 @@ async fn claim_lead_delivery(pool: &sqlx::SqlitePool, database: &Path, at: i64) 
             runtime_event::{CommitRuntimeConsumed, DaemonEventDurablePort, RuntimeEventAdmission},
         },
     };
-    use silverhand_backend_sqlite::conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore;
+    use ateam_backend_sqlite::conversation_messaging::runtime_delivery::SqliteRuntimeDeliveryStore;
 
     struct NoReferences;
     impl ReferencePositions for NoReferences {
@@ -582,7 +582,7 @@ async fn lead_displays_alignment_then_dispatches_the_valid_plan_in_the_original_
         &message_path,
         &human,
         json!({
-            "content":"Please follow the discussion, <silverhand://agent/worker>.","reply_to_message_id":source
+            "content":"Please follow the discussion, <ateam://agent/worker>.","reply_to_message_id":source
         }),
     )
     .await;

@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_ATTACHMENTS, messageContentExceedsLimit } from "@silverhand/shared";
+import { MAX_MESSAGE_ATTACHMENTS, messageContentExceedsLimit } from "@ateam/shared";
 
 /** Composer-local alias for the shared per-message attachment cap. */
 export const MAX_ATTACHMENTS = MAX_MESSAGE_ATTACHMENTS;

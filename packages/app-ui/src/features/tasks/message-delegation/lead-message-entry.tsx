@@ -1,4 +1,4 @@
-import type { MessageDto } from "@silverhand/shared";
+import type { MessageDto } from "@ateam/shared";
 import { ChevronRightIcon } from "@/icons";
 import { t } from "@/lib/i18n";
 import { leadPhaseLabels } from "./lead-collaboration-state";

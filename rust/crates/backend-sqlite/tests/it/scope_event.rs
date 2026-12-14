@@ -1,10 +1,10 @@
 use crate::current_schema;
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{ConversationId, UserId, WorkspaceId},
     foundation::scope_event::{AuthorizeEventScope, EventScope},
 };
-use silverhand_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority;
+use ateam_backend_sqlite::foundation::scope_event::SqliteEventScopeAuthority;
 use sqlx::Connection;
 use std::error::Error;
 

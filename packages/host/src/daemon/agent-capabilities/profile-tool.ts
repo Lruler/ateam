@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { PROFILE_FILE_EDIT_LIMIT } from '@silverhand/shared';
+import { PROFILE_FILE_EDIT_LIMIT } from '@ateam/shared';
 import type { AgentHomeTemplateFile } from '../agent-materialize/template.js';
 import {
   AgentCapabilitiesError,
@@ -179,8 +179,8 @@ function installSkill(plan) {
     inDirectory(plan.name, info, () => replaceLeaf(skillReceipt, plan.digest + '\n'));
     return;
   }
-  const staged = fs.mkdtempSync('.done-skill-');
-  const backup = '.done-old-' + randomUUID();
+  const staged = fs.mkdtempSync('.ateam-skill-');
+  const backup = '.ateam-old-' + randomUUID();
   let rollback = false;
   try {
     for (const file of plan.files) {

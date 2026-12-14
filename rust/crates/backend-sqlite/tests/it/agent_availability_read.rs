@@ -13,7 +13,7 @@
 //! viewer in a given arm and asserting equality pins both that the arm admitted it
 //! AND that no other arm leaked a stranger in.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_availability_read::{AgentAvailabilityReadModel, AgentViewFacts},
@@ -21,7 +21,7 @@ use silverhand_backend_core::{
     identity_access::agent_lifecycle::MaterializationStatus,
     identity_access::capability::agent_view::{AgentViewerArms, AgentVisibility},
 };
-use silverhand_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead;
+use ateam_backend_sqlite::host_runtime::agent_availability_read::SqliteAgentAvailabilityColdRead;
 use sqlx::Connection;
 
 use crate::current_schema;

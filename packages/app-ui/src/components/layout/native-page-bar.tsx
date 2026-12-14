@@ -1,6 +1,6 @@
 import { createElement, useMemo } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { PageBarItem } from "@silverhand/client";
+import type { PageBarItem } from "@ateam/client";
 import type { IconComponent } from "@/icons";
 import { useCompactLayout } from "@/navigation/layout";
 import { usePageLive } from "@/navigation/page-stack";

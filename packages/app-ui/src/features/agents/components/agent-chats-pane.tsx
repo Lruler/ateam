@@ -2,7 +2,7 @@ import { AgentChatsSkeleton } from "./agent-loading";
 /** Owner-authorized conversation discovery. Opening a row still requires
  * the viewer's membership in that conversation. */
 import { useMemo, type JSX, type ReactNode } from "react";
-import type { AgentAuditChatSummary, ConversationVisibility } from "@silverhand/shared";
+import type { AgentAuditChatSummary, ConversationVisibility } from "@ateam/shared";
 import { ChannelIcon } from "@/components/channel-icon";
 import { Button } from "@/components/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/icons";

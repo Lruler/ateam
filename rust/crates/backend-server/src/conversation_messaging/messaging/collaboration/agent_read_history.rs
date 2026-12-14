@@ -19,7 +19,7 @@ use axum::{
     routing::post,
 };
 use serde::{Deserialize, Serialize};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::agent_read_history::{
         AgentReadHistoryRead, ReadHistoryAnchor, ReadHistoryMessage, ReadHistoryRefusal,
     },
@@ -522,7 +522,7 @@ fn address_refusal(refusal: AddressRefusal) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::collaboration::agent_read_history::ReadHistoryMessage;
+    use ateam_backend_core::conversation_messaging::messaging::collaboration::agent_read_history::ReadHistoryMessage;
 
     fn target() -> TargetRef {
         TargetRef {

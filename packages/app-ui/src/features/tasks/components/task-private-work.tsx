@@ -5,7 +5,7 @@ import {
   ProjectDmEvidenceSchema,
   type MessageSendAck,
   type TaskDetailDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { Button } from "@/components/ui/button";
 import {

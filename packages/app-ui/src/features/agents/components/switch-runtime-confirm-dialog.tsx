@@ -1,6 +1,6 @@
 import type { JSX, RefObject } from "react";
-import type { RuntimeKind } from "@silverhand/shared";
-import { runtimeCliLabel } from "@silverhand/shared";
+import type { RuntimeKind } from "@ateam/shared";
+import { runtimeCliLabel } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

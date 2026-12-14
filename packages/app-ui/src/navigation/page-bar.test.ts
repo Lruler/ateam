@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PageBarCapability, PageBarState } from "@silverhand/client";
+import type { PageBarCapability, PageBarState } from "@ateam/client";
 import { FALLBACK_ORDER, PageBarHub, type PageBarDeclaration } from "./page-bar";
 import { t } from "@/lib/i18n";
 

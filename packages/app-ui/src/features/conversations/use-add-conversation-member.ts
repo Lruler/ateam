@@ -3,7 +3,7 @@ import {
   apiPaths,
   type AddConversationMemberInput,
   type ConversationMembersResponse,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api } from "@/lib/api";
 
 /**
@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
  * `{kind:'human', user_id}`) — the renderer always has the resolved
  * DTO, so it sends id directly. Server-side handle resolution
  * (`{handle}`) is reserved for the agent CLI surface
- * (`silverhand member add`), where the agent has no listing
+ * (`ateam member add`), where the agent has no listing
  * capability.
  *
  * Membership rules enforced by the route (so the renderer doesn't

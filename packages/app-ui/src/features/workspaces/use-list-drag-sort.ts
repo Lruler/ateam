@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SortGroup, ViewerSortStateDto } from "@silverhand/shared";
+import type { SortGroup, ViewerSortStateDto } from "@ateam/shared";
 import { useApplySortOrder, useReorderSort } from "@/features/workspaces/hooks";
 import { sortEntryLookup, sortGroup, sortModeOf, type SortEntryLookup } from "@/lib/viewer-sort";
 import {

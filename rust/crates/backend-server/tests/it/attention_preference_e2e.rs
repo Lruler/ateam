@@ -4,14 +4,14 @@ use axum::{
     body::{Body, to_bytes},
     http::{Method, Request},
 };
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         EnvironmentUnavailable, SendClock, collaboration::attention_preference::*,
     },
     foundation::identity::UserId,
 };
-use silverhand_backend_server::conversation_messaging::messaging::collaboration::attention_preference;
-use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+use ateam_backend_server::conversation_messaging::messaging::collaboration::attention_preference;
+use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
 use sqlx::Connection;
 use std::{
     io,

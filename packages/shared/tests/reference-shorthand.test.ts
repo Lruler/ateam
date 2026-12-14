@@ -31,7 +31,7 @@ const roster: ShorthandResolver = (handle) => {
 describe('rewriteShorthandReferences — positions', () => {
   it('rewrites a resolvable handle in prose, with the kind the resolver gave', () => {
     expect(rewriteShorthandReferences('cc @Alice and @shiki', roster)).toBe(
-      'cc <silverhand://agent/Alice> and <silverhand://human/shiki>',
+      'cc <ateam://agent/Alice> and <ateam://human/shiki>',
     );
   });
 
@@ -47,7 +47,7 @@ describe('rewriteShorthandReferences — positions', () => {
 
   it('is case-sensitive on the handle, like every other resolver', () => {
     expect(rewriteShorthandReferences('cc @alice @Alice', roster)).toBe(
-      'cc <silverhand://human/alice> <silverhand://agent/Alice>',
+      'cc <ateam://human/alice> <ateam://agent/Alice>',
     );
   });
 
@@ -80,13 +80,13 @@ describe('rewriteShorthandReferences — positions', () => {
     // leaves it as literal text, so the handle is in prose position and the
     // extractor would read an autolink written there.
     expect(rewriteShorthandReferences('[ask @Cindy][ref]', roster)).toBe(
-      '[ask <silverhand://agent/Cindy>][ref]',
+      '[ask <ateam://agent/Cindy>][ref]',
     );
   });
 
   it('rewrites in headings, emphasis, and list items', () => {
     expect(rewriteShorthandReferences('# hi @Alice\n\n- *@shiki* please', roster)).toBe(
-      '# hi <silverhand://agent/Alice>\n\n- *<silverhand://human/shiki>* please',
+      '# hi <ateam://agent/Alice>\n\n- *<ateam://human/shiki>* please',
     );
   });
 
@@ -96,7 +96,7 @@ describe('rewriteShorthandReferences — positions', () => {
   });
 
   it('leaves a backslash-escaped @ alone', () => {
-    // Rewriting it would emit `\<silverhand://…>`, whose `<` is escaped in turn,
+    // Rewriting it would emit `\<ateam://…>`, whose `<` is escaped in turn,
     // so the reader would see the raw destination instead of a chip.
     expect(rewriteShorthandReferences('literal \\@Alice here', roster)).toBe(
       'literal \\@Alice here',
@@ -113,16 +113,16 @@ describe('rewriteShorthandReferences — positions', () => {
     // Written with explicit counts rather than a loop so a failure names the case.
     // Each `\\` below is ONE source backslash.
     expect(rewriteShorthandReferences('\\@Alice', roster)).toBe('\\@Alice');
-    expect(rewriteShorthandReferences('\\\\@Alice', roster)).toBe('\\\\<silverhand://agent/Alice>');
+    expect(rewriteShorthandReferences('\\\\@Alice', roster)).toBe('\\\\<ateam://agent/Alice>');
     expect(rewriteShorthandReferences('\\\\\\@Alice', roster)).toBe('\\\\\\@Alice');
     expect(rewriteShorthandReferences('\\\\\\\\@Alice', roster)).toBe(
-      '\\\\\\\\<silverhand://agent/Alice>',
+      '\\\\\\\\<ateam://agent/Alice>',
     );
   });
 
   it('counts the run without disturbing the bytes around it', () => {
     expect(rewriteShorthandReferences('a\\\\@Alice and b\\@Cindy end', roster)).toBe(
-      'a\\\\<silverhand://agent/Alice> and b\\@Cindy end',
+      'a\\\\<ateam://agent/Alice> and b\\@Cindy end',
     );
   });
 
@@ -132,12 +132,12 @@ describe('rewriteShorthandReferences — positions', () => {
     // backslashes ending an inline-code span must not flip the parity of a
     // handle in the text that follows.
     expect(rewriteShorthandReferences('`x\\`@Alice', roster)).toBe(
-      '`x\\`<silverhand://agent/Alice>',
+      '`x\\`<ateam://agent/Alice>',
     );
   });
 
   it('delivers what an even backslash run rewrote, and nothing for an odd one', () => {
-    // The round-trip is the point: `\\<silverhand://…>` is a literal backslash
+    // The round-trip is the point: `\\<ateam://…>` is a literal backslash
     // followed by a real autolink, so the extractor reads it.
     expect(extractMessageReferences(rewriteShorthandReferences('\\\\@Alice', roster))).toEqual([
       { kind: 'agent', handle: 'Alice' },
@@ -162,7 +162,7 @@ describe('rewriteShorthandReferences — positions', () => {
     // Multi-byte prose before and between the handles: offsets come from the
     // source, so a CJK run must not shift a splice.
     expect(rewriteShorthandReferences('请 @Alice 复核，然后 @Alice 合并', roster)).toBe(
-      '请 <silverhand://agent/Alice> 复核，然后 <silverhand://agent/Alice> 合并',
+      '请 <ateam://agent/Alice> 复核，然后 <ateam://agent/Alice> 合并',
     );
   });
 
@@ -173,7 +173,7 @@ describe('rewriteShorthandReferences — positions', () => {
       name === 'Cafe' ? 'agent' : name === 'Café' ? 'human' : null;
     expect(findShorthandRanges(body)[0]).toEqual({ start: 1, end: 1 + pasted.length, handle: 'Café' });
     const rewritten = rewriteShorthandReferences(body, mixedRoster);
-    expect(rewritten).toBe('请<silverhand://human/Café> 复核，然后 <silverhand://agent/Cafe> 确认');
+    expect(rewritten).toBe('请<ateam://human/Café> 复核，然后 <ateam://agent/Cafe> 确认');
     expect(extractMessageReferences(rewritten)).toEqual([
       { kind: 'human', handle: 'Café' },
       { kind: 'agent', handle: 'Cafe' },
@@ -187,8 +187,8 @@ describe('rewriteShorthandReferences — positions', () => {
   });
 
   it('leaves an already-canonical body untouched while rewriting the rest', () => {
-    expect(rewriteShorthandReferences('<silverhand://agent/Alice> and @shiki', roster)).toBe(
-      '<silverhand://agent/Alice> and <silverhand://human/shiki>',
+    expect(rewriteShorthandReferences('<ateam://agent/Alice> and @shiki', roster)).toBe(
+      '<ateam://agent/Alice> and <ateam://human/shiki>',
     );
   });
 });
@@ -266,7 +266,7 @@ describe('findShorthandCandidates', () => {
   });
 
   it('lists a canonical reference as nothing — it needs no roster', () => {
-    expect(findShorthandCandidates('<silverhand://agent/Alice> ok')).toEqual([]);
+    expect(findShorthandCandidates('<ateam://agent/Alice> ok')).toEqual([]);
   });
 });
 
@@ -287,7 +287,7 @@ describe('rewriteShorthandReferences — a body that begins with a BOM', () => {
     // Two handles, because the shift only dropped the occurrence nearest the end.
     expect(findShorthandCandidates(`${bom}@Alice and @shiki`)).toEqual(['Alice', 'shiki']);
     expect(rewriteShorthandReferences(`${bom}@Alice and @shiki`, roster)).toBe(
-      `${bom}<silverhand://agent/Alice> and <silverhand://human/shiki>`,
+      `${bom}<ateam://agent/Alice> and <ateam://human/shiki>`,
     );
   });
 
@@ -307,7 +307,7 @@ describe('rewriteShorthandReferences — a body that begins with a BOM', () => {
     // character is re-prepended: the parser drops one and counts the rest as
     // content, so the survivor is already inside the body being spliced.
     expect(rewriteShorthandReferences(`${bom}${bom}@Alice and @shiki`, roster)).toBe(
-      `${bom}${bom}<silverhand://agent/Alice> and <silverhand://human/shiki>`,
+      `${bom}${bom}<ateam://agent/Alice> and <ateam://human/shiki>`,
     );
   });
 
@@ -324,7 +324,7 @@ describe('rewriteShorthandReferences — a body that begins with a BOM', () => {
     expect(rewriteShorthandReferences(`${bom}    @Alice`, roster)).toBe(`${bom}    @Alice`);
     expect(findShorthandCandidates(`${bom}    @Alice`)).toEqual([]);
     expect(rewriteShorthandReferences(`${bom}${bom}    @Alice`, roster)).toBe(
-      `${bom}${bom}    <silverhand://agent/Alice>`,
+      `${bom}${bom}    <ateam://agent/Alice>`,
     );
     expect(findShorthandCandidates(`${bom}${bom}    @Alice`)).toEqual(['Alice']);
   });
@@ -339,7 +339,7 @@ describe('rewriteShorthandReferences — a body that begins with a BOM', () => {
     // Only a LEADING BOM is a coordinate prefix; anywhere else it is already text
     // the parser counted, so nothing shifts and nothing is normalized away.
     expect(rewriteShorthandReferences(`hi ${bom}@Alice`, roster)).toBe(
-      `hi ${bom}<silverhand://agent/Alice>`,
+      `hi ${bom}<ateam://agent/Alice>`,
     );
   });
 
@@ -350,7 +350,7 @@ describe('rewriteShorthandReferences — a body that begins with a BOM', () => {
       expect(
         rewriteShorthandReferences(`${invisible}@Alice`, roster),
         JSON.stringify(invisible),
-      ).toBe(`${invisible}<silverhand://agent/Alice>`);
+      ).toBe(`${invisible}<ateam://agent/Alice>`);
       expect(findShorthandCandidates(`${invisible}@Alice`), JSON.stringify(invisible)).toEqual([
         'Alice',
       ]);

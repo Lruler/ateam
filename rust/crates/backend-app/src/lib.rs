@@ -12,7 +12,7 @@ use std::{
 };
 
 use axum::Router;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     application_orchestration::teardown::computer_delete::DeleteComputer,
     foundation::blob_store::StorageKind,
     host_runtime::{
@@ -29,14 +29,14 @@ use silverhand_backend_core::{
     identity_access::credential::{Argon2idPasswordHasher, RecoveryCodeKey},
     viewer_read_model::presence_grace::GraceWindow,
 };
-use silverhand_backend_filesystem::foundation::{
+use ateam_backend_filesystem::foundation::{
     audit_sink::{AgentAuditFileSink, CliAuditFile},
     blob_store::LocalBlobStore,
 };
-use silverhand_backend_filesystem::host_runtime::runtime_detection::MachineRuntimeDetector;
+use ateam_backend_filesystem::host_runtime::runtime_detection::MachineRuntimeDetector;
 #[cfg(test)]
-use silverhand_backend_server::foundation::cli_invoke_observer::CLI_INVOKE_PRODUCTION_PERIMETER;
-use silverhand_backend_server::{
+use ateam_backend_server::foundation::cli_invoke_observer::CLI_INVOKE_PRODUCTION_PERIMETER;
+use ateam_backend_server::{
     application_orchestration::daemon_delivery::{
         ConversationMessageDeliveryAdapter, DaemonDeliveryController, DaemonDeliveryRuntime,
         DaemonHostConnections, OnboardingDeliveryAdapter,
@@ -148,7 +148,7 @@ use silverhand_backend_server::{
     },
     workspace_data_plane,
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::direct_pair_read::SqliteDirectPairReadModel,
     conversation_messaging::messaging::{
         HostEnvironment, MessagingStore,
@@ -207,52 +207,52 @@ mod application_orchestration;
 pub use application_orchestration::conversation_debug_layer::production_json_layer;
 use application_orchestration::create_aftermath::CreateAftermath;
 
-const DATABASE_PATH_ENV: &str = "SILVERHAND_DATABASE_PATH";
+const DATABASE_PATH_ENV: &str = "ATEAM_DATABASE_PATH";
 /// The local blob-storage root. Required and launcher-provided, exactly like the
 /// database path: the shared app-data resolver hands the backend an EXPLICIT blobs
 /// directory (`packages/shared/src/app-data-layout.ts`, #task:1598 — the overloaded
-/// `silverhandDir` root is retired), separate from the database file, for BOTH the
+/// `ateamDir` root is retired), separate from the database file, for BOTH the
 /// embedded and standalone profiles. The filesystem blob store ensures it exists on
 /// open (its own `create_dir_all`, mirroring the product's `ensureReady`).
-const BLOBS_ROOT_ENV: &str = "SILVERHAND_BLOBS_ROOT";
-const LISTEN_ADDR_ENV: &str = "SILVERHAND_LISTEN_ADDR";
-const ALLOWED_ORIGINS_ENV: &str = "SILVERHAND_ALLOWED_ORIGINS";
-const DAEMON_NPM_SPEC_ENV: &str = "SILVERHAND_DAEMON_NPM_SPEC";
+const BLOBS_ROOT_ENV: &str = "ATEAM_BLOBS_ROOT";
+const LISTEN_ADDR_ENV: &str = "ATEAM_LISTEN_ADDR";
+const ALLOWED_ORIGINS_ENV: &str = "ATEAM_ALLOWED_ORIGINS";
+const DAEMON_NPM_SPEC_ENV: &str = "ATEAM_DAEMON_NPM_SPEC";
 /// The launcher's packaging choice. Required with NO default: a backend that is not
 /// told which profile it is must fail to start rather than guess (see
 /// [`DeploymentProfile`]). Binding the Desktop and standalone-server entrypoints to
 /// their profiles is a named packaging residual — there is no Rust launcher yet.
-const DEPLOYMENT_PROFILE_ENV: &str = "SILVERHAND_DEPLOYMENT_PROFILE";
+const DEPLOYMENT_PROFILE_ENV: &str = "ATEAM_DEPLOYMENT_PROFILE";
 /// Optional. When set to a truthy value, public signup is closed; otherwise it is
 /// open, matching the product default.
-const DISABLE_SIGNUP_ENV: &str = "SILVERHAND_DISABLE_SIGNUP";
+const DISABLE_SIGNUP_ENV: &str = "ATEAM_DISABLE_SIGNUP";
 /// Required at startup. The directory categorized log files (the CLI preflight-failure
 /// and agent owner-audit streams among them) are written to. GENERAL, not CLI-specific:
 /// every audit surface writes its own `<prefix>-<utc>.log` under the SAME directory. The
-/// Rust backend NEVER self-derives this root — no hard-coded `~/.silverhand/logs`; the
+/// Rust backend NEVER self-derives this root — no hard-coded `~/.ateam/logs`; the
 /// launcher hands it an explicit path exactly like the database and blobs roots. Unset or
 /// blank becomes the typed [`StartupError::AuditLogDirectoryRequired`] mount refusal: once
 /// the two producers are mounted there is no legitimate production no-sink state.
-const LOG_DIR_ENV: &str = "SILVERHAND_LOG_DIR";
+const LOG_DIR_ENV: &str = "ATEAM_LOG_DIR";
 /// Optional. The path the embedded-bootstrap one-shot token file is written to when
 /// the process is on the embedded profile bound to a loopback address. This is the
 /// convergence-owned launcher contract: the backend NEVER self-derives it (no
-/// hard-coded `~/.silverhand/…`) — the launcher hands it an explicit path exactly
+/// hard-coded `~/.ateam/…`) — the launcher hands it an explicit path exactly
 /// like the database, blobs, and log roots. Unset (or empty) means no token file is
 /// armed; combined with a non-embedded or non-loopback listener the authority stays
 /// disabled and configured stale artifacts are cleaned best-effort. Environment blank is
 /// normalized to unset by [`AppConfig::from_env`]; direct construction with
 /// `AppConfig::new(..., Some(PathBuf::new()))` is invalid.
-const BOOTSTRAP_TOKEN_PATH_ENV: &str = "SILVERHAND_BOOTSTRAP_TOKEN_PATH";
+const BOOTSTRAP_TOKEN_PATH_ENV: &str = "ATEAM_BOOTSTRAP_TOKEN_PATH";
 /// Optional launcher-minted spawn correlation token (#task:2343). When set, the
 /// process echoes it VERBATIM in the single stdout `bound` startup frame so the
 /// launcher can confirm the frame came from THIS spawn (not a stale/foreign process).
 /// It is opaque to the backend — never parsed, never a secret, never logged as
 /// anything but its echo. Unset (or blank) means no startup frame is emitted (a bare
 /// `cargo run` / standalone launch has no launcher awaiting a frame).
-const STARTUP_GENERATION_ENV: &str = "SILVERHAND_STARTUP_GENERATION";
+const STARTUP_GENERATION_ENV: &str = "ATEAM_STARTUP_GENERATION";
 #[cfg(test)]
-const MIGRATION_STEPS: &str = env!("SILVERHAND_MIGRATION_STEPS");
+const MIGRATION_STEPS: &str = env!("ATEAM_MIGRATION_STEPS");
 
 #[derive(Clone, Debug)]
 pub struct AppConfig {
@@ -401,13 +401,13 @@ impl AppConfig {
             .filter(|value| !value.trim().is_empty());
         let allow_schema_upgrade = parse_schema_upgrade(
             deployment_profile,
-            env::var("SILVERHAND_MIGRATE").ok().as_deref(),
+            env::var("ATEAM_MIGRATE").ok().as_deref(),
         )?;
         let metrics_listen =
-            observability::parse_listen(env::var("SILVERHAND_METRICS_LISTEN").ok().as_deref())?;
+            observability::parse_listen(env::var("ATEAM_METRICS_LISTEN").ok().as_deref())?;
         let mail = foundation::mail::MailConfig::from_env().map_err(ConfigError::Mail)?;
         let console_token_hash = foundation::operator_console::parse_token(
-            env::var("SILVERHAND_CONSOLE_TOKEN").ok().as_deref(),
+            env::var("ATEAM_CONSOLE_TOKEN").ok().as_deref(),
             deployment_profile == DeploymentProfile::RemoteOnly,
         )?;
         Self::new(
@@ -487,7 +487,7 @@ fn parse_schema_upgrade(
 }
 
 /// Signup admission is parsed PER PROFILE, because the two launchers ship two
-/// different contracts for `SILVERHAND_DISABLE_SIGNUP` and a generic truthy helper
+/// different contracts for `ATEAM_DISABLE_SIGNUP` and a generic truthy helper
 /// would invent a silent third one that neither honours.
 ///
 /// - `Embedded`:
@@ -519,11 +519,11 @@ fn parse_signup_enabled(
 
 #[derive(Debug, Error)]
 pub enum ConfigError {
-    #[error("SILVERHAND_METRICS_LISTEN must be a loopback IP socket address")]
+    #[error("ATEAM_METRICS_LISTEN must be a loopback IP socket address")]
     InvalidMetricsListen,
-    #[error("SILVERHAND_CONSOLE_TOKEN requires the remote-only deployment profile")]
+    #[error("ATEAM_CONSOLE_TOKEN requires the remote-only deployment profile")]
     ConsoleRequiresRemoteOnly,
-    #[error("SILVERHAND_CONSOLE_TOKEN must contain 32 to 256 visible ASCII characters")]
+    #[error("ATEAM_CONSOLE_TOKEN must contain 32 to 256 visible ASCII characters")]
     InvalidConsoleToken,
     #[error("required environment variable {0} is missing or empty")]
     MissingEnvironment(&'static str),
@@ -542,13 +542,13 @@ pub enum ConfigError {
     #[error("event websocket origin is invalid")]
     InvalidOrigin(
         #[source]
-        silverhand_backend_server::foundation::scope_event_transport::InvalidAllowedOrigin,
+        ateam_backend_server::foundation::scope_event_transport::InvalidAllowedOrigin,
     ),
     #[error("deployment profile {0:?} is not one of: embedded, remote-only")]
     InvalidDeploymentProfile(String),
-    #[error("SILVERHAND_DISABLE_SIGNUP {0:?} must be 0 or 1")]
+    #[error("ATEAM_DISABLE_SIGNUP {0:?} must be 0 or 1")]
     InvalidDisableSignup(String),
-    #[error("SILVERHAND_MIGRATE {0:?} must be 0 or 1")]
+    #[error("ATEAM_MIGRATE {0:?} must be 0 or 1")]
     InvalidMigrationPermission(String),
     #[error(transparent)]
     Mail(foundation::mail::MailConfigError),
@@ -560,10 +560,10 @@ pub enum StartupError {
     Config(#[from] ConfigError),
     #[error("database startup preparation failed")]
     DatabasePreparation(
-        #[source] silverhand_backend_sqlite::foundation::database_startup::DatabaseStartupError,
+        #[source] ateam_backend_sqlite::foundation::database_startup::DatabaseStartupError,
     ),
     #[error(
-        "a categorized audit log directory (SILVERHAND_LOG_DIR) is required: the mounted \
+        "a categorized audit log directory (ATEAM_LOG_DIR) is required: the mounted \
          CLI-preflight and agent owner-audit routes are durable audit producers and may not \
          run without a sink"
     )]
@@ -799,7 +799,7 @@ async fn write_bootstrap_token_file(path: &Path, token: &str) -> std::io::Result
             && cleanup_error.kind() != std::io::ErrorKind::NotFound
         {
             tracing::warn!(
-                error = silverhand_backend_server::foundation::safe_log_field::safe_display(
+                error = ateam_backend_server::foundation::safe_log_field::safe_display(
                     &cleanup_error
                 ),
                 "embedded bootstrap: failed to remove a partial token temp file"
@@ -834,7 +834,7 @@ async fn remove_stale_bootstrap_token(path: &Path) {
             Err(error) => {
                 tracing::warn!(
                     error =
-                        silverhand_backend_server::foundation::safe_log_field::safe_display(&error),
+                        ateam_backend_server::foundation::safe_log_field::safe_display(&error),
                     "embedded bootstrap: failed to clear a stale token artifact"
                 );
             }

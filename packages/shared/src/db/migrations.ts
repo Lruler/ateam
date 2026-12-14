@@ -1838,7 +1838,7 @@ export const migrations: Migration[] = [
     name: 'conversation_title_address',
     // agent-scoped-session-v1 §8 P0-c (#task:2016) — a workspace conversation's
     // DISPLAY TITLE becomes its ADDRESS. There is no second, semantic name: the
-    // thing a person reads in the sidebar is the thing `<silverhand://…>`
+    // thing a person reads in the sidebar is the thing `<ateam://…>`
     // resolves, so a channel can never show one name and answer to another
     // (shiki, 2026-08-15 — the ruling that retired this migration's first design,
     // an allocation table of slugs).

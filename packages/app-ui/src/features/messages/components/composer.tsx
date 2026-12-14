@@ -13,7 +13,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
-import type { AgentDto, MessageQuote } from "@silverhand/shared";
+import type { AgentDto, MessageQuote } from "@ateam/shared";
 import { MagicMark, playMagicMoment } from "@/features/tasks/message-delegation/magic-moment";
 import { useOpenLeadCollaboration } from "@/features/tasks/message-delegation/action-context";
 import { AttachFileIcon, GroupChatIcon, MentionIcon } from "@/icons";
@@ -131,7 +131,6 @@ export function Composer({
   const disabled = disabledProp || archived || readOnly;
   const sources = useComposerDirectory(directory, conversationId);
   const environment = useServerEnvironment();
-  const locatorScheme = environment.data?.mode === "embedded" ? "maestro" : "legacy";
   const composer = useComposerDraft({
     conversationId,
     threadRootId,
@@ -164,7 +163,7 @@ export function Composer({
   const leadSending = leadDraft?.sending === true;
   const leadMode = leadDraft !== undefined;
   const userId = getCurrentUserId();
-  const preferenceKey = userId ? `silverhand:composer-lead:${userId}:${conversationId}` : null;
+  const preferenceKey = userId ? `ateam:composer-lead:${userId}:${conversationId}` : null;
   const [preferredLeadId, setPreferredLeadId] = useState(() => loadPreferredLead(preferenceKey));
   const preferredLead = leadAgents?.find((agent) => agent.id === preferredLeadId) ?? leadAgents?.[0];
   const leadAgent = leadAgents?.find((agent) => agent.id === leadDraft?.agentId);
@@ -195,7 +194,7 @@ export function Composer({
   );
   const linkRanges = useMemo(() => links.filter((r) => r.kind === "link"), [links]);
   useComposerMentionHighlights(ref, referenceRanges);
-  useComposerMentionHighlights(ref, linkRanges, "maestro-link");
+  useComposerMentionHighlights(ref, linkRanges, "ateam-link");
 
   useComposerMentionDeletion(ref, referenceRanges, composing);
 
@@ -394,7 +393,7 @@ export function Composer({
     const after = draft.slice(trigger.pos + 1 + trigger.query.length);
     // The trailing space ends the handle, so the next keystroke does not
     // continue it.
-    const token = formatPickInsertion(item, locatorScheme);
+    const token = formatPickInsertion(item);
     const label = item.kind === "channel" ? `#${item.channel.title}` : token;
     const pick: DraftMention =
       item.kind === "channel"

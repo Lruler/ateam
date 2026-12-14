@@ -27,8 +27,8 @@ use std::{
 
 use axum::{Router, body::Body, http::Request};
 use serde_json::{Value, json};
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
-use silverhand_backend_core::{
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AddressRefusal, AddressedPrincipals, CapabilityDenied, ChannelAccess, ChannelAccessRefusal,
         ConversationRefusal, DirectLineAuthority, DirectPairAllocation, ResolvedStream,
@@ -38,7 +38,7 @@ use silverhand_backend_core::{
     foundation::identity::{AgentId, ConversationId, DaemonInstanceId, UserId},
     host_runtime::runtime_credential::{RuntimeCustody, RuntimeGeneration, RuntimePrincipal},
 };
-use silverhand_backend_server::conversation_messaging::messaging::router::{
+use ateam_backend_server::conversation_messaging::messaging::router::{
     SendState, send_router,
 };
 use tower::ServiceExt;
@@ -126,7 +126,7 @@ impl TargetAddress for RecordingAddress {
         _agent: &AgentId,
         target: &str,
         _allocation: DirectPairAllocation,
-        _intent: silverhand_backend_core::conversation_messaging::messaging::DeliveryIntent,
+        _intent: ateam_backend_core::conversation_messaging::messaging::DeliveryIntent,
     ) -> Result<Result<ResolvedStream, AddressRefusal>, Self::Error> {
         *self.0.lock().unwrap() = Some(target.to_owned());
         Ok(Ok(ResolvedStream {

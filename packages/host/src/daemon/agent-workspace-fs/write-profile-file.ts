@@ -4,7 +4,7 @@ import {
   MCP_CONFIG_FILENAME,
   parseMcpConfig,
   PROFILE_FILE_EDIT_LIMIT,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import type { AgentProfileFileWriteParams } from '../../protocol.js';
 import { withProfileFileWrite } from '../profile-file-write-lock.js';
 import { resolveAgentDir } from '../agent-materialize/index.js';

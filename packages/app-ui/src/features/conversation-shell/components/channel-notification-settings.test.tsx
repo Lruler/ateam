@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Children, type ReactElement } from "react";
 import * as Select from "@radix-ui/react-select";
-import type { ChannelAttentionMode } from "@silverhand/shared";
+import type { ChannelAttentionMode } from "@ateam/shared";
 import { ChannelNotificationSettings } from "./channel-notification-settings";
 
 const state = vi.hoisted(() => ({

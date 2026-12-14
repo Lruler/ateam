@@ -1,5 +1,5 @@
 import { GroupChatIcon, PrivateGroupChatIcon } from "@/icons";
-import type { ConversationVisibility } from "@silverhand/shared";
+import type { ConversationVisibility } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 
 export const CHANNEL_ICON_PX = { sm: 12, md: 14, lg: 24 } as const;

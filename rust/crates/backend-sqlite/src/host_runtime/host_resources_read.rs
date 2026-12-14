@@ -1,6 +1,6 @@
 //! SQLite adapter for the host-resources cold read.
 //!
-//! It supplies the facts [`silverhand_backend_core::host_runtime::host_resources_read`] declares:
+//! It supplies the facts [`ateam_backend_core::host_runtime::host_resources_read`] declares:
 //! the computer's ownership row and the agents registered on it, resolved on ONE
 //! `BEGIN DEFERRED` snapshot so the ownership a requester is judged against and the
 //! rows listed to the wire come from one view of the database.
@@ -45,7 +45,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::host_resources_read::{
@@ -216,7 +216,7 @@ impl HostResourcesReadModel for SqliteHostResourcesColdRead {
 
 #[cfg(test)]
 mod tests {
-    use silverhand_backend_core::host_runtime::host_resources_read::visible_host_resources;
+    use ateam_backend_core::host_runtime::host_resources_read::visible_host_resources;
     use sqlx::sqlite::SqliteConnectOptions;
     use sqlx::{Connection, Executor};
 

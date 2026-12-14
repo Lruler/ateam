@@ -1,5 +1,5 @@
 use super::*;
-use silverhand_backend_core::identity_access::agents::runtime::RuntimeKind;
+use ateam_backend_core::identity_access::agents::runtime::RuntimeKind;
 
 const BOUNDARY: &str = "XDESIGN2856";
 const DESIGN: &str = r#"{"parts_version":3,"config":{"parts":{"hair":2,"hat":-1},"bg":1}}"#;

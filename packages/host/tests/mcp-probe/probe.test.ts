@@ -36,8 +36,8 @@ async function listen(handler: RequestListener): Promise<string> {
 
 describe('mcp_probe daemon handler', () => {
   beforeEach(() => {
-    const root = process.env.DONE_DATA_DIR;
-    if (!root) throw new Error('This test requires isolated DONE_DATA_DIR');
+    const root = process.env.ATEAM_DATA_DIR;
+    if (!root) throw new Error('This test requires isolated ATEAM_DATA_DIR');
     mkdirSync(root, { recursive: true });
     agentHomeRootDir = mkdtempSync(join(root, 'probe-agents-'));
   });

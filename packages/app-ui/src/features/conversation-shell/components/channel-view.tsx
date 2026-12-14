@@ -56,7 +56,7 @@ import {
   type AdvancedSearchSeed,
 } from "@/features/search/advanced-search-seed";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
-import type { AttachmentSnapshot, MessageDto } from "@silverhand/shared";
+import type { AttachmentSnapshot, MessageDto } from "@ateam/shared";
 import type { ConversationPaneDescriptor } from "@/features/conversations/pane-descriptor";
 import {
   composerDirectory,

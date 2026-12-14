@@ -1,8 +1,8 @@
 {
   "transport": "lark-cli",
   "appId": "cli_0000000000000000",
-  "ateamOriginFile": "/Users/operator/.done/run/control-plane-server-url",
-  "stateFile": "/Users/operator/.done/integrations/feishu/bridge.sqlite",
+  "ateamOriginFile": "/Users/operator/.ateam/run/control-plane-server-url",
+  "stateFile": "/Users/operator/.ateam/integrations/feishu/bridge.sqlite",
   "tenantKey": "tenant_example",
   "botOpenId": "ou_example_bot",
   "groups": [
@@ -19,7 +19,7 @@
     {
       "openId": "ou_example_alice",
       "userId": "example_alice",
-      "tokenFile": "/Users/operator/.done/integrations/feishu/alice.token"
+      "tokenFile": "/Users/operator/.ateam/integrations/feishu/alice.token"
     }
   ]
 }

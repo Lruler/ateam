@@ -1,10 +1,10 @@
 use std::{error::Error, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     identity_access::auth::{HumanSessionAuthenticator, SessionBearer, SessionClock, SessionTtl},
 };
-use silverhand_backend_sqlite::identity_access::auth::SqliteSessionStore;
+use ateam_backend_sqlite::identity_access::auth::SqliteSessionStore;
 use sqlx::{Connection, SqliteConnection, sqlite::SqliteConnectOptions};
 use tempfile::TempDir;
 
@@ -272,7 +272,7 @@ fn error_chain(error: &(dyn Error + 'static)) -> String {
 
 #[tokio::test]
 async fn transport_recheck_observes_revocation_without_extending_idle_expiry() {
-    use silverhand_backend_core::identity_access::auth::{SessionRevoke, SessionTokenHash};
+    use ateam_backend_core::identity_access::auth::{SessionRevoke, SessionTokenHash};
     let (_directory, path, store) = fixture().await;
     insert_session(&path, "socket", "user-1", VALID_HASH, NOW - 10, None).await;
     let auth = authenticator(store.clone());

@@ -236,7 +236,7 @@ describe('title validator: refused (#task:2016)', () => {
 // (#task:2016).
 //
 // `tsconfig.json` includes `tests`, so `@ts-expect-error` here is a real
-// assertion: `pnpm --filter @silverhand/shared typecheck` fails if any of these
+// assertion: `pnpm --filter @ateam/shared typecheck` fails if any of these
 // lines starts compiling. What is pinned is that a terminal writer cannot be
 // handed a pair that was never derived by this module — no hand-built object, no
 // key belonging to another title, no bare string.

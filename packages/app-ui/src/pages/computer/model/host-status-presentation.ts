@@ -35,7 +35,7 @@ import type {
   HostAdmissionFailure,
   HostStatusReadResponse,
   HostUnreachableReason,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { computerCopy } from "../../../features/computers/model/computer-copy";
 import { t } from "@/lib/i18n";
 
@@ -101,7 +101,7 @@ export function describeUnreachableReason(reason: HostUnreachableReason): string
  * Three deliberate copy rules:
  *   - **The action clause names the artifact, not "the software".** shiki
  *     2026-07-26: "Update the server" (and, by the same logic, a bare
- *     "Update Silverhand") does not tell the reader what to run. The
+ *     "Update Ateam") does not tell the reader what to run. The
  *     stale side of a user-managed computer is the published package the
  *     connection command installs, so the action names it verbatim
  *     (`computerCopy.connectionPackageName`) — a copy-pasteable
@@ -110,7 +110,7 @@ export function describeUnreachableReason(reason: HostUnreachableReason): string
  *     word in prose.
  *
  *     An app-managed computer runs the copy that ships inside the
- *     Silverhand app, so naming the package THERE would be a dead end
+ *     Ateam app, so naming the package THERE would be a dead end
  *     (updating a package it never installed changes nothing) — hence the
  *     `appManaged` split. Same reason both skew directions are described:
  *     an action clause pointing at the wrong artifact is worse than a
@@ -132,7 +132,7 @@ export function describeUnreachableReason(reason: HostUnreachableReason): string
  * ahead sends them down a dead end.
  *
  * Jargon-free per the §7.1 copy gate: the wire-level words (`daemon`,
- * `host`) never reach prose — "Silverhand on this computer" is the
+ * `host`) never reach prose — "Ateam on this computer" is the
  * product-level name for the same thing.
  */
 export function describeAdmissionFailure(
@@ -147,7 +147,7 @@ export function describeAdmissionFailure(
         return t("computers.protocolTooNew", { offered, expected });
       }
       const target = options.appManaged
-        ? t("computers.silverhandOnThisComputer")
+        ? t("computers.ateamOnThisComputer")
         : t("computers.packageOnThisComputer", { name: computerCopy().connectionPackageName });
       return t("computers.protocolTooOld", { offered, expected, target });
     }

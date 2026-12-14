@@ -1,16 +1,16 @@
 //! Workspace ownership transfer against the checked-in current schema: the role
 //! edges, the `owner_user_id` pointer, and the previous owner's authority after.
 
-use silverhand_backend_core::foundation::identity::{Principal, UserId, WorkspaceId};
-use silverhand_backend_core::identity_access::access::{
+use ateam_backend_core::foundation::identity::{Principal, UserId, WorkspaceId};
+use ateam_backend_core::identity_access::access::{
     HumanRoleChangeOutcome, OwnershipTransferOutcome, WorkspaceAccessPolicy, WorkspaceGovernance,
     WorkspaceMembershipPort, WorkspaceOwnershipTransferPort, WorkspaceRole,
 };
-use silverhand_backend_core::identity_access::workspace_deletion::{
+use ateam_backend_core::identity_access::workspace_deletion::{
     WorkspaceDeletionOutcome, WorkspaceDeletionWrite,
 };
-use silverhand_backend_sqlite::identity_access::access::SqliteAccessStore;
-use silverhand_backend_sqlite::identity_access::workspace_deletion::SqliteWorkspaceDeletion;
+use ateam_backend_sqlite::identity_access::access::SqliteAccessStore;
+use ateam_backend_sqlite::identity_access::workspace_deletion::SqliteWorkspaceDeletion;
 use sqlx::Connection;
 use tempfile::TempDir;
 

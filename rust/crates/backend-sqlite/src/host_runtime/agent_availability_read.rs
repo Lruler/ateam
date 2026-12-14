@@ -1,6 +1,6 @@
 //! SQLite adapter for the stored half of the availability cold read.
 //!
-//! It supplies the facts [`silverhand_backend_core::host_runtime::agent_availability_read`]
+//! It supplies the facts [`ateam_backend_core::host_runtime::agent_availability_read`]
 //! declares, in the two reads that module separates: the agent view before the
 //! ACL gate, and the host row only after it passes.
 //!
@@ -36,7 +36,7 @@
 
 use std::{path::Path, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, UserId},
     foundation::persistence::PersistenceFailure,
     host_runtime::agent_availability_read::{AgentAvailabilityReadModel, AgentViewFacts},

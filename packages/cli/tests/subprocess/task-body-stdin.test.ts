@@ -1,5 +1,5 @@
 /**
- * End-to-end verification for `maestro task create` / `task edit` after
+ * End-to-end verification for `ateam task create` / `task edit` after
  * the `--body` stdin-only cutover (#task:1779).
  *
  * Scope:
@@ -79,9 +79,9 @@ afterAll(async () => {
 const CREATE_TARGET = ['--target', '#conv:Conversation0001'] as const;
 
 const ENV = {
-  SILVERHAND_CONVERSATION_ID: 'conv-1',
-  SILVERHAND_AGENT_ID: 'agent-1',
-  SILVERHAND_AUTH_TOKEN: 'tok-1',
+  ATEAM_CONVERSATION_ID: 'conv-1',
+  ATEAM_AGENT_ID: 'agent-1',
+  ATEAM_AUTH_TOKEN: 'tok-1',
 };
 
 interface RunResult {
@@ -119,8 +119,8 @@ function runTask(opts: {
       env: {
         ...process.env,
         ...ENV,
-        SILVERHAND_SERVER_URL: serverUrl,
-        SILVERHAND_DAEMON_SOCKET: '',
+        ATEAM_SERVER_URL: serverUrl,
+        ATEAM_DAEMON_SOCKET: '',
       },
     });
     let stdout = '';
@@ -174,7 +174,7 @@ function lastRequestJson<T>(): T {
 }
 
 
-describe('maestro task --body (stdin-only, real subprocess)', { timeout: 30_000 }, () => {
+describe('ateam task --body (stdin-only, real subprocess)', { timeout: 30_000 }, () => {
   it('task edit: piped stdin becomes the body', async () => {
     captured.length = 0;
     const r = await runTask({
@@ -264,7 +264,7 @@ describe('maestro task --body (stdin-only, real subprocess)', { timeout: 30_000 
     const body = parseStderrJson(r.stderr);
     expect(body.error.code).toBe('validation_error');
     expect(body.error.subkind).toBe('body_requires_stdin');
-    expect(body.error.message).toContain('SILVERHAND_EOF');
+    expect(body.error.message).toContain('ATEAM_EOF');
   });
 
   it('task edit: --body=<value> is also the rejected inline form', async () => {
@@ -330,7 +330,7 @@ describe('maestro task --body (stdin-only, real subprocess)', { timeout: 30_000 
   });
 
   // TASK_CONTENT_MAX_LEN authority = 10000 UTF-16 code units (mirrored from
-  // @silverhand/shared). The byte ceiling 3×MAX = 30000 bounds the read.
+  // @ateam/shared). The byte ceiling 3×MAX = 30000 bounds the read.
   const MAX_LEN = 10_000;
 
   it('task edit: accepts a body exactly at the length cap (10000 ASCII)', async () => {

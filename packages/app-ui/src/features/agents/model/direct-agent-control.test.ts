@@ -5,7 +5,7 @@ import type {
   AgentRuntimeStateDto,
   DirectPairListItem,
   UserDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { toast } from "@/lib/toast";
 import { api } from "@/lib/api";
 import { useClearAgentSession, useStartAgent, useStopAgent } from "@/features/channels/hooks";

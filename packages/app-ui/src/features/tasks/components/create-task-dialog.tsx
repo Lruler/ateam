@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpinnerIcon } from "@/icons";
-import { TASK_CONTENT_MAX_LEN, TASK_TITLE_MAX_LEN } from "@silverhand/shared";
+import { TASK_CONTENT_MAX_LEN, TASK_TITLE_MAX_LEN } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,

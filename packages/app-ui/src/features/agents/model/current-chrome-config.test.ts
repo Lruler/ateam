@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
-import { setCurrentChromeMcpEnabled } from "@silverhand/shared";
+import { setCurrentChromeMcpEnabled } from "@ateam/shared";
 import { updateCurrentChromeConfig } from "./current-chrome-config";
 
 vi.mock("@/lib/api", () => ({ api: vi.fn() }));

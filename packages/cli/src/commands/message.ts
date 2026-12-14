@@ -1,14 +1,14 @@
 /**
  * `ateam message` — send, history, search.
  */
-import type { AgentSendStaleResolutionReason, MessageOptions, Reference } from '@silverhand/shared';
+import type { AgentSendStaleResolutionReason, MessageOptions, Reference } from '@ateam/shared';
 import {
   MessageOptionsSchema,
   NAMED_STREAM_ADDRESS_PREFIX,
   conversationAddressOf,
   MAX_MESSAGE_CONTENT_LABEL,
   messageContentExceedsLimit,
-} from '@silverhand/shared';
+} from '@ateam/shared';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,7 +19,7 @@ import {
   type AgentStaleReceiveParams,
   type AgentStaleReceiveResult,
   type AgentStaleResolveParams,
-} from '@silverhand/host';
+} from '@ateam/host';
 import { CliError, mapHttpError } from '../errors.js';
 import type { BackendClient } from '../client.js';
 import type { CliEnv } from '../env.js';
@@ -60,9 +60,9 @@ Two recommended call shapes:
   printf "%s" "hello" | ateam message send --target '#conv:QVI9x6vU_K1a9oN9'
 
   # multi-line / contains quotes / contains $/backticks
-  ateam message send --target '#conv:QVI9x6vU_K1a9oN9' <<'SILVERHAND_EOF'
+  ateam message send --target '#conv:QVI9x6vU_K1a9oN9' <<'ATEAM_EOF'
   Any text. Quotes, backticks, $vars, multi-line markdown — all safe.
-  SILVERHAND_EOF
+  ATEAM_EOF
 
   # attachment-only
   ateam message send --target '#conv:QVI9x6vU_K1a9oN9' --attachment-id att_123
@@ -72,10 +72,10 @@ Two recommended call shapes:
     --target '#conv:QVI9x6vU_K1a9oN9/thread:Rp9mXk2fLb7QwZ0t'
 
   # by name, and to a direct pair
-  ateam message send --target '#silverhand/UI%2FUX'
+  ateam message send --target '#ateam/UI%2FUX'
   ateam message send --target 'dm:@shiki'
 
-The single-quoted heredoc delimiter (\`<<'SILVERHAND_EOF'\`) disables
+The single-quoted heredoc delimiter (\`<<'ATEAM_EOF'\`) disables
 shell expansion of \`$\`, backticks, and \`\\\`. The body is read as
 raw bytes, decoded as UTF-8, and posted to the backend with **no
 normalization** — no BOM stripping, no CRLF→LF, no trim.
@@ -173,7 +173,7 @@ nothing was reported, not that every reference landed.`,
       replacement: 'stdin',
       hint:
         'pipe the body via stdin instead — e.g. ' +
-        "`ateam message send <<'SILVERHAND_EOF' ... SILVERHAND_EOF` " +
+        "`ateam message send <<'ATEAM_EOF' ... ATEAM_EOF` " +
         'or `printf "%s" "..." | ateam message send`',
     },
     // `--text` / `--message` were never accepted, but agents reach for
@@ -187,7 +187,7 @@ nothing was reported, not that every reference landed.`,
       hint:
         'ateam message send only accepts the body on stdin. ' +
         'Use a heredoc — e.g. ' +
-        "`ateam message send <<'SILVERHAND_EOF' ... SILVERHAND_EOF` " +
+        "`ateam message send <<'ATEAM_EOF' ... ATEAM_EOF` " +
         'or `printf "%s" "..." | ateam message send`',
     },
     message: {
@@ -195,7 +195,7 @@ nothing was reported, not that every reference landed.`,
       hint:
         'ateam message send only accepts the body on stdin. ' +
         'Use a heredoc — e.g. ' +
-        "`ateam message send <<'SILVERHAND_EOF' ... SILVERHAND_EOF` " +
+        "`ateam message send <<'ATEAM_EOF' ... ATEAM_EOF` " +
         'or `printf "%s" "..." | ateam message send`',
     },
   },
@@ -239,7 +239,7 @@ nothing was reported, not that every reference landed.`,
         message:
           'ateam message send reads the body from stdin, but stdin is a TTY. ' +
           'Pipe the body — e.g. `printf "%s" "hello" | ateam message send` ' +
-          "or `ateam message send <<'SILVERHAND_EOF' ... SILVERHAND_EOF`.",
+          "or `ateam message send <<'ATEAM_EOF' ... ATEAM_EOF`.",
         retriable: false,
       });
     }
@@ -1087,7 +1087,7 @@ async function uploadBodyAsAttachment(
   body: Buffer,
   target: string,
 ): Promise<{ id: string; filename: string; size: number }> {
-  const dir = await mkdtemp(join(tmpdir(), 'silverhand-body-'));
+  const dir = await mkdtemp(join(tmpdir(), 'ateam-body-'));
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const tmpPath = join(dir, `message-body-${stamp}.txt`);
   try {

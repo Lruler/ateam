@@ -22,7 +22,7 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::task::{
         TaskCandidateFetch, TaskCandidateQuery, TaskListCandidate,
     },
@@ -30,7 +30,7 @@ use silverhand_backend_core::{
     foundation::persistence::PersistenceFailure,
     host_runtime::runtime_credential::RuntimeScope,
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     conversation_messaging::messaging::{
         TargetAddressRefusalLog,
         task::{TaskListState, task_list_router},
@@ -41,7 +41,7 @@ use silverhand_backend_server::{
         RuntimeStartTransport, require_runtime_credential,
     },
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     conversation_messaging::messaging::{MessagingStore, task::SqliteTaskStore},
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
 };
@@ -54,12 +54,12 @@ const AGENT: &str = "agent-1";
 
 struct NoOpened;
 
-impl silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedPort for NoOpened {
+impl ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedPort for NoOpened {
     type Error = std::convert::Infallible;
 
     async fn direct_pair_opened(
         &self,
-        _fact: &silverhand_backend_core::conversation_messaging::messaging::DirectPairOpenedFact,
+        _fact: &ateam_backend_core::conversation_messaging::messaging::DirectPairOpenedFact,
     ) -> Result<(), Self::Error> {
         Ok(())
     }
@@ -194,7 +194,7 @@ async fn mounted() -> Mounted {
                 agent: AgentId::parse(AGENT).unwrap(),
             },
             DaemonInstanceId::parse("daemon-1").unwrap(),
-            silverhand_backend_core::foundation::identity::ConversationId::parse(
+            ateam_backend_core::foundation::identity::ConversationId::parse(
                 "conversation0001",
             )
             .unwrap(),
@@ -403,7 +403,7 @@ async fn seed_step95_titles(path: &std::path::Path, cases: &[MigrationTitleCase]
 }
 
 async fn upgrade_title_copy(old: &std::path::Path, upgraded: &std::path::Path) {
-    use silverhand_backend_sqlite::foundation::database_startup::prepare_database;
+    use ateam_backend_sqlite::foundation::database_startup::prepare_database;
 
     std::fs::copy(old, upgraded).unwrap();
     let first = prepare_database(upgraded, true).await.unwrap();
@@ -416,18 +416,18 @@ async fn upgrade_title_copy(old: &std::path::Path, upgraded: &std::path::Path) {
 #[derive(Clone)]
 struct NoopMigrationAudit;
 
-impl silverhand_backend_core::foundation::cli_invoke_audit::CliInvokeAuditSink
+impl ateam_backend_core::foundation::cli_invoke_audit::CliInvokeAuditSink
     for NoopMigrationAudit
 {
-    fn record(&self, _: silverhand_backend_core::foundation::cli_invoke_audit::CliInvoke) {}
+    fn record(&self, _: ateam_backend_core::foundation::cli_invoke_audit::CliInvoke) {}
 }
 
 async fn title_read_router(path: &std::path::Path) -> Router {
     use axum::Extension;
-    use silverhand_backend_core::host_runtime::runtime_credential::{
+    use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal,
     };
-    use silverhand_backend_server::{
+    use ateam_backend_server::{
         conversation_messaging::messaging::task::{TaskDetailState, task_detail_router},
         foundation::cli_invoke_observer::audit_cli_invocations,
     };

@@ -19,7 +19,7 @@ import type {
   ReplyBadgeSummary,
   StreamUnreadDto,
   ThreadReplyPreviewRow,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { ChannelMessageItem } from "@/features/messages/components/channel-message-item";
 import { useMessageRenderContext } from "@/features/messages/hooks/use-message-render-context";
 import { ComposerTarget } from "@/features/messages/mention-to-composer";

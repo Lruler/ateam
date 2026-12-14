@@ -1,4 +1,4 @@
-import { classifyServerUrl, type ServerConnectionProfileView } from "@silverhand/shared";
+import { classifyServerUrl, type ServerConnectionProfileView } from "@ateam/shared";
 
 export type BackendBootMode =
   | {
@@ -29,7 +29,7 @@ export type BackendBootMode =
        * it. Bootstrap throws {@link ProfileUnusableError}; never
        * silently falls through to embedded (Cindy D4.a Commit 3
        * review P1-B). Repair path: user clears the profile in
-       * Settings, or sets `SILVERHAND_FORCE_EMBEDDED=1` to override.
+       * Settings, or sets `ATEAM_FORCE_EMBEDDED=1` to override.
        */
       mode: "profile_invalid";
       /** Raw URL string from the profile (for log lines + UI). */
@@ -38,7 +38,7 @@ export type BackendBootMode =
        * The classifier's raw message so the error / log carries
        * enough context to debug without round-tripping through the
        * file. Typically points at the specific gate that fired
-       * ("non-loopback http requires SILVERHAND_ALLOW_INSECURE_REMOTE=1",
+       * ("non-loopback http requires ATEAM_ALLOW_INSECURE_REMOTE=1",
        * "disguised loopback form", etc.).
        */
       classifyMessage: string;
@@ -63,7 +63,7 @@ export interface DecideBackendBootModeInput {
   /**
    * Value of `readForceEmbeddedFlag(process.env)`. When `true` the
    * decision short-circuits to `embedded/forced_by_env` regardless
-   * of profile state — see {@link SILVERHAND_FORCE_EMBEDDED_ENV}.
+   * of profile state — see {@link ATEAM_FORCE_EMBEDDED_ENV}.
    */
   forceEmbedded: boolean;
   /**
@@ -124,8 +124,8 @@ export class ProfileUnusableError extends Error {
         `Repair options: ` +
         `(1) restore the caller-side opt-in that made the URL acceptable ` +
         `at write time (for example the packaged insecure-remote build ` +
-        `option, or SILVERHAND_ALLOW_INSECURE_REMOTE=1 in dev) and relaunch; ` +
-        `(2) set SILVERHAND_FORCE_EMBEDDED=1 to boot the embedded backend ` +
+        `option, or ATEAM_ALLOW_INSECURE_REMOTE=1 in dev) and relaunch; ` +
+        `(2) set ATEAM_FORCE_EMBEDDED=1 to boot the embedded backend ` +
         `(this ignores the profile but does NOT delete it — once the UI ` +
         `is up you can clear the profile via Settings → "Connect to ` +
         `backend" → Clear saved profile, then unset FORCE_EMBEDDED).`,
@@ -207,7 +207,7 @@ export function planBackendStartup(decision: BackendBootMode): BackendStartupPla
 
 export interface ExecuteBackendStartupDeps<RunningBackendT, RemoteBackendHandleT> {
   /**
-   * Reads `~/.silverhand/server-config.json`, creates a fresh embedded
+   * Reads `~/.ateam/server-config.json`, creates a fresh embedded
    * default if missing/corrupt. Embedded-only — calling on a remote
    * profile would touch the legacy artifact (the bug 5d-fixup is
    * preventing).

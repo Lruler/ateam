@@ -4,7 +4,7 @@ import {
   type AgentSessionScope,
   type ConversationAgentRuntimeDto,
   type RuntimeKind,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { UserAvatar } from "@/components/user-avatar";
 import { ChevronDownIcon, DirectMessageIcon, SearchIcon, SettingsIcon } from "@/icons";

@@ -1,6 +1,6 @@
 import { open, readdir } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
-import type { MemoryNoteCatalogEntry, MemoryNotesCatalog } from '@silverhand/shared';
+import type { MemoryNoteCatalogEntry, MemoryNotesCatalog } from '@ateam/shared';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
 

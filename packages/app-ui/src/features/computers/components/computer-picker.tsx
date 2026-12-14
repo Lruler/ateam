@@ -1,6 +1,6 @@
 import * as Select from "@radix-ui/react-select";
 import { ChevronDownIcon, ComputerIcon } from "@/icons";
-import type { HostAvailability, HostDto } from "@silverhand/shared";
+import type { HostAvailability, HostDto } from "@ateam/shared";
 import {
   FilterSelectItem,
   FILTER_SELECT_TRIGGER_CLASS,

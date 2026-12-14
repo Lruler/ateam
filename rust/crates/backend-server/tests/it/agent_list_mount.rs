@@ -31,18 +31,18 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::UserId,
     foundation::persistence::PersistenceFailure,
     identity_access::agent_detail_read::AgentDetailFacts,
     identity_access::agent_list_read::AgentListReadModel,
     identity_access::auth::{HumanSessionAuthenticator, SessionClock, SessionTtl},
 };
-use silverhand_backend_server::{
+use ateam_backend_server::{
     identity_access::agent_list::{AGENTS_PATH, router},
     identity_access::auth::{PublicJsonUnauthorized, require_human_session},
 };
-use silverhand_backend_sqlite::{
+use ateam_backend_sqlite::{
     identity_access::agent_list_read::SqliteAgentListColdRead,
     identity_access::auth::SqliteSessionStore,
 };

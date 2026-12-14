@@ -1,6 +1,6 @@
 use std::{error::Error, time::Duration};
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::{
         AttachmentId,
         collaboration::attachment::{
@@ -15,7 +15,7 @@ use silverhand_backend_core::{
     foundation::persistence::PersistenceFailure,
     foundation::wire_number::JsSafeInteger,
 };
-use silverhand_backend_sqlite::conversation_messaging::messaging::{
+use ateam_backend_sqlite::conversation_messaging::messaging::{
     MessagingStore, collaboration::attachment::AttachmentWriteStoreError,
 };
 use sqlx::{Connection, Executor, Row, SqliteConnection};

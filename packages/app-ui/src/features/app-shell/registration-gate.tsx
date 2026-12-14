@@ -1,7 +1,7 @@
 import { ServerAddressControl, ServerConnectionStatus } from "./server-address-control";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SpinnerIcon } from "@/icons";
-import { AUTH_HANDLE_TAKEN_CODE, suggestParticipantNameFromEmail } from "@silverhand/shared";
+import { AUTH_HANDLE_TAKEN_CODE, suggestParticipantNameFromEmail } from "@ateam/shared";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { nameFormatMessage } from "@/features/identity/use-name-availability";

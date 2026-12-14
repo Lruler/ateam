@@ -15,7 +15,7 @@ use axum::{
 };
 use serde::Serialize;
 use serde_json::Value;
-use silverhand_backend_core::{
+use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_detail_read::AgentDetailReadModel,
     identity_access::avatar_design::{

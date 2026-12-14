@@ -1,4 +1,4 @@
-import type { ReactionAggregateDto } from "@silverhand/shared";
+import type { ReactionAggregateDto } from "@ateam/shared";
 import { t } from "@/lib/i18n";
 
 /**

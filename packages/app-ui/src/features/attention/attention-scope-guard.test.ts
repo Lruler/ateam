@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { decodeTransportEpoch, decodeTransportSeq } from "@silverhand/shared";
+import { decodeTransportEpoch, decodeTransportSeq } from "@ateam/shared";
 import { isCurrentViewerScope } from "@/lib/ws-client";
 import { isViewerAttentionFrame } from "./hooks";
 vi.mock("@/lib/ws-client", async (orig) => ({

@@ -5,7 +5,7 @@
 //! a fire-and-forget trace to the backend. The backend does not act on that trace — it
 //! *records* it, as one durable line in a queryable audit log, so an operator can later
 //! ask "which preflight failures happened, for whom, on what verb". The TypeScript
-//! product writes those lines to `~/.silverhand/logs/cli-<utc>.log`; there is no
+//! product writes those lines to `~/.ateam/logs/cli-<utc>.log`; there is no
 //! programmatic reader — the compatibility surface is that JSONL file inspected by
 //! external `tail`/`jq`/`grep`.
 //!

@@ -15,7 +15,7 @@
 //! "is there something to say" has one answer per send.
 
 use serde_json::{Value, json};
-use silverhand_backend_core::conversation_messaging::messaging::{
+use ateam_backend_core::conversation_messaging::messaging::{
     MessageReference, PrincipalKind, SendMessageOutcome,
 };
 

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { GitBranchChange, ProjectGitCapability } from "@silverhand/client";
+import type { GitBranchChange, ProjectGitCapability } from "@ateam/client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

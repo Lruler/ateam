@@ -4,8 +4,8 @@
 // reactor-detail read (docs/reactions-design.md §5.3 / §3.5). The WS ingestor is
 // a CALLER of the seam here, not a second implementation of it.
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { MessageReactionDetailDto, ReactionMutationAck } from "@silverhand/shared";
-import { apiPaths } from "@silverhand/shared";
+import type { MessageReactionDetailDto, ReactionMutationAck } from "@ateam/shared";
+import { apiPaths } from "@ateam/shared";
 import {
   type CommittedReaction,
   applyReactionToMessage,

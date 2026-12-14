@@ -6,7 +6,7 @@ import {
   type AgentDto,
   type MessageDelegationResult,
   type MessageDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { Button } from "@/components/ui/button";

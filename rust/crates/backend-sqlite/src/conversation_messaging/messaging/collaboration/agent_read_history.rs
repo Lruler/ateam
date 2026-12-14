@@ -9,7 +9,7 @@
 //! window is `floor((limit-1)/2)` before + the anchor + the rest after; an unknown
 //! anchor message is the reference `404 message_not_found`.
 
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::FromKind,
     conversation_messaging::messaging::MessageId,
     conversation_messaging::messaging::collaboration::agent_read_history::{
@@ -452,7 +452,7 @@ async fn reaction_aggregates_for(
 /// a stored value JS cannot represent exactly is a read error
 /// (`CorruptRow`), not a silently-truncated wire number.
 fn js_safe(value: i64, column: &'static str) -> Result<i64, PersistenceFailure> {
-    silverhand_backend_core::foundation::wire_number::JsSafeInteger::new(value)
+    ateam_backend_core::foundation::wire_number::JsSafeInteger::new(value)
         .map(|v| v.get())
         .map_err(|_| {
             PersistenceFailure::from_source(AgentReadHistoryStoreError::CorruptRow(column))

@@ -1,4 +1,4 @@
-import { ServerInfoSchema, type ServerInfo } from "@silverhand/shared";
+import { ServerInfoSchema, type ServerInfo } from "@ateam/shared";
 
 export type ServerInfoFetcher = (
   input: string,

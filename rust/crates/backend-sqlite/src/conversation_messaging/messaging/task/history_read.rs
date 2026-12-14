@@ -1,12 +1,12 @@
 //! Human task history: the task's lifecycle system messages behind the by-id gate.
 
-use silverhand_backend_core::conversation_messaging::messaging::MessageId;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::MessageId;
+use ateam_backend_core::conversation_messaging::messaging::task::{
     TaskHistoryEvent, TaskHistoryRead, TaskId, TaskReadActor, TaskReadAddress, TaskReadRequest,
     authorize_task_point_on,
 };
-use silverhand_backend_core::foundation::identity::UserId;
-use silverhand_backend_core::foundation::persistence::PersistenceFailure;
+use ateam_backend_core::foundation::identity::UserId;
+use ateam_backend_core::foundation::persistence::PersistenceFailure;
 use sqlx::Row as _;
 
 use super::super::FROM_KIND_SYSTEM;

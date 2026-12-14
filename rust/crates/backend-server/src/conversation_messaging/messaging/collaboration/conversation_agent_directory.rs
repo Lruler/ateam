@@ -11,7 +11,7 @@ use axum::{
     routing::get,
 };
 use serde_json::{Value, json};
-use silverhand_backend_core::{
+use ateam_backend_core::{
     conversation_messaging::messaging::collaboration::conversation_agent_directory::{
         BoundConversationAgentDirectory, ConversationAgentDirectoryReadPort,
         ConversationAgentDirectoryRefusal,
@@ -113,14 +113,14 @@ mod tests {
         http::Request,
     };
     use serde_json::Value;
-    use silverhand_backend_core::{
+    use ateam_backend_core::{
         conversation_messaging::messaging::collaboration::conversation_agent_directory::{
             ConversationAgentDirectory, ConversationAgentDirectoryReadPort,
             ConversationAgentDirectoryRefusal, ConversationAgentMember, JoinedAt,
         },
         foundation::identity::{AgentId, ConversationId, UserId},
     };
-    use silverhand_backend_sqlite::conversation_messaging::messaging::MessagingStore;
+    use ateam_backend_sqlite::conversation_messaging::messaging::MessagingStore;
     use sqlx::{
         Connection, Executor, SqliteConnection, SqlitePool,
         sqlite::{SqliteConnectOptions, SqlitePoolOptions},

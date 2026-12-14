@@ -3,7 +3,7 @@
 //! shape, the parity of the TS `taskJoinedToSummary`.
 //!
 //! It reads BOTH halves of the one joined row together — the committed
-//! [`TaskAggregate`](silverhand_backend_core::conversation_messaging::messaging::task::TaskAggregate) for every
+//! [`TaskAggregate`](ateam_backend_core::conversation_messaging::messaging::task::TaskAggregate) for every
 //! identity/coordinate/status axis, and the [`TaskDisplaySidecars`] the same select read
 //! for the joined display names — so a name never re-splits into an id map to rejoin. A
 //! missing actor join degrades the name to the id (a deleted/unlinked actor), exactly as
@@ -16,7 +16,7 @@
 //! never a fabricated place on the wire (the parity of the TS `placeFrom` `throw`).
 
 use serde::Serialize;
-use silverhand_backend_core::conversation_messaging::messaging::task::{
+use ateam_backend_core::conversation_messaging::messaging::task::{
     Assignee, BoardKey, Creator, TaskDisplaySidecars, TaskEditorDisplay, TaskNavigation,
     TaskPointSource, TaskSummarySource,
 };
@@ -241,7 +241,7 @@ fn name_or_id(name: Option<&str>, id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use silverhand_backend_core::conversation_messaging::messaging::task::{
+    use ateam_backend_core::conversation_messaging::messaging::task::{
         TaskAggregate, TaskRow,
     };
 

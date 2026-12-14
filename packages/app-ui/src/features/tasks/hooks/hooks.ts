@@ -21,7 +21,7 @@ import {
   type TaskEditResult,
   type TaskStatus,
   type TaskSummaryDto,
-} from "@silverhand/shared";
+} from "@ateam/shared";
 import { api, ApiError, toPathSegment } from "@/lib/api";
 import { isCurrentViewerScope, onWsFrame, subscribeViewerScope } from "@/lib/ws-client";
 import { classifyTasksCacheKey } from "../model/board-query";

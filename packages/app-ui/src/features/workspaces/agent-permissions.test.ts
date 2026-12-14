@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceRole } from "@silverhand/shared";
+import type { WorkspaceRole } from "@ateam/shared";
 import { canEditAgentCapabilities } from "./agent-permissions";
 
 // The renderer mirror of the composite backend edit gate (#task:1778, approved

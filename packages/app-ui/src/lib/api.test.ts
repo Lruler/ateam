@@ -1,8 +1,8 @@
-vi.mock("@/platform", () => ({ getPlatform: () => ({ client: silverhand }) }));
+vi.mock("@/platform", () => ({ getPlatform: () => ({ client: ateam }) }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api, apiUpload, fetchAttachmentBytes, toPathSegment } from "./api";
 
-const silverhand = {
+const ateam = {
   getConnectionInfo: vi.fn(),
   backendRequest: vi.fn(),
   backendUpload: vi.fn(),
@@ -10,9 +10,9 @@ const silverhand = {
 
 describe("renderer API proxy", () => {
   beforeEach(() => {
-    silverhand.getConnectionInfo.mockReset();
-    silverhand.backendRequest.mockReset();
-    silverhand.backendUpload.mockReset();
+    ateam.getConnectionInfo.mockReset();
+    ateam.backendRequest.mockReset();
+    ateam.backendUpload.mockReset();
   });
 
   afterEach(() => {
@@ -20,7 +20,7 @@ describe("renderer API proxy", () => {
   });
 
   it("sends ordinary API calls through the main-process proxy", async () => {
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: { "content-type": "application/json" },
@@ -34,17 +34,17 @@ describe("renderer API proxy", () => {
       }),
     ).resolves.toEqual({ ok: true });
 
-    expect(silverhand.backendRequest).toHaveBeenCalledWith({
+    expect(ateam.backendRequest).toHaveBeenCalledWith({
       path: "/api/example",
       method: "POST",
       headers: { "content-type": "application/json" },
       bodyText: JSON.stringify({ a: 1 }),
     });
-    expect(silverhand.getConnectionInfo).not.toHaveBeenCalled();
+    expect(ateam.getConnectionInfo).not.toHaveBeenCalled();
   });
 
   it("surfaces proxy failures as ApiError without retrying legacy auth", async () => {
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 401,
       statusText: "Unauthorized",
       headers: { "content-type": "application/json" },
@@ -57,7 +57,7 @@ describe("renderer API proxy", () => {
       body: JSON.stringify({ error: "unauthorized" }),
     } satisfies Partial<ApiError>);
 
-    expect(silverhand.backendRequest).toHaveBeenCalledTimes(1);
+    expect(ateam.backendRequest).toHaveBeenCalledTimes(1);
   });
 
   it("serializes multipart uploads for the main-process proxy", async () => {
@@ -69,7 +69,7 @@ describe("renderer API proxy", () => {
         type: "text/plain",
       }),
     );
-    silverhand.backendUpload.mockResolvedValueOnce({
+    ateam.backendUpload.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: { "content-type": "application/json" },
@@ -80,8 +80,8 @@ describe("renderer API proxy", () => {
       id: "att-1",
     });
 
-    expect(silverhand.backendUpload).toHaveBeenCalledTimes(1);
-    const input = silverhand.backendUpload.mock.calls[0]?.[0];
+    expect(ateam.backendUpload).toHaveBeenCalledTimes(1);
+    const input = ateam.backendUpload.mock.calls[0]?.[0];
     expect(input).toMatchObject({
       path: "/api/upload",
       fields: [{ name: "title", value: "draft" }],
@@ -99,9 +99,9 @@ describe("renderer API proxy", () => {
 
 describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable kind", () => {
   beforeEach(() => {
-    silverhand.getConnectionInfo.mockReset();
-    silverhand.backendRequest.mockReset();
-    silverhand.backendUpload.mockReset();
+    ateam.getConnectionInfo.mockReset();
+    ateam.backendRequest.mockReset();
+    ateam.backendUpload.mockReset();
   });
 
   afterEach(() => {
@@ -109,7 +109,7 @@ describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable ki
   });
 
   it('default kind for ordinary HTTP errors is "http" (regression bait)', async () => {
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 404,
       statusText: "Not Found",
       headers: {},
@@ -133,7 +133,7 @@ describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable ki
     // is the load-bearing pin for that contract. A regression that
     // dropped the special case in `assertOk` would surface as the
     // kind defaulting to `'http'` and the gate failing to render.
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 0,
       statusText: "Network Error",
       headers: { "content-type": "application/json" },
@@ -162,7 +162,7 @@ describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable ki
     // Pin: even when the proxy doesn't supply statusText, the kind
     // discriminator survives. Renderer copy can still display
     // "Network Error" via a fallback constant.
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 0,
       statusText: "",
       headers: {},
@@ -183,7 +183,7 @@ describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable ki
   });
 
   it("apiUpload also tags status: 0 as backend_unreachable (symmetric handling)", async () => {
-    silverhand.backendUpload.mockResolvedValueOnce({
+    ateam.backendUpload.mockResolvedValueOnce({
       status: 0,
       statusText: "Network Error",
       headers: {},
@@ -217,9 +217,9 @@ describe("ApiError — D4.a Commit 5d-fixup (Cindy P1-2): backend_unreachable ki
 
 describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", () => {
   beforeEach(() => {
-    silverhand.getConnectionInfo.mockReset();
-    silverhand.backendRequest.mockReset();
-    silverhand.backendUpload.mockReset();
+    ateam.getConnectionInfo.mockReset();
+    ateam.backendRequest.mockReset();
+    ateam.backendUpload.mockReset();
   });
 
   afterEach(() => {
@@ -236,7 +236,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
     // Falsifier for a regression that switched back to `fetchBackendBlob`
     // (which constructs a Blob + createObjectURL). This handler ships
     // bytes to IPC — it MUST bypass the display-URL builder entirely.
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: {
@@ -248,7 +248,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
 
     const result = await fetchAttachmentBytes("att_1");
 
-    expect(silverhand.backendRequest).toHaveBeenCalledWith({
+    expect(ateam.backendRequest).toHaveBeenCalledWith({
       path: "/api/attachments/att_1",
       responseType: "arrayBuffer",
     });
@@ -264,7 +264,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
     // itself would be pinned in memory until every consumer released
     // its reference. Defensive copy = owned lifetime.
     const transport = new Uint8Array([9, 8, 7, 6]);
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: { "content-type": "application/octet-stream" },
@@ -289,7 +289,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
     // `vi.restoreAllMocks()` in `afterEach`.
     const createObjectURL = vi.spyOn(URL, "createObjectURL");
 
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: { "content-type": "text/plain" },
@@ -302,7 +302,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
   });
 
   it("empty body still returns a well-formed owned Uint8Array (no throw, length 0)", async () => {
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 200,
       statusText: "OK",
       headers: { "content-type": "application/octet-stream" },
@@ -315,7 +315,7 @@ describe("fetchAttachmentBytes — no-blob-URL contract for open/save paths", ()
   });
 
   it("surfaces backend errors as ApiError (no silent fallthrough)", async () => {
-    silverhand.backendRequest.mockResolvedValueOnce({
+    ateam.backendRequest.mockResolvedValueOnce({
       status: 404,
       statusText: "Not Found",
       headers: {},
