@@ -20,7 +20,10 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -60,7 +63,28 @@ jobs:
           fi
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        id: upload
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: website
+      - name: Wait for the uploaded Pages artifact to be indexed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOADED_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          test -n "$UPLOADED_ARTIFACT_ID"
+          for delay in 0 2 4 8 8 8 8 8 8; do
+            sleep "$delay"
+            if indexed_id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              -f "name=$PAGES_ARTIFACT" --jq 'if .total_count == 1 then .artifacts[0].id else empty end') &&
+              [[ "$indexed_id" == "$UPLOADED_ARTIFACT_ID" ]]; then
+              exit 0
+            fi
+          done
+          echo "GitHub did not index the uploaded Pages artifact $PAGES_ARTIFACT" >&2
+          exit 1
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
         id: deployment
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
