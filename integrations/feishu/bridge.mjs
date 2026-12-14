@@ -117,7 +117,9 @@ function publicAnswer(message, key, binding, topic, promptId) {
     return null;
   if (promptId) {
     // The backend resolves and validates quotes in the addressed stream.
-    return message.metadata?.quote?.message_id === promptId ? message.content.trim() : null;
+    return message.metadata?.quote?.message_id === promptId && message.content.trim()
+      ? message.content
+      : null;
   }
   // Work queued by older connectors still expects its original marker.
   const lines = message.content.trim().split(/\r?\n/);

@@ -20,7 +20,7 @@ const record = {
   channelId: 'c',
   agentId: 'agent',
 };
-const markdownAnswer = '## 结果\n\n**391**\n\n[详情](https://example.test/)';
+const markdownAnswer = '    17 * 23\n\n## 结果\n\n**391**\n\n[详情](https://example.test/)\n';
 
 // Exercise the installed SDK, its token manager, and the authenticated resource clients.
 function mockAdapter(onRequest, onToken = () => {}) {
