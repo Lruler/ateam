@@ -8,10 +8,7 @@ import {
   ATEAM_LAST_DELIVERED_SEQ_FILE_ENV,
 } from '@ateam/shared';
 import type { RuntimeScope } from '../protocol.js';
-import {
-  summarizeAteamEnvPresence,
-  type AteamEnvPresenceSummary,
-} from './spawn-diagnostics.js';
+import { summarizeAteamEnvPresence, type AteamEnvPresenceSummary } from './spawn-diagnostics.js';
 
 export interface AteamCliLauncher {
   command: string;

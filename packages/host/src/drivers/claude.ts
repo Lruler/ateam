@@ -21,8 +21,11 @@ const MAX_ASSISTANT_MESSAGE_IDS = 16_384;
 function singletonInputUuid(frame: Record<string, unknown>): string | undefined {
   const primary = frame.user_message_uuid;
   const all = frame.user_message_uuids;
-  return typeof primary === 'string' && primary.length > 0 &&
-    Array.isArray(all) && all.length === 1 && all[0] === primary
+  return typeof primary === 'string' &&
+    primary.length > 0 &&
+    Array.isArray(all) &&
+    all.length === 1 &&
+    all[0] === primary
     ? primary
     : undefined;
 }
@@ -150,13 +153,12 @@ export class ClaudeDriver implements Driver {
       implicitToolSuccess: true,
     });
     if (events.length === 0) return events;
-    const relevant = events.some((event) =>
-      event.kind !== 'unknown',
-    );
+    const relevant = events.some((event) => event.kind !== 'unknown');
     if (!relevant) return events;
     const frame = JSON.parse(line) as Record<string, unknown>;
     const origin = singletonInputUuid(frame);
-    const hasOriginFields = frame.user_message_uuid !== undefined || frame.user_message_uuids !== undefined;
+    const hasOriginFields =
+      frame.user_message_uuid !== undefined || frame.user_message_uuids !== undefined;
     let toolOrigin = origin;
     // Claude emits one assistant message in multiple frames. The input UUID
     // may appear only on the text/thinking frame before its tool use.
@@ -174,13 +176,15 @@ export class ClaudeDriver implements Driver {
           if (!hasOriginFields) {
             // A new root message after a proved tool result continues the
             // same input only while the supervisor holds its exclusive turn.
-            toolOrigin = previous === undefined &&
+            toolOrigin =
+              previous === undefined &&
               this.assistantOrigins.size < MAX_ASSISTANT_MESSAGE_IDS &&
               exclusiveTaskOrigin !== undefined &&
               this.continuationOrigin === exclusiveTaskOrigin &&
-              this.activeInputs.size === 1 && this.activeInputs.has(exclusiveTaskOrigin)
-              ? exclusiveTaskOrigin
-              : previous ?? undefined;
+              this.activeInputs.size === 1 &&
+              this.activeInputs.has(exclusiveTaskOrigin)
+                ? exclusiveTaskOrigin
+                : (previous ?? undefined);
           } else if (exclusiveTaskOrigin && origin !== exclusiveTaskOrigin) {
             this.continuationOrigin = undefined;
           }
@@ -232,9 +236,13 @@ export class ClaudeDriver implements Driver {
           if (!id) break;
           const owner = this.pendingTools.get(id);
           this.pendingTools.delete(id);
-          if (frame.parent_tool_use_id == null && owner &&
-              this.activeInputs.size === 1 && this.activeInputs.has(owner) &&
-              (!hasOriginFields || owner === origin)) {
+          if (
+            frame.parent_tool_use_id == null &&
+            owner &&
+            this.activeInputs.size === 1 &&
+            this.activeInputs.has(owner) &&
+            (!hasOriginFields || owner === origin)
+          ) {
             this.origins.set(event, owner);
             this.continuationOrigin = owner === exclusiveTaskOrigin ? owner : undefined;
           } else {

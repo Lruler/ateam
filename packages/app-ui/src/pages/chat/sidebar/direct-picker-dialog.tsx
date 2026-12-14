@@ -41,20 +41,25 @@ export function DirectPickerDialog({
   const workspaceDirectory = useWorkspaces({ enabled: !!searchQuery });
   const ownedHomes = new Map(
     workspaceDirectory.data
-      ?.filter((workspace) =>
-        workspace.owner_agent_id && workspace.archived_at === null && workspace.dm_channel_ids.length,
+      ?.filter(
+        (workspace) =>
+          workspace.owner_agent_id &&
+          workspace.archived_at === null &&
+          workspace.dm_channel_ids.length,
       )
       .map((workspace) => [workspace.owner_agent_id, workspace]),
   );
-  const homeCandidates = searchQuery && !agentDirectory.isError && !workspaceDirectory.isError
-    ? (agentDirectory.data ?? []).flatMap((agent) => {
-        const home = ownedHomes.get(agent.id);
-        return home && agent.session_scope === "conversation" &&
-          matchesCandidate({ kind: "agent", agent }, searchQuery)
-          ? [{ agent, home }]
-          : [];
-      })
-    : [];
+  const homeCandidates =
+    searchQuery && !agentDirectory.isError && !workspaceDirectory.isError
+      ? (agentDirectory.data ?? []).flatMap((agent) => {
+          const home = ownedHomes.get(agent.id);
+          return home &&
+            agent.session_scope === "conversation" &&
+            matchesCandidate({ kind: "agent", agent }, searchQuery)
+            ? [{ agent, home }]
+            : [];
+        })
+      : [];
   const homeChannels = useChannelsAcrossWorkspaces(homeCandidates.map(({ home }) => home.id));
   const homeChats = new Map<string, NonNullable<ReturnType<typeof agentHomeChat>>>();
   const privateAgents: Extract<SearchIdentity, { kind: "agent" }>[] = [];
@@ -73,19 +78,33 @@ export function DirectPickerDialog({
     });
   });
 
-  const remoteAgents = search.isError ? NO_IDENTITIES : (search.data?.identities?.agents.results ?? NO_IDENTITIES);
-  const agents = [...remoteAgents, ...privateAgents.filter(({ id }) => !remoteAgents.some((agent) => agent.id === id))];
-  const humans = search.isError ? NO_IDENTITIES : (search.data?.identities?.humans.results ?? NO_IDENTITIES);
+  const remoteAgents = search.isError
+    ? NO_IDENTITIES
+    : (search.data?.identities?.agents.results ?? NO_IDENTITIES);
+  const agents = [
+    ...remoteAgents,
+    ...privateAgents.filter(({ id }) => !remoteAgents.some((agent) => agent.id === id)),
+  ];
+  const humans = search.isError
+    ? NO_IDENTITIES
+    : (search.data?.identities?.humans.results ?? NO_IDENTITIES);
   const agentAvatars = useAgentAvatarObjectUrls(agents);
   const humanAvatars = useUserAvatarObjectUrls(humans);
   const pairs = useDirectPairs();
   const nav = useNav();
   const matches = currentQuery ? [...humans, ...agents] : [];
-  const pending = !currentQuery || search.isFetching || (!!searchQuery && (
-    agentDirectory.isPending || workspaceDirectory.isPending || homeChannels.some((result) => result.isPending)
-  ));
+  const pending =
+    !currentQuery ||
+    search.isFetching ||
+    (!!searchQuery &&
+      (agentDirectory.isPending ||
+        workspaceDirectory.isPending ||
+        homeChannels.some((result) => result.isPending)));
   const failedHomeChannels = homeChannels.filter((result) => result.isError);
-  const failed = search.isError || agentDirectory.isError || workspaceDirectory.isError ||
+  const failed =
+    search.isError ||
+    agentDirectory.isError ||
+    workspaceDirectory.isError ||
     failedHomeChannels.length > 0;
 
   function retrySearch() {
@@ -164,7 +183,9 @@ export function DirectPickerDialog({
         ) : null}
         {query.trim() && (matches.length === 0 || failed) ? (
           <div className="ateam-direct-progress" role="status">
-            {pending ? t("common.loading") : failed ? (
+            {pending ? (
+              t("common.loading")
+            ) : failed ? (
               <>
                 <span>{t("chat.searchFailed")}</span>
                 <Button variant="ghost" size="sm" onClick={retrySearch}>

@@ -188,7 +188,8 @@ export function MessageRowContent({
       {taskTag || trailing || reactions ? (
         <div
           className={
-            "mt-1.5 flex flex-nowrap items-center gap-2 empty:hidden " + (alignRight ? "flex-row-reverse" : "")
+            "mt-1.5 flex flex-nowrap items-center gap-2 empty:hidden " +
+            (alignRight ? "flex-row-reverse" : "")
           }
         >
           {taskTag}

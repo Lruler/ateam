@@ -17,7 +17,6 @@ export function taskWorkspaceId(task: Pick<TaskSummaryDto, "place">): string | n
   return task.place.kind === "workspace" ? task.place.workspace_id : null;
 }
 
-
 /** Workspace tasks keep their regular controls. A private conversation must
  * have a current writable pair before the client offers task mutations. */
 export function taskPlaceIsWritable(

@@ -1,11 +1,5 @@
 import { useState, type ReactNode } from "react";
-import {
-  AddMemberIcon,
-  EditIcon,
-  MentionIcon,
-  RemoveMemberIcon,
-  UndoIcon,
-} from "@/icons";
+import { AddMemberIcon, EditIcon, MentionIcon, RemoveMemberIcon, UndoIcon } from "@/icons";
 import {
   type ConversationMemberChangeMetadata,
   type SessionClearedMetadata,

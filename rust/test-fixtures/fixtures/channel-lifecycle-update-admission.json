@@ -24,11 +24,13 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "code": "custom",
-        "message": "exactly one of `title` or `visibility` must be provided",
-        "path": []
-      }]
+      "issues": [
+        {
+          "code": "custom",
+          "message": "exactly one of `title` or `visibility` must be provided",
+          "path": []
+        }
+      ]
     }
   },
   {
@@ -37,11 +39,13 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "code": "custom",
-        "message": "exactly one of `title` or `visibility` must be provided",
-        "path": []
-      }]
+      "issues": [
+        {
+          "code": "custom",
+          "message": "exactly one of `title` or `visibility` must be provided",
+          "path": []
+        }
+      ]
     }
   },
   {
@@ -50,13 +54,15 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "code": "invalid_type",
-        "expected": "object",
-        "received": "null",
-        "path": [],
-        "message": "Expected object, received null"
-      }]
+      "issues": [
+        {
+          "code": "invalid_type",
+          "expected": "object",
+          "received": "null",
+          "path": [],
+          "message": "Expected object, received null"
+        }
+      ]
     }
   },
   {
@@ -65,13 +71,15 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "code": "invalid_type",
-        "expected": "string",
-        "received": "number",
-        "path": ["title"],
-        "message": "Expected string, received number"
-      }]
+      "issues": [
+        {
+          "code": "invalid_type",
+          "expected": "string",
+          "received": "number",
+          "path": ["title"],
+          "message": "Expected string, received number"
+        }
+      ]
     }
   },
   {
@@ -80,13 +88,15 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "received": "loud",
-        "code": "invalid_enum_value",
-        "options": ["private", "public"],
-        "path": ["visibility"],
-        "message": "Invalid enum value. Expected 'private' | 'public', received 'loud'"
-      }]
+      "issues": [
+        {
+          "received": "loud",
+          "code": "invalid_enum_value",
+          "options": ["private", "public"],
+          "path": ["visibility"],
+          "message": "Invalid enum value. Expected 'private' | 'public', received 'loud'"
+        }
+      ]
     }
   },
   {
@@ -95,13 +105,15 @@
     "schema_accepted": false,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "expected": "'private' | 'public'",
-        "received": "boolean",
-        "code": "invalid_type",
-        "path": ["visibility"],
-        "message": "Expected 'private' | 'public', received boolean"
-      }]
+      "issues": [
+        {
+          "expected": "'private' | 'public'",
+          "received": "boolean",
+          "code": "invalid_type",
+          "path": ["visibility"],
+          "message": "Expected 'private' | 'public', received boolean"
+        }
+      ]
     }
   }
 ]

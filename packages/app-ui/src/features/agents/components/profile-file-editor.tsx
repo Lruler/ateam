@@ -38,9 +38,13 @@ export function ProfileFileEditor({
   const limited = new TextEncoder().encode(raw ?? "").length > PROFILE_FILE_EDIT_LIMIT;
   const failure = write.error instanceof ApiError ? parseApiErrorBody(write.error.body) : null;
   const conflict = failure?.code === "file_conflict";
-  const error = validation || (conflict ? t("agents.fileConflict")
-    : failure?.code === "host_update_required" ? t("agents.profileHostUpdate")
-    : failure?.detail || write.error?.message);
+  const error =
+    validation ||
+    (conflict
+      ? t("agents.fileConflict")
+      : failure?.code === "host_update_required"
+        ? t("agents.profileHostUpdate")
+        : failure?.detail || write.error?.message);
   const pending = write.isPending;
 
   async function save(content: string | null) {

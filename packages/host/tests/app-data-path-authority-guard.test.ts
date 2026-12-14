@@ -509,9 +509,9 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
     expect(
       scanSourceForPathAuthorityViolations(`const b = join(root, "attachments-cache");`),
     ).toHaveLength(1);
-    expect(
-      scanSourceForPathAuthorityViolations('const c = join(root, `ateam.db`);'),
-    ).toHaveLength(1);
+    expect(scanSourceForPathAuthorityViolations('const c = join(root, `ateam.db`);')).toHaveLength(
+      1,
+    );
   });
 
   it('catches fresh homedir() derivations and .ateam roots — reporting EVERY match on the line', () => {
@@ -520,9 +520,9 @@ describe('app-data path authority (docs/app-data-layout-v2.md §3)', () => {
         (v) => v.token,
       ),
     ).toEqual(['homedir()', '.ateam']);
-    expect(
-      scanSourceForPathAuthorityViolations(`const root = join(base, '.ateam');`),
-    ).toHaveLength(1);
+    expect(scanSourceForPathAuthorityViolations(`const root = join(base, '.ateam');`)).toHaveLength(
+      1,
+    );
   });
 
   it('catches computer-profile and daemon-config re-derivations', () => {

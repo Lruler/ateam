@@ -194,7 +194,8 @@ export const agents: Translation<typeof en> = {
   environmentVariables: "环境变量",
   envVarNextStart: "下次启动生效",
   envVarCompactHelp: "Antigravity 上下文压缩",
-  envVarCompactThreshold: "填入 token 数（如 800K）或上下文窗口的占比（如 80%）。达到阈值后，Antigravity 会在会话空闲时压缩上下文。",
+  envVarCompactThreshold:
+    "填入 token 数（如 800K）或上下文窗口的占比（如 80%）。达到阈值后，Antigravity 会在会话空闲时压缩上下文。",
   noEnvironmentVariables: "无",
   addEnvironmentVariable: "添加变量",
   removeEnvironmentVariable: "移除变量",
@@ -298,7 +299,8 @@ export const agents: Translation<typeof en> = {
   egoBrowserChromeProfile: "Chrome 个人资料",
   egoBrowserNoChromeProfiles: "没有可导入的 Chrome 个人资料。",
   egoBrowserImport: "导入个人资料",
-  egoBrowserImportDetails: "Ego Lite 会复制选中的个人资料。导入时 macOS 可能请求钥匙串授权，Chrome 也可能短暂关闭。",
+  egoBrowserImportDetails:
+    "Ego Lite 会复制选中的个人资料。导入时 macOS 可能请求钥匙串授权，Chrome 也可能短暂关闭。",
   egoBrowserImported: "已导入个人资料，可以选择用于后台任务。",
   egoBrowserImportedRefresh: "已导入个人资料。重新加载 Ego 个人资料后即可选择。",
   egoBrowserImporting: "Ego Lite 正在导入。若 macOS 弹出授权窗口，请在本机处理。",

@@ -76,8 +76,11 @@ export function useConversationShell(
   const workspaceSidebarVisible = workspaceSidebarPane.visible;
 
   const explorer = !compact && !getPlatform().navigation;
-  const sidebarToggle = !compact && hasCollapsibleSidebar(appSection)
-    && appSection !== "members" && !(explorer && appSection === "chat");
+  const sidebarToggle =
+    !compact &&
+    hasCollapsibleSidebar(appSection) &&
+    appSection !== "members" &&
+    !(explorer && appSection === "chat");
   useLayoutKeyboardShortcuts(toggleWorkspaceSidebar, sidebarToggle);
 
   const { data: agents = [] } = useAgents();

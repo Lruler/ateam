@@ -42,7 +42,13 @@ function ConversationKind({
   visibility?: ConversationVisibility;
 }) {
   const channelLabel = visibility ? CHANNEL_KIND_LABEL[visibility] : "messages.channel";
-  const label = t(agentPrivateChat ? "conversationShell.privateChat" : direct ? "messages.directMessage" : channelLabel);
+  const label = t(
+    agentPrivateChat
+      ? "conversationShell.privateChat"
+      : direct
+        ? "messages.directMessage"
+        : channelLabel,
+  );
   return (
     <span
       data-conversation-kind

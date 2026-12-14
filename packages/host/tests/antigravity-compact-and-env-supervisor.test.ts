@@ -357,10 +357,18 @@ describe('Supervisor: agent user_env isolation, spawn-log redaction, and ACP aut
       const data = JSON.parse(String(init.body));
       expect(data).toEqual({ target: stream, content: '编译通过。' });
       if (++attempts === 1) {
-        return Response.json({ error: { details: {
-          subkind: 'message_stale', stale_event_id: 'pending-consumed',
-          target_conversation_id: 'Conversation0001',
-        } } }, { status: 409 });
+        return Response.json(
+          {
+            error: {
+              details: {
+                subkind: 'message_stale',
+                stale_event_id: 'pending-consumed',
+                target_conversation_id: 'Conversation0001',
+              },
+            },
+          },
+          { status: 409 },
+        );
       }
       posts.push(data);
       return Response.json({ ok: true });
@@ -368,18 +376,38 @@ describe('Supervisor: agent user_env isolation, spawn-log redaction, and ACP aut
     fake.child.stdin!.once('data', (chunk) => {
       const frame = JSON.parse(chunk.toString());
       expect(frame.params.prompt[0].text).toContain('Ateam will send your final answer');
-      repliedBeforeConsumed = !emitted.some(e => e.event === 'runtime_delivery_consumed' && e.delivery_ids.includes(4));
-      fake.sendStdout({ jsonrpc: '2.0', method: 'session/update', params: {
-        sessionId: 'sess-1', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: '编译通过。' } },
-      } });
+      repliedBeforeConsumed = !emitted.some(
+        (e) => e.event === 'runtime_delivery_consumed' && e.delivery_ids.includes(4),
+      );
+      fake.sendStdout({
+        jsonrpc: '2.0',
+        method: 'session/update',
+        params: {
+          sessionId: 'sess-1',
+          update: {
+            sessionUpdate: 'agent_message_chunk',
+            content: { type: 'text', text: '编译通过。' },
+          },
+        },
+      });
       fake.sendStdout({ jsonrpc: '2.0', id: frame.id, result: { stopReason: 'end_turn' } });
     });
-    await supervisor.deliver({
-      conversation_id: 'Conversation0001', agent_id: 'agent-target', runtime_generation: 1,
-      target: { conversation_id: 'Conversation0001', workspace: null },
-      delivery_ids: [4], kind: 'message', text: body, spawn_options: targetOptions,
-      deliveries: [{ delivery_id: 4, seq: 4, presentation: { body, instruction: 'user_for_recipient' } }],
-    }, { owner: 'test-owner' });
+    await supervisor.deliver(
+      {
+        conversation_id: 'Conversation0001',
+        agent_id: 'agent-target',
+        runtime_generation: 1,
+        target: { conversation_id: 'Conversation0001', workspace: null },
+        delivery_ids: [4],
+        kind: 'message',
+        text: body,
+        spawn_options: targetOptions,
+        deliveries: [
+          { delivery_id: 4, seq: 4, presentation: { body, instruction: 'user_for_recipient' } },
+        ],
+      },
+      { owner: 'test-owner' },
+    );
     await waitUntil(() => posts.length > 0);
     expect(repliedBeforeConsumed).toBe(true);
     expect(attempts).toBe(2);

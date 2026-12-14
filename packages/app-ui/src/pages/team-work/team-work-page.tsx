@@ -123,7 +123,11 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
         <header className="tw-document-head">
           <h1>{t(changesView ? "taskPage.deliveryRecords" : "teamWork.execution")}</h1>
           <div className="tw-context">
-            {project && <span className="min-w-0 truncate" dir="auto">{project.name}</span>}
+            {project && (
+              <span className="min-w-0 truncate" dir="auto">
+                {project.name}
+              </span>
+            )}
             {!missingScope && (
               <button
                 type="button"

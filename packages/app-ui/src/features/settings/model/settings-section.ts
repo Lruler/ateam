@@ -44,7 +44,10 @@ export function readSettingsSection(): SettingsSection {
   return currentSection;
 }
 
-export function resolveSettingsSection(search: string, remembered = readSettingsSection()): SettingsSection {
+export function resolveSettingsSection(
+  search: string,
+  remembered = readSettingsSection(),
+): SettingsSection {
   const requested = new URLSearchParams(search).get("settingsSection");
   return SETTINGS_SECTIONS.find((section) => section === requested) ?? remembered;
 }

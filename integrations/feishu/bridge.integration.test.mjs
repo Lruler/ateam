@@ -270,9 +270,7 @@ test('real Ateam backend deduplicates Feishu tasks and reports a two-member hand
         (message) => message.from_user_id === bob.userId && message.content.includes('后端错误码'),
       ),
     );
-    assert(
-      thread.messages.some((message) => message.content.includes('<ateam://agent/frontend-')),
-    );
+    assert(thread.messages.some((message) => message.content.includes('<ateam://agent/frontend-')));
 
     let completed = false;
     let fixtureLog = '';

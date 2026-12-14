@@ -284,9 +284,7 @@ export function SidebarSectionHeader({
           {count}
         </span>
       ) : null}
-      {showUnread && (
-        <SidebarUnreadDot id={unreadId} />
-      )}
+      {showUnread && <SidebarUnreadDot id={unreadId} />}
     </span>
   );
 

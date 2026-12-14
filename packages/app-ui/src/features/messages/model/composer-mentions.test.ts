@@ -29,16 +29,18 @@ describe("composer display-name mentions", () => {
   it("sends a pasted decomposed username to the human who owns it", () => {
     const typed = "请@Cafe\u0301 看一下";
     const draft = prepareMentionSend(typed, []);
-    const roster = (name: string) => name === "Café" ? "human" : name === "Cafe" ? "agent" : null;
+    const roster = (name: string) => (name === "Café" ? "human" : name === "Cafe" ? "agent" : null);
     expect(draft.highlights(roster)).toEqual([{ start: 1, end: "请@Cafe\u0301".length }]);
-    expect(extractMessageReferences(draft.encode(roster))).toEqual([{ kind: "human", handle: "Café" }]);
+    expect(extractMessageReferences(draft.encode(roster))).toEqual([
+      { kind: "human", handle: "Café" },
+    ]);
   });
   it("addresses Unicode usernames typed by hand or selected in the picker", () => {
     const typed = "请@𠮷小满 看一下";
     const picked: DraftMention = { start: 1, label: "@𠮷小满", kind: "human", handle: "𠮷小满" };
     for (const picks of [[], [picked]]) {
-      const body = prepareMentionSend(typed, picks).encode(
-        (handle) => handle === "𠮷小满" ? "human" : null,
+      const body = prepareMentionSend(typed, picks).encode((handle) =>
+        handle === "𠮷小满" ? "human" : null,
       );
       expect(body).toBe("请<ateam://human/𠮷小满> 看一下");
       expect(extractMessageReferences(body)).toEqual([{ kind: "human", handle: "𠮷小满" }]);

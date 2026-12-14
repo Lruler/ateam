@@ -48,7 +48,10 @@ export function AgentSettingsPane({
           <button
             key={id}
             type="button"
-            className={cn("agent-settings-tab focus-outline", active === id && "agent-settings-tab-selected")}
+            className={cn(
+              "agent-settings-tab focus-outline",
+              active === id && "agent-settings-tab-selected",
+            )}
             aria-current={active === id ? "page" : undefined}
             onClick={() => selectSection(id)}
           >
@@ -57,19 +60,29 @@ export function AgentSettingsPane({
         ))}
       </nav>
       {(opened.has("runtime") || active === "runtime") && (
-        <div hidden={active !== "runtime"}><RuntimeSettings agent={agent} /></div>
+        <div hidden={active !== "runtime"}>
+          <RuntimeSettings agent={agent} />
+        </div>
       )}
       {(opened.has("prompt") || active === "prompt") && (
-        <div hidden={active !== "prompt"}><StoredFile agentId={agent.id} path="system_prompt.md" /></div>
+        <div hidden={active !== "prompt"}>
+          <StoredFile agentId={agent.id} path="system_prompt.md" />
+        </div>
       )}
       {opened.has("skills") && (
-        <div hidden={active !== "skills"}><SkillsPane agentId={agent.id} /></div>
+        <div hidden={active !== "skills"}>
+          <SkillsPane agentId={agent.id} />
+        </div>
       )}
       {opened.has("mcp") && (
-        <div hidden={active !== "mcp"}><AgentMcpPane agentId={agent.id} runtime={agent.runtime} /></div>
+        <div hidden={active !== "mcp"}>
+          <AgentMcpPane agentId={agent.id} runtime={agent.runtime} />
+        </div>
       )}
       {opened.has("files") && (
-        <div hidden={active !== "files"}><AgentSettingsFiles agent={agent} mode={mode} workspaceId={workspaceId} /></div>
+        <div hidden={active !== "files"}>
+          <AgentSettingsFiles agent={agent} mode={mode} workspaceId={workspaceId} />
+        </div>
       )}
       {(active === "prompt" || active === "skills") && (
         <p className="text-xs text-text-muted">{t("agents.nextStart")}</p>
@@ -139,7 +152,8 @@ function StoredFile({
 }) {
   const file = useAgentWorkspaceFile(agentId, { kind: "home" }, path);
   const skill = agentSkillNameFromPath(path);
-  const missing = file.error instanceof ApiError && parseApiErrorBody(file.error.body).code === "not_found";
+  const missing =
+    file.error instanceof ApiError && parseApiErrorBody(file.error.body).code === "not_found";
   if (file.isLoading) return <p role="status">{t("common.loading")}</p>;
   if (file.isError && !(missing && !skill))
     return (
@@ -189,8 +203,10 @@ function SkillsPane({ agentId }: { agentId: string }) {
   if (tree.isError && !tree.data)
     return (
       <p role="alert">
-        {tree.error instanceof ApiError && parseApiErrorBody(tree.error.body).code === "host_update_required"
-          ? t("agents.profileHostUpdate") : tree.error.message}{" "}
+        {tree.error instanceof ApiError &&
+        parseApiErrorBody(tree.error.body).code === "host_update_required"
+          ? t("agents.profileHostUpdate")
+          : tree.error.message}{" "}
         <Button size="sm" variant="ghost" onClick={() => void tree.refetch()}>
           {t("common.retry")}
         </Button>
@@ -257,17 +273,19 @@ function SkillsPane({ agentId }: { agentId: string }) {
           />
         </div>
       )}
-      {names.filter((skill) => skill === active || openedSkills.has(skill)).map((skill) => (
-        <div key={skill} hidden={skill !== active}>
-          <StoredFile
-            agentId={agentId}
-            path={`skills/${skill}/SKILL.md`}
-            onRemoved={() => {
-              if (skill === active) setSelected(null);
-            }}
-          />
-        </div>
-      ))}
+      {names
+        .filter((skill) => skill === active || openedSkills.has(skill))
+        .map((skill) => (
+          <div key={skill} hidden={skill !== active}>
+            <StoredFile
+              agentId={agentId}
+              path={`skills/${skill}/SKILL.md`}
+              onRemoved={() => {
+                if (skill === active) setSelected(null);
+              }}
+            />
+          </div>
+        ))}
       {active === undefined && <p className="text-sm text-text-muted">{t("agents.noSkills")}</p>}
     </div>
   );

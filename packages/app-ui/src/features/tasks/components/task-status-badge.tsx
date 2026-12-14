@@ -106,7 +106,9 @@ export function TaskStatusBadge({
       <SuccessIcon className="size-3.5 shrink-0" aria-hidden />
       {label}
     </>
-  ) : label;
+  ) : (
+    label
+  );
   const chipClass = cn(CHIP, done && "inline-flex items-center gap-1");
   if (!onChange) {
     return (
@@ -116,7 +118,12 @@ export function TaskStatusBadge({
     );
   }
   return (
-    <StatusPicker current={status} onChange={onChange} onOpenChange={onOpenChange} accentDone={accentDone}>
+    <StatusPicker
+      current={status}
+      onChange={onChange}
+      onOpenChange={onOpenChange}
+      accentDone={accentDone}
+    >
       <button
         type="button"
         data-task-status={status}

@@ -1,7 +1,12 @@
 import { ProfileHeaderContent } from "@/features/profile/profile-header-content";
 import { useState } from "react";
 import { ChatsIcon, DeleteIcon, EditIcon, MoreIcon } from "@/icons";
-import { runtimeCliLabel, type AgentDto, type AgentPublicDto, type AgentRuntimeStateDto } from "@ateam/shared";
+import {
+  runtimeCliLabel,
+  type AgentDto,
+  type AgentPublicDto,
+  type AgentRuntimeStateDto,
+} from "@ateam/shared";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar } from "@/components/agent-avatar";
@@ -161,18 +166,20 @@ function AgentHeaderLayout({
         },
     { action: onNativeAction },
   );
-  const compactActions = commands.length ? commands.map(({ id, label, title, disabled, run, Icon }) => (
-    <HeaderAction
-      key={id}
-      compact
-      label={label}
-      title={title}
-      disabled={disabled}
-      onClick={run}
-    >
-      <Icon className="size-3.5" />
-    </HeaderAction>
-  )) : null;
+  const compactActions = commands.length
+    ? commands.map(({ id, label, title, disabled, run, Icon }) => (
+        <HeaderAction
+          key={id}
+          compact
+          label={label}
+          title={title}
+          disabled={disabled}
+          onClick={run}
+        >
+          <Icon className="size-3.5" />
+        </HeaderAction>
+      ))
+    : null;
   if (compact) {
     return (
       <SidePanelHeader
@@ -223,7 +230,12 @@ function AgentHeaderLayout({
       <header className="agent-header-full agent-activity-column">
         <div className="agent-page-identity">
           <span className="agent-page-portrait" key={agent.id}>
-            <AgentAvatar runtime={agent.runtime} size={AVATAR_PX["3xl"]} avatarObjectUrl={avatarObjectUrl} alt="" />
+            <AgentAvatar
+              runtime={agent.runtime}
+              size={AVATAR_PX["3xl"]}
+              avatarObjectUrl={avatarObjectUrl}
+              alt=""
+            />
             <span aria-hidden="true" className="agent-portrait-spark" />
           </span>
           <div className="agent-page-name">
@@ -235,7 +247,10 @@ function AgentHeaderLayout({
                   aria-label={presenceDisplay.a11yLabel}
                   title={presenceDisplay.detail}
                 >
-                  <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`} />
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 shrink-0 rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`}
+                  />
                   {presenceDisplay.label}
                 </span>
               ) : null}
@@ -249,7 +264,13 @@ function AgentHeaderLayout({
         {!fullBar.active && (message || auxiliary.length > 0 || onDelete) ? (
           <div className="agent-page-actions">
             {message ? (
-              <HeaderAction compact={false} label={message.label} title={message.title} disabled={message.disabled} onClick={message.run}>
+              <HeaderAction
+                compact={false}
+                label={message.label}
+                title={message.title}
+                disabled={message.disabled}
+                onClick={message.run}
+              >
                 <message.Icon className="size-3.5" />
               </HeaderAction>
             ) : null}

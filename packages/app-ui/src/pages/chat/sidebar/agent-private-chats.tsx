@@ -47,8 +47,11 @@ export function useAgentPrivateChatRows(
     const byScope = new Map(ids.map((id) => [`workspace:${id}`, id]));
     const subs = [...byScope.keys()].map(subscribeWsScope);
     const off = onWsFrame((frame) => {
-      if (frame.type !== "snapshot_required" &&
-          !(frame.type === "event" && frame.kind === "workspace_channels_changed")) return;
+      if (
+        frame.type !== "snapshot_required" &&
+        !(frame.type === "event" && frame.kind === "workspace_channels_changed")
+      )
+        return;
       const id = byScope.get(frame.scope);
       if (!id) return;
       void qc.invalidateQueries({ queryKey: workspaceChannelsQueryKey(id) });
@@ -80,7 +83,9 @@ export function useAgentPrivateChatRows(
     rows,
     loading,
     failed: failed.length > 0,
-    retry: () => { for (const query of failed) void query.refetch(); },
+    retry: () => {
+      for (const query of failed) void query.refetch();
+    },
   };
 }
 
@@ -92,7 +97,8 @@ export function CreateAgentChatMenuItem({
   onCreate: () => void;
 }) {
   const viewer = useViewerUser().data;
-  if (!canCreateAgentHomeConversation(workspace, viewer && "id" in viewer ? viewer.id : null)) return null;
+  if (!canCreateAgentHomeConversation(workspace, viewer && "id" in viewer ? viewer.id : null))
+    return null;
   return (
     <AppContextMenuItem icon={<PlusIcon className="size-3.5" />} onSelect={onCreate}>
       {t("chat.newAgentConversation")}
@@ -130,7 +136,9 @@ export function AgentPrivateChatListRow({
                 ownerAgentAvatarUrls={ownerAgentAvatarUrls}
               />
             </span>
-            <span className="min-w-0 flex-1 truncate" title={row.label}>{row.label}</span>
+            <span className="min-w-0 flex-1 truncate" title={row.label}>
+              {row.label}
+            </span>
             <SidebarUnreadDot count={row.unread} />
           </ConversationRowLayout>
         }
@@ -145,7 +153,9 @@ export function AgentPrivateChatListRow({
           starred={false}
           workspaceMuted={undefined}
           onStar={() => star.mutate({ channelId: channel.id, starred: true })}
-          onArchive={() => archive.mutate({ channelId: channel.id, workspaceId: home.id, archived: true })}
+          onArchive={() =>
+            archive.mutate({ channelId: channel.id, workspaceId: home.id, archived: true })
+          }
           archivePending={archive.isPending}
         />
       </AppContextMenu>

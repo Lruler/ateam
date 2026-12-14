@@ -20,5 +20,7 @@ test('both extension bundles replace the complete previous tree and ignore unlis
       assert.deepEqual(readdirSync(dest).sort(), [...extensionFiles].sort());
       assert.equal(readFileSync(join(dest, 'manifest.json'), 'utf8'), 'manifest.json');
     }
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

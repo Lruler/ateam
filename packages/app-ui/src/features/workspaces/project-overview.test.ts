@@ -243,11 +243,16 @@ describe("project overview channel directory", () => {
   });
   it("distinguishes unnamed links with the same path", () => {
     const urls = ["https://example.test/check?run=1", "https://example.test/check?run=2#log"];
-    const html = renderProject(true, false, "/projects/project", urls.map((url) => ({
-      kind: "other",
-      title: "",
-      url,
-    })));
+    const html = renderProject(
+      true,
+      false,
+      "/projects/project",
+      urls.map((url) => ({
+        kind: "other",
+        title: "",
+        url,
+      })),
+    );
     expect(html).toContain(">/check?run=1<");
     expect(html).toContain(">/check?run=2#log<");
     for (const url of urls)

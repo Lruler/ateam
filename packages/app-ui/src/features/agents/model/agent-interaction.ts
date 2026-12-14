@@ -1,8 +1,4 @@
-import type {
-  AgentDto,
-  AgentRuntimeSeatDto,
-  AgentRuntimeStateDto,
-} from "@ateam/shared";
+import type { AgentDto, AgentRuntimeSeatDto, AgentRuntimeStateDto } from "@ateam/shared";
 
 /** Only viewer-readable, open workspace channels are valid navigation targets. */
 export function agentChannelTargets(state: AgentRuntimeStateDto | undefined) {
@@ -33,4 +29,3 @@ export function agentRunAction(seat: AgentRuntimeSeatDto | undefined) {
   if (seat?.status === "crashed") return "retry" as const;
   return seat?.cli_session_id ? ("resume" as const) : ("start" as const);
 }
-

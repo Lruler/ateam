@@ -1,5 +1,12 @@
 import { useMemo } from "react";
-import { computeNewLineNumber, computeOldLineNumber, Diff, Hunk, parseDiff, type RenderGutter } from "react-diff-view";
+import {
+  computeNewLineNumber,
+  computeOldLineNumber,
+  Diff,
+  Hunk,
+  parseDiff,
+  type RenderGutter,
+} from "react-diff-view";
 import { createTwoFilesPatch } from "diff";
 import "react-diff-view/style/index.css";
 import { t } from "@/lib/i18n";
@@ -42,19 +49,30 @@ export default function ProjectDiffRenderer({
       return [];
     }
   }, [source]);
-  const renderGutter: RenderGutter | undefined = onSelectLine && "patch" in source
-    ? ({ change, side, renderDefault }) => {
-        const number = side === "old" ? computeOldLineNumber(change) : computeNewLineNumber(change);
-        if (number < 1) return renderDefault();
-        const label = t(side === "old" ? "teamWork.reviewLineBefore" : "teamWork.reviewLineAfter", { number });
-        return (
-          <button type="button" className="focus-outline" data-review-line aria-label={label} title={label}
-            onClick={() => onSelectLine({ number, side, text: change.content })}>
-            {number}
-          </button>
-        );
-      }
-    : undefined;
+  const renderGutter: RenderGutter | undefined =
+    onSelectLine && "patch" in source
+      ? ({ change, side, renderDefault }) => {
+          const number =
+            side === "old" ? computeOldLineNumber(change) : computeNewLineNumber(change);
+          if (number < 1) return renderDefault();
+          const label = t(
+            side === "old" ? "teamWork.reviewLineBefore" : "teamWork.reviewLineAfter",
+            { number },
+          );
+          return (
+            <button
+              type="button"
+              className="focus-outline"
+              data-review-line
+              aria-label={label}
+              title={label}
+              onClick={() => onSelectLine({ number, side, text: change.content })}
+            >
+              {number}
+            </button>
+          );
+        }
+      : undefined;
   if (!files.length) return <div className="project-diff-empty">{t("projects.noTextDiff")}</div>;
   return (
     <div className="project-diff-table">

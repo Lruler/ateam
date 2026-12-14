@@ -117,8 +117,12 @@
   font-size: 10px;
 }
 
-.task-detail-file-kind[data-kind="add"] { color: var(--success); }
-.task-detail-file-kind[data-kind="delete"] { color: var(--error); }
+.task-detail-file-kind[data-kind="add"] {
+  color: var(--success);
+}
+.task-detail-file-kind[data-kind="delete"] {
+  color: var(--error);
+}
 
 .task-detail-file-preview {
   min-width: 0;

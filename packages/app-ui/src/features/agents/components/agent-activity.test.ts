@@ -239,9 +239,9 @@ describe("presentToolCall", () => {
     });
     expect(quoted.arg).toBe("→ #ateam/ui polish");
     // `--target=value` form.
-    expect(
-      presentToolCall("Bash", { command: "ateam message send --target=dm:@shiki" }).arg,
-    ).toBe("→ dm:@shiki");
+    expect(presentToolCall("Bash", { command: "ateam message send --target=dm:@shiki" }).arg).toBe(
+      "→ dm:@shiki",
+    );
     // The encoded name form is shown readably: `%2F` is an in-segment slash and
     // `%20` a space, while the structural `/` between segments stays a separator.
     expect(
@@ -286,9 +286,9 @@ describe("presentToolCall", () => {
     // reader recognises the new form identically to the retired flag, since
     // activity rows are immutable historical command text (both forms coexist).
     expect(presentToolCall("Bash", { command: "ateam task claim 9" }).arg).toBe("#9");
-    expect(
-      presentToolCall("Bash", { command: "ateam task status 42 --status done" }).arg,
-    ).toBe("#42 → done");
+    expect(presentToolCall("Bash", { command: "ateam task status 42 --status done" }).arg).toBe(
+      "#42 → done",
+    );
     // create takes a source-message, never a task-number operand → no `#…`
     const create = presentToolCall("Bash", {
       command: "ateam task create --source-message-id abc --claim",
@@ -298,9 +298,7 @@ describe("presentToolCall", () => {
     // MUST NOT leak a number from a compound prefix — only the identified
     // `ateam task …` command's own args are read, not the wider shell
     // text (#task:1945, Cindy: `sleep 5 && …` must show #9, never #5).
-    expect(presentToolCall("Bash", { command: "sleep 5 && ateam task claim 9" }).arg).toBe(
-      "#9",
-    );
+    expect(presentToolCall("Bash", { command: "sleep 5 && ateam task claim 9" }).arg).toBe("#9");
     // …nor from a compound SUFFIX: args stop at the next unquoted separator, so
     // a trailing `&& echo --task-number 5` can't fake `#5` on a create.
     const createSuffix = presentToolCall("Bash", {
@@ -314,9 +312,9 @@ describe("presentToolCall", () => {
     // A `--status` write reads as "Task update"; a bare `task status` (a help/read,
     // e.g. `--help`) is not a mutation and stays "Task status" rather than posing
     // as one. Outcome, not verb spelling, still carries success/failure.
-    expect(
-      presentToolCall("Bash", { command: "ateam task status 42 --status done" }).verb,
-    ).toBe("Task update");
+    expect(presentToolCall("Bash", { command: "ateam task status 42 --status done" }).verb).toBe(
+      "Task update",
+    );
     const help = presentToolCall("Bash", { command: "ateam task status --help" });
     expect(help.verb).toBe("Task status");
     expect(help.arg).toBeNull();
@@ -330,16 +328,10 @@ describe("presentToolCall", () => {
     expect(presentToolCall("shell", { command: "grep -r ateam src/" }).verb).toBe("Shell");
     // separators INSIDE a quoted argument must not count as command boundaries
     // (the scanner tracks quote state, not just the char class).
-    expect(presentToolCall("Bash", { command: 'rg "(ateam message send)"' }).verb).toBe(
-      "Bash",
-    );
-    expect(presentToolCall("Bash", { command: "echo '; ateam task status'" }).verb).toBe(
-      "Bash",
-    );
+    expect(presentToolCall("Bash", { command: 'rg "(ateam message send)"' }).verb).toBe("Bash");
+    expect(presentToolCall("Bash", { command: "echo '; ateam task status'" }).verb).toBe("Bash");
     // but a real call after an UNQUOTED separator IS recognised (not raw Bash)
-    expect(presentToolCall("Bash", { command: "cd /x && ateam task claim" }).verb).not.toBe(
-      "Bash",
-    );
+    expect(presentToolCall("Bash", { command: "cd /x && ateam task claim" }).verb).not.toBe("Bash");
   });
 
   it("codex shell labels as Shell; unknown tool falls back to JSON", () => {

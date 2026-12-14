@@ -50,9 +50,13 @@ export function TaskProgressOverview({
       data-task-progress-touch={coarse || undefined}
     >
       <div className="task-progress-heading">
-        <h2 id={titleId} className="sr-only">{t("taskPage.progressOverview")}</h2>
+        <h2 id={titleId} className="sr-only">
+          {t("taskPage.progressOverview")}
+        </h2>
         <div className="task-progress-summary">
-          <span data-task-progress-spark aria-hidden="true"><MagicMark /></span>
+          <span data-task-progress-spark aria-hidden="true">
+            <MagicMark />
+          </span>
           <span role="status">{summary}</span>
         </div>
       </div>
@@ -74,38 +78,42 @@ export function TaskProgressOverview({
               title={actionLabel}
               onClick={() => onFocusStatus(status)}
             />
-          ) : <span key={status} className="task-progress-segment" {...props} />;
+          ) : (
+            <span key={status} className="task-progress-segment" {...props} />
+          );
         })}
       </div>
-      {!interactiveTrack && <ul className="task-progress-stages">
-        {stages.map(({ status, label, count }) => {
-          const contents = (
-            <>
-              <span className="task-progress-stage-label">
-                <span className="task-progress-stage-dot" aria-hidden="true" />
-                <span>{label}</span>
-              </span>
-              <span className="task-progress-stage-count">{boardCountLabel(count)}</span>
-            </>
-          );
-          return (
-            <li key={status} data-stage={status}>
-              {count ? (
-                <button
-                  type="button"
-                  className="task-progress-stage focus-outline"
-                  aria-label={t("taskPage.progressJump", { status: label, count })}
-                  onClick={() => onFocusStatus(status)}
-                >
-                  {contents}
-                </button>
-              ) : (
-                <span className="task-progress-stage">{contents}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>}
+      {!interactiveTrack && (
+        <ul className="task-progress-stages">
+          {stages.map(({ status, label, count }) => {
+            const contents = (
+              <>
+                <span className="task-progress-stage-label">
+                  <span className="task-progress-stage-dot" aria-hidden="true" />
+                  <span>{label}</span>
+                </span>
+                <span className="task-progress-stage-count">{boardCountLabel(count)}</span>
+              </>
+            );
+            return (
+              <li key={status} data-stage={status}>
+                {count ? (
+                  <button
+                    type="button"
+                    className="task-progress-stage focus-outline"
+                    aria-label={t("taskPage.progressJump", { status: label, count })}
+                    onClick={() => onFocusStatus(status)}
+                  >
+                    {contents}
+                  </button>
+                ) : (
+                  <span className="task-progress-stage">{contents}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

@@ -94,9 +94,7 @@ describe("messagePreviewText", () => {
         agentsByName: new Map([[custom.name, custom]]),
       }),
     ).toBe("@agent-d50e8515");
-    expect(messagePreviewText("<ateam://agent/agent-d50e8515>", directory)).toBe(
-      "@agent-d50e8515",
-    );
+    expect(messagePreviewText("<ateam://agent/agent-d50e8515>", directory)).toBe("@agent-d50e8515");
     expect(messagePreviewText(`<ateam://human/${backend.name}>`, directory)).toBe(
       `@${backend.name}`,
     );

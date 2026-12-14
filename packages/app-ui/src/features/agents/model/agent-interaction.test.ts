@@ -4,11 +4,7 @@ import type {
   AgentRuntimeSeatDto,
   AgentRuntimeStateDto,
 } from "@ateam/shared";
-import {
-  agentChannelTargets,
-  agentRunAction,
-  agentSeatForConversation,
-} from "./agent-interaction";
+import { agentChannelTargets, agentRunAction, agentSeatForConversation } from "./agent-interaction";
 
 const channel = (id: string, closed = false): AgentRuntimeParticipation => ({
   conversation_id: id,
@@ -75,5 +71,4 @@ describe("Agent page interaction targets", () => {
     expect(agentRunAction(seat("a", "starting"))).toBe("stop");
     expect(agentRunAction(seat("a", "active"))).toBe("stop");
   });
-
 });

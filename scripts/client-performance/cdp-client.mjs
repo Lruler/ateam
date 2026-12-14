@@ -15,9 +15,9 @@ export class CdpClient {
     this.sequence = 0;
     this.pending = new Map();
     this.listeners = new Map();
-    socket.on('message', raw => this.receive(raw));
+    socket.on('message', (raw) => this.receive(raw));
     socket.on('close', () => this.rejectPending(new Error('CDP socket closed')));
-    socket.on('error', error => this.rejectPending(error));
+    socket.on('error', (error) => this.rejectPending(error));
   }
 
   send(method, params) {
@@ -48,7 +48,9 @@ export class CdpClient {
       this.pending.delete(message.id);
       clearTimeout(pending.timer);
       if (message.error) {
-        pending.rejectPromise(new Error(`${pending.method} failed: ${JSON.stringify(message.error)}`));
+        pending.rejectPromise(
+          new Error(`${pending.method} failed: ${JSON.stringify(message.error)}`),
+        );
       } else {
         pending.resolvePromise(message.result);
       }

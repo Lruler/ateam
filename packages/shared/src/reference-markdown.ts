@@ -378,9 +378,13 @@ function collectShorthandMatches(source: string): ShorthandMatch[] {
 export function findShorthandRanges(source: string): ShorthandMatch[] {
   const matches = collectShorthandMatches(source);
   const offset = parserCoordinates(source).prefix.length;
-  return offset === 0 ? matches : matches.map(({ start, end, handle }) => ({
-    start: start + offset, end: end + offset, handle,
-  }));
+  return offset === 0
+    ? matches
+    : matches.map(({ start, end, handle }) => ({
+        start: start + offset,
+        end: end + offset,
+        handle,
+      }));
 }
 
 /**

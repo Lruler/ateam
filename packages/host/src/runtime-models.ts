@@ -64,7 +64,10 @@ export function createRuntimeModelsProbe(options: ProbeOptions = {}) {
     cacheKey: string,
     request: { force?: boolean; env?: NodeJS.ProcessEnv },
   ): Promise<RuntimeModelsResponse> {
-    let metadata: Pick<RuntimeModelsResponse, 'model_names' | 'reasoning_by_model' | 'default_model'> = {};
+    let metadata: Pick<
+      RuntimeModelsResponse,
+      'model_names' | 'reasoning_by_model' | 'default_model'
+    > = {};
     let models: string[];
     if (runtime === 'claude') {
       if (!(await resolve('claude'))) {

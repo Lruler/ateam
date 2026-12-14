@@ -47,7 +47,8 @@ export async function listAgentWorkspaceTree(
   const nodes: AgentWorkspaceTreeNode[] = [];
   try {
     if (params.view === 'skills') {
-      if (params.workspace_id) throw new AgentWorkspaceFsError('forbidden_path', 'skills belong to the agent home');
+      if (params.workspace_id)
+        throw new AgentWorkspaceFsError('forbidden_path', 'skills belong to the agent home');
       return { ok: true, tree: { nodes: await listAgentSkillFiles(baseDir) } };
     }
     const base = await resolveAgentHomeBase(baseDir);

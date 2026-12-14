@@ -68,11 +68,13 @@ describe('delegated task report target', () => {
     const getTaskDetail = vi.fn().mockRejectedValue(new Error('no read_tasks permission'));
     const target = '#conv:Conversation0001/thread:ThreadRoot000001';
     try {
-      await expect(report.run({
-        env,
-        client: { getTaskDetail, sendMessage } as any,
-        args: parsed([], { id: 'task-1', target }),
-      })).resolves.toEqual({ message_id: 'reply-1' });
+      await expect(
+        report.run({
+          env,
+          client: { getTaskDetail, sendMessage } as any,
+          args: parsed([], { id: 'task-1', target }),
+        }),
+      ).resolves.toEqual({ message_id: 'reply-1' });
       expect(getTaskDetail).not.toHaveBeenCalled();
       expect(sendMessage).toHaveBeenCalledWith({
         content: '核对通过。\n',
@@ -85,11 +87,13 @@ describe('delegated task report target', () => {
   });
 
   it('refuses a main-line target before reading the report', async () => {
-    await expect(report.run({
-      env,
-      client: {} as any,
-      args: parsed([], { id: 'task-1', target: '#conv:Conversation0001' }),
-    })).rejects.toMatchObject({ subkind: 'target_malformed' });
+    await expect(
+      report.run({
+        env,
+        client: {} as any,
+        args: parsed([], { id: 'task-1', target: '#conv:Conversation0001' }),
+      }),
+    ).rejects.toMatchObject({ subkind: 'target_malformed' });
   });
 });
 

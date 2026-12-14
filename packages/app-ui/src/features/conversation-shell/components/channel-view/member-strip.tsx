@@ -19,7 +19,9 @@ export function MemberStrip({
       onClick={onOpenMembers}
       data-member-count={count ?? undefined}
       aria-label={label}
-      aria-description={count === null ? undefined : t("conversationShell.memberDirectoryCount", { count })}
+      aria-description={
+        count === null ? undefined : t("conversationShell.memberDirectoryCount", { count })
+      }
       title={label}
       className="focus-outline flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-(--control-radius) px-1.5 text-text-secondary hover:bg-bg-hover hover:text-text-primary"
     >

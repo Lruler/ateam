@@ -40,7 +40,9 @@ export function ComposerLeadRecipient({
         <button
           type="button"
           className="cw-compose-lead-recipient"
-          aria-label={current ? `${chooseLabel} · ${current.display_name || current.name}` : chooseLabel}
+          aria-label={
+            current ? `${chooseLabel} · ${current.display_name || current.name}` : chooseLabel
+          }
           disabled={disabled || agents.length === 0}
         >
           {current && <LeadAvatar agent={current} />}
@@ -75,5 +77,7 @@ export function ComposerLeadRecipient({
 
 function LeadAvatar({ agent }: { agent: AgentDto }) {
   const avatar = useAgentAvatarObjectUrl(agent.avatar_url);
-  return <AgentAvatar runtime={agent.runtime} avatarObjectUrl={avatar} size={AVATAR_PX.xs} alt="" />;
+  return (
+    <AgentAvatar runtime={agent.runtime} avatarObjectUrl={avatar} size={AVATAR_PX.xs} alt="" />
+  );
 }

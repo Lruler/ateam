@@ -120,7 +120,9 @@ describe('reference destination grammar', () => {
     expect(parseReference(formatReference(ref))).toBeNull();
     const valid = { kind: 'human', handle: '𠮷小满２' } as const;
     expect(extractMessageReferences(`请${formatReferenceToken(valid)}看一下`)).toEqual([valid]);
-    expect(extractMessageReferences(`<ateam://human/${encodeURIComponent(valid.handle)}>`)).toEqual([]);
+    expect(extractMessageReferences(`<ateam://human/${encodeURIComponent(valid.handle)}>`)).toEqual(
+      [],
+    );
   });
 
   it('keeps the fast path sound: whatever parses is admitted by it', () => {
@@ -208,8 +210,7 @@ describe('reference delivery predicate', () => {
   it('deduplicates by principal, in first-occurrence order', () => {
     expect(
       extractMessageReferences(
-        '<ateam://human/shiki> then <ateam://agent/Alice> ' +
-          'then <ateam://human/shiki> again',
+        '<ateam://human/shiki> then <ateam://agent/Alice> ' + 'then <ateam://human/shiki> again',
       ),
     ).toEqual([{ kind: 'human', handle: 'shiki' }, alice]);
   });
@@ -217,9 +218,7 @@ describe('reference delivery predicate', () => {
   it('keeps kinds distinct for the same handle', () => {
     // A typed pointer that names the wrong kind is a wrong address, so the two
     // are different references even when one namespace guarantees one holder.
-    expect(
-      extractMessageReferences('<ateam://agent/shiki> <ateam://human/shiki>'),
-    ).toEqual([
+    expect(extractMessageReferences('<ateam://agent/shiki> <ateam://human/shiki>')).toEqual([
       { kind: 'agent', handle: 'shiki' },
       { kind: 'human', handle: 'shiki' },
     ]);
@@ -230,9 +229,7 @@ describe('reference delivery predicate', () => {
     // would overflow the stack on the send path.
     const depth = 2000;
     expect(extractMessageReferences(`${'> '.repeat(depth)}<ateam://agent/Alice>`)).toEqual([]); // quoted, at any depth
-    expect(extractMessageReferences(`${'- '.repeat(depth)}<ateam://agent/Alice>`)).toEqual([
-      alice,
-    ]); // nested lists are still prose, at any depth
+    expect(extractMessageReferences(`${'- '.repeat(depth)}<ateam://agent/Alice>`)).toEqual([alice]); // nested lists are still prose, at any depth
   });
 
   it('returns no references for a body without the literal', () => {

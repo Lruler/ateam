@@ -18,7 +18,8 @@ export const appShell = {
     retryPhoto: "Retry photo",
     continueWithoutPhoto: "Continue without photo",
     loadFailed: "Unable to load profile setup. Retry to continue.",
-    nameFormat: "Start with a letter and use up to 64 characters. Letters, numbers, hyphens, and underscores are allowed.",
+    nameFormat:
+      "Start with a letter and use up to 64 characters. Letters, numbers, hyphens, and underscores are allowed.",
     notCompleted: "Profile setup was not completed. Please try again.",
     confirmFailed: "Unable to confirm profile setup. Retry to check its status.",
     photoFailed: "Profile saved. Profile photo could not be uploaded.",

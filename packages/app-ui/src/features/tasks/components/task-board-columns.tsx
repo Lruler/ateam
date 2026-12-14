@@ -114,7 +114,8 @@ export function TaskBoardColumns({
   const lanesRef = useRef<HTMLDivElement>(null);
   const selectedStatus = selectedTaskId
     ? (Object.keys(columns) as TaskStatus[]).find((status) =>
-        columns[status].items.some((task) => task.id === selectedTaskId))
+        columns[status].items.some((task) => task.id === selectedTaskId),
+      )
     : undefined;
   useEffect(() => {
     const lanes = lanesRef.current;
@@ -125,8 +126,14 @@ export function TaskBoardColumns({
     const revealSelection = () => {
       const viewport = lanes.getBoundingClientRect();
       const activeLane = column.getBoundingClientRect();
-      if (viewport.width && (activeLane.left < viewport.left || activeLane.right > viewport.right)) {
-        lanes.scrollTo({ left: lanes.scrollLeft + activeLane.left - viewport.left, behavior: "instant" });
+      if (
+        viewport.width &&
+        (activeLane.left < viewport.left || activeLane.right > viewport.right)
+      ) {
+        lanes.scrollTo({
+          left: lanes.scrollLeft + activeLane.left - viewport.left,
+          behavior: "instant",
+        });
       }
     };
     revealSelection();
@@ -156,7 +163,10 @@ export function TaskBoardColumns({
         // Each lane clips its own scroll body, so settle the moved card in its destination.
         if (old && old.status !== status && row.animate) {
           row.animate(
-            [{ transform: "translateY(5px)", opacity: 0.8 }, { transform: "translateY(0)", opacity: 1 }],
+            [
+              { transform: "translateY(5px)", opacity: 0.8 },
+              { transform: "translateY(0)", opacity: 1 },
+            ],
             { duration: 180, easing: "ease-out" },
           );
         }
@@ -169,10 +179,10 @@ export function TaskBoardColumns({
       const x = old.position.left - position.left;
       const y = old.position.top - position.top;
       if (Math.abs(x) + Math.abs(y) < 2) continue;
-      row.animate(
-        [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }],
-        { duration: 310, easing: "cubic-bezier(.2,.65,.2,1)" },
-      );
+      row.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }], {
+        duration: 310,
+        easing: "cubic-bezier(.2,.65,.2,1)",
+      });
     }
     previousRows.current = next;
   }, [columns, window, view]);
@@ -182,17 +192,25 @@ export function TaskBoardColumns({
     const read = columns[status];
     return boardColumnTotal(counts, status) !== 0 || read.items.length > 0 || read.isError;
   });
-  const specs = view === "board" && nonEmpty.length > 0
-    ? allSpecs.filter((column) => (column.status !== "done" && column.status !== "closed") || nonEmpty.includes(column))
-    : nonEmpty;
+  const specs =
+    view === "board" && nonEmpty.length > 0
+      ? allSpecs.filter(
+          (column) =>
+            (column.status !== "done" && column.status !== "closed") || nonEmpty.includes(column),
+        )
+      : nonEmpty;
   function focusStatus(status: TaskStatus) {
     const board = boardRef.current;
-    const section = board?.querySelector<HTMLElement>(`[data-tasks-column][data-status="${status}"]`);
+    const section = board?.querySelector<HTMLElement>(
+      `[data-tasks-column][data-status="${status}"]`,
+    );
     const header = section?.querySelector<HTMLButtonElement>("[data-tasks-column-header]");
     if (!board || !section || !header) return;
     if (isCollapsed(status)) onToggleCollapse(status);
     header.focus({ preventScroll: true });
-    const behavior = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const behavior = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth";
     const lanes = lanesRef.current;
     if (view === "board" && lanes) {
       const offset = section.getBoundingClientRect().left - lanes.getBoundingClientRect().left;
@@ -200,7 +218,12 @@ export function TaskBoardColumns({
     } else {
       const stickyOffset = Number.parseFloat(getComputedStyle(header).top) || 0;
       board.scrollTo({
-        top: board.scrollTop + section.getBoundingClientRect().top - board.getBoundingClientRect().top - stickyOffset - 8,
+        top:
+          board.scrollTop +
+          section.getBoundingClientRect().top -
+          board.getBoundingClientRect().top -
+          stickyOffset -
+          8,
         behavior,
       });
     }
@@ -240,10 +263,20 @@ export function TaskBoardColumns({
     >
       <div className="task-workflow-list">
         <div className="task-view-bar">
-          <TaskProgressOverview counts={counts} onFocusStatus={focusStatus} condensed={view === "board"} />
+          <TaskProgressOverview
+            counts={counts}
+            onFocusStatus={focusStatus}
+            condensed={view === "board"}
+          />
           <div className="task-view-switch" role="group" aria-label={t("taskPage.view")}>
             {(["board", "list"] as const).map((option) => (
-              <button type="button" key={option} aria-pressed={view === option} className="focus-outline" onClick={() => onViewChange(option)}>
+              <button
+                type="button"
+                key={option}
+                aria-pressed={view === option}
+                className="focus-outline"
+                onClick={() => onViewChange(option)}
+              >
                 <span data-task-view-mode={option} aria-hidden="true" />
                 {t(option === "board" ? "taskPage.boardView" : "taskPage.listView")}
               </button>
@@ -251,9 +284,15 @@ export function TaskBoardColumns({
           </div>
         </div>
         {specs.length === 0 ? (
-          <p className="task-workspace-empty" role="status">{t("taskPage.noTasks")}</p>
+          <p className="task-workspace-empty" role="status">
+            {t("taskPage.noTasks")}
+          </p>
         ) : (
-          <div className="task-stage-list" ref={lanesRef} data-task-lanes={view === "board" || undefined}>
+          <div
+            className="task-stage-list"
+            ref={lanesRef}
+            data-task-lanes={view === "board" || undefined}
+          >
             {specs.map(group)}
           </div>
         )}
@@ -395,7 +434,9 @@ function StatusGroup({
           )}
           aria-hidden
         />
-        <span className="task-stage-icon" aria-hidden><StageIcon size={16} /></span>
+        <span className="task-stage-icon" aria-hidden>
+          <StageIcon size={16} />
+        </span>
         <span
           data-task-group-title
           className={cn(
@@ -425,7 +466,9 @@ function StatusGroup({
           ) : isError && items.length === 0 ? (
             <div className="task-stage-notice" role="status">
               <span>{t("tasks.couldntLoadTasks")}</span>
-              <button type="button" className="focus-outline" onClick={onRetry}>{t("common.retry")}</button>
+              <button type="button" className="focus-outline" onClick={onRetry}>
+                {t("common.retry")}
+              </button>
             </div>
           ) : items.length === 0 ? (
             total === 0 ? null : (
@@ -439,7 +482,9 @@ function StatusGroup({
               {isError && (
                 <li className="task-stage-notice">
                   <span>{t("tasks.couldntLoadTasks")}</span>
-                  <button type="button" className="focus-outline" onClick={onRetry}>{t("common.retry")}</button>
+                  <button type="button" className="focus-outline" onClick={onRetry}>
+                    {t("common.retry")}
+                  </button>
                 </li>
               )}
               {/* Tail sentinel: grows the window as it comes into view, which is
@@ -472,9 +517,11 @@ function TaskRow({
   const { absolute, relative } = useRelativeTime(task.created_at);
   const channelLabel = taskChannelLabel(task);
   const workspaceId = taskWorkspaceId(task);
-  const projectLabel = workspaceNames && (workspaceId === null
-    ? t("taskPage.privateTasks")
-    : (workspaceNames.get(workspaceId) ?? t("taskPage.unnamedWorkspace")));
+  const projectLabel =
+    workspaceNames &&
+    (workspaceId === null
+      ? t("taskPage.privateTasks")
+      : (workspaceNames.get(workspaceId) ?? t("taskPage.unnamedWorkspace")));
   const sourceLabel = [projectLabel, channelLabel].filter(Boolean).join(" · ");
   const detailLabel = `${t("tasks.openTaskDetail")} #${task.task_number} · ${task.title}`;
 
@@ -540,9 +587,17 @@ function TaskRow({
               ) : (
                 <ChannelIcon variant="utility" density="sm" className="shrink-0 text-text-muted" />
               )}
-              {projectLabel && <span data-task-row-project dir="auto">{projectLabel}</span>}
+              {projectLabel && (
+                <span data-task-row-project dir="auto">
+                  {projectLabel}
+                </span>
+              )}
               {projectLabel && channelLabel && <span aria-hidden>·</span>}
-              {channelLabel && <span className="min-w-0 truncate" dir="auto">{channelLabel}</span>}
+              {channelLabel && (
+                <span className="min-w-0 truncate" dir="auto">
+                  {channelLabel}
+                </span>
+              )}
             </>
           )}
         </span>
@@ -551,8 +606,15 @@ function TaskRow({
         </span>
         <span data-task-row-status className="relative z-(--z-raised) flex">
           {onStatusChange ? (
-            <TaskStatusButton status={task.status} onChange={onStatusChange} accentDone className="w-full" />
-          ) : <TaskStatusBadge status={task.status} accentDone />}
+            <TaskStatusButton
+              status={task.status}
+              onChange={onStatusChange}
+              accentDone
+              className="w-full"
+            />
+          ) : (
+            <TaskStatusBadge status={task.status} accentDone />
+          )}
           <span data-task-row-spark className="pointer-events-none absolute inset-0" aria-hidden />
         </span>
       </div>

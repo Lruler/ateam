@@ -20,10 +20,10 @@ function makeChannel(id: string, attributes: Partial<Channel> = {}): Channel {
 describe("an Agent's private home chat", () => {
   it("opens the preferred authorized private conversation regardless of directory sort", () => {
     const home = { id: "home", dm_channel_ids: ["first", "second"] };
-    expect(agentHomeChat(home, [
-      makeChannel("second"),
-      makeChannel("first"),
-    ])).toEqual({ workspaceId: "home", conversationId: "first" });
+    expect(agentHomeChat(home, [makeChannel("second"), makeChannel("first")])).toEqual({
+      workspaceId: "home",
+      conversationId: "first",
+    });
   });
 
   it("skips closed, archived, foreign, public and non-member conversations", () => {

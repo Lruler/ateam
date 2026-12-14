@@ -1,5 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { decodeMessageSeq, type ConversationMessagesDto, type DirectPairListItem, type TaskDetailDto } from "@ateam/shared";
+import {
+  decodeMessageSeq,
+  type ConversationMessagesDto,
+  type DirectPairListItem,
+  type TaskDetailDto,
+} from "@ateam/shared";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -104,22 +109,24 @@ function renderDetail(task: TaskDetailDto, pair?: DirectPairListItem, replyCount
   if (task.nav.kind === "source" && replyCount !== undefined) {
     const { conversation_id, message_id } = task.nav.ref;
     client.setQueryData<ConversationMessagesDto>(threadRootKey(conversation_id, message_id), {
-      messages: [{
-        id: message_id,
-        conversation_id,
-        from_kind: "user",
-        from_agent_id: null,
-        from_user_id: "me",
-        author: null,
-        content: "Source message",
-        metadata: null,
-        attachments: null,
-        reactions: null,
-        seq: decodeMessageSeq(1),
-        created_at: 1,
-        thread_root_id: null,
-        linked_task: null,
-      }],
+      messages: [
+        {
+          id: message_id,
+          conversation_id,
+          from_kind: "user",
+          from_agent_id: null,
+          from_user_id: "me",
+          author: null,
+          content: "Source message",
+          metadata: null,
+          attachments: null,
+          reactions: null,
+          seq: decodeMessageSeq(1),
+          created_at: 1,
+          thread_root_id: null,
+          linked_task: null,
+        },
+      ],
       reply_counts_by_root: { [message_id]: replyCount },
       has_more_before: false,
       has_more_after: false,
@@ -127,18 +134,26 @@ function renderDetail(task: TaskDetailDto, pair?: DirectPairListItem, replyCount
     });
   }
   client.setQueryData(taskDetailKey(task.id), task);
-  return renderToStaticMarkup(createElement(
-    QueryClientProvider,
-    { client },
-    createElement(StaticRouter, { location: "/tasks" }, createElement(NavigationContext.Provider, { value: navigation },
-      createElement(TaskDetailPanel, {
-        taskId: task.id,
-        directConversationId: pair?.conversation_id,
-        onEditingChange: vi.fn(),
-        onJump: vi.fn(),
-      }),
-    )),
-  ));
+  return renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(
+        StaticRouter,
+        { location: "/tasks" },
+        createElement(
+          NavigationContext.Provider,
+          { value: navigation },
+          createElement(TaskDetailPanel, {
+            taskId: task.id,
+            directConversationId: pair?.conversation_id,
+            onEditingChange: vi.fn(),
+            onJump: vi.fn(),
+          }),
+        ),
+      ),
+    ),
+  );
 }
 
 it("keeps historical private task details and their source without exposing mutations", () => {
@@ -211,14 +226,20 @@ it("offers direct access to a discussion for a task sourced from a group root or
 
   const reply = renderDetail({
     ...task,
-    nav: { kind: "source", ref: { conversation_id: "group", message_id: "reply", thread_root_id: "source" } },
+    nav: {
+      kind: "source",
+      ref: { conversation_id: "group", message_id: "reply", thread_root_id: "source" },
+    },
   });
   expect(reply).toContain("data-task-open-thread");
   expect(reply).toContain("data-task-source-menu");
 
   const crossConversationReply = renderDetail({
     ...task,
-    nav: { kind: "source", ref: { conversation_id: "another-group", message_id: "reply", thread_root_id: "source" } },
+    nav: {
+      kind: "source",
+      ref: { conversation_id: "another-group", message_id: "reply", thread_root_id: "source" },
+    },
   });
   expect(crossConversationReply).toContain("data-task-view-jump");
   expect(crossConversationReply).not.toContain("data-task-open-thread");
@@ -231,7 +252,10 @@ it("offers direct access to a discussion for a task sourced from a group root or
   const createdEvent = renderDetail({
     ...task,
     source_message_id: null,
-    nav: { kind: "created_event", ref: { conversation_id: "group", message_id: "event", thread_root_id: "source" } },
+    nav: {
+      kind: "created_event",
+      ref: { conversation_id: "group", message_id: "event", thread_root_id: "source" },
+    },
   });
   expect(createdEvent).toContain("data-task-view-jump");
   expect(createdEvent).toContain(t("tasks.viewInConversation"));

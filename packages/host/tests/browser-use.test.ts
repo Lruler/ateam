@@ -7,11 +7,7 @@ import { BROWSER_TOOLS } from '../src/browser-use/tools.js';
 import { claimTab, TAB_LEASE_MS, withBrowserLock } from '../src/browser-use/coordinator.js';
 import { buildProfileMcpSpawnArgs } from '../src/daemon/mcp-spawn.js';
 import { TraeDriver } from '../src/drivers/trae.js';
-import {
-  runtimeCatalogEntry,
-  setCurrentChromeMcpEnabled,
-  type RuntimeKind,
-} from '@ateam/shared';
+import { runtimeCatalogEntry, setCurrentChromeMcpEnabled, type RuntimeKind } from '@ateam/shared';
 import type { DaemonLogger } from '../src/daemon/logger.js';
 
 const dirs: string[] = [];

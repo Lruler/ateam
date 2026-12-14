@@ -44,7 +44,9 @@ export const ChannelRow = forwardRef<HTMLDivElement, ChannelRowProps>(function C
           <MutedMarker />
         </span>
       ) : null}
-      {badge ? <SidebarUnreadDot count={badge.count} tier={badge.tier} className="ml-auto" /> : null}
+      {badge ? (
+        <SidebarUnreadDot count={badge.count} tier={badge.tier} className="ml-auto" />
+      ) : null}
     </ConversationRowLayout>
   );
 });

@@ -1,4 +1,4 @@
-"use strict";
+'use strict';
 
 async function readConfig(path) {
   const response = await fetch(path);
@@ -6,34 +6,48 @@ async function readConfig(path) {
 }
 
 async function linkDownload() {
-  const release = await readConfig("./release.json");
-  if (release?.repository !== "Lruler/ateam" ||
-      !/^\d+\.\d+\.\d+(?:[-+][\w.-]+)*$/.test(release.version)) return;
+  const release = await readConfig('./release.json');
+  if (
+    release?.repository !== 'Lruler/ateam' ||
+    !/^\d+\.\d+\.\d+(?:[-+][\w.-]+)*$/.test(release.version)
+  )
+    return;
 
-  const tag = "v" + release.version;
-  const url = "https://github.com/Lruler/ateam/releases/download/" + tag + "/Ateam-" + release.version + "-arm64.dmg";
-  if (release.mac?.url === url) document.querySelector("[data-download]").href = url;
+  const tag = 'v' + release.version;
+  const url =
+    'https://github.com/Lruler/ateam/releases/download/' +
+    tag +
+    '/Ateam-' +
+    release.version +
+    '-arm64.dmg';
+  if (release.mac?.url === url) document.querySelector('[data-download]').href = url;
 }
 
 function animateSections() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window))
+    return;
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.add("is-visible");
-      observer.unobserve(target);
-    }
-  }, { threshold: .25 });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('is-visible');
+        observer.unobserve(target);
+      }
+    },
+    { threshold: 0.25 },
+  );
 
-  for (const item of document.querySelectorAll("[data-reveal]")) observer.observe(item);
+  for (const item of document.querySelectorAll('[data-reveal]')) observer.observe(item);
 }
 
 animateSections();
 void linkDownload().catch(() => {});
 
 (() => {
-  const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const motion = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)',
+  );
   let layer;
   let lastPoint;
   let gilded = false;
@@ -46,17 +60,21 @@ void linkDownload().catch(() => {});
 
   function leaveSpark(event) {
     if (event.pointerType !== 'mouse' || event.buttons) return;
-    const {clientX: x, clientY: y, timeStamp: time} = event;
-    if (event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) {
+    const { clientX: x, clientY: y, timeStamp: time } = event;
+    if (
+      event.target.closest?.(
+        'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+      )
+    ) {
       lastPoint = null;
       return;
     }
     if (!lastPoint) {
-      lastPoint = {x, y, time};
+      lastPoint = { x, y, time };
       return;
     }
     if (time - lastPoint.time < 75 || Math.hypot(x - lastPoint.x, y - lastPoint.y) < 25) return;
-    lastPoint = {x, y, time};
+    lastPoint = { x, y, time };
 
     if (!layer) {
       layer = document.createElement('div');
@@ -68,9 +86,9 @@ void linkDownload().catch(() => {});
     const spark = document.createElement('i');
     spark.className = gilded ? 'stardust-spark is-gold' : 'stardust-spark';
     gilded = !gilded;
-    spark.style.left = (x + 6) + 'px';
-    spark.style.top = (y + 8) + 'px';
-    spark.addEventListener('animationend', () => spark.remove(), {once: true});
+    spark.style.left = x + 6 + 'px';
+    spark.style.top = y + 8 + 'px';
+    spark.addEventListener('animationend', () => spark.remove(), { once: true });
     layer.append(spark);
   }
 
@@ -79,8 +97,8 @@ void linkDownload().catch(() => {});
     document.removeEventListener('pointerdown', clearTrail);
     clearTrail();
     if (!motion.matches || document.hidden) return;
-    document.addEventListener('pointermove', leaveSpark, {passive: true});
-    document.addEventListener('pointerdown', clearTrail, {passive: true});
+    document.addEventListener('pointermove', leaveSpark, { passive: true });
+    document.addEventListener('pointerdown', clearTrail, { passive: true });
   }
 
   motion.addEventListener('change', sync);

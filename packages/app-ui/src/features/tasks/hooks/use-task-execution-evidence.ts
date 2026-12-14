@@ -34,8 +34,8 @@ export function projectTaskExecutionEvidence(
 ): TaskEvidence {
   if (task.place.kind !== "workspace") return EMPTY_EVIDENCE;
 
-  const events = (work.task_events ?? []).filter((event) =>
-    event.task_id === task.id && event.channel_id === task.place.conversation_id,
+  const events = (work.task_events ?? []).filter(
+    (event) => event.task_id === task.id && event.channel_id === task.place.conversation_id,
   );
   const turnTasks = new Map<string, Set<string>>();
   // The flag also covers the server's task-event window. A partial window
@@ -52,20 +52,24 @@ export function projectTaskExecutionEvidence(
 
   function association(record: ProjectChange): TaskEvidenceAssociation | null {
     if (record.task) return record.task.id === task.id ? "task_link" : null;
-    if (record.channel_id !== task.place.conversation_id || record.source_kind === "direct_pair") return null;
+    if (record.channel_id !== task.place.conversation_id || record.source_kind === "direct_pair")
+      return null;
     const key = turnCoordinate(record);
     const tasks = key ? turnTasks.get(key) : undefined;
     return tasks?.size === 1 && tasks.has(task.id) ? "shared_turn" : null;
   }
 
-  const agentNames = new Map((work.agents ?? []).map((agent) => [agent.agent_id, agent.agent_name]));
+  const agentNames = new Map(
+    (work.agents ?? []).map((agent) => [agent.agent_id, agent.agent_name]),
+  );
   const assignee = task.assignee?.type === "agent" ? task.assignee : undefined;
   const runs = work.runs.flatMap((run): TaskEvidenceRun[] => {
     if (run.task?.id !== task.id) return [];
-    const agentName = agentNames.get(run.agent_id)
-      ?? (assignee?.id === run.agent_id ? assignee.name : undefined)
-      ?? events.find((event) => event.agent_id === run.agent_id)?.agent_name
-      ?? run.agent_id;
+    const agentName =
+      agentNames.get(run.agent_id) ??
+      (assignee?.id === run.agent_id ? assignee.name : undefined) ??
+      events.find((event) => event.agent_id === run.agent_id)?.agent_name ??
+      run.agent_id;
     return [{ ...run, agentName }];
   });
   return {
@@ -90,12 +94,12 @@ export function useTaskExecutionEvidence(task: TaskDetailDto | undefined) {
     enabled: !!workspaceId,
     retry: false,
     refetchOnWindowFocus: "always",
-    refetchInterval: (query) => projectWorkUnavailable(query.state.error) ? false : 5000,
+    refetchInterval: (query) => (projectWorkUnavailable(query.state.error) ? false : 5000),
   });
   const record = work.isSuccess ? work.data : undefined;
   const unavailable = !workspaceId || projectWorkUnavailable(work.error);
   const evidence = useMemo(
-    () => task && record ? projectTaskExecutionEvidence(task, record) : EMPTY_EVIDENCE,
+    () => (task && record ? projectTaskExecutionEvidence(task, record) : EMPTY_EVIDENCE),
     [record, task],
   );
   return {

@@ -187,10 +187,7 @@ describe('the readable form names a coordinate, not an allocation', () => {
   });
 
   it('carries a reply cluster on the same token, as the id form does', () => {
-    const rendered = formatStreamAddressToken(
-      target(CONV, ROOT),
-      naming('ateam', 'UI/UX 优化'),
-    );
+    const rendered = formatStreamAddressToken(target(CONV, ROOT), naming('ateam', 'UI/UX 优化'));
     expect(rendered.token).toBe(`#ateam/UI%2FUX%20优化/thread:${ROOT}`);
     expect(parseDeliveryTargetInput(rendered.token)).toEqual({
       kind: 'named_stream',

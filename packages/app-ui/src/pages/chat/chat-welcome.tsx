@@ -3,11 +3,7 @@ import { PaneShell } from "@/components/layout/pane-shell";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 
-export function ChatWelcome({
-  onRetryProjects,
-}: {
-  onRetryProjects?: () => void;
-}): JSX.Element {
+export function ChatWelcome({ onRetryProjects }: { onRetryProjects?: () => void }): JSX.Element {
   return (
     <PaneShell role="chat" className="chat-welcome">
       <div className="chat-welcome-scroll">

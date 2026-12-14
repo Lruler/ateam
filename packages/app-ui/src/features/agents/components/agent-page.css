@@ -483,9 +483,15 @@
   background: var(--agent-graph-accent);
 }
 
-.agent-activity-point[data-count="2"] span { --activity-point-size: 10px; }
-.agent-activity-point[data-count="3"] span { --activity-point-size: 12px; }
-.agent-activity-point[data-count="4"] span { --activity-point-size: 14px; }
+.agent-activity-point[data-count="2"] span {
+  --activity-point-size: 10px;
+}
+.agent-activity-point[data-count="3"] span {
+  --activity-point-size: 12px;
+}
+.agent-activity-point[data-count="4"] span {
+  --activity-point-size: 14px;
+}
 
 .agent-activity-point[aria-pressed="true"] span {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent-graph-accent) 18%, transparent);
@@ -607,7 +613,7 @@
     background: linear-gradient(90deg, transparent, #7196ee);
     box-shadow: 0 0 6px #a0c2ff80;
     content: "";
-    animation: agent-portrait-meteor 550ms cubic-bezier(.22, .7, .4, 1) both;
+    animation: agent-portrait-meteor 550ms cubic-bezier(0.22, 0.7, 0.4, 1) both;
   }
 
   .agent-portrait-spark::after {
@@ -625,24 +631,55 @@
 }
 
 @keyframes agent-portrait-meteor {
-  0% { opacity: 0; transform: translate(-18px, 12px) rotate(-33deg) scaleX(.5); }
-  28% { opacity: 1; }
-  63% { opacity: .78; }
-  100% { opacity: 0; transform: translate(22px, -14px) rotate(-33deg) scaleX(.86); }
+  0% {
+    opacity: 0;
+    transform: translate(-18px, 12px) rotate(-33deg) scaleX(0.5);
+  }
+  28% {
+    opacity: 1;
+  }
+  63% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(22px, -14px) rotate(-33deg) scaleX(0.86);
+  }
 }
 
 @keyframes agent-portrait-glint {
-  0%, 100% { opacity: 0; transform: scale(.7); }
-  35% { opacity: .95; transform: scale(1); }
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  35% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
 }
 
 @container agent-page (max-width: 500px) {
-  [data-profile-host="agent"] .agent-header-full { flex-wrap: wrap; gap: 10px; }
-  .agent-page-actions { margin-inline-start: auto; }
-  .agent-activity-overview { padding: 12px; }
-  .agent-activity-overview-heading { flex-wrap: wrap; gap: 4px; }
-  .agent-activity-matrix-row { grid-template-columns: minmax(38px, 1fr) repeat(var(--activity-columns), minmax(0, 1fr)); }
-  .agent-activity-axis time { font-size: 9px; }
+  [data-profile-host="agent"] .agent-header-full {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .agent-page-actions {
+    margin-inline-start: auto;
+  }
+  .agent-activity-overview {
+    padding: 12px;
+  }
+  .agent-activity-overview-heading {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .agent-activity-matrix-row {
+    grid-template-columns: minmax(38px, 1fr) repeat(var(--activity-columns), minmax(0, 1fr));
+  }
+  .agent-activity-axis time {
+    font-size: 9px;
+  }
 }
 
 .agent-section-scroll {

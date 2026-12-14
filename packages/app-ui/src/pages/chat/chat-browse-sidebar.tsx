@@ -62,9 +62,11 @@ export function ChatBrowseSidebar({
   const selectDirectPair = useEventCallback(nav.toDirect);
   const selectDirectDraft = useEventCallback(nav.toDirectDraft);
   const createChannel = useEventCallback(actions.setCreateChannelWorkspaceId);
-  const openProject = useEventCallback((workspaceId: string) => nav.go(routes.project(workspaceId)));
-  const openProjectTasks = useEventCallback(
-    (workspaceId: string) => nav.go(scopedStudioUrl("tasks", workspaceId)),
+  const openProject = useEventCallback((workspaceId: string) =>
+    nav.go(routes.project(workspaceId)),
+  );
+  const openProjectTasks = useEventCallback((workspaceId: string) =>
+    nav.go(scopedStudioUrl("tasks", workspaceId)),
   );
   const openWorkspaceSettings = useEventCallback(actions.setWorkspaceSettingsId);
   const createWorkspace = useEventCallback(actions.openCreateWorkspace);
@@ -96,7 +98,11 @@ export function ChatBrowseSidebar({
       workspacesLoading={workspacesLoading}
       retryWorkspaces={workspacesLoadFailed ? retryWorkspaces : undefined}
       workspaces={rows}
-      activeWorkspaceId={activeWorkspaceId !== undefined ? activeWorkspaceId : (route.workspaceId ?? selectedWorkspaceId)}
+      activeWorkspaceId={
+        activeWorkspaceId !== undefined
+          ? activeWorkspaceId
+          : (route.workspaceId ?? selectedWorkspaceId)
+      }
       agentsById={agentsById}
       selectedChannelId={sidebarSelectedConversationId}
       onSelectChannel={selectChannel}

@@ -1,8 +1,4 @@
-import {
-  forwardRef,
-  type KeyboardEventHandler,
-  type PointerEventHandler,
-} from "react";
+import { forwardRef, type KeyboardEventHandler, type PointerEventHandler } from "react";
 
 interface SplitterTrackProps {
   onPointerDown?: PointerEventHandler<HTMLDivElement>;

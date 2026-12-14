@@ -103,28 +103,27 @@ it("keeps every page of every Tab's stack", () => {
   expect(s.getSnapshot().keptPages).not.toContain(settings);
 });
 
-
 it("opens all tasks on the compact tab and keeps the chat draft history", () => {
   const s = new NavigationStore("/chat/d/draft");
-  s.selectTab("tasks",true);
+  s.selectTab("tasks", true);
   expect(url(s)).toBe("/tasks?project=");
   expect(s.getSnapshot().canBack).toBe(false);
-  s.openSection("tasks","/projects");
+  s.openSection("tasks", "/projects");
   s.go("/projects/design?view=channels");
-  s.selectTab("chat",true);
+  s.selectTab("chat", true);
   expect(url(s)).toBe("/chat/d/draft");
-  s.selectTab("tasks",true);
+  s.selectTab("tasks", true);
   expect(url(s)).toBe("/projects/design?view=channels");
   s.back();
   expect(url(s)).toBe("/projects");
-  s.selectTab("tasks",true);
+  s.selectTab("tasks", true);
   expect(url(s)).toBe("/tasks?project=");
 });
 
 it("opens Me even when a legacy desktop project was parked on its history", () => {
   const s = new NavigationStore("/projects/design");
-  s.selectTab("chat",true);
-  s.selectTab("me",true);
+  s.selectTab("chat", true);
+  s.selectTab("me", true);
   expect(url(s)).toBe("/me");
   s.back();
   expect(url(s)).toBe("/projects/design");

@@ -237,34 +237,64 @@ try {
 `;
 
 export function useProfileTool(
-  root: string, agentId: string, names: string[], change?: ProfileChange,
+  root: string,
+  agentId: string,
+  names: string[],
+  change?: ProfileChange,
 ): Promise<ProfileState> {
   return new Promise((resolve, reject) => {
-    const child = execFile(process.execPath, ['--input-type=commonjs', '-e', profileTool], {
-      cwd: root,
-      env: { ELECTRON_RUN_AS_NODE: '1', SystemRoot: process.env.SystemRoot },
-      timeout: 15_000,
-      maxBuffer: 2 * PROFILE_FILE_EDIT_LIMIT,
-      windowsHide: true,
-    }, (error, stdout) => {
-      if (error) {
-        const code = error.code === 41 ? 'forbidden_path' : error.code === 44 ? 'not_found' : 'fs_unavailable';
-        const message = error.code === 42
-          ? 'The Agent profile changed during installation. Refresh its capability list and try again.'
-          : 'The capability manager could not access the Agent profile.';
-        reject(new AgentCapabilitiesError(code, message));
-        return;
-      }
-      try {
-        resolve(JSON.parse(stdout) as ProfileState);
-      } catch {
-        reject(new AgentCapabilitiesError('fs_unavailable', 'Could not read capability installation status'));
-      }
-    });
+    const child = execFile(
+      process.execPath,
+      ['--input-type=commonjs', '-e', profileTool],
+      {
+        cwd: root,
+        env: { ELECTRON_RUN_AS_NODE: '1', SystemRoot: process.env.SystemRoot },
+        timeout: 15_000,
+        maxBuffer: 2 * PROFILE_FILE_EDIT_LIMIT,
+        windowsHide: true,
+      },
+      (error, stdout) => {
+        if (error) {
+          const code =
+            error.code === 41
+              ? 'forbidden_path'
+              : error.code === 44
+                ? 'not_found'
+                : 'fs_unavailable';
+          const message =
+            error.code === 42
+              ? 'The Agent profile changed during installation. Refresh its capability list and try again.'
+              : 'The capability manager could not access the Agent profile.';
+          reject(new AgentCapabilitiesError(code, message));
+          return;
+        }
+        try {
+          resolve(JSON.parse(stdout) as ProfileState);
+        } catch {
+          reject(
+            new AgentCapabilitiesError(
+              'fs_unavailable',
+              'Could not read capability installation status',
+            ),
+          );
+        }
+      },
+    );
     child.stdin?.on('error', () => {});
-    child.stdin?.end(JSON.stringify({
-      agentId, names, change, skillReceipt: SKILL_RECEIPT, mcpReceipt: MCP_RECEIPT,
-      limits: { file: MAX_FILE_BYTES, skill: MAX_SKILL_BYTES, files: MAX_SKILL_FILES, mcp: PROFILE_FILE_EDIT_LIMIT },
-    }));
+    child.stdin?.end(
+      JSON.stringify({
+        agentId,
+        names,
+        change,
+        skillReceipt: SKILL_RECEIPT,
+        mcpReceipt: MCP_RECEIPT,
+        limits: {
+          file: MAX_FILE_BYTES,
+          skill: MAX_SKILL_BYTES,
+          files: MAX_SKILL_FILES,
+          mcp: PROFILE_FILE_EDIT_LIMIT,
+        },
+      }),
+    );
   });
 }

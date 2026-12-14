@@ -1,9 +1,5 @@
 import { contextBridge, ipcRenderer, webFrame, type IpcRendererEvent } from "electron";
-import type {
-  AuthLoginInput,
-  AuthSignupInput,
-  ServerConnectionProfileView,
-} from "@ateam/shared";
+import type { AuthLoginInput, AuthSignupInput, ServerConnectionProfileView } from "@ateam/shared";
 import type {
   ClientAuthState,
   ClientAuthResult,
@@ -167,8 +163,10 @@ const api: DesktopBridge = {
     ackTerminal: (id, sequence) => ipcRenderer.send("workbench:terminalAck", id, sequence),
     closeTerminal: (id) => ipcRenderer.send("workbench:terminalClose", id),
     onTerminalEvent: (handler) => {
-      const listener = (_event: IpcRendererEvent, event: import("@ateam/client").LocalTerminalEvent) =>
-        handler(event);
+      const listener = (
+        _event: IpcRendererEvent,
+        event: import("@ateam/client").LocalTerminalEvent,
+      ) => handler(event);
       ipcRenderer.on("workbench:terminalEvent", listener);
       return () => ipcRenderer.removeListener("workbench:terminalEvent", listener);
     },

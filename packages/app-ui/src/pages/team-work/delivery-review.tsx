@@ -250,12 +250,15 @@ function ToolFileBrowser({
     joinedProjectChats(project, channelList.data ?? []).some(
       (c) => c.id === file.channel_id && c.closed_at === null,
     );
-  const [excerpt, setExcerpt] = useState<{ record: string; text: string; line?: DiffLine } | null>(null);
-  const selectedLine = picked && excerpt?.record === key(picked) ? excerpt : null;
-  const selectedLineLabel = selectedLine?.line && t(
-    selectedLine.line.side === "old" ? "teamWork.reviewLineBefore" : "teamWork.reviewLineAfter",
-    { number: selectedLine.line.number },
+  const [excerpt, setExcerpt] = useState<{ record: string; text: string; line?: DiffLine } | null>(
+    null,
   );
+  const selectedLine = picked && excerpt?.record === key(picked) ? excerpt : null;
+  const selectedLineLabel =
+    selectedLine?.line &&
+    t(selectedLine.line.side === "old" ? "teamWork.reviewLineBefore" : "teamWork.reviewLineAfter", {
+      number: selectedLine.line.number,
+    });
   const chooseLine = (line: DiffLine) => {
     if (!quoteAvailable || !picked) return;
     setExcerpt({ record: key(picked), text: line.text.trim().slice(0, 240), line });

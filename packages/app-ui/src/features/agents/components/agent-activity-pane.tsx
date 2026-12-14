@@ -74,7 +74,10 @@ function ConversationActivityPane({
   onOpenChat,
 }: AgentActivityPaneProps): JSX.Element {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { active, recent } = partitionRoster(state?.visible_participations ?? [], state?.seats ?? []);
+  const { active, recent } = partitionRoster(
+    state?.visible_participations ?? [],
+    state?.seats ?? [],
+  );
   const selected =
     [...active, ...recent].find((row) => row.conversation_id === selectedId) ??
     active[0] ??
@@ -107,15 +110,22 @@ function ConversationActivityPane({
       <div className="agent-activity-source-controls">
         <label>
           <span className="sr-only">{t("agents.activitySourceConversation")}</span>
-          <select value={selected.conversation_id} onChange={(event) => setSelectedId(event.target.value)}>
+          <select
+            value={selected.conversation_id}
+            onChange={(event) => setSelectedId(event.target.value)}
+          >
             {active.length ? (
               <optgroup label={t("agents.active")}>
-                {active.map((row) => <SourceOption key={row.conversation_id} row={row} />)}
+                {active.map((row) => (
+                  <SourceOption key={row.conversation_id} row={row} />
+                ))}
               </optgroup>
             ) : null}
             {recent.length ? (
               <optgroup label={t("agents.recent")}>
-                {recent.map((row) => <SourceOption key={row.conversation_id} row={row} />)}
+                {recent.map((row) => (
+                  <SourceOption key={row.conversation_id} row={row} />
+                ))}
               </optgroup>
             ) : null}
           </select>
@@ -123,7 +133,12 @@ function ConversationActivityPane({
         {onOpenChat ? (
           <button
             type="button"
-            onClick={() => onOpenChat({ conversationId: selected.conversation_id, workspaceId: selected.workspace_id })}
+            onClick={() =>
+              onOpenChat({
+                conversationId: selected.conversation_id,
+                workspaceId: selected.workspace_id,
+              })
+            }
           >
             {t("agents.activityOpenConversation")} <ArrowRightIcon className="size-3.5" />
           </button>

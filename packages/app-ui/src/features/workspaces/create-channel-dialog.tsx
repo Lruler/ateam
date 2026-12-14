@@ -180,7 +180,9 @@ export function CreateChannelDialog({
     e.preventDefault();
     setError(null);
     if (!title.trim()) {
-      setError(t(hasMembers ? "workspaces.pleaseEnterAChannel" : "workspaces.pleaseEnterAConversation"));
+      setError(
+        t(hasMembers ? "workspaces.pleaseEnterAChannel" : "workspaces.pleaseEnterAConversation"),
+      );
       return;
     }
     // A channel in a memberless container (Agent Space) carries no member
@@ -208,7 +210,9 @@ export function CreateChannelDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent {...(!workspaceName && { "aria-describedby": undefined })}>
         <DialogHeader>
-          <DialogTitle>{t(hasMembers ? "workspaces.newChannel" : "chat.newAgentConversation")}</DialogTitle>
+          <DialogTitle>
+            {t(hasMembers ? "workspaces.newChannel" : "chat.newAgentConversation")}
+          </DialogTitle>
           {workspaceName && <DialogDescription>{workspaceName}</DialogDescription>}
         </DialogHeader>
 

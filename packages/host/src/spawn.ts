@@ -393,9 +393,7 @@ export async function spawnDaemonChild(opts: SpawnDaemonOptions): Promise<Daemon
         : []),
       ...(opts.runtimePidRootDir ? ['--runtime-pid-root-dir', opts.runtimePidRootDir] : []),
       ...(opts.computersRootDir ? ['--computers-root-dir', opts.computersRootDir] : []),
-      ...(opts.ateamStateRootDir
-        ? ['--ateam-state-root-dir', opts.ateamStateRootDir]
-        : []),
+      ...(opts.ateamStateRootDir ? ['--ateam-state-root-dir', opts.ateamStateRootDir] : []),
       ...(opts.daemonIdentityPath ? ['--daemon-identity-path', opts.daemonIdentityPath] : []),
 
       ...(opts.proxyConfigPath ? ['--proxy-config-path', opts.proxyConfigPath] : []),

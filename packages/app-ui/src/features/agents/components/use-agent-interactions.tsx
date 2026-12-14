@@ -60,12 +60,16 @@ export function useAgentInteractions({
   const channels = agentChannelTargets(runtimeState);
   const pairs = useDirectPairs();
   const direct = findAgentDirectPair(pairs, agent.id);
-  const { chat: homeChat, pending: homePending, home: homeWorkspace } = useAgentHomeChat(
-    agent.session_scope === "conversation" ? agent.id : null,
-  );
+  const {
+    chat: homeChat,
+    pending: homePending,
+    home: homeWorkspace,
+  } = useAgentHomeChat(agent.session_scope === "conversation" ? agent.id : null);
   const viewerId = principal && "id" in principal ? principal.id : null;
   const writableHome =
-    homeWorkspace && canCreateAgentHomeConversation(homeWorkspace, viewerId) ? homeWorkspace : undefined;
+    homeWorkspace && canCreateAgentHomeConversation(homeWorkspace, viewerId)
+      ? homeWorkspace
+      : undefined;
   const pair = pairs.find((item) => canControlDirectAgent(principal, agent, item));
   const preferred =
     channels.find((channel) => channel.conversation_id === contextConversationId) ??
@@ -148,47 +152,48 @@ export function useAgentInteractions({
     });
   }
 
-  const dialog = picker === null ? null : (
-    <Dialog open onOpenChange={(open) => !open && setPicker(null)}>
-      <DialogContent aria-describedby={undefined}>
-        <DialogHeader>
-          <DialogTitle>
-            {picker === "runtime" ? t("agents.manageRun") : t("agents.openChannel")}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="max-h-[55vh] space-y-2 overflow-y-auto">
-          {channels.map((channel) => (
-                <div
-                  key={channel.conversation_id}
-                  className="flex items-center gap-2 rounded-(--control-radius) border border-border p-2"
+  const dialog =
+    picker === null ? null : (
+      <Dialog open onOpenChange={(open) => !open && setPicker(null)}>
+        <DialogContent aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>
+              {picker === "runtime" ? t("agents.manageRun") : t("agents.openChannel")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[55vh] space-y-2 overflow-y-auto">
+            {channels.map((channel) => (
+              <div
+                key={channel.conversation_id}
+                className="flex items-center gap-2 rounded-(--control-radius) border border-border p-2"
+              >
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-(--control-radius) p-1 text-left focus-outline"
+                  onClick={() => openChannel(channel.conversation_id, channel.workspace_id)}
                 >
-                  <button
-                    type="button"
-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-(--control-radius) p-1 text-left focus-outline"
-                    onClick={() => openChannel(channel.conversation_id, channel.workspace_id)}
-                  >
-                    <ChannelIcon variant="utility" density="sm" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm">{channel.channel_title}</span>
-                      <span className="block truncate text-xs text-text-muted">
-                        {channel.workspace_name}
-                      </span>
+                  <ChannelIcon variant="utility" density="sm" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm">{channel.channel_title}</span>
+                    <span className="block truncate text-xs text-text-muted">
+                      {channel.workspace_name}
                     </span>
-                  </button>
-                  {picker === "runtime" && (
-                    <ConversationRunControl
-                      agent={agent}
-                      conversationId={channel.conversation_id}
-                      state={runtimeState}
-                      ready={runtimeReady && canManage}
-                    />
-                  )}
-                </div>
-              ))}
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
+                  </span>
+                </button>
+                {picker === "runtime" && (
+                  <ConversationRunControl
+                    agent={agent}
+                    conversationId={channel.conversation_id}
+                    state={runtimeState}
+                    ready={runtimeReady && canManage}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
   return { commands, canManage, dialog, homeWorkspace: writableHome, openChannel };
 }
 

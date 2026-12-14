@@ -28,7 +28,9 @@ Pipe one JSON object with assignments and optional summary, or clarification.
     });
     const deliveryId = flagString(args, 'planning-delivery-id')?.trim();
     if (!deliveryId) {
-      throw invalidSubmission('Pass --planning-delivery-id from the current Lead planning request.');
+      throw invalidSubmission(
+        'Pass --planning-delivery-id from the current Lead planning request.',
+      );
     }
     if (process.stdin.isTTY) throw invalidSubmission('Pipe the Lead submission JSON on stdin.');
     const content = decodeStdinUtf8(await readAllStdin(256 * 1024), 'Lead submission');
@@ -41,11 +43,16 @@ Pipe one JSON object with assignments and optional summary, or clarification.
     if (!submission || typeof submission !== 'object' || Array.isArray(submission)) {
       throw invalidSubmission('The Lead submission must be one JSON object.');
     }
-    const { target: _target, planning_delivery_id: _delivery, ...payload } =
-      submission as Record<string, unknown>;
+    const {
+      target: _target,
+      planning_delivery_id: _delivery,
+      ...payload
+    } = submission as Record<string, unknown>;
     const plan = LeadSubmissionPayloadSchema.safeParse(payload);
     if (!plan.success) {
-      throw invalidSubmission('Provide assignments with an optional summary, or one clarification.');
+      throw invalidSubmission(
+        'Provide assignments with an optional summary, or one clarification.',
+      );
     }
     if (env.daemonSocketPath) {
       return sendViaDaemon(env.daemonSocketPath, {

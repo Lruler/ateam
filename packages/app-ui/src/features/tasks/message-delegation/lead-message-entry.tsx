@@ -16,13 +16,13 @@ export function LeadMessageEntry({
 }) {
   const { data } = useLeadCollaboration(source.conversation_id, source.id, false);
   const snapshot = source.metadata?.lead_dispatch;
-  const storedPhase = snapshot && typeof snapshot === "object" && "status" in snapshot
-    ? snapshot.status
-    : undefined;
+  const storedPhase =
+    snapshot && typeof snapshot === "object" && "status" in snapshot ? snapshot.status : undefined;
   const phase = data?.lead?.status ?? storedPhase;
-  const status = typeof phase === "string" && Object.hasOwn(leadPhaseLabels, phase)
-    ? t(leadPhaseLabels[phase as keyof typeof leadPhaseLabels])
-    : undefined;
+  const status =
+    typeof phase === "string" && Object.hasOwn(leadPhaseLabels, phase)
+      ? t(leadPhaseLabels[phase as keyof typeof leadPhaseLabels])
+      : undefined;
   const action = t("conversationShell.leadRequestOpen");
 
   return (

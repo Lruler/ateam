@@ -36,9 +36,7 @@ describe("main-process backend HTTP boundary", () => {
     ).toThrow(/raw fetch reference/);
   });
 
-  it.each([
-    null, "caller-supplied-telemetry",
-  ])(
+  it.each([null, "caller-supplied-telemetry"])(
     "enforces epoch and omits optional telemetry (%s)",
     async (existing) => {
       const { source: parsed, owner } = rawFetchOwner(source);

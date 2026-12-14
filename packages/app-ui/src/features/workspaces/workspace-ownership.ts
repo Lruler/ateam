@@ -54,5 +54,7 @@ export function canCreateAgentHomeConversation(
   workspace: WorkspaceOwnership & { owner_user_id?: string | null },
   viewerUserId: string | null,
 ): boolean {
-  return isAgentSpace(workspace) && viewerUserId !== null && workspace.owner_user_id === viewerUserId;
+  return (
+    isAgentSpace(workspace) && viewerUserId !== null && workspace.owner_user_id === viewerUserId
+  );
 }

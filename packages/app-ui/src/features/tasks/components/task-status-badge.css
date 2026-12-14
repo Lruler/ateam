@@ -5,7 +5,8 @@
   --task-status-done-text: var(--accent);
 }
 
-[data-theme="poster"] :where(.task-workspace, [data-task-detail-pane], [data-task-status-picker="accent"]) {
+[data-theme="poster"]
+  :where(.task-workspace, [data-task-detail-pane], [data-task-status-picker="accent"]) {
   --task-status-in-progress-bg: var(--warning-soft);
   --task-status-in-progress-border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
   --task-status-in-progress-solid: var(--warning);

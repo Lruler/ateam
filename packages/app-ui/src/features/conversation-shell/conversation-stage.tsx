@@ -5,13 +5,20 @@ import { SplitPane } from "@/components/layout/split-pane";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { ConversationViewSkeleton } from "@/features/conversation-shell/components/conversation-view-skeleton";
 import { LocalPreviewPanel, workbenchViews } from "@/features/local-preview/local-preview-panel";
-import { useLocalPreview, useLocalPreviewOverlay } from "@/features/local-preview/local-preview-context";
+import {
+  useLocalPreview,
+  useLocalPreviewOverlay,
+} from "@/features/local-preview/local-preview-context";
 import { CloseIcon, PlusIcon, StarIcon, TaskIcon, ThreadIcon } from "@/icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useNav, useRouteState } from "@/router";
 import { CollaborationWorkspaceContext } from "./conversation-workspace-context";
-import type { ConversationContent, RoutedWorkspaceTab, WorkspaceSurface } from "./conversation-content";
+import type {
+  ConversationContent,
+  RoutedWorkspaceTab,
+  WorkspaceSurface,
+} from "./conversation-content";
 
 type Props = {
   content: ConversationContent;
@@ -53,14 +60,16 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   const [collaboration, setCollaboration] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [focusedTab, setFocusedTab] = useState<TabId | null>(null);
-  const [routes, setRoutes] = useState<RoutedWorkspaceTab[]>(() => routeTab ? [routeTab] : []);
+  const [routes, setRoutes] = useState<RoutedWorkspaceTab[]>(() => (routeTab ? [routeTab] : []));
   const [closedTools, setClosedTools] = useState<WorkbenchId[]>([]);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [pendingRoute, setPendingRoute] = useState<RoutedWorkspaceTab | null>(null);
   const nextRouteFromClose = useRef(false);
   const addButton = useRef<HTMLButtonElement>(null);
   const primaryPane = useRef<HTMLDivElement>(null);
-  const previousRoute = useRef<{ kind: RoutedWorkspaceTab["kind"]; target: string } | null>(routeTab ?? null);
+  const previousRoute = useRef<{ kind: RoutedWorkspaceTab["kind"]; target: string } | null>(
+    routeTab ?? null,
+  );
   const previousPreview = useRef({ tab: previewTab, activation: previewActivation });
   const seenToggle = useRef(workspace?.toggleRequest);
   const id = useId();
@@ -70,19 +79,22 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     if (currentRoute === previous?.kind && routeTarget === previous.target) return;
     const wasClose = nextRouteFromClose.current;
     nextRouteFromClose.current = false;
-    previousRoute.current = currentRoute && routeTarget ? { kind: currentRoute, target: routeTarget } : null;
+    previousRoute.current =
+      currentRoute && routeTarget ? { kind: currentRoute, target: routeTarget } : null;
     if (currentRoute && routeTarget) {
       const next = { kind: currentRoute, target: routeTarget };
-      setRoutes((items) => items.some((item) => item.kind === currentRoute)
-        ? items.map((item) => item.kind === currentRoute ? next : item)
-        : [...items, next]);
+      setRoutes((items) =>
+        items.some((item) => item.kind === currentRoute)
+          ? items.map((item) => (item.kind === currentRoute ? next : item))
+          : [...items, next],
+      );
       if (!wasClose) {
         setActive(currentRoute);
         setCollapsed(false);
       }
     } else if (previous) {
       setRoutes((items) => items.filter((item) => item.kind !== previous.kind));
-      setActive((selection) => selection === previous.kind ? null : selection);
+      setActive((selection) => (selection === previous.kind ? null : selection));
     }
   }, [currentRoute, routeTarget]);
 
@@ -90,17 +102,21 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     const previous = previousPreview.current;
     previousPreview.current = { tab: previewTab, activation: previewActivation };
     if (previewTab && (previewTab !== previous.tab || previewActivation !== previous.activation)) {
-      setClosedTools((items) => items.includes(previewTab) ? items.filter((item) => item !== previewTab) : items);
+      setClosedTools((items) =>
+        items.includes(previewTab) ? items.filter((item) => item !== previewTab) : items,
+      );
       setActive(previewTab);
       setCollapsed(false);
     }
     if (!previewTab && previous.tab) {
-      setActive((key) => workbenchViews.some((item) => item.id === key) ? null : key);
+      setActive((key) => (workbenchViews.some((item) => item.id === key) ? null : key));
     }
   }, [previewActivation, previewTab]);
 
-  const availableTools = tools && preview ? workbenchViews.filter(({ id: key }) =>
-    key !== "terminal" || preview.workbench) : [];
+  const availableTools =
+    tools && preview
+      ? workbenchViews.filter(({ id: key }) => key !== "terminal" || preview.workbench)
+      : [];
   const toolTabs = availableTools.filter(({ id: key }) => !closedTools.includes(key));
   const hiddenTools = availableTools.filter(({ id: key }) => closedTools.includes(key));
   const routeTabs = routes.map((route) => ({
@@ -109,24 +125,44 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     icon: route.kind === "task" ? TaskIcon : ThreadIcon,
   }));
   const tabs = [
-    ...(collaboration ? [{ id: "collaboration" as const, label: "conversationShell.leadRequestCard" as const, icon: StarIcon }] : []),
+    ...(collaboration
+      ? [
+          {
+            id: "collaboration" as const,
+            label: "conversationShell.leadRequestCard" as const,
+            icon: StarIcon,
+          },
+        ]
+      : []),
     ...routeTabs,
     ...toolTabs,
   ];
-  const resume = collaboration ? "collaboration" : currentRoute ?? previewTab ?? undefined;
+  const resume = collaboration ? "collaboration" : (currentRoute ?? previewTab ?? undefined);
   const selected = tabs.find((tab) => tab.id === active)?.id ?? resume;
   const activeTool = toolTabs.some((tab) => tab.id === selected);
-  const hasContent = !!(collaboration || content.secondary || previewTab || routes.length || activeTool);
+  const hasContent = !!(
+    collaboration ||
+    content.secondary ||
+    previewTab ||
+    routes.length ||
+    activeTool
+  );
   const showRight = hasContent && !collapsed;
   const stacked = compact || fullscreen;
-  const surface: WorkspaceSurface = !showRight ? "hidden"
-    : selected === "collaboration" ? "collaboration"
-    : activeTool ? "tools" : "routed";
+  const surface: WorkspaceSurface = !showRight
+    ? "hidden"
+    : selected === "collaboration"
+      ? "collaboration"
+      : activeTool
+        ? "tools"
+        : "routed";
   useLocalPreviewOverlay(addMenuOpen && showRight && hiddenTools.length > 0);
 
   useLayoutEffect(() => {
     if (showRight && selected) {
-      document.getElementById(id + "-" + selected)?.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      document
+        .getElementById(id + "-" + selected)
+        ?.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
     } else {
       setAddMenuOpen(false);
     }
@@ -147,11 +183,14 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     if (workspace) workspace.onPresentation(workspace.scope, { surface, stacked, closeActive });
   }, [surface, stacked, closeActive, workspace?.onPresentation, workspace?.scope]);
 
-  const revealRoute = useCallback((kind: "task" | "thread", target: string) => {
-    if (kind !== currentRoute || target !== routeTarget) return;
-    setActive(kind);
-    setCollapsed(false);
-  }, [currentRoute, routeTarget]);
+  const revealRoute = useCallback(
+    (kind: "task" | "thread", target: string) => {
+      if (kind !== currentRoute || target !== routeTarget) return;
+      setActive(kind);
+      setCollapsed(false);
+    },
+    [currentRoute, routeTarget],
+  );
 
   const openRouted = (tab: RoutedWorkspaceTab) => {
     if (currentRoute === tab.kind && routeTarget === tab.target) {
@@ -159,12 +198,24 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
       return;
     }
     switch (tab.kind) {
-      case "thread": nav.openThread(tab.target); break;
-      case "conversation": nav.openSide(tab.target); break;
-      case "task": nav.openTask(tab.target); break;
-      case "agent": nav.openAgentPanel(tab.target); break;
-      case "human": nav.openHumanPanel(tab.target); break;
-      case "settings": nav.openChannelSettings(tab.target); break;
+      case "thread":
+        nav.openThread(tab.target);
+        break;
+      case "conversation":
+        nav.openSide(tab.target);
+        break;
+      case "task":
+        nav.openTask(tab.target);
+        break;
+      case "agent":
+        nav.openAgentPanel(tab.target);
+        break;
+      case "human":
+        nav.openHumanPanel(tab.target);
+        break;
+      case "settings":
+        nav.openChannelSettings(tab.target);
+        break;
     }
   };
 
@@ -190,9 +241,12 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     requestAnimationFrame(() => {
       const button = tab ? document.getElementById(id + "-" + tab) : null;
       const fallback = document.querySelector<HTMLButtonElement>("[data-workbench-sidebar-toggle]");
-      const composer = primaryPane.current?.querySelector<HTMLElement>("[data-composer-input]:not([disabled]):not([contenteditable=false])");
-      const target = [button, addButton.current, fallback, composer, primaryPane.current]
-        .find((element) => element?.getClientRects().length && !element.closest("[inert]"));
+      const composer = primaryPane.current?.querySelector<HTMLElement>(
+        "[data-composer-input]:not([disabled]):not([contenteditable=false])",
+      );
+      const target = [button, addButton.current, fallback, composer, primaryPane.current].find(
+        (element) => element?.getClientRects().length && !element.closest("[inert]"),
+      );
       target?.focus({ preventScroll: true });
     });
   };
@@ -200,8 +254,13 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   const closeTab = (key: TabId, moveFocus = true) => {
     const index = tabs.findIndex((tab) => tab.id === key);
     if (index < 0) return false;
-    const restoreThread = key === selected && key === currentRoute && key === "task" && !!route.threadRootId;
-    const next = restoreThread ? "thread" : key === selected ? (tabs[index + 1] ?? tabs[index - 1])?.id : selected;
+    const restoreThread =
+      key === selected && key === currentRoute && key === "task" && !!route.threadRootId;
+    const next = restoreThread
+      ? "thread"
+      : key === selected
+        ? (tabs[index + 1] ?? tabs[index - 1])?.id
+        : selected;
     if (key === "collaboration") {
       setCollaboration(null);
     } else if (key === "files" || key === "web" || key === "terminal") {
@@ -218,7 +277,8 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
       }[key];
       // A close originating from this tab strip chooses the next view below.
       // The URL can also restore an underlying thread when an overlay closes.
-      nextRouteFromClose.current = !!closeInRouter && key === currentRoute && next !== undefined && !restoreThread;
+      nextRouteFromClose.current =
+        !!closeInRouter && key === currentRoute && next !== undefined && !restoreThread;
       if (closeInRouter && !closeInRouter()) {
         nextRouteFromClose.current = false;
         return true;
@@ -234,7 +294,7 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     if (moveFocus) focusTab(next);
     return true;
   };
-  activeClose.current = () => showRight && selected ? closeTab(selected) : false;
+  activeClose.current = () => (showRight && selected ? closeTab(selected) : false);
   const selectDefault = () => {
     if (selected || !routes.length) return;
     openRouted(routes[routes.length - 1]!);
@@ -242,7 +302,10 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   useLayoutEffect(selectDefault);
 
   const right = hasContent ? (
-    <div data-conversation-workspace className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-bg-base">
+    <div
+      data-conversation-workspace
+      className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-bg-base"
+    >
       <div className="flex min-w-0 shrink-0 items-center gap-1 border-b border-border-subtle px-2 py-1">
         <div
           role="tablist"
@@ -252,7 +315,9 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
             if (!event.currentTarget.contains(event.relatedTarget)) setFocusedTab(null);
           }}
           onKeyDown={(event) => {
-            const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+            const buttons = Array.from(
+              event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+            );
             const index = buttons.indexOf(event.target as HTMLButtonElement);
             if (index < 0) return;
             if (event.key === "Delete") {
@@ -263,10 +328,16 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
               }
               return;
             }
-            const next = event.key === "ArrowRight" ? (index + 1) % buttons.length
-              : event.key === "ArrowLeft" ? (index + buttons.length - 1) % buttons.length
-              : event.key === "Home" ? 0
-              : event.key === "End" ? buttons.length - 1 : -1;
+            const next =
+              event.key === "ArrowRight"
+                ? (index + 1) % buttons.length
+                : event.key === "ArrowLeft"
+                  ? (index + buttons.length - 1) % buttons.length
+                  : event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? buttons.length - 1
+                      : -1;
             if (next < 0) return;
             event.preventDefault();
             buttons[next]?.focus();
@@ -275,10 +346,14 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
           {tabs.map(({ id: key, label, icon: Icon }) => {
             const isSelected = key === selected;
             return (
-              <div key={key} role="presentation" className={cn(
-                "group/tab flex h-8 shrink-0 items-center rounded-lg transition-colors hover:bg-bg-hover focus-within:bg-bg-hover",
-                isSelected && "bg-bg-hover",
-              )}>
+              <div
+                key={key}
+                role="presentation"
+                className={cn(
+                  "group/tab flex h-8 shrink-0 items-center rounded-lg transition-colors hover:bg-bg-hover focus-within:bg-bg-hover",
+                  isSelected && "bg-bg-hover",
+                )}
+              >
                 <button
                   id={id + "-" + key}
                   data-workspace-tab={key}
@@ -300,7 +375,8 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
                   title={t("conversationShell.closeTab", { name: t(label) })}
                   className={cn(
                     "mr-0.5 grid size-6 place-items-center rounded-md text-text-muted transition-opacity hover:bg-bg-selected hover:text-text-primary focus-outline",
-                    !isSelected && "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
+                    !isSelected &&
+                      "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
                   )}
                   onClick={() => closeTab(key)}
                 >
@@ -313,53 +389,80 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
         {hiddenTools.length > 0 && (
           <AppDropdownMenu
             onOpenChange={setAddMenuOpen}
-            trigger={(
-              <button ref={addButton} type="button" aria-label={t("conversationShell.workspaceAddTab")}
+            trigger={
+              <button
+                ref={addButton}
+                type="button"
+                aria-label={t("conversationShell.workspaceAddTab")}
                 title={t("conversationShell.workspaceAddTab")}
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-text-secondary hover:bg-bg-hover focus-outline">
+                className="grid size-8 shrink-0 place-items-center rounded-lg text-text-secondary hover:bg-bg-hover focus-outline"
+              >
                 <PlusIcon aria-hidden className="size-4" />
               </button>
-            )}>
+            }
+          >
             {hiddenTools.map(({ id: key, label, icon: Icon }) => (
-              <AppDropdownMenuItem key={key} icon={<Icon className="size-3.5" />} onSelect={() => {
-                setAddMenuOpen(false);
-                preview?.showTab(key);
-                focusTab(key);
-              }}>
+              <AppDropdownMenuItem
+                key={key}
+                icon={<Icon className="size-3.5" />}
+                onSelect={() => {
+                  setAddMenuOpen(false);
+                  preview?.showTab(key);
+                  focusTab(key);
+                }}
+              >
                 {t(label)}
               </AppDropdownMenuItem>
             ))}
           </AppDropdownMenu>
         )}
       </div>
-      <div id={id + "-panel"} role="tabpanel" aria-labelledby={selected ? id + "-" + selected : undefined}
-        className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <div hidden={surface !== "routed"} className={surface === "routed" ? "flex min-h-0 min-w-0 flex-1" : "hidden"}>
+      <div
+        id={id + "-panel"}
+        role="tabpanel"
+        aria-labelledby={selected ? id + "-" + selected : undefined}
+        className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
+      >
+        <div
+          hidden={surface !== "routed"}
+          className={surface === "routed" ? "flex min-h-0 min-w-0 flex-1" : "hidden"}
+        >
           <PageLiveBoundary visible={surface === "routed"}>{content.secondary}</PageLiveBoundary>
         </div>
-        <div ref={setSlot} className={surface === "collaboration" ? "flex min-h-0 min-w-0 flex-1" : "hidden"} />
+        <div
+          ref={setSlot}
+          className={surface === "collaboration" ? "flex min-h-0 min-w-0 flex-1" : "hidden"}
+        />
         {tools && preview && (
-          <LocalPreviewPanel embedded visible={showRight && activeTool} chatTarget={tools.chatTarget} />
+          <LocalPreviewPanel
+            embedded
+            visible={showRight && activeTool}
+            chatTarget={tools.chatTarget}
+          />
         )}
       </div>
     </div>
   ) : null;
 
   return (
-    <CollaborationWorkspaceContext.Provider value={{
-      sourceId: collaboration,
-      slot,
-      open: openCollaboration,
-      close: () => { closeTab("collaboration", false); },
-      closeTask: () => closeTab("task"),
-      revealRoute,
-    }}>
+    <CollaborationWorkspaceContext.Provider
+      value={{
+        sourceId: collaboration,
+        slot,
+        open: openCollaboration,
+        close: () => {
+          closeTab("collaboration", false);
+        },
+        closeTask: () => closeTab("task"),
+        revealRoute,
+      }}
+    >
       <SplitPane
-        left={(
+        left={
           <div ref={primaryPane} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1">
             <PageLiveBoundary visible={!stacked || !showRight}>{content.primary}</PageLiveBoundary>
           </div>
-        )}
+        }
         right={right}
         rightOpen={showRight}
         stacked={stacked}

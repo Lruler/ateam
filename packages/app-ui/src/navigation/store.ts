@@ -153,7 +153,11 @@ export class NavigationStore {
       // Keep each existing history. A fresh Tasks tab opens with all projects.
       if (compact && tab === "tasks" && !this.visitedTaskHistory) {
         this.history.replace(root, this.history.location.state);
-      } else if (compact && (tab === "me" || tab === "chat") && isWorkPath(this.history.location.pathname)) {
+      } else if (
+        compact &&
+        (tab === "me" || tab === "chat") &&
+        isWorkPath(this.history.location.pathname)
+      ) {
         // A utility entered on desktop can still be parked on another stack.
         this.go(root);
       } else this.publish();

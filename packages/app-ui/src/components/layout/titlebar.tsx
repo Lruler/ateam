@@ -127,7 +127,14 @@ export function Titlebar({
             </button>
           ) : null}
           {onBack && (
-            <button type="button" data-titlebar-back onClick={onBack} aria-label={t("common.back")} title={t("common.back")} className={toggleButton}>
+            <button
+              type="button"
+              data-titlebar-back
+              onClick={onBack}
+              aria-label={t("common.back")}
+              title={t("common.back")}
+              className={toggleButton}
+            >
               <ArrowLeftIcon className="size-3.5" aria-hidden />
             </button>
           )}
@@ -135,7 +142,10 @@ export function Titlebar({
       </div>
 
       {context && (
-        <div data-titlebar-context title={context.scope ? `${context.scope} / ${context.title}` : context.title}>
+        <div
+          data-titlebar-context
+          title={context.scope ? `${context.scope} / ${context.title}` : context.title}
+        >
           {context.scope && (
             <>
               <span data-titlebar-scope>{context.scope}</span>

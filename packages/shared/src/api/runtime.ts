@@ -106,9 +106,14 @@ export const RuntimeModelsResponseSchema = z.object({
   models: z.array(RuntimeModelNameSchema).max(512),
   model_names: z.record(RuntimeModelNameSchema, RuntimeModelNameSchema).optional(),
   default_model: RuntimeModelNameSchema.optional(),
-  reasoning_by_model: z.record(RuntimeModelNameSchema, z.object({
-    supported_efforts: z.array(ReasoningEffortTokenSchema).max(32),
-  })).optional(),
+  reasoning_by_model: z
+    .record(
+      RuntimeModelNameSchema,
+      z.object({
+        supported_efforts: z.array(ReasoningEffortTokenSchema).max(32),
+      }),
+    )
+    .optional(),
   detected_at: z.number().int().nonnegative().safe(),
 });
 export type RuntimeModelsResponse = z.infer<typeof RuntimeModelsResponseSchema>;

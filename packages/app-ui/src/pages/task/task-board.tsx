@@ -13,7 +13,10 @@ import { useBoardColumns, useBoardCounts, useBoardFacets } from "@/features/task
 import { useColumnWindow } from "@/features/tasks/hooks/use-column-window";
 import { DEFAULT_TASK_FILTERS, type TaskFilters } from "@/features/tasks/model/task-filters";
 import { taskPlaceIsWritable } from "@/features/tasks/model/task-place";
-import { TaskBoardColumns, type TaskBoardView } from "@/features/tasks/components/task-board-columns";
+import {
+  TaskBoardColumns,
+  type TaskBoardView,
+} from "@/features/tasks/components/task-board-columns";
 import { TaskToolbar } from "@/features/tasks/components/task-toolbar";
 import {
   CreateTaskDialog,
@@ -131,33 +134,36 @@ export const TaskBoard = memo(function TaskBoard({
       : t("taskPage.tasks");
 
   return (
-    <PaneShell className={compactOverview ? "task-workspace task-workspace-tab-root" : "task-workspace"}>
+    <PaneShell
+      className={compactOverview ? "task-workspace task-workspace-tab-root" : "task-workspace"}
+    >
       <FloatingPaneChrome>
         <PaneHeader
           icon={<TaskIcon className="size-5" aria-hidden />}
           title={title}
           trailing={
-            canCreate && !compactOverview &&
+            canCreate &&
+            !compactOverview &&
             (compact ? (
-                <button
-                  type="button"
-                  className="glass-surface glass-round focus-outline"
-                  onClick={() => setCreateOpen(true)}
-                  aria-label={t("taskPage.newTask")}
-                >
-                  <PlusIcon size={20} />
-                </button>
-              ) : (
-                <Button
-                  data-task-create
-                  variant="primary"
-                  className="ml-auto shrink-0 gap-1.5"
-                  onClick={() => setCreateOpen(true)}
-                >
-                  <PlusIcon className="size-4" />
-                  {t("taskPage.newTask")}
-                </Button>
-              ))
+              <button
+                type="button"
+                className="glass-surface glass-round focus-outline"
+                onClick={() => setCreateOpen(true)}
+                aria-label={t("taskPage.newTask")}
+              >
+                <PlusIcon size={20} />
+              </button>
+            ) : (
+              <Button
+                data-task-create
+                variant="primary"
+                className="ml-auto shrink-0 gap-1.5"
+                onClick={() => setCreateOpen(true)}
+              >
+                <PlusIcon className="size-4" />
+                {t("taskPage.newTask")}
+              </Button>
+            ))
           }
           nativeActions={[
             canCreate
@@ -172,7 +178,9 @@ export const TaskBoard = memo(function TaskBoard({
         />
 
         <TaskToolbar
-          onCreate={canCreate && compactOverview && !nativeBar ? () => setCreateOpen(true) : undefined}
+          onCreate={
+            canCreate && compactOverview && !nativeBar ? () => setCreateOpen(true) : undefined
+          }
           filters={filters}
           onChange={applyFilters}
           baselineFilters={baselineFilters}
@@ -180,17 +188,19 @@ export const TaskBoard = memo(function TaskBoard({
           channelOptions={channelOptions}
           allChannelsLabel={t("taskPage.all")}
           people={people}
-          trailing={project && onOpenDelivery ? (
-            <button
-              type="button"
-              data-task-project-delivery
-              onClick={() => onOpenDelivery(project.id)}
-              className="focus-outline flex min-h-8 shrink-0 items-center gap-1.5 rounded-(--control-radius) px-2 text-xs text-text-secondary hover:bg-bg-hover hover:text-text-primary"
-            >
-              <FileIcon className="size-3.5" aria-hidden />
-              {t("taskPage.deliveryRecords")}
-            </button>
-          ) : null}
+          trailing={
+            project && onOpenDelivery ? (
+              <button
+                type="button"
+                data-task-project-delivery
+                onClick={() => onOpenDelivery(project.id)}
+                className="focus-outline flex min-h-8 shrink-0 items-center gap-1.5 rounded-(--control-radius) px-2 text-xs text-text-secondary hover:bg-bg-hover hover:text-text-primary"
+              >
+                <FileIcon className="size-3.5" aria-hidden />
+                {t("taskPage.deliveryRecords")}
+              </button>
+            ) : null
+          }
         />
       </FloatingPaneChrome>
       <TaskBoardColumns

@@ -81,7 +81,8 @@ export function NavigationProvider({
   const value = useMemo<Driver>(
     () => ({
       session: store.session,
-      go: (url, options) => run(() => store.go(url, { replace: options?.replace && !options.pane })),
+      go: (url, options) =>
+        run(() => store.go(url, { replace: options?.replace && !options.pane })),
       back: () => run(store.back),
       selectTab: (tab, compact) => {
         run(() => store.selectTab(tab, compact));

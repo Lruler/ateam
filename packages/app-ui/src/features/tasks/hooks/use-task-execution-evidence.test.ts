@@ -68,7 +68,9 @@ it("uses opaque task identity for live runs and explicitly attributed file chang
     has_more_changes: true,
   });
   expect(result.runs).toEqual([{ ...run, agentName: "Assigned Agent" }]);
-  expect(result.changes.map(({ id, association }) => [id, association])).toEqual([["exact", "task_link"]]);
+  expect(result.changes.map(({ id, association }) => [id, association])).toEqual([
+    ["exact", "task_link"],
+  ]);
 });
 
 it("includes only the uniquely attributable confirmed turn in the task conversation", () => {
@@ -97,10 +99,16 @@ it("omits a shared turn when it concerns two tasks or the visible evidence windo
     task_events: [event],
     has_more_changes: false,
   };
-  expect(projectTaskExecutionEvidence(task, {
-    ...work,
-    task_events: [event, { ...event, id: "competing-task-event", task_id: other.id }],
-  }).changes).toEqual([]);
-  expect(projectTaskExecutionEvidence(task, { ...work, has_more_changes: true }).changes).toEqual([]);
-  expect(projectTaskExecutionEvidence(task, { ...work, has_more_changes: undefined }).changes).toEqual([]);
+  expect(
+    projectTaskExecutionEvidence(task, {
+      ...work,
+      task_events: [event, { ...event, id: "competing-task-event", task_id: other.id }],
+    }).changes,
+  ).toEqual([]);
+  expect(projectTaskExecutionEvidence(task, { ...work, has_more_changes: true }).changes).toEqual(
+    [],
+  );
+  expect(
+    projectTaskExecutionEvidence(task, { ...work, has_more_changes: undefined }).changes,
+  ).toEqual([]);
 });

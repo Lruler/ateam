@@ -124,40 +124,39 @@ const FACET_IMPLEMENTATIONS: Partial<Record<AteamCommandNoun, readonly FacetGrou
   profile: profileFacets,
 };
 
-const REMOVED_VERBS: Partial<
-  Record<AteamCommandNoun, Readonly<Record<string, RemovedVerbSpec>>>
-> = {
-  // Agents reach for `ateam message read` because every IM-style
-  // CLI uses `read` for "show me messages". Redirect the mistake instead
-  // of leaving the agent to guess another verb.
-  message: {
-    read: {
-      replacement: 'history',
-      hint:
-        'use `ateam message history` to read recent messages ' +
-        '(or pass --before-seq | --after-seq | --around for an anchor). For full-text ' +
-        'lookup across the workspace use `ateam message search`.',
+const REMOVED_VERBS: Partial<Record<AteamCommandNoun, Readonly<Record<string, RemovedVerbSpec>>>> =
+  {
+    // Agents reach for `ateam message read` because every IM-style
+    // CLI uses `read` for "show me messages". Redirect the mistake instead
+    // of leaving the agent to guess another verb.
+    message: {
+      read: {
+        replacement: 'history',
+        hint:
+          'use `ateam message history` to read recent messages ' +
+          '(or pass --before-seq | --after-seq | --around for an anchor). For full-text ' +
+          'lookup across the workspace use `ateam message search`.',
+      },
     },
-  },
-  thread: {
-    create: {
-      replacement: 'follow',
-      hint:
-        'isolated thread creation has been removed. Reply to a message with ' +
-        "`ateam message send --target '#conv:<conversation_id>/thread:<root_message_id>'`; " +
-        'use `ateam channel create` only when the user explicitly asks ' +
-        'for an isolated channel.',
+    thread: {
+      create: {
+        replacement: 'follow',
+        hint:
+          'isolated thread creation has been removed. Reply to a message with ' +
+          "`ateam message send --target '#conv:<conversation_id>/thread:<root_message_id>'`; " +
+          'use `ateam channel create` only when the user explicitly asks ' +
+          'for an isolated channel.',
+      },
+      close: {
+        replacement: 'unfollow',
+        hint:
+          'reply clusters have no close operation. Use ' +
+          '`ateam thread unfollow --root <message_id>` to stop ' +
+          'receiving a cluster, or read a conversation via ' +
+          "`ateam message history --target '#conv:<conversation_id>'`.",
+      },
     },
-    close: {
-      replacement: 'unfollow',
-      hint:
-        'reply clusters have no close operation. Use ' +
-        '`ateam thread unfollow --root <message_id>` to stop ' +
-        'receiving a cluster, or read a conversation via ' +
-        "`ateam message history --target '#conv:<conversation_id>'`.",
-    },
-  },
-};
+  };
 
 /**
  * Bind concrete commands to the shared discovery manifest. Module

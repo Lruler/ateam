@@ -55,18 +55,16 @@ describe("embedded profile setup", () => {
     await model.read();
     vi.mocked(deps.request).mockResolvedValue({ required: false, user: completed });
     await model.submit(values);
-    expect(deps.request).toHaveBeenLastCalledWith(
-      "PUT",
-      JSON.stringify({ name: "小满" }),
-    );
+    expect(deps.request).toHaveBeenLastCalledWith("PUT", JSON.stringify({ name: "小满" }));
     expect(deps.applyUser).toHaveBeenLastCalledWith(completed);
     expect(model.state.phase).toBe("ready");
   });
   it("lets the user choose a different username after a conflict", async () => {
     const { deps, model } = fixture();
     await model.read();
-    vi.mocked(deps.request)
-      .mockRejectedValueOnce(new ApiError(409, "Conflict", '{"code":"name_taken"}'));
+    vi.mocked(deps.request).mockRejectedValueOnce(
+      new ApiError(409, "Conflict", '{"code":"name_taken"}'),
+    );
     await model.submit(values);
     expect(model.state.phase).toBe("required");
     expect(model.state.error).toContain("taken");

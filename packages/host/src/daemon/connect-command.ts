@@ -176,9 +176,7 @@ export async function runConnectCommand(
   try {
     hostConnectWebSocketUrl(parsed.options.serverUrl, { allowInsecureRemote });
   } catch (err) {
-    process.stderr.write(
-      `ateam-daemon connect: invalid --server-url: ${(err as Error).message}\n`,
-    );
+    process.stderr.write(`ateam-daemon connect: invalid --server-url: ${(err as Error).message}\n`);
     return 1;
   }
 

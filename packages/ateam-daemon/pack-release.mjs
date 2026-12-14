@@ -42,12 +42,15 @@ function verifyCapabilityManifest(source, runtime) {
     }
   }
   if (runtime) runtime.validatePrivateManifest(source, manifest);
-  else if (Object.values(manifest.packages).some(pack => pack.mcp !== undefined)) {
+  else if (Object.values(manifest.packages).some((pack) => pack.mcp !== undefined)) {
     throw new Error('Community capabilities must not declare a bundled MCP runtime');
   }
 }
 
-export function packRelease({ capabilitySource = join(repository, 'resources/community-capabilities'), runtime } = {}) {
+export function packRelease({
+  capabilitySource = join(repository, 'resources/community-capabilities'),
+  runtime,
+} = {}) {
   mkdirSync(out, { recursive: true });
   for (const name of ['LICENSE', 'NOTICE']) copyFileSync(join(repository, name), join(root, name));
 
@@ -59,7 +62,8 @@ export function packRelease({ capabilitySource = join(repository, 'resources/com
   try {
     const copy = join(staging, 'agent-capabilities');
     cpSync(capabilitySource, copy, { recursive: true });
-    if (runtime && process.platform === 'darwin' && process.arch === 'arm64') runtime.addPinnedRuntime(copy);
+    if (runtime && process.platform === 'darwin' && process.arch === 'arm64')
+      runtime.addPinnedRuntime(copy);
     verifyCapabilityTree(capabilitySource, copy, { skipGeneratedRuntime: Boolean(runtime) });
     rmSync(stagedCapabilities, { recursive: true, force: true });
     renameSync(copy, stagedCapabilities);

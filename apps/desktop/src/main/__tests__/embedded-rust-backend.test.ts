@@ -598,11 +598,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
       apiEpoch: { clientEpoch: 7, minimumServerEpoch: 4 },
     };
     h.setServerInfoEpoch(() => ({ currentEpoch: 6, minimumClientEpoch: 5 }));
-    const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/ateam-backend" },
-      cfg,
-      h.deps,
-    );
+    const promise = startEmbeddedRustBackend({ executablePath: "/app/ateam-backend" }, cfg, h.deps);
     queueMicrotask(() => h.child.emitStdout(boundLine()));
     const handle = await promise;
     expect(handle.port).toBe(51763);
@@ -617,11 +613,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     };
     // server demands minimum_client_epoch=6 > client 4 → client_too_old.
     h.setServerInfoEpoch(() => ({ currentEpoch: 6, minimumClientEpoch: 6 }));
-    const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/ateam-backend" },
-      cfg,
-      h.deps,
-    );
+    const promise = startEmbeddedRustBackend({ executablePath: "/app/ateam-backend" }, cfg, h.deps);
     queueMicrotask(() => h.child.emitStdout(boundLine()));
     await expect(promise).rejects.toMatchObject({
       kind: "epoch-incompatible",
@@ -639,11 +631,7 @@ describe("startEmbeddedRustBackend — failure matrix (each fail-loud, reclaim, 
     };
     // server current=5 < Desktop.minimumServerEpoch 6 → server_too_old (client ok).
     h.setServerInfoEpoch(() => ({ currentEpoch: 5, minimumClientEpoch: 5 }));
-    const promise = startEmbeddedRustBackend(
-      { executablePath: "/app/ateam-backend" },
-      cfg,
-      h.deps,
-    );
+    const promise = startEmbeddedRustBackend({ executablePath: "/app/ateam-backend" }, cfg, h.deps);
     queueMicrotask(() => h.child.emitStdout(boundLine()));
     await expect(promise).rejects.toMatchObject({
       kind: "epoch-incompatible",

@@ -21,7 +21,11 @@ import type { WorkspacePresentation } from "./conversation-content";
 export function useConversationPanes(
   read: PaneReadModel,
   jump: PaneJumpModel,
-  { compact, previewOpen = false, workspace }: {
+  {
+    compact,
+    previewOpen = false,
+    workspace,
+  }: {
     compact: boolean;
     previewOpen?: boolean;
     workspace?: WorkspacePresentation;
@@ -74,14 +78,13 @@ export function useConversationPanes(
     previewCoversSecondary || (compact && surface !== "conversation")
       ? null
       : visibleConversations.secondary;
-  const notificationFocus =
-    previewCoversSecondary
-      ? visiblePrimary
-      : compactSecondary && surface !== "conversation" && surface !== "thread"
+  const notificationFocus = previewCoversSecondary
+    ? visiblePrimary
+    : compactSecondary && surface !== "conversation" && surface !== "thread"
+      ? null
+      : compact && surface === "conversation" && !visibleSecondary
         ? null
-        : compact && surface === "conversation" && !visibleSecondary
-          ? null
-          : focusedConversation;
+        : focusedConversation;
 
   useEffect(() => {
     if (!visiblePrimary) {

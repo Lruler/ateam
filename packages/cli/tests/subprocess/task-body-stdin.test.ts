@@ -173,7 +173,6 @@ function lastRequestJson<T>(): T {
   return JSON.parse(captured.at(-1)!.bodyBytes.toString('utf8')) as T;
 }
 
-
 describe('ateam task --body (stdin-only, real subprocess)', { timeout: 30_000 }, () => {
   it('task edit: piped stdin becomes the body', async () => {
     captured.length = 0;

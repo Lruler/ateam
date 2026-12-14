@@ -27,9 +27,15 @@ export function SecondaryPaneContent({ model }: { model: SecondaryPaneModel }) {
         />
       );
     case "task":
-      return <TaskDetailPanel key={`task-${model.props.taskId}`} {...model.props} onClose={() => {
-        if (!workspace?.closeTask()) model.props.onClose?.();
-      }} />;
+      return (
+        <TaskDetailPanel
+          key={`task-${model.props.taskId}`}
+          {...model.props}
+          onClose={() => {
+            if (!workspace?.closeTask()) model.props.onClose?.();
+          }}
+        />
+      );
     case "conversation":
       return model.status === "resolved" ? (
         <ChannelView {...model.props} />

@@ -303,26 +303,28 @@ export function ActivityView({
       />
 
       <div className="activity-layout">
-        {items.length > 0 && <div className="activity-filters" role="group" aria-label={t("ui.chatReminders")}>
-          {filterKeys.map((key) => {
-            const Icon = filterIcons[key];
-            return (
-              <button
-                key={key}
-                type="button"
-                data-filter-chip
-                aria-pressed={key === filter}
-                onClick={() => setFilter(key)}
-              >
-                <Icon aria-hidden />
-                <span>{t(filterLabels[key])}</span>
-                {counts[key] > 0 ? (
-                  <span className="activity-filter-count">{counts[key]}</span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>}
+        {items.length > 0 && (
+          <div className="activity-filters" role="group" aria-label={t("ui.chatReminders")}>
+            {filterKeys.map((key) => {
+              const Icon = filterIcons[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-filter-chip
+                  aria-pressed={key === filter}
+                  onClick={() => setFilter(key)}
+                >
+                  <Icon aria-hidden />
+                  <span>{t(filterLabels[key])}</span>
+                  {counts[key] > 0 ? (
+                    <span className="activity-filter-count">{counts[key]}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div {...readingPosition} data-scroll-root className="activity-scroll">
           {isLoading ? (
             <ActivityListSkeleton />

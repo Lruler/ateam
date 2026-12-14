@@ -160,8 +160,7 @@ exports.default = async function afterPack(context) {
     const dir = path.join(appPath, "Contents", "Resources", "ateam-backend");
     const manifestPath = path.join(dir, "ateam-backend.manifest.json");
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    if (manifest.executable !== "ateam-backend")
-      throw new Error("unexpected sidecar executable");
+    if (manifest.executable !== "ateam-backend") throw new Error("unexpected sidecar executable");
     const binary = path.join(dir, manifest.executable);
     const hash = () => createHash("sha256").update(fs.readFileSync(binary)).digest("hex");
     const signedHash = hash();

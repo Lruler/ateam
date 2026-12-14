@@ -423,14 +423,23 @@ const AgentRuntimeIntentIdentityFields = {
 } as const;
 
 export const LeadSubmissionPayloadSchema = z.union([
-  z.object({
-    assignments: z.array(z.object({
-      agent_id: z.string().min(1),
-      title: z.string().min(1),
-      details: z.string().optional(),
-    }).strict()).min(1).max(12),
-    summary: z.string().optional(),
-  }).strict(),
+  z
+    .object({
+      assignments: z
+        .array(
+          z
+            .object({
+              agent_id: z.string().min(1),
+              title: z.string().min(1),
+              details: z.string().optional(),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(12),
+      summary: z.string().optional(),
+    })
+    .strict(),
   z.object({ clarification: z.string().min(1) }).strict(),
 ]);
 
@@ -456,10 +465,13 @@ export const AgentMessageSendParamsSchema = z
     target: z.string().min(1),
     attachment_ids: z.array(z.string().min(1)).optional(),
     task_report_id: z.string().min(1).optional(),
-    lead_submission: z.object({
-      planning_delivery_id: z.string().min(1),
-      plan: LeadSubmissionPayloadSchema,
-    }).strict().optional(),
+    lead_submission: z
+      .object({
+        planning_delivery_id: z.string().min(1),
+        plan: LeadSubmissionPayloadSchema,
+      })
+      .strict()
+      .optional(),
     stale_resolution_reason: AgentSendStaleResolutionReasonSchema.optional(),
     freshness_bypass: z.boolean().optional(),
   })

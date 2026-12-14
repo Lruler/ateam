@@ -126,10 +126,12 @@ export class BackendClient {
     );
   }
 
-  submitLead(input: {
-    target: string;
-    planning_delivery_id: string;
-  } & Record<string, unknown>): Promise<{ message_id: string; thread_root_id?: string | null }> {
+  submitLead(
+    input: {
+      target: string;
+      planning_delivery_id: string;
+    } & Record<string, unknown>,
+  ): Promise<{ message_id: string; thread_root_id?: string | null }> {
     return this.request('POST', internalPaths.agentSubmitLead(this.env.agentId), input);
   }
 

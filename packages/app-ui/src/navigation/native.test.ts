@@ -135,17 +135,26 @@ it("resets native and drops the tab bar height when the session ends", () => {
   );
 });
 
-
 it("opens all tasks and keeps legacy activity intents in Chats", () => {
-  const {store,emit,cleanup} = setup();
+  const { store, emit, cleanup } = setup();
   emit("tasks");
-  expect(store.getSnapshot().location.pathname + store.getSnapshot().location.search).toBe("/tasks?project=");
-  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({tab:"tasks",workbench:true, visible:true});
+  expect(store.getSnapshot().location.pathname + store.getSnapshot().location.search).toBe(
+    "/tasks?project=",
+  );
+  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({
+    tab: "tasks",
+    workbench: true,
+    visible: true,
+  });
   emit("activity");
   expect(store.getSnapshot().location.pathname).toBe("/activity");
-  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({tab:"chat",visible:true});
+  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({ tab: "chat", visible: true });
   expect(h.native.sync.mock.calls.at(-1)[0]).not.toHaveProperty("workbench");
-  store.openSection("me","/projects");
-  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({tab:"me",workbench:true,visible:true});
+  store.openSection("me", "/projects");
+  expect(h.native.sync.mock.calls.at(-1)[0]).toMatchObject({
+    tab: "me",
+    workbench: true,
+    visible: true,
+  });
   cleanup();
 });

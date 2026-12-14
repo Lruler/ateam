@@ -8,14 +8,7 @@ export function selectSecondarySurface(input: {
   conversation: boolean;
   thread: boolean;
 }) {
-  for (const kind of [
-    "agent",
-    "human",
-    "settings",
-    "task",
-    "conversation",
-    "thread",
-  ] as const) {
+  for (const kind of ["agent", "human", "settings", "task", "conversation", "thread"] as const) {
     if (input[kind]) return kind;
   }
   return "none";

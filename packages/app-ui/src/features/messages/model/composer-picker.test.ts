@@ -168,7 +168,11 @@ describe("formatPickInsertion", () => {
   });
 
   it("emits the canonical Ateam locator for a channel", () => {
-    const item = { kind: "channel" as const, channel: channel({ title: "联调" }), workspaceName: "team" };
+    const item = {
+      kind: "channel" as const,
+      channel: channel({ title: "联调" }),
+      workspaceName: "team",
+    };
     const emitted = formatPickInsertion(item);
     expect(emitted).toBe("<ateam://workspace/team/联调>");
     expect(parseLocator(emitted.slice(1, -1))).toEqual({

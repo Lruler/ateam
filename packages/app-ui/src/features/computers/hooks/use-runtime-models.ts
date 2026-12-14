@@ -61,7 +61,9 @@ export function useRuntimeModels(
     modelNames: query.data?.model_names,
     effortsFor(model: string | null) {
       const id = model ?? query.data?.default_model;
-      return id && query.data?.reasoning_by_model && Object.hasOwn(query.data.reasoning_by_model, id)
+      return id &&
+        query.data?.reasoning_by_model &&
+        Object.hasOwn(query.data.reasoning_by_model, id)
         ? query.data.reasoning_by_model[id]?.supported_efforts
         : undefined;
     },

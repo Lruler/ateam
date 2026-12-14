@@ -197,9 +197,7 @@
     color: var(--accent);
   }
 
-  &
-    :is([data-channel-icon], [data-conversation-hash-icon])
-    [data-chat-bubble] {
+  & :is([data-channel-icon], [data-conversation-hash-icon]) [data-chat-bubble] {
     fill: color-mix(in srgb, currentColor 10%, var(--bg-base));
   }
 

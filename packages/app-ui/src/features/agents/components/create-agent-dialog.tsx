@@ -26,7 +26,10 @@ import {
 import { ModelSelect } from "@/features/agents/components/model-select";
 import { AvatarMakerDialog } from "@/features/avatar-maker/components/avatar-maker-dialog";
 import { avatarDesignField } from "@/features/avatar-maker/model/avatar-design-wire";
-import { defaultPortraitAvatar, type PortraitAvatarConfig } from "@/features/avatar-maker/model/avatar-portraits";
+import {
+  defaultPortraitAvatar,
+  type PortraitAvatarConfig,
+} from "@/features/avatar-maker/model/avatar-portraits";
 import { useRuntimeModels } from "@/features/computers/hooks/use-runtime-models";
 import { RuntimeModelStatus } from "@/features/agents/components/runtime-model-status";
 import { Input, Label } from "@/components/ui/input";
@@ -175,8 +178,11 @@ export function agentCreateNameCheck(
 }
 
 /** File picker MIME types describe the filename, so read the image header before uploading. */
-export function agentAvatarContentType(bytes: Uint8Array): (typeof AVATAR_ALLOWED_CONTENT_TYPES)[number] | null {
-  if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte)) return "image/png";
+export function agentAvatarContentType(
+  bytes: Uint8Array,
+): (typeof AVATAR_ALLOWED_CONTENT_TYPES)[number] | null {
+  if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte))
+    return "image/png";
   if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
   const header = String.fromCharCode(...bytes.subarray(0, 12));
   if (header.startsWith("GIF87a") || header.startsWith("GIF89a")) return "image/gif";
@@ -228,9 +234,12 @@ export function CreateAgentDialog({
   useEffect(() => {
     if (avatarUrl) return () => URL.revokeObjectURL(avatarUrl);
   }, [avatarUrl]);
-  useEffect(() => () => {
-    avatarSelection.current += 1;
-  }, []);
+  useEffect(
+    () => () => {
+      avatarSelection.current += 1;
+    },
+    [],
+  );
   useEffect(() => {
     if (open) return;
     avatarSelection.current += 1;
@@ -256,14 +265,19 @@ export function CreateAgentDialog({
         } as const;
         throw new Error(t(messages[validation?.code ?? "avatar_unsupported_type"]));
       }
-      const imageFile = file.type === type ? file : new File([file], file.name, {
-        type,
-        lastModified: file.lastModified,
-      });
+      const imageFile =
+        file.type === type
+          ? file
+          : new File([file], file.name, {
+              type,
+              lastModified: file.lastModified,
+            });
       preview = URL.createObjectURL(imageFile);
       const image = new Image();
       image.src = preview;
-      await image.decode().catch(() => { throw new Error(t("agentPage.avatarUnreadable")); });
+      await image.decode().catch(() => {
+        throw new Error(t("agentPage.avatarUnreadable"));
+      });
       if (selection === avatarSelection.current) {
         setAvatar({ file: imageFile, url: preview });
         preview = null;
@@ -375,11 +389,20 @@ export function CreateAgentDialog({
   };
   const nameCheck = agentCreateNameCheck(handleCheck, draft, createRequest.current);
   const nameBlocking = Boolean(displayNameError) || nameCheck.blocking;
-  const createBlocked = hostsQuery.isLoading || (placeableHosts.length > 0 && !allSettled) ||
-    runtimeGate.allAbsent || modelIncomplete || nameBlocking;
-  const submitLabel = saving === "creating" ? "agentPage.creating"
-    : saving === "avatar" ? "agentPage.savingAgentAvatar"
-    : createdAgentId ? "agentPage.retryAgentAvatar" : "agentPage.create";
+  const createBlocked =
+    hostsQuery.isLoading ||
+    (placeableHosts.length > 0 && !allSettled) ||
+    runtimeGate.allAbsent ||
+    modelIncomplete ||
+    nameBlocking;
+  const submitLabel =
+    saving === "creating"
+      ? "agentPage.creating"
+      : saving === "avatar"
+        ? "agentPage.savingAgentAvatar"
+        : createdAgentId
+          ? "agentPage.retryAgentAvatar"
+          : "agentPage.create";
 
   const finishCreation = (agentId: string) => {
     if (projectEnrollment && joinProject) projectEnrollment.onEnroll(agentId);
@@ -500,14 +523,23 @@ export function CreateAgentDialog({
 
   return (
     <Dialog open={open} onOpenChange={dismiss}>
-      <DialogContent data-create-agent-dialog aria-describedby={undefined} className="max-h-[78vh] overflow-y-auto">
+      <DialogContent
+        data-create-agent-dialog
+        aria-describedby={undefined}
+        className="max-h-[78vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>{t("agentPage.newAgent2")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex items-center gap-3 rounded-(--control-radius) bg-bg-primary px-3 py-2.5">
-            <AgentAvatar runtime={runtime} size={AVATAR_PX["3xl"]} avatarObjectUrl={avatarUrl} alt={t("agentPage.agentAvatar")} />
+            <AgentAvatar
+              runtime={runtime}
+              size={AVATAR_PX["3xl"]}
+              avatarObjectUrl={avatarUrl}
+              alt={t("agentPage.agentAvatar")}
+            />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <input
@@ -558,7 +590,11 @@ export function CreateAgentDialog({
                   </button>
                 )}
               </div>
-              {avatarError && <p role="alert" className="mt-1.5 text-xs text-error">{avatarError}</p>}
+              {avatarError && (
+                <p role="alert" className="mt-1.5 text-xs text-error">
+                  {avatarError}
+                </p>
+              )}
             </div>
           </div>
 
@@ -694,7 +730,9 @@ export function CreateAgentDialog({
           )}
 
           {createdAgentId && !saving && (
-            <p role="status" className="text-xs text-text-secondary">{t("agentPage.agentCreatedAvatarRetry")}</p>
+            <p role="status" className="text-xs text-text-secondary">
+              {t("agentPage.agentCreatedAvatarRetry")}
+            </p>
           )}
 
           <DialogFooter className="mt-2">
@@ -702,7 +740,7 @@ export function CreateAgentDialog({
               type="button"
               variant="cancel"
               disabled={!!saving || (!!createdAgentId && checkingAvatar)}
-              onClick={() => createdAgentId ? void finishAvatar(null) : dismiss(false)}
+              onClick={() => (createdAgentId ? void finishAvatar(null) : dismiss(false))}
             >
               {t(createdAgentId ? "agentPage.useDefaultAgentAvatar" : "common.cancel")}
             </Button>

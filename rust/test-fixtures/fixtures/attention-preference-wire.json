@@ -26,13 +26,15 @@
     "status": 400,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "received": "loud",
-        "code": "invalid_enum_value",
-        "options": ["all", "mentions", "mute"],
-        "path": ["mode"],
-        "message": "Invalid enum value. Expected 'all' | 'mentions' | 'mute', received 'loud'"
-      }]
+      "issues": [
+        {
+          "received": "loud",
+          "code": "invalid_enum_value",
+          "options": ["all", "mentions", "mute"],
+          "path": ["mode"],
+          "message": "Invalid enum value. Expected 'all' | 'mentions' | 'mute', received 'loud'"
+        }
+      ]
     }
   },
   {
@@ -70,13 +72,15 @@
     "status": 400,
     "body": {
       "error": "invalid input",
-      "issues": [{
-        "code": "invalid_type",
-        "expected": "boolean",
-        "received": "undefined",
-        "path": ["muted"],
-        "message": "Required"
-      }]
+      "issues": [
+        {
+          "code": "invalid_type",
+          "expected": "boolean",
+          "received": "undefined",
+          "path": ["muted"],
+          "message": "Required"
+        }
+      ]
     }
   },
   {

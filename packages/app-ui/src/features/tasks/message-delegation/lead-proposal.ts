@@ -1,8 +1,4 @@
-import {
-  formatReferenceToken,
-  type MessageDto,
-  type ThreadReplyPreviewRow,
-} from "@ateam/shared";
+import { formatReferenceToken, type MessageDto, type ThreadReplyPreviewRow } from "@ateam/shared";
 import { canDispatch, type DelegationLine } from "./draft";
 
 type Lead = { id: string; name: string };
@@ -88,9 +84,14 @@ function readPlanAssignments(content: string, ref: string): DelegationLine[] | n
   try {
     const value: unknown = JSON.parse(content);
     if (
-      !value || typeof value !== "object" || !("ref" in value) || value.ref !== ref ||
-      !("assignments" in value) || !Array.isArray(value.assignments)
-    ) return null;
+      !value ||
+      typeof value !== "object" ||
+      !("ref" in value) ||
+      value.ref !== ref ||
+      !("assignments" in value) ||
+      !Array.isArray(value.assignments)
+    )
+      return null;
     const assignments: unknown[] = value.assignments;
     return assignments.length && assignments.every(isDelegationLine) ? assignments : null;
   } catch {
@@ -112,14 +113,21 @@ function isDelegationLine(value: unknown): value is DelegationLine {
 /** Keep the surrounding prose of an older Lead reply and fold its protocol into the board. */
 export function legacyLeadReplyText(
   source: PlanSource,
-  reply: Pick<MessageDto, "from_kind" | "from_agent_id" | "conversation_id" | "thread_root_id" | "content" | "seq">,
+  reply: Pick<
+    MessageDto,
+    "from_kind" | "from_agent_id" | "conversation_id" | "thread_root_id" | "content" | "seq"
+  >,
 ): string | undefined {
   const lead = source.from_kind === "user" ? readLeadAgentId(source) : undefined;
   if (
-    !lead || reply.from_kind !== "agent" || reply.from_agent_id !== lead ||
-    reply.conversation_id !== source.conversation_id || reply.thread_root_id !== source.id ||
+    !lead ||
+    reply.from_kind !== "agent" ||
+    reply.from_agent_id !== lead ||
+    reply.conversation_id !== source.conversation_id ||
+    reply.thread_root_id !== source.id ||
     reply.seq <= source.seq
-  ) return undefined;
+  )
+    return undefined;
 
   const plan = findLeadPlan(reply.content, kickoffProposalKey(source.id, lead));
   if (!plan) return undefined;
@@ -136,8 +144,11 @@ export function leadReplyPreviews(
   const lead = source.from_kind === "user" ? readLeadAgentId(source) : undefined;
   if (!lead || !previews) return previews;
   return previews.flatMap((row) => {
-    if (row.author.kind !== "agent" || row.author.id !== lead || row.seq <= source.seq) return [row];
-    const plan = row.preview.search(/(?:```(?:json)?\s+|^)\{\s*(?:"assignments"\s*:\s*\[|"ref"\s*:\s*"ATEAM-LEAD:)/i);
+    if (row.author.kind !== "agent" || row.author.id !== lead || row.seq <= source.seq)
+      return [row];
+    const plan = row.preview.search(
+      /(?:```(?:json)?\s+|^)\{\s*(?:"assignments"\s*:\s*\[|"ref"\s*:\s*"ATEAM-LEAD:)/i,
+    );
     if (plan < 0) return [row];
     const preview = row.preview.slice(0, plan).trim();
     return preview || row.attachment_count ? [{ ...row, preview }] : [];

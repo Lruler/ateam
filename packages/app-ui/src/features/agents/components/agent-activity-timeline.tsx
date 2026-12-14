@@ -62,7 +62,14 @@ export function AgentActivityTimeline({
   source,
 }: AgentActivityTimelineProps): JSX.Element {
   const feed = useAgentActivityFeed(conversationId, agentId);
-  return <ActivityTimeline identity={`${conversationId}:${agentId}`} feed={feed} fullPage={fullPage} source={source} />;
+  return (
+    <ActivityTimeline
+      identity={`${conversationId}:${agentId}`}
+      feed={feed}
+      fullPage={fullPage}
+      source={source}
+    />
+  );
 }
 
 export function AgentStreamActivityTimeline({
@@ -206,72 +213,89 @@ function ActivityTimeline({
     playMagicMoment(row, "finish");
   }
 
-  const loadEarlierButton = nextBeforeId !== null ? (
-    <button
-      type="button"
-      onClick={onLoadEarlier}
-      disabled={isLoadingMore}
-      className={cn(
-        "mx-auto flex items-center gap-1 px-2 py-1.5 text-(length:--text-meta) text-text-muted transition-colors hover:text-text-primary disabled:opacity-50",
-        fullPage ? "mt-4" : "mb-1",
-      )}
-    >
-      <ChevronUpIcon className={cn("size-3", fullPage && "rotate-180")} />
-      {isLoadingMore ? t("agents.loading") : t("agents.loadEarlier")}
-    </button>
-  ) : null;
+  const loadEarlierButton =
+    nextBeforeId !== null ? (
+      <button
+        type="button"
+        onClick={onLoadEarlier}
+        disabled={isLoadingMore}
+        className={cn(
+          "mx-auto flex items-center gap-1 px-2 py-1.5 text-(length:--text-meta) text-text-muted transition-colors hover:text-text-primary disabled:opacity-50",
+          fullPage ? "mt-4" : "mb-1",
+        )}
+      >
+        <ChevronUpIcon className={cn("size-3", fullPage && "rotate-180")} />
+        {isLoadingMore ? t("agents.loading") : t("agents.loadEarlier")}
+      </button>
+    ) : null;
   const visibleItems = fullPage ? [...items].reverse() : items;
-  const timeline = phase === "loading" ? (
-    <AgentActivitySkeleton />
-  ) : phase === "error" ? (
-    <p className="py-8 text-center text-xs text-text-muted">
-      {t("agents.couldntLoadActivity")}
-    </p>
-  ) : (
-    <>
-      {fullPage ? (
-        <h2 className="agent-activity-records-title">{t("agents.activityRecords")}</h2>
-      ) : loadEarlierButton}
-      {visibleItems.length === 0 ? (
-        <p className="py-8 text-center text-xs text-text-muted">{t("agents.noActivityYetIn")}</p>
-      ) : (
-        <ol ref={setListRef} className="flex flex-col">
-          {visibleItems.map((item) => (
-            <li
-              key={item.key}
-              className={fullPage ? "relative" : undefined}
-              data-activity-entry={fullPage ? item.key : undefined}
-              data-activity-highlight={fullPage && highlighted?.identity === identity && highlighted.key === item.key ? "" : undefined}
-              tabIndex={fullPage ? -1 : undefined}
-            >
-              {item.type === "group" ? (
-                <GroupRow item={item} />
-              ) : (
-                <EventRow event={item.event} completed={item.completed} outcome={item.outcome} />
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      {fullPage ? loadEarlierButton : null}
-    </>
-  );
+  const timeline =
+    phase === "loading" ? (
+      <AgentActivitySkeleton />
+    ) : phase === "error" ? (
+      <p className="py-8 text-center text-xs text-text-muted">{t("agents.couldntLoadActivity")}</p>
+    ) : (
+      <>
+        {fullPage ? (
+          <h2 className="agent-activity-records-title">{t("agents.activityRecords")}</h2>
+        ) : (
+          loadEarlierButton
+        )}
+        {visibleItems.length === 0 ? (
+          <p className="py-8 text-center text-xs text-text-muted">{t("agents.noActivityYetIn")}</p>
+        ) : (
+          <ol ref={setListRef} className="flex flex-col">
+            {visibleItems.map((item) => (
+              <li
+                key={item.key}
+                className={fullPage ? "relative" : undefined}
+                data-activity-entry={fullPage ? item.key : undefined}
+                data-activity-highlight={
+                  fullPage && highlighted?.identity === identity && highlighted.key === item.key
+                    ? ""
+                    : undefined
+                }
+                tabIndex={fullPage ? -1 : undefined}
+              >
+                {item.type === "group" ? (
+                  <GroupRow item={item} />
+                ) : (
+                  <EventRow event={item.event} completed={item.completed} outcome={item.outcome} />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        {fullPage ? loadEarlierButton : null}
+      </>
+    );
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div
         ref={scrollRef}
         onScroll={fullPage ? undefined : onScroll}
-        className={cn("min-w-0 flex-1 overflow-y-auto", fullPage ? "agent-activity-scroll" : "px-5 py-3")}
+        className={cn(
+          "min-w-0 flex-1 overflow-y-auto",
+          fullPage ? "agent-activity-scroll" : "px-5 py-3",
+        )}
       >
         {fullPage ? (
           <div className="agent-activity-column">
             {source}
             {phase === "ready" ? (
-              <AgentActivityOverview key={identity} events={events} items={items} hasEarlier={nextBeforeId !== null} onOpenItem={openActivity} />
+              <AgentActivityOverview
+                key={identity}
+                events={events}
+                items={items}
+                hasEarlier={nextBeforeId !== null}
+                onOpenItem={openActivity}
+              />
             ) : null}
             {timeline}
           </div>
-        ) : timeline}
+        ) : (
+          timeline
+        )}
       </div>
     </div>
   );

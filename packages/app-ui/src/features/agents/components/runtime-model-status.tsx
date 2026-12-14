@@ -12,7 +12,10 @@ export function RuntimeModelStatus({
   catalog,
 }: {
   runtime: RuntimeKind;
-  catalog: Pick<ReturnType<typeof useRuntimeModels>, "enabled" | "isFetching" | "isError" | "hasLoaded" | "suggestions" | "refresh">;
+  catalog: Pick<
+    ReturnType<typeof useRuntimeModels>,
+    "enabled" | "isFetching" | "isError" | "hasLoaded" | "suggestions" | "refresh"
+  >;
 }): JSX.Element | null {
   if (!supportsRuntimeModels(runtime)) return null;
   const message = !catalog.enabled

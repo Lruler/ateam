@@ -158,10 +158,13 @@ describe('TRAE exec event boundaries', () => {
     const driver = new TraeDriver();
     const events = [
       { type: 'thread.started', thread_id: 'community-example' },
-      { type: 'item.completed', item: { type: 'agent_message', id: 'one', text: 'Ready for review' } },
+      {
+        type: 'item.completed',
+        item: { type: 'agent_message', id: 'one', text: 'Ready for review' },
+      },
       { type: 'turn.completed' },
-    ].flatMap(raw => parse(driver, raw));
-    expect(events.map(event => event.kind)).toEqual(['session_init', 'text', 'turn_end']);
+    ].flatMap((raw) => parse(driver, raw));
+    expect(events.map((event) => event.kind)).toEqual(['session_init', 'text', 'turn_end']);
     expect(events[1]).toMatchObject({ text: 'Ready for review' });
   });
 

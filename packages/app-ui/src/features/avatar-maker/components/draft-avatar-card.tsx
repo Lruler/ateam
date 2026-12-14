@@ -36,7 +36,11 @@ export function DraftAvatarCard({ draft, disabled }: { draft: DraftAvatar; disab
         {AVATAR_PORTRAIT_IDS.length > 0 && (
           <div className="flex flex-col items-start gap-2.5">
             {AVATAR_PORTRAIT_IDS.length > 1 && (
-              <CardAction icon={<RandomizeIcon className="size-3.5" />} disabled={disabled} onClick={draft.shuffle}>
+              <CardAction
+                icon={<RandomizeIcon className="size-3.5" />}
+                disabled={disabled}
+                onClick={draft.shuffle}
+              >
                 {t("avatarMaker.random")}
               </CardAction>
             )}

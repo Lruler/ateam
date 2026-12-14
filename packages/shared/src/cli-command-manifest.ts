@@ -75,7 +75,17 @@ export const ATEAM_COMMAND_DOMAINS = [
         guidance:
           'Claim substantive untracked work before starting. A failed claim means ' +
           'stop, and task state must be updated before reporting completion.',
-        verbs: ['list', 'create', 'claim', 'assign', 'unclaim', 'status', 'edit', 'detail', 'report'],
+        verbs: [
+          'list',
+          'create',
+          'claim',
+          'assign',
+          'unclaim',
+          'status',
+          'edit',
+          'detail',
+          'report',
+        ],
       },
     ],
   },

@@ -1417,10 +1417,7 @@ describe('Supervisor 3b — deliver WRITE arm writes payload to stdin', () => {
       handleAgentPreview,
       spawnFn: (_binary, args) => {
         const config = JSON.parse(readFileSync(args[args.indexOf('--mcp-config') + 1]!, 'utf8'));
-        const shell = readFileSync(
-          config.mcpServers.ateam_profile__browser_use.command,
-          'utf8',
-        );
+        const shell = readFileSync(config.mcpServers.ateam_profile__browser_use.command, 'utf8');
         token = /ATEAM_AGENT_PREVIEW_TOKEN='([^']+)'/.exec(shell)?.[1];
         expect(JSON.stringify(config)).not.toContain(token!);
         expect(shell).not.toContain('test-agent-token');
@@ -2378,7 +2375,9 @@ describe('Claude replies to directed human messages', () => {
     const identity = { agent_id: 'a1', runtime_scope: { kind: 'agent' as const } };
     const plan = { assignments: [{ agent_id: 'worker', title: 'Check the draft' }] };
     const request = {
-      ...identity, target, content: '',
+      ...identity,
+      target,
+      content: '',
       lead_submission: { planning_delivery_id: 'DeliveryAlpha001', plan },
     };
     let requests = 0;
@@ -2386,15 +2385,25 @@ describe('Claude replies to directed human messages', () => {
       async ({ deliver, supervisor, sent }) => {
         await deliver('请分工');
         await expect(supervisor.agentMessageSend(request)).resolves.toMatchObject({
-          ok: false, status: 409,
+          ok: false,
+          status: 409,
         });
-        await expect(supervisor.agentStaleReceive({
-          ...identity, stale_event_id: 'lead-input-stale', wait_ms: 0,
-        }, { owner: 'test-owner', supportsResponseHandoff: true })).resolves.toMatchObject({
-          ok: true, outcome: 'ready_to_retry',
+        await expect(
+          supervisor.agentStaleReceive(
+            {
+              ...identity,
+              stale_event_id: 'lead-input-stale',
+              wait_ms: 0,
+            },
+            { owner: 'test-owner', supportsResponseHandoff: true },
+          ),
+        ).resolves.toMatchObject({
+          ok: true,
+          outcome: 'ready_to_retry',
         });
         await expect(supervisor.agentMessageSend(request)).resolves.toMatchObject({
-          ok: true, message_id: 'AgentReply000001',
+          ok: true,
+          message_id: 'AgentReply000001',
         });
         const expected = { ...plan, target, planning_delivery_id: 'DeliveryAlpha001' };
         expect(sent).toEqual([expected, expected]);
@@ -3002,15 +3011,26 @@ describe('Supervisor 3b — parse fanout (Cindy `OQCA05pivtB8nSTC` + `C2BZGDbQWf
     const agy: Driver = {
       ...driver,
       kind: 'antigravity',
-      parseLine: (line) => line === 'AUTH_REQUIRED'
-        ? [{kind:'error', message:'Run agy acp --login', fatal:true}] : [],
+      parseLine: (line) =>
+        line === 'AUTH_REQUIRED'
+          ? [{ kind: 'error', message: 'Run agy acp --login', fatal: true }]
+          : [],
     };
-    const { supervisor, events } = makeSupervisorWithDriver(agy, {sigtermToSigkillMs: 150});
+    const { supervisor, events } = makeSupervisorWithDriver(agy, { sigtermToSigkillMs: 150 });
     await supervisor.start(baseStartParams);
-    await waitFor(() => events.some(e => e.event === 'runtime_exit'), 3_000);
-    expect(events.some(e => e.event === 'runtime_parsed_event' && e.parsed.kind === 'session_init')).toBe(false);
-    expect(events.filter(e => e.event === 'runtime_exit')).toHaveLength(1);
-    expect(events.some(e => e.event === 'runtime_parsed_event' && e.parsed.kind === 'error' && e.parsed.message.includes('agy acp --login'))).toBe(true);
+    await waitFor(() => events.some((e) => e.event === 'runtime_exit'), 3_000);
+    expect(
+      events.some((e) => e.event === 'runtime_parsed_event' && e.parsed.kind === 'session_init'),
+    ).toBe(false);
+    expect(events.filter((e) => e.event === 'runtime_exit')).toHaveLength(1);
+    expect(
+      events.some(
+        (e) =>
+          e.event === 'runtime_parsed_event' &&
+          e.parsed.kind === 'error' &&
+          e.parsed.message.includes('agy acp --login'),
+      ),
+    ).toBe(true);
   });
 
   it('reclaims a runtime that stays alive after a post-init fatal error', async () => {
@@ -6343,10 +6363,7 @@ describe('Supervisor Stage 3 — daemon mid-turn deferred queue', () => {
           instruction: 'system' as const,
         },
       ];
-      const canonical = composeRuntimeDeliveryPresentation(
-        presentations,
-        'ateam message send',
-      );
+      const canonical = composeRuntimeDeliveryPresentation(presentations, 'ateam message send');
       const structured = (ids: readonly number[]) => ({
         runtime_generation: 1,
         conversation_id: 'Conversation0001',

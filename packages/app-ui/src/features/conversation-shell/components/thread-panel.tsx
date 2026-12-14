@@ -210,15 +210,19 @@ export function ThreadPanel({
   // composer / Join slot uses the full gate so `unknown` shows NEITHER.
   const canParticipate = gate.allowMemberEffects;
   const rootCtx = useThreadRoot(channelId, rootMessageId);
-  const isLeadRequester = !!rootCtx.root
-    && rootCtx.root.from_kind === "user"
-    && rootCtx.root.from_user_id === getCurrentUserId()
-    && !!readLeadAgentId(rootCtx.root);
-  const collaboration = useLeadCollaboration(channelId, rootMessageId, gate.showComposer && isLeadRequester);
+  const isLeadRequester =
+    !!rootCtx.root &&
+    rootCtx.root.from_kind === "user" &&
+    rootCtx.root.from_user_id === getCurrentUserId() &&
+    !!readLeadAgentId(rootCtx.root);
+  const collaboration = useLeadCollaboration(
+    channelId,
+    rootMessageId,
+    gate.showComposer && isLeadRequester,
+  );
   const lead = collaboration.data?.lead;
-  const leadQuestionMessageId = isLeadRequester && lead?.status === "awaiting_alignment"
-    ? lead.message_id
-    : undefined;
+  const leadQuestionMessageId =
+    isLeadRequester && lead?.status === "awaiting_alignment" ? lead.message_id : undefined;
   const cluster = useThreadCluster(channelId, rootMessageId, {
     jumpWindowLocked: jumpWindowLockedForPhase(jumpPhase),
   });

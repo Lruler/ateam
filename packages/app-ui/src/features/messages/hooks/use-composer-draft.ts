@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { isGenericMimeHint, mimeFromFilename, type MessageDto, type MessageQuote } from "@ateam/shared";
+import {
+  isGenericMimeHint,
+  mimeFromFilename,
+  type MessageDto,
+  type MessageQuote,
+} from "@ateam/shared";
 import {
   createLogicalSend,
   resetUnavailablePreparedAttachment,
@@ -335,7 +340,10 @@ export function useComposerDraft({
     const ready = pending
       .filter((p) => p.state === "done" && p.attachment)
       .map((p) => ({ ...p.attachment!, label: p.label }));
-    if (disabled || (lead ? !lead.prompt.trim() || !!threadRootId : !text.trim() && ready.length === 0)) {
+    if (
+      disabled ||
+      (lead ? !lead.prompt.trim() || !!threadRootId : !text.trim() && ready.length === 0)
+    ) {
       return;
     }
     if (pendingAttachmentsBlockSend(pending)) {
@@ -346,8 +354,10 @@ export function useComposerDraft({
     const sentAttachmentIds = ready.map((item) => item.id);
     const retry = retrySendRef.current;
     const logicalSend =
-      retry && retry.leadAgentId === lead?.agentId && retry.leadDraft === lead?.prompt
-        && retry.leadQuestionMessageId === leadQuestionMessageId
+      retry &&
+      retry.leadAgentId === lead?.agentId &&
+      retry.leadDraft === lead?.prompt &&
+      retry.leadQuestionMessageId === leadQuestionMessageId
         ? retry
         : createLogicalSend(conversationId, threadRootId ?? null);
     logicalSend.leadAgentId = lead?.agentId;
@@ -382,9 +392,11 @@ export function useComposerDraft({
     setPendingState([]);
 
     function ownsSubmittedDraft(): boolean {
-      return logicalSend.userId === getCurrentUserId() &&
+      return (
+        logicalSend.userId === getCurrentUserId() &&
         submittingSnapshotRef.current?.editGeneration === editGeneration &&
-        (mountedRef.current || readComposerDraft(draftKey)?.sendAttempt === logicalSend);
+        (mountedRef.current || readComposerDraft(draftKey)?.sendAttempt === logicalSend)
+      );
     }
 
     /** No-op once the next message has started; idempotent, as it clears the
@@ -437,7 +449,10 @@ export function useComposerDraft({
         submittingSnapshotRef.current = null;
       } else if (logicalSend.userId === getCurrentUserId() && !mountedRef.current) {
         // A replacement composer can already be writing its next draft.
-        dropSentAttachmentsFromDraft(draftKey, submittedPending.map((item) => item.key));
+        dropSentAttachmentsFromDraft(
+          draftKey,
+          submittedPending.map((item) => item.key),
+        );
       }
       return ack.message;
     };
@@ -450,7 +465,8 @@ export function useComposerDraft({
       }
       const prompt = lead?.prompt ?? text;
       const message = prepareMentionSend(
-        prompt, prompt === text ? submittedSnapshot.mentions ?? [] : [],
+        prompt,
+        prompt === text ? (submittedSnapshot.mentions ?? []) : [],
       );
       if (message.canResolve(mentionSource.sourceKnown)) {
         return await dispatch(message.encode(mentionSource.resolveShorthand));

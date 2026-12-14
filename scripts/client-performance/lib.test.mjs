@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  interpolate,
-  nearestRank,
-  summarizePhase,
-  validateScenario,
-} from './lib.mjs';
+import { interpolate, nearestRank, summarizePhase, validateScenario } from './lib.mjs';
 
 test('nearestRank reports the observed percentile without interpolation', () => {
   assert.equal(nearestRank([8, 1, 4, 2, 16], 0.5), 4);

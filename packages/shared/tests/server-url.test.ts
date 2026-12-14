@@ -39,11 +39,7 @@
  *      raw-host strict-allowlist defenses.
  */
 import { describe, expect, it } from 'vitest';
-import {
-  classifyServerUrl,
-  isLoopbackHost,
-  type ServerUrlClassification,
-} from '@ateam/shared';
+import { classifyServerUrl, isLoopbackHost, type ServerUrlClassification } from '@ateam/shared';
 
 describe('isLoopbackHost — V1 allowlist', () => {
   // The four canonical literals. Any addition here is a V1 policy

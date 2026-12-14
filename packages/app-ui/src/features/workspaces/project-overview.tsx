@@ -27,7 +27,11 @@ import { ApiError, api } from "@/lib/api";
 import { localeTag, t } from "@/lib/i18n";
 import { getPlatform } from "@/platform";
 import { routes, useNav } from "@/router";
-import { MagicMark, MagicMoment, playMagicMoment } from "@/features/tasks/message-delegation/magic-moment";
+import {
+  MagicMark,
+  MagicMoment,
+  playMagicMoment,
+} from "@/features/tasks/message-delegation/magic-moment";
 import { scopedStudioUrl } from "@/navigation/project-studio";
 import { BriefFields, LinkFields, validateBrief } from "./project-form";
 import { ProjectTeamBoard } from "./project-team-board";
@@ -308,9 +312,13 @@ export function ProjectOverviewPage({
                   <MagicMark />
                   <MagicMark />
                   <MagicMark />
-                  <span className="project-heading-meteor"><MagicMoment kind="meteor" /></span>
+                  <span className="project-heading-meteor">
+                    <MagicMoment kind="meteor" />
+                  </span>
                 </div>
-                <div className="project-identity-icon"><ProjectIcon /></div>
+                <div className="project-identity-icon">
+                  <ProjectIcon />
+                </div>
                 <div className="project-identity-copy">
                   <h1 dir="auto">{data.name}</h1>
                   {tab !== "info" && data.brief.goal && (
@@ -404,13 +412,17 @@ export function ProjectOverviewPage({
                             {data.brief.goal && (
                               <div>
                                 <dt>{t("projects.goal")}</dt>
-                                <dd className="project-text" dir="auto">{data.brief.goal}</dd>
+                                <dd className="project-text" dir="auto">
+                                  {data.brief.goal}
+                                </dd>
                               </div>
                             )}
                             {data.brief.acceptance && (
                               <div>
                                 <dt>{t("projects.acceptance")}</dt>
-                                <dd className="project-text" dir="auto">{data.brief.acceptance}</dd>
+                                <dd className="project-text" dir="auto">
+                                  {data.brief.acceptance}
+                                </dd>
                               </div>
                             )}
                           </dl>

@@ -58,12 +58,15 @@ export function ModelSelect({
       : value === undefined
         ? ""
         : MODEL_PREFIX + value;
-  const displayName = (id: string) => modelNames && Object.hasOwn(modelNames, id) ? modelNames[id] : id;
+  const displayName = (id: string) =>
+    modelNames && Object.hasOwn(modelNames, id) ? modelNames[id] : id;
   const label = manual
     ? t("agents.enterCustomModel")
     : value === null
       ? t("agents.useDriverDefault")
-      : value ? displayName(value) : value;
+      : value
+        ? displayName(value)
+        : value;
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">

@@ -63,7 +63,10 @@ export function AgentSchedulesCard({ agentId }: AgentSchedulesCardProps): JSX.El
           aria-label={t("agents.refreshSchedules")}
           title={t("agents.refresh")}
         >
-          <ReloadIcon className={cn("size-4", query.isFetching && "motion-safe:animate-spin")} aria-hidden />
+          <ReloadIcon
+            className={cn("size-4", query.isFetching && "motion-safe:animate-spin")}
+            aria-hidden
+          />
         </button>
       </div>
 

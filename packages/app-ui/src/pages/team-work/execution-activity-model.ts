@@ -11,10 +11,7 @@ type ActivityDetails =
 
 export type ExecutionActivity = ActivityDetails & { at: number; key: string };
 
-export function executionBuckets(
-  range: ExecutionRange,
-  now: number,
-): ExecutionBucket[] {
+export function executionBuckets(range: ExecutionRange, now: number): ExecutionBucket[] {
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   if (range === "today") {
@@ -43,9 +40,9 @@ export function groupExecutionActivity(
   work: ProjectWork,
   buckets: readonly { start: number; end: number }[],
 ) {
-  const series = new Map(agentIds.map((id) =>
-    [id, buckets.map((): ExecutionActivity[] => [])] as const,
-  ));
+  const series = new Map(
+    agentIds.map((id) => [id, buckets.map((): ExecutionActivity[] => [])] as const),
+  );
 
   const add = (agentId: string, activity: ExecutionActivity) => {
     const cells = series.get(agentId);
@@ -58,7 +55,10 @@ export function groupExecutionActivity(
   }
   for (const event of projectEvidence(work)) {
     add(event.record.agent_id, {
-      kind: "evidence", event, at: event.record.at, key: event.kind + ":" + event.record.id,
+      kind: "evidence",
+      event,
+      at: event.record.at,
+      key: event.kind + ":" + event.record.id,
     });
   }
   for (const cells of series.values()) {

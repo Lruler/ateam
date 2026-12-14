@@ -1,13 +1,24 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import "./task-detail-panel.css";
 import { paneChrome } from "@/components/layout/pane-chrome";
-import { ArrowUpRightIcon, DirectMessageIcon, EditIcon, GroupChatIcon, MessageIcon, MoreIcon, TaskIcon } from "@/icons";
+import {
+  ArrowUpRightIcon,
+  DirectMessageIcon,
+  EditIcon,
+  GroupChatIcon,
+  MessageIcon,
+  MoreIcon,
+  TaskIcon,
+} from "@/icons";
 import { ChannelIcon } from "@/components/channel-icon";
 import type { TaskDetailDto } from "@ateam/shared";
 import { Button } from "@/components/ui/button";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { MiniIconButton } from "@/features/tasks/components/mini-icon-button";
-import { TaskPrivateEvidenceAction, TaskPrivateMessageAction } from "@/features/tasks/components/task-private-work";
+import {
+  TaskPrivateEvidenceAction,
+  TaskPrivateMessageAction,
+} from "@/features/tasks/components/task-private-work";
 import { SidePanelHeader, SidePanelHeaderTitle } from "@/components/layout/side-panel-header";
 import { useThreadRoot } from "@/features/channels/message-window";
 import { Markdown } from "@/features/messages/components/markdown";
@@ -95,7 +106,8 @@ export function TaskDetailPanel({
   }, [editingField, onEditingChange]);
   useEffect(() => () => onEditingChange(false), [onEditingChange]);
 
-  const links = painted && editingField === null ? <TaskContextLinks detail={painted} onJump={onJump} /> : null;
+  const links =
+    painted && editingField === null ? <TaskContextLinks detail={painted} onJump={onJump} /> : null;
 
   return (
     <aside
@@ -285,7 +297,12 @@ function PaneBody({
   // open or in flight the others go inert (see `useTaskWriteSlot`).
   const slot = useTaskWriteSlot(detail.id, editingField);
   const { busy } = slot;
-  const rows = useTaskMetaRows({ view: detail, canWrite: !!onEditField, accentDone: true, ...slot });
+  const rows = useTaskMetaRows({
+    view: detail,
+    canWrite: !!onEditField,
+    accentDone: true,
+    ...slot,
+  });
   const evidence = useTaskExecutionEvidence(detail);
 
   return (
@@ -301,7 +318,9 @@ function PaneBody({
           />
         ) : (
           <div className="flex min-w-0 items-start gap-2">
-            <h1 className="task-detail-title" dir="auto">{detail.title}</h1>
+            <h1 className="task-detail-title" dir="auto">
+              {detail.title}
+            </h1>
             {onEditField && !busy ? (
               <MiniIconButton
                 icon={EditIcon}
@@ -313,13 +332,15 @@ function PaneBody({
           </div>
         )}
         <div className="task-detail-properties">
-          {rows.filter(({ key }) => key === "status" || key === "assignee").map((row) => (
-            <div className="task-detail-property" key={row.key}>
-              <span className="sr-only">{row.label}</span>
-              <div className="task-detail-property-value">{row.value}</div>
-              {row.error && <p className="text-xs text-error">{row.error}</p>}
-            </div>
-          ))}
+          {rows
+            .filter(({ key }) => key === "status" || key === "assignee")
+            .map((row) => (
+              <div className="task-detail-property" key={row.key}>
+                <span className="sr-only">{row.label}</span>
+                <div className="task-detail-property-value">{row.value}</div>
+                {row.error && <p className="text-xs text-error">{row.error}</p>}
+              </div>
+            ))}
           <TaskPrivateMessageAction detail={detail} disabled={busy} />
         </div>
       </div>
@@ -363,14 +384,20 @@ function PaneBody({
                     {t(runLabels[run.status])}
                   </span>
                 </div>
-                {(run.tool || run.subject) && <p dir="auto">{[run.tool, run.subject].filter(Boolean).join(" · ")}</p>}
+                {(run.tool || run.subject) && (
+                  <p dir="auto">{[run.tool, run.subject].filter(Boolean).join(" · ")}</p>
+                )}
               </li>
             ))}
           </ul>
         )}
-        {detail.status === "in_progress" && evidence.available && !evidence.isPending && !evidence.isError && evidence.runs.length === 0 && (
-          <p className="task-detail-note">{t("taskPage.noLinkedRun")}</p>
-        )}
+        {detail.status === "in_progress" &&
+          evidence.available &&
+          !evidence.isPending &&
+          !evidence.isError &&
+          evidence.runs.length === 0 && (
+            <p className="task-detail-note">{t("taskPage.noLinkedRun")}</p>
+          )}
         <TaskHistorySection taskId={detail.id} preview />
       </section>
 
@@ -380,9 +407,14 @@ function PaneBody({
         actions={<TaskPrivateEvidenceAction detail={detail} disabled={busy} />}
       />
       <dl className="task-detail-provenance">
-        {rows.filter(({ key }) => key === "from" || key === "created" || key === "closed").map((row) => (
-          <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>
-        ))}
+        {rows
+          .filter(({ key }) => key === "from" || key === "created" || key === "closed")
+          .map((row) => (
+            <div key={row.key}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
       </dl>
     </div>
   );
@@ -395,33 +427,55 @@ const runLabels = {
   waiting: "taskPage.runWaiting",
 } as const;
 
-function TaskContextLinks({ detail, onJump }: { detail: TaskDetailDto; onJump?: TaskDetailPanelProps["onJump"] }) {
+function TaskContextLinks({
+  detail,
+  onJump,
+}: {
+  detail: TaskDetailDto;
+  onJump?: TaskDetailPanelProps["onJump"];
+}) {
   const nav = useNav();
   const { place } = detail;
   const jump = onJump ? resolveTaskJumpTarget(detail) : null;
-  const sourceRoot = detail.nav.kind === "source" && jump?.channelId === place.conversation_id && !jump.threadRootId
-    ? jump.messageId
-    : null;
+  const sourceRoot =
+    detail.nav.kind === "source" && jump?.channelId === place.conversation_id && !jump.threadRootId
+      ? jump.messageId
+      : null;
   const { root, replyCount, isLoading } = useThreadRoot(place.conversation_id, sourceRoot);
   const resolvingDiscussion = sourceRoot !== null && isLoading;
   const workspaceId = place.kind === "workspace" ? place.workspace_id : undefined;
   const ConversationIcon = place.kind === "workspace" ? GroupChatIcon : DirectMessageIcon;
-  const conversationAction = t(place.kind === "workspace" ? "taskPage.openGroup" : "taskPage.openDirectChat");
-  const goToConversation = () => nav.navigate({ kind: "conversation", conversationId: place.conversation_id, workspaceId });
-  const jumpLabel = detail.nav.kind === "source"
-    ? t("taskPage.locateOriginalMessage")
-    : t("tasks.viewInConversation");
+  const conversationAction = t(
+    place.kind === "workspace" ? "taskPage.openGroup" : "taskPage.openDirectChat",
+  );
+  const goToConversation = () =>
+    nav.navigate({ kind: "conversation", conversationId: place.conversation_id, workspaceId });
+  const jumpLabel =
+    detail.nav.kind === "source"
+      ? t("taskPage.locateOriginalMessage")
+      : t("tasks.viewInConversation");
   // Only the task's own conversation has a workspace coordinate for a
   // direct thread open. Other sources use the authorized message jump.
-  const threadRootId = detail.nav.kind === "source" && jump?.channelId === place.conversation_id
-    ? jump.threadRootId ?? (root && replyCount > 0 ? sourceRoot : null)
-    : null;
+  const threadRootId =
+    detail.nav.kind === "source" && jump?.channelId === place.conversation_id
+      ? (jump.threadRootId ?? (root && replyCount > 0 ? sourceRoot : null))
+      : null;
   const openDiscussion = threadRootId
-    ? () => nav.navigate({ kind: "thread", rootMessageId: threadRootId, conversationId: place.conversation_id, workspaceId })
+    ? () =>
+        nav.navigate({
+          kind: "thread",
+          rootMessageId: threadRootId,
+          conversationId: place.conversation_id,
+          workspaceId,
+        })
     : null;
   const locateMessage = jump ? () => onJump?.(jump) : null;
   const primaryAction = openDiscussion ?? locateMessage ?? goToConversation;
-  const primaryLabel = openDiscussion ? t("taskPage.viewDiscussion") : locateMessage ? jumpLabel : conversationAction;
+  const primaryLabel = openDiscussion
+    ? t("taskPage.viewDiscussion")
+    : locateMessage
+      ? jumpLabel
+      : conversationAction;
   const sourceName = place.kind === "workspace" ? place.channel_name : t("taskPage.originalDirect");
 
   return (
@@ -447,25 +501,30 @@ function TaskContextLinks({ detail, onJump }: { detail: TaskDetailDto; onJump?: 
           </Button>
         )}
         {locateMessage && (
-          <AppDropdownMenu trigger={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label={t("taskPage.moreSourceActions")}
-              title={t("taskPage.moreSourceActions")}
-              data-task-source-menu
-            >
-              <MoreIcon aria-hidden />
-            </Button>
-          }>
+          <AppDropdownMenu
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label={t("taskPage.moreSourceActions")}
+                title={t("taskPage.moreSourceActions")}
+                data-task-source-menu
+              >
+                <MoreIcon aria-hidden />
+              </Button>
+            }
+          >
             {(openDiscussion || resolvingDiscussion) && (
               <AppDropdownMenuItem icon={<MessageIcon aria-hidden />} onSelect={locateMessage}>
                 {jumpLabel}
               </AppDropdownMenuItem>
             )}
-            <AppDropdownMenuItem icon={<ConversationIcon aria-hidden />} onSelect={goToConversation}>
+            <AppDropdownMenuItem
+              icon={<ConversationIcon aria-hidden />}
+              onSelect={goToConversation}
+            >
               {conversationAction}
             </AppDropdownMenuItem>
           </AppDropdownMenu>

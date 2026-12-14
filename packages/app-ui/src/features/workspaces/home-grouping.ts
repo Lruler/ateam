@@ -96,12 +96,15 @@ export function collapsedRevealRows<T>(
 
 /** Agent-owned conversations keep their workspace route and appear as private
  * chats only for members of the actual fixed, private conversation. */
-export function agentHomePrivateChannels<T extends Pick<
-  ChannelListItem,
-  "workspace_id" | "placement_kind" | "roster_policy" | "visibility" | "is_member" | "archived_at"
->>(workspaceId: string, channels: readonly T[]): T[] {
+export function agentHomePrivateChannels<
+  T extends Pick<
+    ChannelListItem,
+    "workspace_id" | "placement_kind" | "roster_policy" | "visibility" | "is_member" | "archived_at"
+  >,
+>(workspaceId: string, channels: readonly T[]): T[] {
   return channels.filter(
-    (channel) => channel.workspace_id === workspaceId &&
+    (channel) =>
+      channel.workspace_id === workspaceId &&
       channel.placement_kind === "workspace" &&
       channel.roster_policy === "fixed" &&
       channel.visibility === "private" &&

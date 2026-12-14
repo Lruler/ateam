@@ -304,12 +304,7 @@ export function ExecutionBoard({
           </p>
         )}
       </section>
-      <ExecutionActivityChart
-        rows={rows}
-        work={work}
-        openTask={openTask}
-        openEvidence={open}
-      />
+      <ExecutionActivityChart rows={rows} work={work} openTask={openTask} openEvidence={open} />
       <section className="tw-feed" aria-label={t("teamWork.deliveryFeed")}>
         <div className="tw-work-heading">
           <h2>{t("teamWork.deliveryFeed")}</h2>

@@ -62,9 +62,10 @@ export function useNativeNavigation(store: NavigationStore, allowed: () => boole
       if (intent.modalVersion !== modalScope.version) return;
       if (intent.kind === "tab" && MAIN_TABS.includes(intent.target as MainTab)) {
         run(
-          () => intent.target === "activity"
-            ? store.openSection("chat", "/activity")
-            : store.selectTab(intent.target as MainTab, true),
+          () =>
+            intent.target === "activity"
+              ? store.openSection("chat", "/activity")
+              : store.selectTab(intent.target as MainTab, true),
           true,
         );
       }

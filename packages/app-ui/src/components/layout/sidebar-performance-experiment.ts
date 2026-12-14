@@ -3,9 +3,7 @@ declare const __ATEAM_SIDEBAR_PERF_VARIANT__: string | undefined;
 export type SidebarPerformanceVariant = "baseline" | "keep-mounted" | "compositor-isolation";
 
 const raw =
-  typeof __ATEAM_SIDEBAR_PERF_VARIANT__ === "string"
-    ? __ATEAM_SIDEBAR_PERF_VARIANT__
-    : "baseline";
+  typeof __ATEAM_SIDEBAR_PERF_VARIANT__ === "string" ? __ATEAM_SIDEBAR_PERF_VARIANT__ : "baseline";
 
 export const SIDEBAR_PERFORMANCE_VARIANT: SidebarPerformanceVariant =
   raw === "keep-mounted" || raw === "compositor-isolation" ? raw : "baseline";

@@ -997,10 +997,12 @@ export const MessageDelegationResultSchema = z.object({
       delivery: z.enum(['queued', 'consumed', 'failed']),
     }),
   ),
-  lead: z.object({
-    status: z.enum(['planning', 'proposal_ready', 'awaiting_alignment', 'dispatched', 'failed']),
-    message_id: z.string().optional(),
-    error: z.string().optional(),
-  }).optional(),
+  lead: z
+    .object({
+      status: z.enum(['planning', 'proposal_ready', 'awaiting_alignment', 'dispatched', 'failed']),
+      message_id: z.string().optional(),
+      error: z.string().optional(),
+    })
+    .optional(),
 });
 export type MessageDelegationResult = z.infer<typeof MessageDelegationResultSchema>;

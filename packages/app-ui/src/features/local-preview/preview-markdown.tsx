@@ -1,6 +1,6 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { rehypeSharedHighlight } from '@/features/messages/model/rehype-shared-highlight';
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { rehypeSharedHighlight } from "@/features/messages/model/rehype-shared-highlight";
 
 /** A file is outside the chat markup and cannot load images into Ateam's session. */
 export function PreviewMarkdown({ text }: { text: string }) {

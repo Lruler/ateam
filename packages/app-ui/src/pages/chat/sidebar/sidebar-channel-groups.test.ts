@@ -53,7 +53,9 @@ it("counts the same discoverable rows it reveals, and hides even the selected ch
   expect(closed).toContain("icon-folder ");
   expect(closed).toMatch(/aria-label="New group chat in Project"/);
   expect(closed).not.toContain("<ul");
-  expect(closed).toMatch(/aria-label="Unread"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/);
+  expect(closed).toMatch(
+    /aria-label="Unread"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/,
+  );
   const open = render(client, project, true);
   expect(open).toMatch(/data-sidebar-count[^>]*>2</);
   expect(open).toContain("icon-folder-open ");
@@ -66,33 +68,41 @@ it("shows a chat dot only for an eligible unread count and clears it with the li
   client.setQueryData(channelsKey("p"), { items: channels, viewerSort });
   const unreadKey = messageUnreadByConversationKey("p");
   const modesKey = attentionModesKey("p");
-  const setUnread = (current: number) => client.setQueryData(unreadKey, {
-    total: current,
-    by_conversation: { current, public: 9 },
-    latest_by_conversation: {},
-  });
-  const setMode = (mode: "all" | "mentions" | "mute", directed = 0) => client.setQueryData(modesKey, {
-    muted: false,
-    channels: [
-      { conversation_id: "current", mode, effective_mode: mode, directed_unread_count: directed },
-      { conversation_id: "public", mode: "all", effective_mode: "all", directed_unread_count: 0 },
-    ],
-  });
+  const setUnread = (current: number) =>
+    client.setQueryData(unreadKey, {
+      total: current,
+      by_conversation: { current, public: 9 },
+      latest_by_conversation: {},
+    });
+  const setMode = (mode: "all" | "mentions" | "mute", directed = 0) =>
+    client.setQueryData(modesKey, {
+      muted: false,
+      channels: [
+        { conversation_id: "current", mode, effective_mode: mode, directed_unread_count: directed },
+        { conversation_id: "public", mode: "all", effective_mode: "all", directed_unread_count: 0 },
+      ],
+    });
 
   setUnread(3);
   setMode("all");
   const loud = render(client, project, true);
-  expect(loud).toMatch(/aria-label="3 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/);
+  expect(loud).toMatch(
+    /aria-label="3 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/,
+  );
   expect(loud).not.toContain('aria-label="9 new"');
 
   setMode("mentions");
-  expect(render(client, project, true)).toMatch(/data-sidebar-unread-dot[^>]+data-unread-tier="quiet"/);
+  expect(render(client, project, true)).toMatch(
+    /data-sidebar-unread-dot[^>]+data-unread-tier="quiet"/,
+  );
 
   setMode("mute");
   expect(render(client, project, true)).not.toContain("data-sidebar-unread-dot");
 
   setMode("mute", 1);
-  expect(render(client, project, true)).toMatch(/aria-label="1 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/);
+  expect(render(client, project, true)).toMatch(
+    /aria-label="1 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/,
+  );
 
   setMode("all");
   setUnread(0);
@@ -137,7 +147,9 @@ it("hides selected and unread direct messages under their count until expanded",
   const open = render(client, group, true);
   expect(open).toContain("Alice");
   expect(open).toContain("Bob");
-  expect(open).toMatch(/aria-label="3 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/);
+  expect(open).toMatch(
+    /aria-label="3 new"[^>]+data-sidebar-unread-dot[^>]+data-unread-tier="loud"/,
+  );
   client.setQueryData(directPairsKey, {
     direct_pairs: pairs.map((pair) => ({ ...pair, unread_count: 0 })),
   });
@@ -181,11 +193,19 @@ it("shows eligible Agent home conversations in the same private list without rep
     viewerSort,
   });
   client.setQueryData(directPairsKey, {
-    direct_pairs: [{
-      conversation_id: "duplicate",
-      unread_count: 0,
-      counterpart: { status: "active", kind: "human", id: "bob", name: "Bob", display_name: "Bob" },
-    }],
+    direct_pairs: [
+      {
+        conversation_id: "duplicate",
+        unread_count: 0,
+        counterpart: {
+          status: "active",
+          kind: "human",
+          id: "bob",
+          name: "Bob",
+          display_name: "Bob",
+        },
+      },
+    ],
   });
   client.setQueryData(favoritesKey, { items: [{ entity_id: "star" }] });
   client.setQueryData(messageUnreadByConversationKey(home.id), {

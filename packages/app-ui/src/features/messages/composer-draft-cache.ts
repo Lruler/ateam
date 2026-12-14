@@ -117,7 +117,10 @@ export function readComposerLeadDraft(draftKey: string): ComposerLeadDraft | und
   return composerLeadDrafts.get(draftKey);
 }
 
-export function writeComposerLeadDraft(draftKey: string, draft: ComposerLeadDraft | undefined): void {
+export function writeComposerLeadDraft(
+  draftKey: string,
+  draft: ComposerLeadDraft | undefined,
+): void {
   if (composerLeadDrafts.get(draftKey) === draft) return;
   if (draft === undefined) composerLeadDrafts.delete(draftKey);
   else composerLeadDrafts.set(draftKey, draft);

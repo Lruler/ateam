@@ -128,11 +128,7 @@ describe('prepareSpawnFiles', () => {
       });
       expect(handle.ateamShimEnvPresence).toEqual({
         all_present: true,
-        present_keys: [
-          ATEAM_AGENT_ID_ENV,
-          ATEAM_SERVER_URL_ENV,
-          ATEAM_AUTH_TOKEN_ENV,
-        ],
+        present_keys: [ATEAM_AGENT_ID_ENV, ATEAM_SERVER_URL_ENV, ATEAM_AUTH_TOKEN_ENV],
         missing_keys: [],
       });
     },

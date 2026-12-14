@@ -9,7 +9,11 @@ import { studioTaskUrl } from "@/navigation/project-studio";
 import { useNavActions } from "@/router";
 
 export function readSentTaskContextId(message: CachedMessage): string | null {
-  if (!isCommittedMessage(message) || message.from_kind !== "user" || !isCurrentUserId(message.from_user_id)) {
+  if (
+    !isCommittedMessage(message) ||
+    message.from_kind !== "user" ||
+    !isCurrentUserId(message.from_user_id)
+  ) {
     return null;
   }
   const id = message.metadata?.task_context_id;
@@ -17,14 +21,26 @@ export function readSentTaskContextId(message: CachedMessage): string | null {
 }
 
 /** A task request from a direct message opens on its own project board. */
-export function MessageTaskContext({ taskId, conversationId }: { taskId: string; conversationId: string }) {
+export function MessageTaskContext({
+  taskId,
+  conversationId,
+}: {
+  taskId: string;
+  conversationId: string;
+}) {
   const agentDirect = useDirectPairs().some(
     (pair) => pair.conversation_id === conversationId && pair.counterpart.kind === "agent",
   );
   const detail = useTaskDetail(taskId, { enabled: agentDirect });
   const nav = useNavActions();
   const task = detail.data;
-  if (!agentDirect || !detail.isSuccess || !task || task.id !== taskId || task.place.kind !== "workspace") {
+  if (
+    !agentDirect ||
+    !detail.isSuccess ||
+    !task ||
+    task.id !== taskId ||
+    task.place.kind !== "workspace"
+  ) {
     return null;
   }
   const href = studioTaskUrl(task.place.workspace_id, task.id);
@@ -44,7 +60,9 @@ export function MessageTaskContext({ taskId, conversationId }: { taskId: string;
     >
       <TaskIcon className="size-3.5 shrink-0" aria-hidden />
       <span className="shrink-0">#{task.task_number}</span>
-      <span className="min-w-0 truncate" dir="auto">{task.title}</span>
+      <span className="min-w-0 truncate" dir="auto">
+        {task.title}
+      </span>
     </a>
   );
 }

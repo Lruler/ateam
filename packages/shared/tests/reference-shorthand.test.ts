@@ -131,9 +131,7 @@ describe('rewriteShorthandReferences — positions', () => {
     // CommonMark escape cannot reach across a node boundary, so an odd number of
     // backslashes ending an inline-code span must not flip the parity of a
     // handle in the text that follows.
-    expect(rewriteShorthandReferences('`x\\`@Alice', roster)).toBe(
-      '`x\\`<ateam://agent/Alice>',
-    );
+    expect(rewriteShorthandReferences('`x\\`@Alice', roster)).toBe('`x\\`<ateam://agent/Alice>');
   });
 
   it('delivers what an even backslash run rewrote, and nothing for an odd one', () => {
@@ -171,7 +169,11 @@ describe('rewriteShorthandReferences — positions', () => {
     const body = `请${pasted} 复核，然后 @Cafe 确认`;
     const mixedRoster: ShorthandResolver = (name) =>
       name === 'Cafe' ? 'agent' : name === 'Café' ? 'human' : null;
-    expect(findShorthandRanges(body)[0]).toEqual({ start: 1, end: 1 + pasted.length, handle: 'Café' });
+    expect(findShorthandRanges(body)[0]).toEqual({
+      start: 1,
+      end: 1 + pasted.length,
+      handle: 'Café',
+    });
     const rewritten = rewriteShorthandReferences(body, mixedRoster);
     expect(rewritten).toBe('请<ateam://human/Café> 复核，然后 <ateam://agent/Cafe> 确认');
     expect(extractMessageReferences(rewritten)).toEqual([
@@ -180,11 +182,16 @@ describe('rewriteShorthandReferences — positions', () => {
     ]);
   });
 
-  it.each(['\u0338', '₂', '\u{11DB0}', '\u200C'])('keeps an invalid continuous suffix %s literal', (suffix) => {
-    const body = `请@Cafe${suffix} 复核`;
-    expect(findShorthandCandidates(body)).toEqual([]);
-    expect(rewriteShorthandReferences(body, (name) => name === 'Cafe' ? 'agent' : null)).toBe(body);
-  });
+  it.each(['\u0338', '₂', '\u{11DB0}', '\u200C'])(
+    'keeps an invalid continuous suffix %s literal',
+    (suffix) => {
+      const body = `请@Cafe${suffix} 复核`;
+      expect(findShorthandCandidates(body)).toEqual([]);
+      expect(rewriteShorthandReferences(body, (name) => (name === 'Cafe' ? 'agent' : null))).toBe(
+        body,
+      );
+    },
+  );
 
   it('leaves an already-canonical body untouched while rewriting the rest', () => {
     expect(rewriteShorthandReferences('<ateam://agent/Alice> and @shiki', roster)).toBe(

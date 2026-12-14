@@ -166,15 +166,18 @@ export function SplitPane({
     };
   }, [minRatio, maxRatio, minLeftWidth, minRightWidth]);
 
-  const applyRatio = useCallback((value: number) => {
-    const bounds = metrics();
-    if (!bounds) return;
-    const ratio = clampRatio(value, bounds.min, bounds.max);
-    setLeftWidthVar(`${ratio * bounds.width}px`);
-    dividerRef.current?.setAttribute("aria-valuemin", String(Math.round(bounds.min * 100)));
-    dividerRef.current?.setAttribute("aria-valuemax", String(Math.round(bounds.max * 100)));
-    dividerRef.current?.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
-  }, [metrics, setLeftWidthVar]);
+  const applyRatio = useCallback(
+    (value: number) => {
+      const bounds = metrics();
+      if (!bounds) return;
+      const ratio = clampRatio(value, bounds.min, bounds.max);
+      setLeftWidthVar(`${ratio * bounds.width}px`);
+      dividerRef.current?.setAttribute("aria-valuemin", String(Math.round(bounds.min * 100)));
+      dividerRef.current?.setAttribute("aria-valuemax", String(Math.round(bounds.max * 100)));
+      dividerRef.current?.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+    },
+    [metrics, setLeftWidthVar],
+  );
 
   // Seed the CSS variable before first paint. useLayoutEffect runs
   // synchronously between commit and paint, so the very first frame
@@ -245,7 +248,14 @@ export function SplitPane({
       closeTimerRef.current = null;
       setShellOpen(false);
     }, transitionMs);
-  }, [hasRight, applyRatio, clearOpenScheduled, clearCloseScheduled, setLeftWidthVar, transitionMs]);
+  }, [
+    hasRight,
+    applyRatio,
+    clearOpenScheduled,
+    clearCloseScheduled,
+    setLeftWidthVar,
+    transitionMs,
+  ]);
 
   const stopDrag = useCallback(() => {
     const current = drag.current;
@@ -352,29 +362,32 @@ export function SplitPane({
     [flushRatio, persistRatio, stopDrag],
   );
 
-  const onKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
-    const bounds = metrics();
-    if (!bounds || drag.current) return;
-    let ratio = clampRatio(ratioRef.current, bounds.min, bounds.max);
-    switch (e.key) {
-      case "Home":
-        ratio = bounds.min;
-        break;
-      case "End":
-        ratio = bounds.max;
-        break;
-      case "ArrowLeft":
-      case "ArrowRight":
-        ratio += (e.key === "ArrowLeft" ? -1 : 1) * bounds.direction * 24 / bounds.width;
-        break;
-      default:
-        return;
-    }
-    e.preventDefault();
-    ratioRef.current = clampRatio(ratio, bounds.min, bounds.max);
-    flushRatio();
-    persistRatio(ratioRef.current);
-  }, [flushRatio, metrics, persistRatio]);
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      const bounds = metrics();
+      if (!bounds || drag.current) return;
+      let ratio = clampRatio(ratioRef.current, bounds.min, bounds.max);
+      switch (e.key) {
+        case "Home":
+          ratio = bounds.min;
+          break;
+        case "End":
+          ratio = bounds.max;
+          break;
+        case "ArrowLeft":
+        case "ArrowRight":
+          ratio += ((e.key === "ArrowLeft" ? -1 : 1) * bounds.direction * 24) / bounds.width;
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      ratioRef.current = clampRatio(ratio, bounds.min, bounds.max);
+      flushRatio();
+      persistRatio(ratioRef.current);
+    },
+    [flushRatio, metrics, persistRatio],
+  );
 
   return (
     <div
@@ -407,17 +420,19 @@ export function SplitPane({
       </div>
       {shellOpen || retainRight ? (
         <>
-          {shellOpen && !stacked && <SplitterTrack
-            ref={dividerRef}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onLostPointerCapture={onPointerUp}
-            onKeyDown={onKeyDown}
-            label={resizeLabel}
-            controls={leftPaneId}
-          />}
+          {shellOpen && !stacked && (
+            <SplitterTrack
+              ref={dividerRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onLostPointerCapture={onPointerUp}
+              onKeyDown={onKeyDown}
+              label={resizeLabel}
+              controls={leftPaneId}
+            />
+          )}
           <motion.div
             initial={animateEntrance.current && animate ? { opacity: 0, x: 8 } : false}
             animate={{ opacity: hasRight ? 1 : 0, x: hasRight || !animate ? 0 : 8 }}
@@ -425,7 +440,9 @@ export function SplitPane({
             // The shell remains painted while the content mounts/unmounts.
             // Share panel geometry so its background cannot square off the child.
             data-pane-clip="side"
-            ref={(node) => { node?.toggleAttribute("inert", !hasRight); }}
+            ref={(node) => {
+              node?.toggleAttribute("inert", !hasRight);
+            }}
             aria-hidden={!hasRight || undefined}
             style={{ contain: "layout paint", background: PANE_BG }}
             className={(shellOpen ? "flex" : "hidden") + " h-full min-w-0 flex-1 overflow-hidden"}

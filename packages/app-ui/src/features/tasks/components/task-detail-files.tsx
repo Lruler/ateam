@@ -66,10 +66,14 @@ export function TaskDetailFiles({
       {isError ? (
         <div className="task-detail-files-notice" role="status">
           {t("teamWork.readFailure")}
-          <button type="button" className="focus-outline" onClick={onRetry}>{t("common.retry")}</button>
+          <button type="button" className="focus-outline" onClick={onRetry}>
+            {t("common.retry")}
+          </button>
         </div>
       ) : isPending && !groups.length ? (
-        <p className="task-detail-files-notice" role="status">{t("common.loading")}</p>
+        <p className="task-detail-files-notice" role="status">
+          {t("common.loading")}
+        </p>
       ) : !available && !groups.length ? (
         <p className="task-detail-files-notice">{t("taskPage.taskFileEvidenceUnavailable")}</p>
       ) : null}
@@ -78,14 +82,18 @@ export function TaskDetailFiles({
           {groups.map(([path, revisions], index) => {
             const expanded = open?.path === path;
             const latest = revisions[0]!;
-            const selected = (expanded && revisions.find((record) => record.id === open.recordId)) || latest;
+            const selected =
+              (expanded && revisions.find((record) => record.id === open.recordId)) || latest;
             const panel = `${id}-file-${index}`;
-            const label = (record: TaskEvidenceChange) => [
-              t(`projects.change_${record.kind}`),
-              record.agent_name,
-              formatTime.format(record.at),
-              record.association === "shared_turn" && t("taskPage.evidenceSharedTurn"),
-            ].filter(Boolean).join(" · ");
+            const label = (record: TaskEvidenceChange) =>
+              [
+                t(`projects.change_${record.kind}`),
+                record.agent_name,
+                formatTime.format(record.at),
+                record.association === "shared_turn" && t("taskPage.evidenceSharedTurn"),
+              ]
+                .filter(Boolean)
+                .join(" · ");
             return (
               <li key={path}>
                 <button
@@ -96,10 +104,14 @@ export function TaskDetailFiles({
                   onClick={() => setOpen(expanded ? null : { path })}
                 >
                   <FileIcon aria-hidden />
-                  <span className="task-detail-file-path" title={path} dir="auto">{path}</span>
+                  <span className="task-detail-file-path" title={path} dir="auto">
+                    {path}
+                  </span>
                   <span className="task-detail-file-kind" data-kind={latest.kind}>
                     {t(`projects.change_${latest.kind}`)}
-                    {latest.association === "shared_turn" && <small>{t("taskPage.evidenceSharedTurn")}</small>}
+                    {latest.association === "shared_turn" && (
+                      <small>{t("taskPage.evidenceSharedTurn")}</small>
+                    )}
                   </span>
                   <ChevronRightIcon className="task-detail-file-chevron" aria-hidden />
                 </button>
@@ -113,25 +125,35 @@ export function TaskDetailFiles({
                           value={selected.id}
                           onChange={(event) => setOpen({ path, recordId: event.target.value })}
                         >
-                          {revisions.map((record) => <option key={record.id} value={record.id}>{label(record)}</option>)}
+                          {revisions.map((record) => (
+                            <option key={record.id} value={record.id}>
+                              {label(record)}
+                            </option>
+                          ))}
                         </select>
                       </label>
                     ) : (
-                      <p className="task-detail-file-byline" dir="auto">{label(selected)}</p>
+                      <p className="task-detail-file-byline" dir="auto">
+                        {label(selected)}
+                      </p>
                     )}
-                    {selected.truncated && <p className="task-detail-file-byline">{t("projects.truncated")}</p>}
+                    {selected.truncated && (
+                      <p className="task-detail-file-byline">{t("projects.truncated")}</p>
+                    )}
                     <ProjectDiffContent
                       key={selected.id}
                       source={recordedDiff(selected)}
                       split={false}
-                      fallback={selected.kind === "move" && selected.after ? (
-                        t("projects.movedTo", { path: selected.after })
-                      ) : selected.kind !== "upload" && selected.after != null ? (
-                        <>
-                          <p>{t("projects.afterOnly")}</p>
-                          <pre>{selected.after}</pre>
-                        </>
-                      ) : undefined}
+                      fallback={
+                        selected.kind === "move" && selected.after ? (
+                          t("projects.movedTo", { path: selected.after })
+                        ) : selected.kind !== "upload" && selected.after != null ? (
+                          <>
+                            <p>{t("projects.afterOnly")}</p>
+                            <pre>{selected.after}</pre>
+                          </>
+                        ) : undefined
+                      }
                     />
                   </div>
                 )}
@@ -140,7 +162,9 @@ export function TaskDetailFiles({
           })}
         </ul>
       )}
-      {available && hasMoreChanges && <p className="task-detail-files-notice">{t("projects.timelineLimited")}</p>}
+      {available && hasMoreChanges && (
+        <p className="task-detail-files-notice">{t("projects.timelineLimited")}</p>
+      )}
     </section>
   );
 }

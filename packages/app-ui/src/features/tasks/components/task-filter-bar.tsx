@@ -821,9 +821,8 @@ function BoardScopeFilter({
           aria-label={t("taskPage.chooseWorkspace")}
           data-task-workspace-select
         >
-          {selectedWs?.label ?? (
-            workspaceValue ? t("taskPage.unnamedWorkspace") : t("taskPage.allWorkspaces")
-          )}
+          {selectedWs?.label ??
+            (workspaceValue ? t("taskPage.unnamedWorkspace") : t("taskPage.allWorkspaces"))}
         </FilterTrigger>
       </Popover.Trigger>
       <FilterPanel

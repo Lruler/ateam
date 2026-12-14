@@ -77,15 +77,17 @@ it("projects only joined, active workspace-placed private chats from the given A
     is_member: true,
   };
   const later = { ...chat, id: "second" };
-  expect(agentHomePrivateChannels("agent-home", [
-    chat,
-    { ...chat, id: "other", workspace_id: "another-home" },
-    { ...chat, id: "not-joined", is_member: false },
-    { ...chat, id: "unknown-membership", is_member: undefined },
-    { ...chat, id: "archived", archived_at: 123 },
-    { ...chat, id: "public", visibility: "public" },
-    { ...chat, id: "group", roster_policy: "open" },
-    { ...chat, id: "direct", placement_kind: "direct_pair" },
-    later,
-  ])).toEqual([chat, later]);
+  expect(
+    agentHomePrivateChannels("agent-home", [
+      chat,
+      { ...chat, id: "other", workspace_id: "another-home" },
+      { ...chat, id: "not-joined", is_member: false },
+      { ...chat, id: "unknown-membership", is_member: undefined },
+      { ...chat, id: "archived", archived_at: 123 },
+      { ...chat, id: "public", visibility: "public" },
+      { ...chat, id: "group", roster_policy: "open" },
+      { ...chat, id: "direct", placement_kind: "direct_pair" },
+      later,
+    ]),
+  ).toEqual([chat, later]);
 });

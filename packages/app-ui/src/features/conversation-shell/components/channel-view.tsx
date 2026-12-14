@@ -3,7 +3,10 @@ import "./group-work.css";
 import { isCommittedMessage } from "@/features/channels/pending-message";
 import { usePageLive } from "@/navigation/page-stack";
 import { DelegationDialog } from "@/features/tasks/message-delegation/delegation-dialog";
-import { LeadCollaborationContext, MessageDelegationContext } from "@/features/tasks/message-delegation/action-context";
+import {
+  LeadCollaborationContext,
+  MessageDelegationContext,
+} from "@/features/tasks/message-delegation/action-context";
 import { createPortal } from "react-dom";
 import { useCollaborationWorkspace } from "../conversation-workspace-context";
 import { useCompactLayout } from "@/navigation/layout";
@@ -37,10 +40,7 @@ import { TaskRefContextProvider } from "@/features/tasks/components/task-ref-con
 import { routes, useNav, useRouteState } from "@/router";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
-import {
-  useChannelAgents,
-  useConversationUnread,
-} from "@/features/channels/hooks";
+import { useChannelAgents, useConversationUnread } from "@/features/channels/hooks";
 import { useChannelMessageWindow } from "../use-channel-message-window";
 import { useChannelMembership } from "@/features/channels/use-channel-membership";
 import { useJoinChannel, useWorkspaces } from "@/features/workspaces/hooks";
@@ -437,9 +437,7 @@ function ActiveChannelView({
   const { data: channelAgents = [] } = channelRoster;
   const compact = useCompactLayout();
   const groupId =
-    taskBoardContainer?.kind === "workspace_channel" &&
-    hasChannelNamespace &&
-    !onCloseChild
+    taskBoardContainer?.kind === "workspace_channel" && hasChannelNamespace && !onCloseChild
       ? taskBoardContainer.workspaceId
       : null;
   const [dispatchSource, setDispatchSource] = useState<MessageDto | null>(null);
@@ -447,19 +445,31 @@ function ActiveChannelView({
   const collaborationWorkspace = useCollaborationWorkspace();
   const live = usePageLive();
   const canManageDispatch =
-    !!groupId && canPreviewAttachments && !!onOpenTask && chatSurfaceActive &&
-    gate.allowMutations && !closed && !isArchived && !conversation.read_only;
+    !!groupId &&
+    canPreviewAttachments &&
+    !!onOpenTask &&
+    chatSurfaceActive &&
+    gate.allowMutations &&
+    !closed &&
+    !isArchived &&
+    !conversation.read_only;
   const canDispatch = canManageDispatch && live;
   const canViewCollaboration = !!groupId && !!onOpenTask && !!collaborationWorkspace;
   const revealRoute = collaborationWorkspace?.revealRoute;
-  const openThreadFromChat = useCallback((root: string, reply?: string) => {
-    revealRoute?.("thread", root);
-    onOpenThread?.(root, reply);
-  }, [onOpenThread, revealRoute]);
-  const openTaskFromChat = useCallback((task: string) => {
-    revealRoute?.("task", task);
-    onOpenTask?.(task);
-  }, [onOpenTask, revealRoute]);
+  const openThreadFromChat = useCallback(
+    (root: string, reply?: string) => {
+      revealRoute?.("thread", root);
+      onOpenThread?.(root, reply);
+    },
+    [onOpenThread, revealRoute],
+  );
+  const openTaskFromChat = useCallback(
+    (task: string) => {
+      revealRoute?.("task", task);
+      onOpenTask?.(task);
+    },
+    [onOpenTask, revealRoute],
+  );
   useEffect(() => {
     setDispatchSource(null);
     setLeadSource(null);
@@ -584,16 +594,21 @@ function ActiveChannelView({
   // handler, and the web header and tab strip step aside.
   const nativeBarAvailable = useNativeBarPlatform();
   const channelVisibility = conversation.visibility ?? detailVisibility;
-  const fixedWorkspaceConversation = !isDirectPair && conversation.workspace_id !== null &&
-    conversation.roster_policy === "fixed" && channelVisibility !== "public" && gate.allowMemberEffects;
+  const fixedWorkspaceConversation =
+    !isDirectPair &&
+    conversation.workspace_id !== null &&
+    conversation.roster_policy === "fixed" &&
+    channelVisibility !== "public" &&
+    gate.allowMemberEffects;
   const workspaceDirectory = useWorkspaces({ enabled: fixedWorkspaceConversation });
   // Fixed conversations in a personal home are always private, even when the
   // pane's carrier omits visibility. The conversation supplies its own workspace ID.
-  const agentHome = fixedWorkspaceConversation && workspaceDirectory.isSuccess
-    ? workspaceDirectory.data.find((workspace) =>
-        workspace.id === conversation.workspace_id && isAgentSpace(workspace),
-      )
-    : undefined;
+  const agentHome =
+    fixedWorkspaceConversation && workspaceDirectory.isSuccess
+      ? workspaceDirectory.data.find(
+          (workspace) => workspace.id === conversation.workspace_id && isAgentSpace(workspace),
+        )
+      : undefined;
   const headerTitle = agentHome
     ? agentHomeConversationTitle(
         agentHome.name,
@@ -606,10 +621,14 @@ function ActiveChannelView({
   // A deleted counterpart is absent from the sidebar, so the existing title
   // provides access to tasks retained in that private conversation.
   const canOpenHistoricalTasks =
-    !onCloseChild && counterpart?.status === "deleted" &&
-    conversation.read_only === true && gate.allowMemberEffects;
+    !onCloseChild &&
+    counterpart?.status === "deleted" &&
+    conversation.read_only === true &&
+    gate.allowMemberEffects;
   const openHistoricalTasks = () => nav.go(routes.tasks({ directConversationId: conversation.id }));
-  const settingsLabel = t(agentHome ? "conversationShell.privateChatSettings" : "conversationShell.channelSettings");
+  const settingsLabel = t(
+    agentHome ? "conversationShell.privateChatSettings" : "conversationShell.channelSettings",
+  );
   const historicalTasksLabel = t("taskPage.viewConversationTasks");
   const nativeTitleIcon = useHeaderIdentityIcon(
     paneCaps.headerIdentity,
@@ -635,7 +654,11 @@ function ActiveChannelView({
   const titleAction = showThreadHeader
     ? null
     : canOpenSettings
-      ? t(agentHome ? "conversationShell.privateChatSettings" : "conversationShell.opensChannelSettings")
+      ? t(
+          agentHome
+            ? "conversationShell.privateChatSettings"
+            : "conversationShell.opensChannelSettings",
+        )
       : canOpenHistoricalTasks
         ? historicalTasksLabel
         : (openCounterpart?.hint ?? null);
@@ -691,7 +714,11 @@ function ActiveChannelView({
             ? t("conversationShell.thread")
             : conversationKindLabel,
       titleAction,
-      titleIcon: titleAction ? (agentHome ? { glyph: iconMarkup(DirectMessageIcon) } : nativeTitleIcon) : undefined,
+      titleIcon: titleAction
+        ? agentHome
+          ? { glyph: iconMarkup(DirectMessageIcon) }
+          : nativeTitleIcon
+        : undefined,
       actions: actions.length > 0 ? [actions] : [],
       overflow:
         onCloseChild && actions.length > 1
@@ -782,62 +809,69 @@ function ActiveChannelView({
   const leadCandidates = canDispatch
     ? groupAgents.filter((agent) => agent.materialization_status === "active")
     : undefined;
-  const renderDelegation = (source: MessageDto, lead: boolean) => groupId && onOpenTask ? (
-    <DelegationDialog
-      key={source.id}
-      project={groupId}
-      channel={conversation.id}
-      initial={source}
-      canManage={canManageDispatch}
-      keepCollaborationOpen={lead}
-      messages={delegableMessages}
-      agents={groupAgents}
-      membersState={
-        agentDirectory.isError || channelRoster.isError
-          ? "error"
-          : agentDirectory.isPending || channelRoster.isPending
-            ? "loading"
-            : "ready"
-      }
-      retryMembers={() => {
-        void agentDirectory.refetch();
-        void channelRoster.refetch();
-      }}
-      avatars={agentAvatarUrls}
-      close={() => {
-        if (lead) {
-          collaborationWorkspace?.close();
-          setLeadSource(null);
-        } else {
-          setDispatchSource(null);
+  const renderDelegation = (source: MessageDto, lead: boolean) =>
+    groupId && onOpenTask ? (
+      <DelegationDialog
+        key={source.id}
+        project={groupId}
+        channel={conversation.id}
+        initial={source}
+        canManage={canManageDispatch}
+        keepCollaborationOpen={lead}
+        messages={delegableMessages}
+        agents={groupAgents}
+        membersState={
+          agentDirectory.isError || channelRoster.isError
+            ? "error"
+            : agentDirectory.isPending || channelRoster.isPending
+              ? "loading"
+              : "ready"
         }
-      }}
-      openTask={openTaskFromChat}
-      openThread={
-        onOpenThread
-          ? (message, jumpToMessageId) =>
-              openThreadFromChat(
-                message.thread_root_id ?? message.id,
-                jumpToMessageId ?? (message.thread_root_id ? message.id : undefined),
-              )
-          : undefined
-      }
-    />
-  ) : null;
-  const leadPanel = canViewCollaboration && leadSource && leadSource.conversation_id === conversation.id &&
-    collaborationWorkspace?.sourceId === leadSource.id && collaborationWorkspace.slot
-    ? createPortal(renderDelegation(leadSource, true), collaborationWorkspace.slot)
-    : null;
-  const manualPanel = canDispatch && dispatchSource?.conversation_id === conversation.id
-    ? renderDelegation(dispatchSource, false)
-    : null;
+        retryMembers={() => {
+          void agentDirectory.refetch();
+          void channelRoster.refetch();
+        }}
+        avatars={agentAvatarUrls}
+        close={() => {
+          if (lead) {
+            collaborationWorkspace?.close();
+            setLeadSource(null);
+          } else {
+            setDispatchSource(null);
+          }
+        }}
+        openTask={openTaskFromChat}
+        openThread={
+          onOpenThread
+            ? (message, jumpToMessageId) =>
+                openThreadFromChat(
+                  message.thread_root_id ?? message.id,
+                  jumpToMessageId ?? (message.thread_root_id ? message.id : undefined),
+                )
+            : undefined
+        }
+      />
+    ) : null;
+  const leadPanel =
+    canViewCollaboration &&
+    leadSource &&
+    leadSource.conversation_id === conversation.id &&
+    collaborationWorkspace?.sourceId === leadSource.id &&
+    collaborationWorkspace.slot
+      ? createPortal(renderDelegation(leadSource, true), collaborationWorkspace.slot)
+      : null;
+  const manualPanel =
+    canDispatch && dispatchSource?.conversation_id === conversation.id
+      ? renderDelegation(dispatchSource, false)
+      : null;
   const canOpenLeadCollaboration = canViewCollaboration && live && chatSurfaceActive;
   const openLeadCollaboration = useEventCallback((message: MessageDto) => {
     if (
       !canOpenLeadCollaboration ||
       !findRootRef.current?.isConnected ||
       message.conversation_id !== conversation.id
-    ) return;
+    )
+      return;
     setLeadSource(message);
     collaborationWorkspace?.open(message.id);
   });
@@ -845,194 +879,201 @@ function ActiveChannelView({
     <TaskRefContextProvider value={taskRefContext}>
       <ConversationPaneCapabilitiesProvider value={paneCaps}>
         <MessageDelegationContext.Provider value={canDispatch ? setDispatchSource : null}>
-          <LeadCollaborationContext.Provider value={canOpenLeadCollaboration ? openLeadCollaboration : null}>
-          <div
-            className="relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden"
-            data-project-conversation={groupId && canPreviewAttachments ? "" : undefined}
+          <LeadCollaborationContext.Provider
+            value={canOpenLeadCollaboration ? openLeadCollaboration : null}
           >
-            <main
-              ref={findRootRef}
-              data-panel="chat"
-              className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden"
-              style={paneChrome}
+            <div
+              className="relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden"
+              data-project-conversation={groupId && canPreviewAttachments ? "" : undefined}
             >
-              <FloatingPaneChrome clearance="scroller">
-                {nativeHeader ? (
-                  native.clearance
-                ) : (
-                  <header
-                    data-conversation-header
-                    className="flex h-12 min-w-0 shrink-0 items-center gap-2 border-b border-border-subtle px-4"
-                  >
-                    <MobileNavigationSlot />
-                    {showThreadHeader ? (
-                      <>
-                        <ThreadIcon className="size-4 shrink-0 text-text-muted" />
-                        <span
-                          data-conversation-title
-                          className="min-w-0 truncate font-serif text-base font-semibold text-text-primary"
-                        >
-                          {/* A thread is a reply-cluster, not a channel: the
+              <main
+                ref={findRootRef}
+                data-panel="chat"
+                className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden"
+                style={paneChrome}
+              >
+                <FloatingPaneChrome clearance="scroller">
+                  {nativeHeader ? (
+                    native.clearance
+                  ) : (
+                    <header
+                      data-conversation-header
+                      className="flex h-12 min-w-0 shrink-0 items-center gap-2 border-b border-border-subtle px-4"
+                    >
+                      <MobileNavigationSlot />
+                      {showThreadHeader ? (
+                        <>
+                          <ThreadIcon className="size-4 shrink-0 text-text-muted" />
+                          <span
+                            data-conversation-title
+                            className="min-w-0 truncate font-serif text-base font-semibold text-text-primary"
+                          >
+                            {/* A thread is a reply-cluster, not a channel: the
                     `ThreadIcon` above is its identity glyph, so the
                     channel `#` (`[data-conversation-hash-icon]`) does NOT
                     belong here — only true channel/DM headers carry it
                     (shiki, #task:1373). */}
-                          {parentTitle ?? conversation.title}
-                        </span>
-                        {onJumpToOriginal && anchorMessageId ? (
-                          <button
-                            type="button"
-                            onClick={() => onJumpToOriginal(anchorMessageId)}
-                            className="text-xs text-accent hover:underline"
-                            title={t("conversationShell.jumpToTheSource")}
-                          >
-                            {t("conversationShell.viewInChannel")}
-                          </button>
-                        ) : null}
-                      </>
-                    ) : (
-                      <>
-                        {/* Workspace channels use their visibility glyph; a direct pair uses its counterpart. */}
-                        {canOpenSettings || canOpenHistoricalTasks ? (
-                          <button
-                            type="button"
-                            data-conversation-title-button
-                            onClick={canOpenSettings ? toggleHeaderSettings : openHistoricalTasks}
-                            aria-label={canOpenSettings ? settingsLabel : historicalTasksLabel}
-                            aria-description={headerTitle}
-                            aria-expanded={canOpenSettings ? settingsActive : undefined}
-                            title={canOpenSettings ? settingsLabel : historicalTasksLabel}
-                            className="focus-outline flex min-w-0 items-center gap-1 rounded-(--control-radius) pr-1.5 hover:bg-bg-hover"
-                          >
+                            {parentTitle ?? conversation.title}
+                          </span>
+                          {onJumpToOriginal && anchorMessageId ? (
+                            <button
+                              type="button"
+                              onClick={() => onJumpToOriginal(anchorMessageId)}
+                              className="text-xs text-accent hover:underline"
+                              title={t("conversationShell.jumpToTheSource")}
+                            >
+                              {t("conversationShell.viewInChannel")}
+                            </button>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          {/* Workspace channels use their visibility glyph; a direct pair uses its counterpart. */}
+                          {canOpenSettings || canOpenHistoricalTasks ? (
+                            <button
+                              type="button"
+                              data-conversation-title-button
+                              onClick={canOpenSettings ? toggleHeaderSettings : openHistoricalTasks}
+                              aria-label={canOpenSettings ? settingsLabel : historicalTasksLabel}
+                              aria-description={headerTitle}
+                              aria-expanded={canOpenSettings ? settingsActive : undefined}
+                              title={canOpenSettings ? settingsLabel : historicalTasksLabel}
+                              className="focus-outline flex min-w-0 items-center gap-1 rounded-(--control-radius) pr-1.5 hover:bg-bg-hover"
+                            >
+                              <ConversationHeaderIdentity
+                                identity={paneCaps.headerIdentity}
+                                title={headerTitle}
+                                counterpart={counterpart}
+                                visibility={channelVisibility}
+                                agentPrivateChat={!!agentHome}
+                              />
+                              {canOpenSettings && (
+                                <ChevronDownIcon
+                                  aria-hidden
+                                  className="size-3 shrink-0 text-text-muted"
+                                />
+                              )}
+                            </button>
+                          ) : (
                             <ConversationHeaderIdentity
                               identity={paneCaps.headerIdentity}
                               title={headerTitle}
-                              counterpart={counterpart}
                               visibility={channelVisibility}
+                              counterpart={counterpart}
                               agentPrivateChat={!!agentHome}
                             />
-                            {canOpenSettings && (
-                              <ChevronDownIcon aria-hidden className="size-3 shrink-0 text-text-muted" />
+                          )}
+                          {parentTitle ? (
+                            <span className="flex min-w-0 items-center gap-1 truncate text-xs text-text-muted">
+                              <ThreadIcon className="size-3 shrink-0 text-text-muted/60" />
+                              <span className="truncate">
+                                {t("conversationShell.threadOf", { title: parentTitle })}
+                              </span>
+                            </span>
+                          ) : null}
+                        </>
+                      )}
+                      {closed ? (
+                        <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-(length:--text-badge) uppercase tracking-wider text-text-muted">
+                          {t("conversationShell.closed2")}
+                        </span>
+                      ) : null}
+                      {isArchived ? (
+                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-(length:--text-badge) uppercase tracking-wider text-accent">
+                          {t("conversationShell.archived")}
+                        </span>
+                      ) : null}
+
+                      <div
+                        data-channel-actions
+                        className={cn(
+                          "ml-auto flex shrink-0 items-center gap-1.5",
+                          compact && "glass-surface",
+                        )}
+                      >
+                        {rosterTarget !== null ? (
+                          <MemberStrip
+                            channelId={rosterTarget}
+                            onOpenMembers={() => nav.toConversationMembers(rosterTarget)}
+                          />
+                        ) : null}
+                        {findAvailable ? (
+                          <button
+                            type="button"
+                            data-sticker
+                            data-sticker-size="md"
+                            data-sticker-tone="neutral"
+                            onClick={find.open ? find.close : find.openFind}
+                            aria-label={searchLabel}
+                            aria-pressed={find.open}
+                            title={searchLabel}
+                            className={
+                              "flex size-7 shrink-0 items-center justify-center rounded-(--control-radius) " +
+                              (find.open
+                                ? "bg-bg-hover text-text-primary"
+                                : "text-text-secondary hover:bg-bg-hover hover:text-text-primary")
+                            }
+                          >
+                            <SearchIcon className="size-3.5" />
+                          </button>
+                        ) : null}
+                        {onToggleFullscreen ? (
+                          <button
+                            type="button"
+                            data-sticker
+                            data-sticker-size="md"
+                            data-sticker-tone="neutral"
+                            onClick={onToggleFullscreen}
+                            aria-label={
+                              isFullscreen
+                                ? t("conversationShell.exitFullScreen")
+                                : t("conversationShell.fullScreen")
+                            }
+                            title={
+                              isFullscreen
+                                ? t("conversationShell.exitFullScreen")
+                                : t("conversationShell.fullScreen")
+                            }
+                            className="flex size-7 shrink-0 items-center justify-center rounded text-text-secondary hover:bg-bg-hover hover:text-text-primary"
+                          >
+                            {isFullscreen ? (
+                              <CollapseIcon className="size-3.5" />
+                            ) : (
+                              <ExpandIcon className="size-3.5" />
                             )}
                           </button>
-                        ) : (
-                          <ConversationHeaderIdentity
-                            identity={paneCaps.headerIdentity}
-                            title={headerTitle}
-                            visibility={channelVisibility}
-                            counterpart={counterpart}
-                            agentPrivateChat={!!agentHome}
-                          />
-                        )}
-                        {parentTitle ? (
-                          <span className="flex min-w-0 items-center gap-1 truncate text-xs text-text-muted">
-                            <ThreadIcon className="size-3 shrink-0 text-text-muted/60" />
-                            <span className="truncate">
-                              {t("conversationShell.threadOf", { title: parentTitle })}
-                            </span>
-                          </span>
                         ) : null}
-                      </>
-                    )}
-                    {closed ? (
-                      <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-(length:--text-badge) uppercase tracking-wider text-text-muted">
-                        {t("conversationShell.closed2")}
-                      </span>
-                    ) : null}
-                    {isArchived ? (
-                      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-(length:--text-badge) uppercase tracking-wider text-accent">
-                        {t("conversationShell.archived")}
-                      </span>
-                    ) : null}
+                        {onCloseChild ? (
+                          <button
+                            type="button"
+                            data-sticker
+                            data-sticker-size="md"
+                            data-sticker-tone="neutral"
+                            onClick={onCloseChild}
+                            aria-label={closeLabel}
+                            title={closeLabel}
+                            className="flex size-7 shrink-0 items-center justify-center rounded text-text-secondary hover:bg-bg-hover hover:text-text-primary"
+                          >
+                            <CloseIcon className="size-3.5" />
+                          </button>
+                        ) : null}
+                      </div>
+                    </header>
+                  )}
 
-                    <div
-                      data-channel-actions
-                      className={cn(
-                        "ml-auto flex shrink-0 items-center gap-1.5",
-                        compact && "glass-surface",
-                      )}
-                    >
-                      {rosterTarget !== null ? (
-                        <MemberStrip channelId={rosterTarget}
-                          onOpenMembers={() => nav.toConversationMembers(rosterTarget)} />
-                      ) : null}
-                      {findAvailable ? (
-                        <button
-                          type="button"
-                          data-sticker
-                          data-sticker-size="md"
-                          data-sticker-tone="neutral"
-                          onClick={find.open ? find.close : find.openFind}
-                          aria-label={searchLabel}
-                          aria-pressed={find.open}
-                          title={searchLabel}
-                          className={
-                            "flex size-7 shrink-0 items-center justify-center rounded-(--control-radius) " +
-                            (find.open
-                              ? "bg-bg-hover text-text-primary"
-                              : "text-text-secondary hover:bg-bg-hover hover:text-text-primary")
-                          }
-                        >
-                          <SearchIcon className="size-3.5" />
-                        </button>
-                      ) : null}
-                      {onToggleFullscreen ? (
-                        <button
-                          type="button"
-                          data-sticker
-                          data-sticker-size="md"
-                          data-sticker-tone="neutral"
-                          onClick={onToggleFullscreen}
-                          aria-label={
-                            isFullscreen
-                              ? t("conversationShell.exitFullScreen")
-                              : t("conversationShell.fullScreen")
-                          }
-                          title={
-                            isFullscreen
-                              ? t("conversationShell.exitFullScreen")
-                              : t("conversationShell.fullScreen")
-                          }
-                          className="flex size-7 shrink-0 items-center justify-center rounded text-text-secondary hover:bg-bg-hover hover:text-text-primary"
-                        >
-                          {isFullscreen ? (
-                            <CollapseIcon className="size-3.5" />
-                          ) : (
-                            <ExpandIcon className="size-3.5" />
-                          )}
-                        </button>
-                      ) : null}
-                      {onCloseChild ? (
-                        <button
-                          type="button"
-                          data-sticker
-                          data-sticker-size="md"
-                          data-sticker-tone="neutral"
-                          onClick={onCloseChild}
-                          aria-label={closeLabel}
-                          title={closeLabel}
-                          className="flex size-7 shrink-0 items-center justify-center rounded text-text-secondary hover:bg-bg-hover hover:text-text-primary"
-                        >
-                          <CloseIcon className="size-3.5" />
-                        </button>
-                      ) : null}
-                    </div>
-                  </header>
-                )}
+                  {/* The tab strip opens when a message attachment is previewed. */}
+                  {showDocumentStrip && !nativeHeader ? (
+                    <ConversationTabBar
+                      tabs={tabController.tabs}
+                      activeKey={tabController.activeKey}
+                      onActivate={tabController.setActive}
+                      onReorder={tabController.reorder}
+                      onClose={tabController.closeTab}
+                    />
+                  ) : null}
+                </FloatingPaneChrome>
 
-                {/* The tab strip opens when a message attachment is previewed. */}
-                {showDocumentStrip && !nativeHeader ? (
-                  <ConversationTabBar
-                    tabs={tabController.tabs}
-                    activeKey={tabController.activeKey}
-                    onActivate={tabController.setActive}
-                    onReorder={tabController.reorder}
-                    onClose={tabController.closeTab}
-                  />
-                ) : null}
-              </FloatingPaneChrome>
-
-              {/* Inline find bar (#task:1335) — a header OVERLAY, not a flex sibling of
+                {/* Inline find bar (#task:1335) — a header OVERLAY, not a flex sibling of
           the message list. Anchored just below the h-12 header (`top-12`, or
           below the header + tab strip when it shows) and taken out of flow
           (`absolute`) so opening / closing / typing NEVER changes the scroll
@@ -1040,142 +1081,147 @@ function ActiveChannelView({
           对话流、不应触发重渲染). It only drives the search controller + this
           overlay; the message window is untouched until the user navigates to a
           match (ensure-visible below). */}
-              {findAvailable && find.open && chatSurfaceActive ? (
-                <div
-                  data-find-overlay
-                  className={`absolute inset-x-0 z-(--z-sticky) ${
-                    showDocumentStrip
-                      ? "top-[calc(var(--conversation-header-height,3rem)+var(--conversation-tab-strip-height))]"
-                      : "top-[var(--conversation-header-height,3rem)]"
-                  }`}
-                >
-                  <InlineFindBar
-                    controller={find}
-                    onOpenAdvanced={() =>
-                      onOpenAdvancedSearch?.({
-                        query: find.query,
-                        workspaceId: conversation.workspace_id ?? undefined,
-                        // A pair has no workspace to hand over, so it hands over the
-                        // counterpart instead — otherwise the advanced panel opened
-                        // from a DM carried NO seed at all and kept whatever workspace
-                        // filter the session had, which filtered the DM's own results
-                        // away (#task:2114).
-                        sender:
-                          paneMode.kind === "direct_message"
-                            ? directPairSenderSeed(paneMode.counterpart)
-                            : undefined,
-                      })
-                    }
-                    placeholder={searchLabel}
-                  />
-                </div>
-              ) : null}
-
-              <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-                {/* Message area + activity dock share a relative box so the dock
-            can float out-of-flow at the bottom (above the composer). The
-            scroller's viewport height never changes when the dock shows /
-            hides / grows — no content judder. */}
-                <div ref={messageAreaRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-                  <MessageList
-                    channelId={conversation.id}
-                    workspaceId={conversation.workspace_id}
-                    onLocateOffWindow={inlineFindNavigate}
-                    {...messageWindow.listProps}
-                    canReact={!closed && !isArchived && gate.allowMutations}
-                    canSave={gate.allowMutations}
-                    canParticipate={gate.allowMemberEffects}
-                    canMutateLinkedTask={!closed && !isArchived && gate.allowMutations}
-                    agentAvatarUrls={agentAvatarUrls}
-                    leadingSlot={
-                      anchor ? (
-                        <QuotedMessagePreview
-                          quoteMessage={anchor}
-                          onJumpToOriginal={
-                            onJumpToOriginal && anchorMessageId
-                              ? () => onJumpToOriginal(anchorMessageId)
-                              : undefined
-                          }
-                        />
-                      ) : null
-                    }
-                    highlightedMessageId={highlightedMessageId ?? null}
-                    onOpenThread={onOpenThread ? openThreadFromChat : undefined}
-                    onReply={
-                      quotesEnabled &&
-                      paneMode.kind === "workspace_channel" &&
-                      gate.showComposer &&
-                      !closed &&
-                      !isArchived
-                        ? onReply
-                        : undefined
-                    }
-                    onOpenQuote={onJumpToMessage ? openQuote : undefined}
-                    threadUnreadByRoot={threadUnreadByRoot}
-                    conversationRefsById={conversationRefsById}
-                    onOpenConversationRef={onOpenConversationRef}
-                    onOpenAttachment={canPreviewAttachments ? handleOpenAttachment : undefined}
-                    onOpenChannelRef={
-                      // A `#channel` chip resolves inside a workspace, so a
-                      // workspace-less pane offers no navigation for one (it still
-                      // renders as muted text, exactly like an unresolvable ref).
-                      onOpenChannelRef && paneCaps.workspaceScope !== null
-                        ? handleOpenChannelRef
-                        : undefined
-                    }
-                    searchQuery={find.highlightQuery}
-                    searchActiveMessageId={find.activeMessageId}
-                    surfaceActive={chatSurfaceActive}
-                  />
-                  <SelectionQuoteToolbar boundaryRef={messageAreaRef} draftKey={conversation.id} />
-                </div>
-
-                {gate.showComposer ? (
-                  <Composer
-                    key={conversation.id}
-                    conversationId={conversation.id}
-                    directory={composerDir}
-                    privateChat={!!agentHome}
-                    replyRef={replyRef}
-                    leadAgents={leadCandidates}
-                    disabled={closed}
-                    archived={isArchived}
-                    // A pair whose counterpart principal is gone: writes can never
-                    // succeed again, which is not the same fact as `closed` and must not
-                    // borrow its copy.
-                    readOnly={conversation.read_only === true}
-                    covered={!chatSurfaceActive || !live}
-                  />
-                ) : gate.showJoin ? (
-                  // Resolved non-member browsing a public channel: Join replaces the
-                  // composer. `unknown` (membership still resolving) shows NEITHER — a
-                  // neutral state — so we never flash a Join affordance we might revoke.
-                  <ChannelJoinBar
-                    onJoin={() => joinChannel.mutate(conversation.id)}
-                    joining={joinChannel.isPending}
-                    channelTitle={conversation.title}
-                  />
-                ) : null}
-
-                {activeAttachmentTab ? (
+                {findAvailable && find.open && chatSurfaceActive ? (
                   <div
-                    data-conversation-overlay
-                    className="absolute inset-0 z-(--z-raised) bg-(--pane-bg,var(--bg-base))"
+                    data-find-overlay
+                    className={`absolute inset-x-0 z-(--z-sticky) ${
+                      showDocumentStrip
+                        ? "top-[calc(var(--conversation-header-height,3rem)+var(--conversation-tab-strip-height))]"
+                        : "top-[var(--conversation-header-height,3rem)]"
+                    }`}
                   >
-                    <ChannelAttachmentTab
-                      key={activeAttachmentTab.attachmentId}
-                      attachmentId={activeAttachmentTab.attachmentId}
-                      filename={activeAttachmentTab.filename}
-                      contentType={activeAttachmentTab.contentType}
+                    <InlineFindBar
+                      controller={find}
+                      onOpenAdvanced={() =>
+                        onOpenAdvancedSearch?.({
+                          query: find.query,
+                          workspaceId: conversation.workspace_id ?? undefined,
+                          // A pair has no workspace to hand over, so it hands over the
+                          // counterpart instead — otherwise the advanced panel opened
+                          // from a DM carried NO seed at all and kept whatever workspace
+                          // filter the session had, which filtered the DM's own results
+                          // away (#task:2114).
+                          sender:
+                            paneMode.kind === "direct_message"
+                              ? directPairSenderSeed(paneMode.counterpart)
+                              : undefined,
+                        })
+                      }
+                      placeholder={searchLabel}
                     />
                   </div>
                 ) : null}
 
-              </div>
-            </main>
-          </div>
-          {manualPanel}
-          {leadPanel}
+                <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+                  {/* Message area + activity dock share a relative box so the dock
+            can float out-of-flow at the bottom (above the composer). The
+            scroller's viewport height never changes when the dock shows /
+            hides / grows — no content judder. */}
+                  <div
+                    ref={messageAreaRef}
+                    className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+                  >
+                    <MessageList
+                      channelId={conversation.id}
+                      workspaceId={conversation.workspace_id}
+                      onLocateOffWindow={inlineFindNavigate}
+                      {...messageWindow.listProps}
+                      canReact={!closed && !isArchived && gate.allowMutations}
+                      canSave={gate.allowMutations}
+                      canParticipate={gate.allowMemberEffects}
+                      canMutateLinkedTask={!closed && !isArchived && gate.allowMutations}
+                      agentAvatarUrls={agentAvatarUrls}
+                      leadingSlot={
+                        anchor ? (
+                          <QuotedMessagePreview
+                            quoteMessage={anchor}
+                            onJumpToOriginal={
+                              onJumpToOriginal && anchorMessageId
+                                ? () => onJumpToOriginal(anchorMessageId)
+                                : undefined
+                            }
+                          />
+                        ) : null
+                      }
+                      highlightedMessageId={highlightedMessageId ?? null}
+                      onOpenThread={onOpenThread ? openThreadFromChat : undefined}
+                      onReply={
+                        quotesEnabled &&
+                        paneMode.kind === "workspace_channel" &&
+                        gate.showComposer &&
+                        !closed &&
+                        !isArchived
+                          ? onReply
+                          : undefined
+                      }
+                      onOpenQuote={onJumpToMessage ? openQuote : undefined}
+                      threadUnreadByRoot={threadUnreadByRoot}
+                      conversationRefsById={conversationRefsById}
+                      onOpenConversationRef={onOpenConversationRef}
+                      onOpenAttachment={canPreviewAttachments ? handleOpenAttachment : undefined}
+                      onOpenChannelRef={
+                        // A `#channel` chip resolves inside a workspace, so a
+                        // workspace-less pane offers no navigation for one (it still
+                        // renders as muted text, exactly like an unresolvable ref).
+                        onOpenChannelRef && paneCaps.workspaceScope !== null
+                          ? handleOpenChannelRef
+                          : undefined
+                      }
+                      searchQuery={find.highlightQuery}
+                      searchActiveMessageId={find.activeMessageId}
+                      surfaceActive={chatSurfaceActive}
+                    />
+                    <SelectionQuoteToolbar
+                      boundaryRef={messageAreaRef}
+                      draftKey={conversation.id}
+                    />
+                  </div>
+
+                  {gate.showComposer ? (
+                    <Composer
+                      key={conversation.id}
+                      conversationId={conversation.id}
+                      directory={composerDir}
+                      privateChat={!!agentHome}
+                      replyRef={replyRef}
+                      leadAgents={leadCandidates}
+                      disabled={closed}
+                      archived={isArchived}
+                      // A pair whose counterpart principal is gone: writes can never
+                      // succeed again, which is not the same fact as `closed` and must not
+                      // borrow its copy.
+                      readOnly={conversation.read_only === true}
+                      covered={!chatSurfaceActive || !live}
+                    />
+                  ) : gate.showJoin ? (
+                    // Resolved non-member browsing a public channel: Join replaces the
+                    // composer. `unknown` (membership still resolving) shows NEITHER — a
+                    // neutral state — so we never flash a Join affordance we might revoke.
+                    <ChannelJoinBar
+                      onJoin={() => joinChannel.mutate(conversation.id)}
+                      joining={joinChannel.isPending}
+                      channelTitle={conversation.title}
+                    />
+                  ) : null}
+
+                  {activeAttachmentTab ? (
+                    <div
+                      data-conversation-overlay
+                      className="absolute inset-0 z-(--z-raised) bg-(--pane-bg,var(--bg-base))"
+                    >
+                      <ChannelAttachmentTab
+                        key={activeAttachmentTab.attachmentId}
+                        attachmentId={activeAttachmentTab.attachmentId}
+                        filename={activeAttachmentTab.filename}
+                        contentType={activeAttachmentTab.contentType}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </main>
+            </div>
+            {manualPanel}
+            {leadPanel}
           </LeadCollaborationContext.Provider>
         </MessageDelegationContext.Provider>
       </ConversationPaneCapabilitiesProvider>

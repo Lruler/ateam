@@ -28,7 +28,10 @@
     background: var(--bg-primary);
   }
 
-  & [data-settings-group] > :is([data-settings-row], [data-settings-row-wrap]) + :is([data-settings-row], [data-settings-row-wrap])::before {
+  &
+    [data-settings-group]
+    > :is([data-settings-row], [data-settings-row-wrap])
+    + :is([data-settings-row], [data-settings-row-wrap])::before {
     content: none;
   }
 

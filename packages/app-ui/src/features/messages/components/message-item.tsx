@@ -1,6 +1,12 @@
-import { useMessageDelegation, useOpenLeadCollaboration } from "@/features/tasks/message-delegation/action-context";
+import {
+  useMessageDelegation,
+  useOpenLeadCollaboration,
+} from "@/features/tasks/message-delegation/action-context";
 import { LeadMessageEntry } from "@/features/tasks/message-delegation/lead-message-entry";
-import { leadReplyPreviews, readLeadAgentId } from "@/features/tasks/message-delegation/lead-proposal";
+import {
+  leadReplyPreviews,
+  readLeadAgentId,
+} from "@/features/tasks/message-delegation/lead-proposal";
 import { MagicMark } from "@/features/tasks/message-delegation/magic-moment";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
@@ -384,19 +390,22 @@ function ActorMessageItem({
   const continuationTimeLabel = createdAt.format("HH:mm");
   const { openAgentPanel: navigateToAgent, openHumanPanel: navigateToHuman } = useNavActions();
   const taskContextId = readSentTaskContextId(message);
-  const taskTag = taskContextId || message.linked_task !== null ? (
-    <>
-      {taskContextId && <MessageTaskContext taskId={taskContextId} conversationId={conversationId} />}
-      {message.linked_task !== null && (
-        <MessageTaskTag
-          message={message}
-          agentsById={agentsById}
-          userResolver={userResolver}
-          canMutate={canMutateLinkedTask}
-        />
-      )}
-    </>
-  ) : null;
+  const taskTag =
+    taskContextId || message.linked_task !== null ? (
+      <>
+        {taskContextId && (
+          <MessageTaskContext taskId={taskContextId} conversationId={conversationId} />
+        )}
+        {message.linked_task !== null && (
+          <MessageTaskTag
+            message={message}
+            agentsById={agentsById}
+            userResolver={userResolver}
+            canMutate={canMutateLinkedTask}
+          />
+        )}
+      </>
+    ) : null;
   const [pointerHover, setHover] = useState(false);
   // WebKit on touch screens follows a scroll or tap with compatibility
   // events typed "mouse" at the finger's last spot, so the event type cannot
@@ -484,25 +493,26 @@ function ActorMessageItem({
   const reply =
     committed && canParticipate && !selectionMode && onReply ? () => onReply(message) : undefined;
   const content = leadReplyContent ?? message.content;
-  const body = leadReplyContent === "" ? (
-    <span className="cw-legacy-plan-reply">
-      <MagicMark />
-      {t("conversationShell.leadPlanReceived")}
-    </span>
-  ) : content.trim() ? (
-    <Markdown
-      content={content}
-      conversationId={conversationId}
-      agentsByName={agentsByName}
-      humansByName={humansByName}
-      agentAvatarUrls={agentAvatarUrls}
-      channelsByName={channelsByName}
-      onOpenChannelRef={onOpenChannelRef}
-      conversationRefsById={conversationRefsById}
-      onOpenConversationRef={onOpenConversationRef}
-      searchQuery={searchQuery}
-    />
-  ) : null;
+  const body =
+    leadReplyContent === "" ? (
+      <span className="cw-legacy-plan-reply">
+        <MagicMark />
+        {t("conversationShell.leadPlanReceived")}
+      </span>
+    ) : content.trim() ? (
+      <Markdown
+        content={content}
+        conversationId={conversationId}
+        agentsByName={agentsByName}
+        humansByName={humansByName}
+        agentAvatarUrls={agentAvatarUrls}
+        channelsByName={channelsByName}
+        onOpenChannelRef={onOpenChannelRef}
+        conversationRefsById={conversationRefsById}
+        onOpenConversationRef={onOpenConversationRef}
+        searchQuery={searchQuery}
+      />
+    ) : null;
   const leadAgentId = isUser ? readLeadAgentId(message) : undefined;
   const leadAgent = leadAgentId ? agentsById.get(leadAgentId) : undefined;
   const leadLabel = leadAgent
@@ -511,7 +521,11 @@ function ActorMessageItem({
   const bodyNode = leadAgentId ? (
     <section className="cw-lead-message-card" aria-label={t("conversationShell.leadRequestCard")}>
       {committed && !selectionMode && openLeadCollaboration ? (
-        <LeadMessageEntry source={message} label={leadLabel} open={() => openLeadCollaboration(message)} />
+        <LeadMessageEntry
+          source={message}
+          label={leadLabel}
+          open={() => openLeadCollaboration(message)}
+        />
       ) : (
         <div className="cw-lead-message-label">
           <MagicMark />
@@ -520,7 +534,9 @@ function ActorMessageItem({
       )}
       {body}
     </section>
-  ) : body;
+  ) : (
+    body
+  );
   const attachmentList =
     message.attachments && message.attachments.length > 0 ? (
       <AttachmentList

@@ -78,7 +78,13 @@ const filterTabs = (): Array<{ value: FilterKind; label: string }> => [
  * sidebar's search capability (`useMessageSearch` + server identity results);
  * the advanced Search panel keeps the workspace / sender / time axes.
  */
-export function TitlebarSearch({ nav, iconOnly = false }: { nav: TitlebarSearchNav; iconOnly?: boolean }): JSX.Element {
+export function TitlebarSearch({
+  nav,
+  iconOnly = false,
+}: {
+  nav: TitlebarSearchNav;
+  iconOnly?: boolean;
+}): JSX.Element {
   const [open, setOpen] = useState(false);
   useLocalPreviewOverlay(open);
   const search = useTitlebarSearchModel(nav, () => setOpen(false));

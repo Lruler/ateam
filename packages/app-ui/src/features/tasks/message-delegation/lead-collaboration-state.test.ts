@@ -39,21 +39,33 @@ it("animates each acknowledged collaboration transition separately", () => {
   const done = assignment("done", "consumed");
   const reported = { ...done, report_message_id: "reply" };
   const snapshot = (...assignments: Assignment[]) => ({ assignments });
-  expect(leadGraphSignals(snapshot(), snapshot(queued))).toEqual([{ kind: "dispatch", taskId: "task" }]);
-  expect(leadGraphSignals(snapshot(queued), snapshot(received))).toEqual([{ kind: "receipt", taskId: "task" }]);
-  expect(leadGraphSignals(snapshot(received), snapshot(started))).toEqual([{ kind: "working", taskId: "task" }]);
-  expect(leadGraphSignals(snapshot(started), snapshot(done))).toEqual([{ kind: "done", taskId: "task" }]);
-  expect(leadGraphSignals(snapshot(done), snapshot(reported))).toEqual([{ kind: "report", taskId: "task" }]);
+  expect(leadGraphSignals(snapshot(), snapshot(queued))).toEqual([
+    { kind: "dispatch", taskId: "task" },
+  ]);
+  expect(leadGraphSignals(snapshot(queued), snapshot(received))).toEqual([
+    { kind: "receipt", taskId: "task" },
+  ]);
+  expect(leadGraphSignals(snapshot(received), snapshot(started))).toEqual([
+    { kind: "working", taskId: "task" },
+  ]);
+  expect(leadGraphSignals(snapshot(started), snapshot(done))).toEqual([
+    { kind: "done", taskId: "task" },
+  ]);
+  expect(leadGraphSignals(snapshot(done), snapshot(reported))).toEqual([
+    { kind: "report", taskId: "task" },
+  ]);
   expect(leadGraphSignals(snapshot(reported), snapshot({ ...reported }))).toEqual([]);
 });
 
 it("only charges when Lead starts or resumes planning and suppresses dispatch on failure", () => {
   const failed = assignment("todo", "failed");
   expect(leadGraphSignals({ assignments: [] }, { assignments: [failed] })).toEqual([]);
-  expect(leadGraphSignals(
-    { assignments: [], lead: { status: "awaiting_alignment" } },
-    { assignments: [], lead: { status: "planning" } },
-  )).toEqual([{ kind: "charge" }]);
+  expect(
+    leadGraphSignals(
+      { assignments: [], lead: { status: "awaiting_alignment" } },
+      { assignments: [], lead: { status: "planning" } },
+    ),
+  ).toEqual([{ kind: "charge" }]);
 });
 
 it("does not attribute the original delivery receipt to a new assignee", () => {

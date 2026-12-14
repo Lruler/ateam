@@ -165,7 +165,8 @@ export function Composer({
   const userId = getCurrentUserId();
   const preferenceKey = userId ? `ateam:composer-lead:${userId}:${conversationId}` : null;
   const [preferredLeadId, setPreferredLeadId] = useState(() => loadPreferredLead(preferenceKey));
-  const preferredLead = leadAgents?.find((agent) => agent.id === preferredLeadId) ?? leadAgents?.[0];
+  const preferredLead =
+    leadAgents?.find((agent) => agent.id === preferredLeadId) ?? leadAgents?.[0];
   const leadAgent = leadAgents?.find((agent) => agent.id === leadDraft?.agentId);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const native = useNativeComposerPlatform();
@@ -230,7 +231,9 @@ export function Composer({
     leadSending ||
     pendingAttachmentsBlockSend(pending) ||
     (!!alignmentQuestion && alignmentQuestion !== leadQuestionMessageId) ||
-    (leadMode ? !leadAgent || !draft.trim() : !draft.trim() && pending.every((p) => p.state !== "done"));
+    (leadMode
+      ? !leadAgent || !draft.trim()
+      : !draft.trim() && pending.every((p) => p.state !== "done"));
 
   const [accessoryHeight, setAccessoryHeight] = useState(0);
   const accessoryRef = useRef<HTMLDivElement>(null);
@@ -548,9 +551,12 @@ export function Composer({
     if (disabled || covered) return;
     if (alignmentQuestion) {
       if (sendDisabled || !threadRootId) return;
-      void composer.submitLeadAlignment(alignmentQuestion).then((message) => {
-        if (message) setAlignmentQuestion(undefined);
-      }).catch(() => toast.error(t("conversationShell.leadRequestFailed")));
+      void composer
+        .submitLeadAlignment(alignmentQuestion)
+        .then((message) => {
+          if (message) setAlignmentQuestion(undefined);
+        })
+        .catch(() => toast.error(t("conversationShell.leadRequestFailed")));
       return;
     }
     const routing = readComposerLeadDraft(draftKey);
@@ -564,33 +570,46 @@ export function Composer({
     if (!lead || !prompt.trim() || pendingAttachmentsBlockSend(pending)) return;
     const attempt: ComposerLeadDraft = { ...routing, sending: true };
     writeComposerLeadDraft(draftKey, attempt);
-    void composer.submitLead(lead.id, prompt).then((message) => {
-      if (userId !== getCurrentUserId() || readComposerLeadDraft(draftKey) !== attempt) return;
-      if (!message) {
-        toast.error(t("conversationShell.leadRequestFailed"));
-        return;
-      }
-      setPreferredLeadId(lead.id);
-      try {
-        if (preferenceKey) localStorage.setItem(preferenceKey, lead.id);
-      } catch {
-        // Sending works when persistent storage is unavailable.
-      }
-      // The committed request owns the collaboration. The next draft starts
-      // as an ordinary group message, even if this composer has remounted.
-      writeComposerLeadDraft(draftKey, undefined);
-      if (leadFeedback.current) playMagicMoment(leadFeedback.current, "meteor");
-      openLeadCollaboration?.(message);
-    }).catch((error) => {
-      if (userId !== getCurrentUserId() || readComposerLeadDraft(draftKey) !== attempt) return;
-      const unavailable = error instanceof ApiError && error.status === 409 && error.body.includes("lead_unavailable");
-      toast.error(t(unavailable ? "conversationShell.leadRequestUnavailable" : "conversationShell.leadRequestFailed"));
-    }).finally(() => {
-      if (readComposerLeadDraft(draftKey) !== attempt) return;
-      const retry = readComposerDraft(draftKey)?.sendAttempt;
-      const draftWasRestored = retry?.leadAgentId === lead.id && retry.leadDraft === prompt;
-      writeComposerLeadDraft(draftKey, draftWasRestored ? routing : undefined);
-    });
+    void composer
+      .submitLead(lead.id, prompt)
+      .then((message) => {
+        if (userId !== getCurrentUserId() || readComposerLeadDraft(draftKey) !== attempt) return;
+        if (!message) {
+          toast.error(t("conversationShell.leadRequestFailed"));
+          return;
+        }
+        setPreferredLeadId(lead.id);
+        try {
+          if (preferenceKey) localStorage.setItem(preferenceKey, lead.id);
+        } catch {
+          // Sending works when persistent storage is unavailable.
+        }
+        // The committed request owns the collaboration. The next draft starts
+        // as an ordinary group message, even if this composer has remounted.
+        writeComposerLeadDraft(draftKey, undefined);
+        if (leadFeedback.current) playMagicMoment(leadFeedback.current, "meteor");
+        openLeadCollaboration?.(message);
+      })
+      .catch((error) => {
+        if (userId !== getCurrentUserId() || readComposerLeadDraft(draftKey) !== attempt) return;
+        const unavailable =
+          error instanceof ApiError &&
+          error.status === 409 &&
+          error.body.includes("lead_unavailable");
+        toast.error(
+          t(
+            unavailable
+              ? "conversationShell.leadRequestUnavailable"
+              : "conversationShell.leadRequestFailed",
+          ),
+        );
+      })
+      .finally(() => {
+        if (readComposerLeadDraft(draftKey) !== attempt) return;
+        const retry = readComposerDraft(draftKey)?.sendAttempt;
+        const draftWasRestored = retry?.leadAgentId === lead.id && retry.leadDraft === prompt;
+        writeComposerLeadDraft(draftKey, draftWasRestored ? routing : undefined);
+      });
   }
 
   const tray = (
@@ -647,49 +666,57 @@ export function Composer({
     <MessageQuotePreview quote={composer.quote} onDismiss={() => composer.setQuote(undefined)} />
   ) : null;
 
-  const alignmentControl = threadRootId && (leadQuestionMessageId || alignmentQuestion) ? (
-    <button
-      type="button"
-      className="cw-compose-lead-toggle"
-      aria-pressed={!!alignmentQuestion}
-      disabled={disabled || covered || composer.sending}
-      title={t(alignmentQuestion ? "conversationShell.leadAlignmentOff" : "conversationShell.leadAlignmentReply")}
-      onClick={() => {
-        setAlignmentQuestion(alignmentQuestion ? undefined : leadQuestionMessageId);
-        resumeEditing();
-      }}
-    >
-      <MagicMark />
-      {t("conversationShell.leadAlignmentReply")}
-    </button>
-  ) : null;
-
-  const leadControls = !threadRootId && (preferredLead || leadMode) ? (
-    <div className="cw-compose-lead-tools">
+  const alignmentControl =
+    threadRootId && (leadQuestionMessageId || alignmentQuestion) ? (
       <button
-        ref={leadFeedback}
         type="button"
         className="cw-compose-lead-toggle"
-        title={t(leadMode ? "conversationShell.leadToggleOff" : "conversationShell.leadToggleOn")}
-        aria-pressed={leadMode}
-        disabled={disabled || covered || composer.sending || leadSending}
-        onClick={toggleLead}
+        aria-pressed={!!alignmentQuestion}
+        disabled={disabled || covered || composer.sending}
+        title={t(
+          alignmentQuestion
+            ? "conversationShell.leadAlignmentOff"
+            : "conversationShell.leadAlignmentReply",
+        )}
+        onClick={() => {
+          setAlignmentQuestion(alignmentQuestion ? undefined : leadQuestionMessageId);
+          resumeEditing();
+        }}
       >
         <MagicMark />
-        Lead
+        {t("conversationShell.leadAlignmentReply")}
       </button>
-      {leadMode && (
-        <ComposerLeadRecipient
-          agents={leadAgents ?? []}
-          current={leadAgent}
-          preferredId={preferredLead?.id}
+    ) : null;
+
+  const leadControls =
+    !threadRootId && (preferredLead || leadMode) ? (
+      <div className="cw-compose-lead-tools">
+        <button
+          ref={leadFeedback}
+          type="button"
+          className="cw-compose-lead-toggle"
+          title={t(leadMode ? "conversationShell.leadToggleOff" : "conversationShell.leadToggleOn")}
+          aria-pressed={leadMode}
           disabled={disabled || covered || composer.sending || leadSending}
-          onSelect={selectLead}
-          onResume={resumeEditing}
-        />
-      )}
-    </div>
-  ) : alignmentControl;
+          onClick={toggleLead}
+        >
+          <MagicMark />
+          Lead
+        </button>
+        {leadMode && (
+          <ComposerLeadRecipient
+            agents={leadAgents ?? []}
+            current={leadAgent}
+            preferredId={preferredLead?.id}
+            disabled={disabled || covered || composer.sending || leadSending}
+            onSelect={selectLead}
+            onResume={resumeEditing}
+          />
+        )}
+      </div>
+    ) : (
+      alignmentControl
+    );
 
   if (native) {
     // The native composer floats over the page; this holds the room the page
@@ -700,11 +727,7 @@ export function Composer({
           <div ref={accessoryRef} data-native-composer-accessory>
             {replyPreview}
             {tray}
-            {leadControls && (
-              <div className="cw-compose-native-lead">
-                {leadControls}
-              </div>
-            )}
+            {leadControls && <div className="cw-compose-native-lead">{leadControls}</div>}
           </div>
         )}
         {lightbox}
@@ -784,7 +807,10 @@ export function Composer({
               e.target.value = "";
             }}
           />
-          <div data-composer-toolbar className="flex items-center justify-between gap-1 px-2 py-1.5">
+          <div
+            data-composer-toolbar
+            className="flex items-center justify-between gap-1 px-2 py-1.5"
+          >
             {/* `@` and `#` are absent, not disabled, where the arm offers no
                 candidates: a picker that opens on nothing is worse than none. */}
             <div className="flex min-w-0 items-center gap-0.5">

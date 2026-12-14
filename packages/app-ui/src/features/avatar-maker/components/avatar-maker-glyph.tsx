@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AVATAR_PORTRAITS, NEUTRAL_AVATAR_PORTRAIT } from "@/lib/agent-portraits";
 
-const FACES = [AVATAR_PORTRAITS.gpt, AVATAR_PORTRAITS.claude, AVATAR_PORTRAITS.gemini]
-  .filter((url) => url !== undefined);
+const FACES = [AVATAR_PORTRAITS.gpt, AVATAR_PORTRAITS.claude, AVATAR_PORTRAITS.gemini].filter(
+  (url) => url !== undefined,
+);
 const FACE_PX = 18;
 const HOLD_MS = 1400;
 
@@ -42,7 +43,12 @@ export function AvatarMakerGlyph() {
           exit={{ y: -FACE_PX * 0.6, scale: 0.5, opacity: 0 }}
           transition={{ type: "spring", stiffness: 420, damping: 26 }}
         >
-          <img src={FACES[index] ?? NEUTRAL_AVATAR_PORTRAIT} alt="" draggable={false} className="size-full" />
+          <img
+            src={FACES[index] ?? NEUTRAL_AVATAR_PORTRAIT}
+            alt=""
+            draggable={false}
+            className="size-full"
+          />
         </motion.span>
       </AnimatePresence>
     </span>

@@ -7,7 +7,10 @@ import type { RuntimeInfo, RuntimeKind, RuntimeModelsResponse } from '@ateam/sha
 
 const LIMIT = 2 * 1024 * 1024;
 type Frame = Record<string, any>;
-export interface NativeModelListing extends Pick<RuntimeModelsResponse, 'model_names' | 'reasoning_by_model' | 'default_model'> {
+export interface NativeModelListing extends Pick<
+  RuntimeModelsResponse,
+  'model_names' | 'reasoning_by_model' | 'default_model'
+> {
   status: 'ok' | 'unsupported' | 'error';
   models: string[];
 }
@@ -185,7 +188,8 @@ export async function probeNativeRuntimeModels(
   runtime: RuntimeInfo,
   options: { env?: NodeJS.ProcessEnv; root?: string; timeoutMs?: number } = {},
 ): Promise<Listing> {
-  if (!['codex', 'pi', 'grok', 'opencode', 'antigravity'].includes(runtime.kind)) return UNSUPPORTED;
+  if (!['codex', 'pi', 'grok', 'opencode', 'antigravity'].includes(runtime.kind))
+    return UNSUPPORTED;
   if (!runtime.binary || !runtime.installed) return FAILED;
   const deadline = Date.now() + (options.timeoutMs ?? 15_000);
   const root = options.root ?? join(defaultAppRoot(), 'cache', 'model-probes');
@@ -215,7 +219,8 @@ export async function probeNativeRuntimeModels(
       delete env.SSH_CONNECTION;
       delete env.SSH_TTY;
     }
-    if (runtime.kind === 'antigravity') agy = await antigravityModelProtocol(cwd, env.HOME ?? env.USERPROFILE);
+    if (runtime.kind === 'antigravity')
+      agy = await antigravityModelProtocol(cwd, env.HOME ?? env.USERPROFILE);
     const adapter = agy ?? protocol(runtime.kind, version);
     return await new Promise<Listing>((resolve) => {
       const child = spawn(runtime.binary!, adapter.args, {

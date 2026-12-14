@@ -74,7 +74,7 @@ it("removes the historical kickoff protocol from the reply while preserving othe
     seq: decodeMessageSeq(req.seq),
   };
   const json = JSON.stringify({ ...plan, ref: kickoffProposalKey(source.id, req.lead) });
-  const sample = "```json\n{\"format\":\"Markdown\"}\n```";
+  const sample = '```json\n{"format":"Markdown"}\n```';
   const packet = "```json\n" + json + "\n```";
   const agentReply = { ...reply, content: sample + "\n\n" + packet + "\n\n两路并行调研。" };
   expect(legacyLeadReplyText(source, agentReply)).toBe(sample + "\n\n两路并行调研。");
@@ -94,8 +94,15 @@ it("removes the plan preview even when the excerpt was truncated before the refe
   const proposal: ThreadReplyPreviewRow = {
     message_id: "proposal",
     seq: decodeMessageSeq(req.seq + 1),
-    author: { status: "active", kind: "agent", id: req.lead, name: "Lead",
-      display_name: "Lead", avatar_url: null, runtime: "codex" },
+    author: {
+      status: "active",
+      kind: "agent",
+      id: req.lead,
+      name: "Lead",
+      display_name: "Lead",
+      avatar_url: null,
+      runtime: "codex",
+    },
     preview: '```json {"assignments":[{"agent_id":"x","tit',
     attachment_count: 0,
     first_attachment_label: null,

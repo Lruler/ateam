@@ -54,7 +54,8 @@ it.each(["?threads=1", "?files=1", "?files=1&threads=1"])(
 it("keeps the conversation and its other destinations when receiving an old list link", () => {
   const store = new NavigationStore("/chat");
   const path = "/activity/d/channel";
-  const retained = "?thread=message&task=task&side=conversation&settings=channel&settingsPage=members&tag=one&tag=two";
+  const retained =
+    "?thread=message&task=task&side=conversation&settings=channel&settingsPage=members&tag=one&tag=two";
   store.external(path + retained + "&files=1&threads=1");
   expect(store.getSnapshot().location).toMatchObject({ pathname: path, search: retained });
 });

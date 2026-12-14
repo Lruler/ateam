@@ -1136,7 +1136,8 @@ export class Supervisor implements SupervisorContract {
       !handle.startupDelivery &&
       !handle.deferredQueue.length &&
       !handle.pullReservation &&
-      !reply.mayHavePosted && !reply.sendsInFlight &&
+      !reply.mayHavePosted &&
+      !reply.sendsInFlight &&
       handle.phase === 'ready' &&
       this.handles.get(runtimeScopeKey(handle.runtimeScope)) === handle;
     const signal = AbortSignal.timeout(4000);
@@ -1156,8 +1157,9 @@ export class Supervisor implements SupervisorContract {
     const answer = reply.finalAnswer;
     if (
       !reply.admitted ||
-      (reply.writeBatch && (handle.lastConsumedBatch !== reply.writeBatch ||
-        (handle.channelReplyTurn && handle.channelReplyTurn.reply !== reply))) ||
+      (reply.writeBatch &&
+        (handle.lastConsumedBatch !== reply.writeBatch ||
+          (handle.channelReplyTurn && handle.channelReplyTurn.reply !== reply))) ||
       !reply.completed ||
       !answer ||
       reply.mayHavePosted ||
@@ -1178,17 +1180,17 @@ export class Supervisor implements SupervisorContract {
     try {
       // Use the ordinary authenticated send route and its freshness checks.
       // A refusal here does not arm a stale CLI draft for a later turn.
-      const send = () => this.backendPost(
-        handle,
-        internalPaths.agentSendConversationMessage(handle.agentId),
-        { target, content: answer },
-      );
+      const send = () =>
+        this.backendPost(handle, internalPaths.agentSendConversationMessage(handle.agentId), {
+          target,
+          content: answer,
+        });
       let response = await send();
       if (reply.writeBatch && response.status === 409) {
         const conflict = extractStaleConflict(await safeReadResponseText(response));
         if (
           conflict?.targetConversationId === reply.target.conversationId &&
-          await this.waitForReplySettlement(handle, reply)
+          (await this.waitForReplySettlement(handle, reply))
         ) {
           response = await send();
         }
@@ -2433,9 +2435,10 @@ export class Supervisor implements SupervisorContract {
 
     // A stdio response can arrive before the write callback. Keep the reply
     // unpublishable until both the confirmed write and its matching ACP result.
-    const writeReply = handle.driver.admissionPolicy === 'write-success' && handle.driver.finalAnswerFromLine
-      ? this.trackChannelReplyInput(handle, payloadUuid, batch, reply)
-      : null;
+    const writeReply =
+      handle.driver.admissionPolicy === 'write-success' && handle.driver.finalAnswerFromLine
+        ? this.trackChannelReplyInput(handle, payloadUuid, batch, reply)
+        : null;
 
     try {
       // #task:2095: the retired per-stream observed-cursor admission is gone —
@@ -2512,7 +2515,10 @@ export class Supervisor implements SupervisorContract {
         'startup_delivery stdin write failed',
       );
       this.emitStartupDeliveryFailed(handle, deliveryIds, 'write_failed');
-      if (handle.driver.admissionPolicy === 'write-success' && handle.channelReplyTurn?.latestInputUuid === payloadUuid) {
+      if (
+        handle.driver.admissionPolicy === 'write-success' &&
+        handle.channelReplyTurn?.latestInputUuid === payloadUuid
+      ) {
         handle.channelReplyTurn = null;
       }
       this.clearStartupGate(handle);
@@ -4578,7 +4584,10 @@ export class Supervisor implements SupervisorContract {
         ) {
           if (handle.driver.finalAnswerFromLine && !handle.startupAdmission.startedObserved) {
             handle.startupAdmission.reply = this.trackChannelReplyInput(
-              handle, parsed.commandUuid, handle.startupDelivery, handle.startupAdmission.reply,
+              handle,
+              parsed.commandUuid,
+              handle.startupDelivery,
+              handle.startupAdmission.reply,
             );
           }
           handle.startupAdmission.startedObserved = true;
@@ -4601,7 +4610,10 @@ export class Supervisor implements SupervisorContract {
         break;
       }
       case 'error':
-        if (parsed.fatal === true && (handle.initObserved || handle.driver.kind === 'antigravity')) {
+        if (
+          parsed.fatal === true &&
+          (handle.initObserved || handle.driver.kind === 'antigravity')
+        ) {
           this.reclaimAfterFatal(handle);
         }
         if (parsed.fatal !== true) {

@@ -85,9 +85,7 @@ describe("resolveLocatorWorkspaceId", () => {
     // The store enforces workspace-name uniqueness on the fold key, so `Ateam`
     // and `ateam` ARE one name and a locator written either way must arrive.
     expect(
-      resolveLocatorWorkspaceId(loc("ateam://workspace/ateam"), [
-        regular("w1", "Ateam"),
-      ]),
+      resolveLocatorWorkspaceId(loc("ateam://workspace/ateam"), [regular("w1", "Ateam")]),
     ).toBe("w1");
   });
 
@@ -96,9 +94,7 @@ describe("resolveLocatorWorkspaceId", () => {
     // not in this namespace: a coordinate spelling its name names nothing, and making
     // it navigable would send the reader into a container the author never wrote.
     expect(
-      resolveLocatorWorkspaceId(loc("ateam://workspace/norman"), [
-        agentSpace("w_agent", "Norman"),
-      ]),
+      resolveLocatorWorkspaceId(loc("ateam://workspace/norman"), [agentSpace("w_agent", "Norman")]),
     ).toBe(null);
   });
 
@@ -134,9 +130,9 @@ describe("resolveLocatorWorkspaceId", () => {
   });
 
   it("is null for a DM locator, which spells no workspace", () => {
-    expect(
-      resolveLocatorWorkspaceId(loc("ateam://dm/Cindy/shiki"), [regular("w1", "Ateam")]),
-    ).toBe(null);
+    expect(resolveLocatorWorkspaceId(loc("ateam://dm/Cindy/shiki"), [regular("w1", "Ateam")])).toBe(
+      null,
+    );
   });
 });
 
@@ -148,9 +144,7 @@ describe("locatorChannelListWorkspaceId", () => {
     const channel = loc("ateam://workspace/ateam/design");
     expect(locatorChannelListWorkspaceId(channel, "w1")).toBe("w1");
     expect(locatorChannelListWorkspaceId(channel, null)).toBe(null);
-    expect(locatorChannelListWorkspaceId(loc("ateam://workspace/ateam"), "w1")).toBe(
-      null,
-    );
+    expect(locatorChannelListWorkspaceId(loc("ateam://workspace/ateam"), "w1")).toBe(null);
     expect(locatorChannelListWorkspaceId(loc("ateam://dm/Cindy/shiki"), "w1")).toBe(null);
   });
 });

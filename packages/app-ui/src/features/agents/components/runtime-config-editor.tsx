@@ -281,7 +281,10 @@ export function RuntimeConfigEditor({
   const envQuery = useAgentEnv(agent.id, { enabled: canEdit });
   const savedEnvVars = envQuery.data ?? EMPTY_ENV_VARS;
   const [editedEnv, setEditedEnv] = useState<EnvDraftRow[] | null>(null);
-  const envDraft = useMemo(() => editedEnv ?? envDraftFromVars(savedEnvVars), [editedEnv, savedEnvVars]);
+  const envDraft = useMemo(
+    () => editedEnv ?? envDraftFromVars(savedEnvVars),
+    [editedEnv, savedEnvVars],
+  );
 
   const switchMut = useSwitchAgentRuntime(agent.id);
   const patchMut = useUpdateAgent(agent.id);
@@ -632,8 +635,8 @@ function EditForm({
   // open wire token + daemon capability keep this from bumping the protocol.
   const reasoningModel = draft.modelChoice === "specify" ? draft.modelValue : null;
   const reasoningOptions =
-    (draft.runtime === "antigravity" ? modelCatalog.effortsFor(reasoningModel) : undefined)
-    ?? reasoningEffortOptionsForRuntime(draft.runtime, reasoningModel);
+    (draft.runtime === "antigravity" ? modelCatalog.effortsFor(reasoningModel) : undefined) ??
+    reasoningEffortOptionsForRuntime(draft.runtime, reasoningModel);
   // Re-add an already-selected value when it isn't in the current options — a
   // legal persisted value must not vanish from the picker (e.g. after a model
   // change the commit path clears it into a positive re-pick; this is the
@@ -719,8 +722,14 @@ function EditForm({
             modelNames={modelCatalog.modelNames}
             onChange={(next) => {
               const updated = modelDraftAfterSelection(draft, next);
-              const efforts = draft.runtime === "antigravity" ? modelCatalog.effortsFor(next) : undefined;
-              if (efforts && updated.reasoning !== "" && updated.reasoning !== "__default__" && !efforts.includes(updated.reasoning)) {
+              const efforts =
+                draft.runtime === "antigravity" ? modelCatalog.effortsFor(next) : undefined;
+              if (
+                efforts &&
+                updated.reasoning !== "" &&
+                updated.reasoning !== "__default__" &&
+                !efforts.includes(updated.reasoning)
+              ) {
                 updated.reasoning = efforts.length ? "" : "__default__";
               }
               onDraft(updated);

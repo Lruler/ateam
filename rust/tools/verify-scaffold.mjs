@@ -56,10 +56,7 @@ assertNormalDependenciesExclude('ateam-backend-server', [
   'thiserror',
   'tracing-subscriber',
 ]);
-assertNormalDependenciesExclude('ateam-backend-sqlite', [
-  'ateam-backend-server',
-  'ts-rs',
-]);
+assertNormalDependenciesExclude('ateam-backend-sqlite', ['ateam-backend-server', 'ts-rs']);
 
 const core = packages.get('ateam-backend-core');
 for (const forbidden of ['axum', 'sqlx', 'tower-http', 'ts-rs']) {

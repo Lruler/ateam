@@ -110,7 +110,6 @@ export function RuntimeMark({
   runtime,
   size = AVATAR_PX_DEFAULT,
 }: Pick<AgentAvatarProps, "runtime" | "size">): JSX.Element {
-
   // Full-bleed brand logo (own background + corners) — render edge-to-edge
   // like an uploaded avatar, no tinted badge.
   const brandLogo = BRAND_LOGOS[runtime];
@@ -146,9 +145,6 @@ export function RuntimeMark({
 }
 
 /** The image shared by DOM avatars and native surfaces. */
-export function agentAvatarImage(
-  runtime: RuntimeKind,
-  avatarObjectUrl?: string | null,
-): string {
+export function agentAvatarImage(runtime: RuntimeKind, avatarObjectUrl?: string | null): string {
   return avatarObjectUrl ?? portraitImage(defaultPortraitId(runtime));
 }

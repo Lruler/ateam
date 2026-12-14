@@ -2,19 +2,13 @@
   "schemaVersion": 1,
   "packages": {
     "frontend": {
-      "skills": [
-        "ui-delivery"
-      ]
+      "skills": ["ui-delivery"]
     },
     "backend": {
-      "skills": [
-        "service-delivery"
-      ]
+      "skills": ["service-delivery"]
     },
     "qa": {
-      "skills": [
-        "acceptance-checks"
-      ]
+      "skills": ["acceptance-checks"]
     }
   }
 }

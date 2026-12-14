@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import dayjs from "dayjs";
-import {
-  type TaskStatus,
-  type TaskSystemMetadata,
-  isTaskAssignmentEvent,
-} from "@ateam/shared";
+import { type TaskStatus, type TaskSystemMetadata, isTaskAssignmentEvent } from "@ateam/shared";
 import { ChevronDownIcon, ChevronRightIcon } from "@/icons";
 import { formatUserDisplayName } from "@/features/session/current-user";
 import { makeUserNameResolver, useUsersById } from "@/features/users/hooks";
@@ -13,17 +9,32 @@ import { type TaskHistoryEntry, useTaskHistory } from "@/features/tasks/hooks/us
 import { t, tRich } from "@/lib/i18n";
 
 /** Task lifecycle events, always visible inside the existing task detail. */
-export function TaskHistorySection({ taskId, preview = false }: { taskId: string; preview?: boolean }): JSX.Element | null {
+export function TaskHistorySection({
+  taskId,
+  preview = false,
+}: {
+  taskId: string;
+  preview?: boolean;
+}): JSX.Element | null {
   const { data: entries, isPending, isError, refetch } = useTaskHistory(taskId);
   const [expanded, setExpanded] = useState(false);
   if (!entries || entries.length === 0) {
     if (!preview) return null;
-    if (isPending) return <p className="task-detail-note" role="status">{t("common.loading")}</p>;
+    if (isPending)
+      return (
+        <p className="task-detail-note" role="status">
+          {t("common.loading")}
+        </p>
+      );
     if (isError) {
-      return <p className="task-detail-note" role="status">
-        {t("teamWork.readFailure")}{" "}
-        <button type="button" className="focus-outline underline" onClick={() => void refetch()}>{t("common.retry")}</button>
-      </p>;
+      return (
+        <p className="task-detail-note" role="status">
+          {t("teamWork.readFailure")}{" "}
+          <button type="button" className="focus-outline underline" onClick={() => void refetch()}>
+            {t("common.retry")}
+          </button>
+        </p>
+      );
     }
     return <p className="task-detail-note">{t("taskPage.noExecutionProgress")}</p>;
   }
@@ -31,17 +42,26 @@ export function TaskHistorySection({ taskId, preview = false }: { taskId: string
 
   return (
     <section data-task-history className="flex min-w-0 flex-col gap-2">
-      {!preview && <h2 className="chrome-label text-(length:--text-badge) font-medium text-text-muted">
-        {t("tasks.history.title")}
-      </h2>}
+      {!preview && (
+        <h2 className="chrome-label text-(length:--text-badge) font-medium text-text-muted">
+          {t("tasks.history.title")}
+        </h2>
+      )}
       <ol data-task-history-list className={preview ? undefined : "max-h-64 overflow-y-auto"}>
         {visibleEntries.map((entry) => (
           <TaskHistoryItem key={entry.id} entry={entry} />
         ))}
       </ol>
       {preview && entries.length > 3 && (
-        <button type="button" className="task-detail-more focus-outline" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {t(expanded ? "taskPage.fewerProgressEvents" : "taskPage.moreProgressEvents", { count: entries.length })}
+        <button
+          type="button"
+          className="task-detail-more focus-outline"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {t(expanded ? "taskPage.fewerProgressEvents" : "taskPage.moreProgressEvents", {
+            count: entries.length,
+          })}
         </button>
       )}
     </section>

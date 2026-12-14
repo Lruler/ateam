@@ -27,22 +27,24 @@ export function useProjectStudio() {
     retry: false,
   });
   const projects = useMemo(() => activeProjects(directory.data ?? []), [directory.data]);
-  const projectPage = matchPath("/projects/:id", loc.pathname)?.params.id ??
+  const projectPage =
+    matchPath("/projects/:id", loc.pathname)?.params.id ??
     (route.memberScope?.kind === "project" ? route.memberScope.id : null);
   const memberChannelId = route.memberScope?.kind === "conversation" ? route.memberScope.id : null;
   const memberChannel = useChannelDetail(memberChannelId);
-  const memberWorkspace = memberChannel.isSuccess && memberChannel.data.is_member
-    ? memberChannel.data.channel.workspace_id
-    : null;
+  const memberWorkspace =
+    memberChannel.isSuccess && memberChannel.data.is_member
+      ? memberChannel.data.channel.workspace_id
+      : null;
   const project = memberChannelId
-    ? projects.find(({ id }) => id === memberWorkspace)?.id ?? null
+    ? (projects.find(({ id }) => id === memberWorkspace)?.id ?? null)
     : resolveStudioScope({
-    ...loc,
-    workspace: route.workspaceId,
-    projectPage,
-    known: projects,
-    remembered,
-  });
+        ...loc,
+        workspace: route.workspaceId,
+        projectPage,
+        known: projects,
+        remembered,
+      });
   useEffect(() => {
     if (project === "" || projects.some((p) => p.id === project)) remember(project);
     if (route.section === "chat" && route.workspaceId && route.channelId)
@@ -59,7 +61,7 @@ export function useProjectStudio() {
   const chats = project && channels.data ? joinedProjectChats(project, channels.data) : [];
   const review =
     route.section === "work" && new URLSearchParams(loc.search).get("view") === "changes";
-  function open(action: StudioAction, scope = memberChannelId ? project ?? "" : project) {
+  function open(action: StudioAction, scope = memberChannelId ? (project ?? "") : project) {
     if (action === "work" || action === "changes" || action === "tasks") {
       nav.navigate({ kind: "section", tab: "tasks", root: scopedStudioUrl(action, scope) });
     } else if (action === "chat" && scope) {

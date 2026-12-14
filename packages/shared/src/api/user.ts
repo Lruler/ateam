@@ -261,7 +261,10 @@ export type EmbeddedProfileSetupResponse = z.infer<typeof EmbeddedProfileSetupRe
  */
 export const CompleteEmbeddedProfileSetupInputSchema = z
   .object({
-    name: z.string().transform((name) => name.normalize('NFC')).pipe(AddressableHandleSchema),
+    name: z
+      .string()
+      .transform((name) => name.normalize('NFC'))
+      .pipe(AddressableHandleSchema),
   })
   .strict();
 export type CompleteEmbeddedProfileSetupInput = z.infer<

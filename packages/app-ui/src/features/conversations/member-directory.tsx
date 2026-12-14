@@ -91,14 +91,17 @@ function MessageMember({ member, viewerId }: { member: DirectoryMember; viewerId
   );
   const direct = pairs.find(
     ({ counterpart, read_only }) =>
-      counterpart.kind === member.kind && counterpart.id === member.id &&
-      counterpart.status === "active" && !read_only,
+      counterpart.kind === member.kind &&
+      counterpart.id === member.id &&
+      counterpart.status === "active" &&
+      !read_only,
   );
   if (
     !viewerId ||
     (member.kind === "human" && member.id === viewerId) ||
     (member.kind === "agent" && member.scope !== "agent" && !home && !direct)
-  ) return null;
+  )
+    return null;
   return (
     <button
       className="member-directory-action"

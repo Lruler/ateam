@@ -1,5 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { decodeMessageSeq, type DirectPairListItem, type MessageDto, type TaskDetailDto } from "@ateam/shared";
+import {
+  decodeMessageSeq,
+  type DirectPairListItem,
+  type MessageDto,
+  type TaskDetailDto,
+} from "@ateam/shared";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
@@ -29,7 +34,12 @@ const message: MessageDto = {
 const task: TaskDetailDto = {
   id: "project-task",
   task_number: 2,
-  place: { kind: "workspace", workspace_id: "project", conversation_id: "group", channel_name: "Review" },
+  place: {
+    kind: "workspace",
+    workspace_id: "project",
+    conversation_id: "group",
+    channel_name: "Review",
+  },
   thread_root_id: null,
   status: "done",
   title: "Acceptance task",
@@ -41,7 +51,10 @@ const task: TaskDetailDto = {
   last_editor: null,
   last_edited_at: null,
   source_message_id: "source",
-  nav: { kind: "source", ref: { conversation_id: "group", message_id: "source", thread_root_id: null } },
+  nav: {
+    kind: "source",
+    ref: { conversation_id: "group", message_id: "source", thread_root_id: null },
+  },
 };
 
 const pair: DirectPairListItem = {
@@ -70,15 +83,31 @@ function renderContext(pairs: DirectPairListItem[], detail?: TaskDetailDto) {
   const client = new QueryClient();
   client.setQueryData(directPairsKey, { direct_pairs: pairs });
   if (detail) client.setQueryData(taskDetailKey(task.id), detail);
-  return renderToStaticMarkup(createElement(
-    QueryClientProvider,
-    { client },
+  return renderToStaticMarkup(
     createElement(
-      NavigationReaderContext.Provider,
-      { value: () => ({ driver: navigation, location: { pathname: "/chat/d/private", search: "", hash: "", key: "private", state: null } }) },
-      createElement(MessageTaskContext, { conversationId: message.conversation_id, taskId: task.id }),
+      QueryClientProvider,
+      { client },
+      createElement(
+        NavigationReaderContext.Provider,
+        {
+          value: () => ({
+            driver: navigation,
+            location: {
+              pathname: "/chat/d/private",
+              search: "",
+              hash: "",
+              key: "private",
+              state: null,
+            },
+          }),
+        },
+        createElement(MessageTaskContext, {
+          conversationId: message.conversation_id,
+          taskId: task.id,
+        }),
+      ),
     ),
-  ));
+  );
 }
 
 afterEach(clearCurrentUser);
@@ -92,7 +121,9 @@ describe("private message task context", () => {
     expect(readSentTaskContextId({ ...message, from_kind: "agent" })).toBeNull();
     expect(readSentTaskContextId({ ...message, metadata: null, content: "#task:2" })).toBeNull();
     expect(readSentTaskContextId({ ...message, metadata: { task_context_id: ".." } })).toBeNull();
-    expect(readSentTaskContextId({ ...message, metadata: { task_context_id: { id: task.id } } })).toBeNull();
+    expect(
+      readSentTaskContextId({ ...message, metadata: { task_context_id: { id: task.id } } }),
+    ).toBeNull();
   });
 
   it("opens the authorised project task on its own board without showing its body", () => {
@@ -106,7 +137,12 @@ describe("private message task context", () => {
   it("does not expose a task in a human private conversation or without an authorised detail", () => {
     expect(renderContext([pair])).toBe("");
     expect(renderContext([], task)).toBe("");
-    expect(renderContext([{ ...pair, counterpart: { kind: "human", status: "deleted", id: "other" } }], task)).toBe("");
+    expect(
+      renderContext(
+        [{ ...pair, counterpart: { kind: "human", status: "deleted", id: "other" } }],
+        task,
+      ),
+    ).toBe("");
     expect(renderContext([pair], { ...task, id: "different-task" })).toBe("");
   });
 });

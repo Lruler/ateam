@@ -835,7 +835,15 @@ export function useSwitchAgentRuntime(agentId: string | null) {
 export function useUploadAgentAvatar() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ agentId, file, design }: { agentId: string; file: File; design?: string }) => {
+    mutationFn: async ({
+      agentId,
+      file,
+      design,
+    }: {
+      agentId: string;
+      file: File;
+      design?: string;
+    }) => {
       const form = new FormData();
       if (design) {
         form.set(AVATAR_DESIGN_FIELD, design);

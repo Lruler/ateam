@@ -6,8 +6,7 @@ export const BROWSER_HARNESS_VERSION = '0.1.13';
 
 /** Third-party Browser Harness state, not Ateam application data. */
 export function browserUseEnvironment(scope: string, source = process.env): Record<string, string> {
-  const home =
-    source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');
+  const home = source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');
   const hash = createHash('sha256').update(home).digest('hex').slice(0, 12);
   return {
     ATEAM_BROWSER_SCOPE: scope,

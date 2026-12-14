@@ -9,27 +9,27 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from 'react';
-import { createPortal } from 'react-dom';
+} from "react";
+import { createPortal } from "react-dom";
 import type {
   LocalPreviewCapability,
   LocalWorkbenchCapability,
   LocalWorkbenchFolder,
-} from '@ateam/client';
-import { classifyPreviewFile } from '@ateam/shared';
-import { t } from '@/lib/i18n';
-import { ModalScope } from '@/lib/modal-scope';
-import { toast } from '@/lib/toast';
-import { getPlatform } from '@/platform';
-import { previewFilename, readPreviewSource, type PreviewFileSource } from './preview-file-content';
+} from "@ateam/client";
+import { classifyPreviewFile } from "@ateam/shared";
+import { t } from "@/lib/i18n";
+import { ModalScope } from "@/lib/modal-scope";
+import { toast } from "@/lib/toast";
+import { getPlatform } from "@/platform";
+import { previewFilename, readPreviewSource, type PreviewFileSource } from "./preview-file-content";
 
-export type WorkbenchTab = 'web' | 'files' | 'terminal';
-type BrowserSource = { kind: 'url'; url: string } | PreviewFileSource;
+export type WorkbenchTab = "web" | "files" | "terminal";
+type BrowserSource = { kind: "url"; url: string } | PreviewFileSource;
 type BrowserRequest = { id: number; source: BrowserSource };
 type BrowserResult = {
   id: number;
-  state: 'loading' | 'ready' | 'failed';
-  reason?: 'size' | 'format';
+  state: "loading" | "ready" | "failed";
+  reason?: "size" | "format";
 };
 
 export interface LocalPreview {
@@ -48,7 +48,7 @@ export interface LocalPreview {
   open(url: string, trigger: HTMLButtonElement): void;
   pickFile(trigger: HTMLButtonElement, suggestedPath?: string): Promise<void>;
   openAttachment(
-    attachment: Extract<PreviewFileSource, { kind: 'attachment' }>['attachment'],
+    attachment: Extract<PreviewFileSource, { kind: "attachment" }>["attachment"],
     trigger: HTMLButtonElement,
   ): void;
   chooseFolder(): Promise<void>;
@@ -60,7 +60,7 @@ export interface LocalPreview {
 
 const LocalPreviewContext = createContext<LocalPreview | null>(null);
 export const localPreviewOverlays = new ModalScope();
-const WorkbenchTerminal = lazy(() => import('./workbench-terminal'));
+const WorkbenchTerminal = lazy(() => import("./workbench-terminal"));
 
 export function LocalPreviewProvider({ children }: { children: ReactNode }) {
   const { localPreview: capability, localWorkbench: workbench } = getPlatform();
@@ -75,9 +75,9 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
   const [usedTerminal, setUsedTerminal] = useState(false);
   const [terminalMounted, setTerminalMounted] = useState(false);
   const [terminalHost] = useState(() => {
-    if (!workbench || typeof document === 'undefined') return null;
-    const host = document.createElement('div');
-    host.className = 'flex min-h-0 flex-1 flex-col';
+    if (!workbench || typeof document === "undefined") return null;
+    const host = document.createElement("div");
+    host.className = "flex min-h-0 flex-1 flex-col";
     return host;
   });
   const terminalParking = useRef<HTMLDivElement>(null);
@@ -129,10 +129,12 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
       closeView();
       release(browserToken);
       release(fileToken);
-      setSelection((selection) => selection.tab === null ? selection : { ...selection, tab: null });
+      setSelection((selection) =>
+        selection.tab === null ? selection : { ...selection, tab: null },
+      );
       setRequest(null);
       setResult(null);
-      setFile((source) => (source?.kind === 'folder' ? source : null));
+      setFile((source) => (source?.kind === "folder" ? source : null));
       const button = trigger.current;
       trigger.current = null;
       if (restoreFocus)
@@ -144,7 +146,7 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
   );
 
   const closeTab = (closing: WorkbenchTab) => {
-    if (closing === 'web') {
+    if (closing === "web") {
       closedFileDestinations.current.web += 1;
       attempt.current += 1;
       desiredId.current = null;
@@ -152,14 +154,16 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
       release(browserToken);
       setRequest(null);
       setResult(null);
-    } else if (closing === 'files') {
+    } else if (closing === "files") {
       closedFileDestinations.current.files += 1;
       release(fileToken);
       setFile(null);
     } else {
       setUsedTerminal(false);
     }
-    setSelection((selection) => selection.tab === closing ? { ...selection, tab: null } : selection);
+    setSelection((selection) =>
+      selection.tab === closing ? { ...selection, tab: null } : selection,
+    );
   };
 
   const mountTerminal = useCallback(
@@ -175,26 +179,26 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
 
   const showTab = (next: WorkbenchTab, button?: HTMLButtonElement) => {
     if (button) trigger.current = button;
-    if (next === 'terminal') setUsedTerminal(true);
+    if (next === "terminal") setUsedTerminal(true);
     setSelection((selection) => ({ tab: next, activation: selection.activation + 1 }));
   };
 
   const openBrowser = (source: BrowserSource, button?: HTMLButtonElement) => {
     intent.current += 1;
-    if (source.kind !== 'file' || browserToken.current !== source.file.token) release(browserToken);
-    if (source.kind === 'file') browserToken.current = source.file.token;
+    if (source.kind !== "file" || browserToken.current !== source.file.token) release(browserToken);
+    if (source.kind === "file") browserToken.current = source.file.token;
     const id = ++nextId.current;
     desiredId.current = id;
-    showTab('web', button);
+    showTab("web", button);
     setRequest({ id, source });
   };
 
   const openFile = (source: PreviewFileSource, button?: HTMLButtonElement) => {
     intent.current += 1;
-    if (source.kind !== 'file' || fileToken.current !== source.file.token) release(fileToken);
-    if (source.kind === 'file') fileToken.current = source.file.token;
+    if (source.kind !== "file" || fileToken.current !== source.file.token) release(fileToken);
+    if (source.kind === "file") fileToken.current = source.file.token;
     setFile(source);
-    showTab('files', button);
+    showTab("files", button);
   };
 
   const load = useCallback(
@@ -203,30 +207,30 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
       const { id, source } = wanted;
       const generation = ++attempt.current;
       const current = () => attempt.current === generation && desiredId.current === id;
-      setResult({ id, state: 'loading' });
+      setResult({ id, state: "loading" });
       try {
-        if (source.kind === 'url') {
+        if (source.kind === "url") {
           openedId.current = id;
           if (reload) await capability.reload(id);
           else await capability.open({ id, url: source.url });
         } else {
           const read = await readPreviewSource(capability, workbench, source);
           if (!current()) return;
-          if (read.state === 'failed' || read.content.kind !== 'html') {
+          if (read.state === "failed" || read.content.kind !== "html") {
             closeView();
             setResult({
               id,
-              state: 'failed',
-              reason: read.state === 'failed' ? read.reason : 'format',
+              state: "failed",
+              reason: read.state === "failed" ? read.reason : "format",
             });
             return;
           }
           openedId.current = id;
           await capability.open({ id, html: read.content.text });
         }
-        if (current()) setResult({ id, state: 'ready' });
+        if (current()) setResult({ id, state: "ready" });
       } catch {
-        if (current()) setResult({ id, state: 'failed' });
+        if (current()) setResult({ id, state: "failed" });
       }
     },
     [capability, closeView, workbench],
@@ -237,7 +241,7 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
     const stop = capability.onFailure((id) => {
       if (id !== request.id || desiredId.current !== id) return;
       attempt.current += 1;
-      setResult({ id, state: 'failed' });
+      setResult({ id, state: "failed" });
     });
     void load(request);
     return stop;
@@ -258,7 +262,7 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
       if (started === intent.current) accept(item);
       else discard(item);
     } catch {
-      if (started === intent.current) toast.error(t('messages.openPreviewFileFailed'));
+      if (started === intent.current) toast.error(t("messages.openPreviewFileFailed"));
     } finally {
       stopOverlay();
       choosing.current = false;
@@ -279,10 +283,10 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
         folder,
         close,
         mountTerminal,
-        open: (url, button) => openBrowser({ kind: 'url', url }, button),
+        open: (url, button) => openBrowser({ kind: "url", url }, button),
         openAttachment(attachment, button) {
-          const source = { kind: 'attachment', attachment } as const;
-          if (classifyPreviewFile(attachment.filename, attachment.content_type)?.kind === 'html')
+          const source = { kind: "attachment", attachment } as const;
+          if (classifyPreviewFile(attachment.filename, attachment.content_type)?.kind === "html")
             openBrowser(source, button);
           else openFile(source, button);
         },
@@ -293,13 +297,17 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
           return pick(
             () => capability.pickFile(suggestedPath),
             (picked) => {
-              const destination = classifyPreviewFile(picked.filename)?.kind === 'html' ? 'web' : 'files';
-              if (!button.isConnected || beforePick[destination] !== closedFileDestinations.current[destination]) {
+              const destination =
+                classifyPreviewFile(picked.filename)?.kind === "html" ? "web" : "files";
+              if (
+                !button.isConnected ||
+                beforePick[destination] !== closedFileDestinations.current[destination]
+              ) {
                 capability.releaseFile(picked.token);
                 return;
               }
-              const source = { kind: 'file', file: picked } as const;
-              if (destination === 'web') openBrowser(source, button);
+              const source = { kind: "file", file: picked } as const;
+              if (destination === "web") openBrowser(source, button);
               else openFile(source, button);
             },
             (picked) => capability.releaseFile(picked.token),
@@ -313,8 +321,8 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
               if (folderRef.current?.id === chosen.id) return;
               folderRef.current = chosen;
               setFolder(chosen);
-              if (file?.kind === 'folder') setFile(null);
-              if (request?.source.kind === 'folder') {
+              if (file?.kind === "folder") setFile(null);
+              if (request?.source.kind === "folder") {
                 desiredId.current = null;
                 closeView();
                 setRequest(null);
@@ -330,19 +338,19 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
           const root = folderRef.current;
           if (!root) return;
           openFile({
-            kind: 'folder',
+            kind: "folder",
             folderId: root.id,
             relativePath,
             filename,
-            path: root.path.replace(/[\\/]$/, '') + '/' + relativePath,
+            path: root.path.replace(/[\\/]$/, "") + "/" + relativePath,
           });
         },
         previewHtml(source) {
-          if (source.kind === 'folder' && folderRef.current?.id !== source.folderId) return;
-          if (classifyPreviewFile(previewFilename(source))?.kind === 'html') openBrowser(source);
+          if (source.kind === "folder" && folderRef.current?.id !== source.folderId) return;
+          if (classifyPreviewFile(previewFilename(source))?.kind === "html") openBrowser(source);
         },
         reload() {
-          if (request) void load(request, currentResult?.state === 'ready');
+          if (request) void load(request, currentResult?.state === "ready");
         },
       }
     : null;
@@ -359,7 +367,7 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
           <Suspense
             fallback={
               <div role="status" className="m-auto text-xs text-text-muted">
-                {t('messages.loading')}
+                {t("messages.loading")}
               </div>
             }
           >
@@ -367,7 +375,7 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
               key={folder.id}
               capability={workbench}
               folder={folder}
-              visible={tab === 'terminal' && terminalMounted}
+              visible={tab === "terminal" && terminalMounted}
             />
           </Suspense>,
           terminalHost,

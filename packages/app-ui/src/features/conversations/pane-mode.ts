@@ -32,11 +32,7 @@
  * placement-specific affordance, rather than inheriting channel chrome by
  * falling through. The arm is the point: an unknown placement fails safe.
  */
-import type {
-  AgentDto,
-  ConversationPlacementKind,
-  DirectPairCounterpart,
-} from "@ateam/shared";
+import type { AgentDto, ConversationPlacementKind, DirectPairCounterpart } from "@ateam/shared";
 import type { ConversationPaneDescriptor } from "./pane-descriptor";
 
 /**

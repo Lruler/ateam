@@ -43,7 +43,8 @@ export function LeadProposalControl({
         )
         .sort((a, b) => b.seq - a.seq)[0]
     : null;
-  const ref = lead && req?.client_message_id ? proposalKey(source.id, lead.id, req.client_message_id) : null;
+  const ref =
+    lead && req?.client_message_id ? proposalKey(source.id, lead.id, req.client_message_id) : null;
   const replies =
     req && ref && lead
       ? messages

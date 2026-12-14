@@ -5,7 +5,8 @@ export const agents = {
   systemPrompt: "System prompt",
   nextStart: "Changes take effect the next time this agent starts.",
   skillName: "Skill name",
-  skillNameHint: "Use 1–64 letters, numbers, hyphens or underscores. Start with a letter or number.",
+  skillNameHint:
+    "Use 1–64 letters, numbers, hyphens or underscores. Start with a letter or number.",
   skillContent: "Skill instructions",
   addSkill: "Add Skill",
   noSkills: "This agent has no Skills yet.",
@@ -13,7 +14,8 @@ export const agents = {
   removeSkill: "Delete Skill",
   removeSkillConfirm: "Delete the saved instructions for {name}?",
   editMcp: "Edit MCP JSON",
-  fileConflict: "This file changed while you were editing. Copy your draft, then reload the saved version.",
+  fileConflict:
+    "This file changed while you were editing. Copy your draft, then reload the saved version.",
   fileLimit: "The editor supports files up to 64 KiB.",
   reloadFile: "Reload saved version",
   fileSaved: "Saved",
@@ -197,7 +199,8 @@ export const agents = {
   environmentVariables: "Environment variables",
   envVarNextStart: "Applied on next start",
   envVarCompactHelp: "Antigravity context compaction",
-  envVarCompactThreshold: "Set a token count (e.g. 800K) or a share of the context window (e.g. 80%) to compact an idle Antigravity session.",
+  envVarCompactThreshold:
+    "Set a token count (e.g. 800K) or a share of the context window (e.g. 80%) to compact an idle Antigravity session.",
   noEnvironmentVariables: "None",
   addEnvironmentVariable: "Add variable",
   removeEnvironmentVariable: "Remove variable",
@@ -289,7 +292,8 @@ export const agents = {
   egoBrowserSetupRequired: "Finish setting up Ego Lite to use it for background browsing.",
   egoBrowserChromeDefault: "Background browsing on this Mac uses Chrome by default.",
   egoBrowserRuntimeMissing: "Ego Lite is selected, but its browser runtime is missing.",
-  egoBrowserSelectionInvalid: "The saved Ego Lite selection is invalid. Reset it or choose a profile again.",
+  egoBrowserSelectionInvalid:
+    "The saved Ego Lite selection is invalid. Reset it or choose a profile again.",
   egoBrowserResetToChrome: "Reset to Chrome",
   egoBrowserPrepare: "Set up Ego Lite",
   egoBrowserOpen: "Open Ego Lite",
@@ -305,9 +309,11 @@ export const agents = {
   egoBrowserChromeProfile: "Chrome profile",
   egoBrowserNoChromeProfiles: "No Chrome profiles are available for import.",
   egoBrowserImport: "Import profile",
-  egoBrowserImportDetails: "Ego Lite copies the selected profile. macOS may ask for Keychain access, and Chrome may close briefly during the import.",
+  egoBrowserImportDetails:
+    "Ego Lite copies the selected profile. macOS may ask for Keychain access, and Chrome may close briefly during the import.",
   egoBrowserImported: "Profile imported. Select it to use for background tasks.",
-  egoBrowserImportedRefresh: "Profile imported. Reload Ego profiles to choose it for background tasks.",
+  egoBrowserImportedRefresh:
+    "Profile imported. Reload Ego profiles to choose it for background tasks.",
   egoBrowserImporting: "Waiting for Ego Lite to finish importing. Check for a macOS prompt.",
   egoBrowserWorking: "Working with Ego Lite…",
   egoBrowserError: "Ego Lite setup couldn’t be completed.",

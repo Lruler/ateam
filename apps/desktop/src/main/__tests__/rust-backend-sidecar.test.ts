@@ -155,10 +155,7 @@ describe("packaged sidecar verification", () => {
 });
 
 it.each([
-  [
-    true,
-    "/Applications/Ateam.app/Contents/Resources/ateam-backend/ateam-backend.manifest.json",
-  ],
+  [true, "/Applications/Ateam.app/Contents/Resources/ateam-backend/ateam-backend.manifest.json"],
   [false, "/project/rust/target/release/ateam-backend.manifest.json"],
 ] as const)("locates the manifest for packaged=%s", (isPackaged, expected) => {
   expect(

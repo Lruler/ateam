@@ -124,7 +124,8 @@ export const routes = {
   activityDirect: (conversationId: string) => `/activity/d/${conversationId}`,
   members: () => "/members",
   projectMembers: (projectId: string) => `/members/p/${encodeURIComponent(projectId)}`,
-  conversationMembers: (conversationId: string) => `/members/c/${encodeURIComponent(conversationId)}`,
+  conversationMembers: (conversationId: string) =>
+    `/members/c/${encodeURIComponent(conversationId)}`,
   membersAgent: (agentId: string) => `/members/${agentId}`,
   // Distinct prefix for users so a user id can never collide with the
   // agent id namespace at the URL level. The AgentSidebarShell writes this
@@ -135,9 +136,7 @@ export const routes = {
   computers: () => "/computers",
   computer: (hostId: string) => `/computers?computer=${encodeURIComponent(hostId)}`,
   tasks: (scope?: { directConversationId: string }) =>
-    scope
-      ? `/tasks?${new URLSearchParams({ direct: scope.directConversationId })}`
-      : "/tasks",
+    scope ? `/tasks?${new URLSearchParams({ direct: scope.directConversationId })}` : "/tasks",
   settings: () => "/settings",
   me: () => "/me",
 } as const;
@@ -330,10 +329,13 @@ export function parseRouteState(pathname: string, search: string): RouteState {
   const mUser = matchPath(routePatterns.membersUser, pathname);
   const mAgent = mUser ? null : matchPath(routePatterns.membersAgent, pathname);
   const projectMembersId = matchPath(routePatterns.projectMembers, pathname)?.params.projectId;
-  const conversationMembersId = matchPath(routePatterns.conversationMembers, pathname)?.params.conversationId;
+  const conversationMembersId = matchPath(routePatterns.conversationMembers, pathname)?.params
+    .conversationId;
   const memberScope: MembersScope | undefined = projectMembersId
     ? { kind: "project", id: projectMembersId }
-    : conversationMembersId ? { kind: "conversation", id: conversationMembersId } : undefined;
+    : conversationMembersId
+      ? { kind: "conversation", id: conversationMembersId }
+      : undefined;
 
   const workspaceId = mChannel?.params.workspaceId ?? mWorkspace?.params.workspaceId ?? null;
   // A pair's conversation id lands in `channelId` like any other open

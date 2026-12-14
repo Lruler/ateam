@@ -1270,7 +1270,8 @@ stdout: { "message_id": string, "thread_root_id": string }`,
         throw new CliError({
           code: 'validation_error',
           subkind: 'target_malformed',
-          message: 'Use the original topic address, #conv:<conversation_id>/thread:<root_message_id>.',
+          message:
+            'Use the original topic address, #conv:<conversation_id>/thread:<root_message_id>.',
           retriable: false,
         });
       }

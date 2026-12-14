@@ -6,7 +6,13 @@ import { AVATAR_PX } from "@/components/avatar-scale";
 import { taskStatusLabel } from "@/features/tasks/components/task-status-badge";
 import { ArrowUpRightIcon, CheckIcon, TaskIcon, ThreadIcon, UserIcon } from "@/icons";
 import { t } from "@/lib/i18n";
-import { leadGraphSignals, leadPhaseLabels, leadTaskGroup, ownsOriginalDelivery, type LeadGraphSignal } from "./lead-collaboration-state";
+import {
+  leadGraphSignals,
+  leadPhaseLabels,
+  leadTaskGroup,
+  ownsOriginalDelivery,
+  type LeadGraphSignal,
+} from "./lead-collaboration-state";
 import { MagicMark, MagicMoment } from "./magic-moment";
 
 type Assignment = MessageDelegationResult["assignments"][number];
@@ -55,7 +61,8 @@ function railLink(points: Point[]): string {
     // The rail is orthogonal. Shorten both segments to round the elbow.
     const distance = (point: Point) => Math.abs(point.x - x) + Math.abs(point.y - y);
     const bend = Math.min(6, distance(before) / 2, distance(after) / 2);
-    const toward = (point: Point) => `${x + Math.sign(point.x - x) * bend} ${y + Math.sign(point.y - y) * bend}`;
+    const toward = (point: Point) =>
+      `${x + Math.sign(point.x - x) * bend} ${y + Math.sign(point.y - y) * bend}`;
     return `L ${toward(before)} Q ${x} ${y} ${toward(after)}`;
   });
   return commands.join(" ");
@@ -70,15 +77,22 @@ export function leadAssignmentStatus(row: Assignment): string {
   if (group === "attention") return t("conversationShell.dispatchUndelivered");
   if (group === "queued") {
     if (!ownsOriginalDelivery(row)) return taskStatusLabel(row.status);
-    return t(row.delivery === "consumed"
-      ? "conversationShell.dispatchConsumed"
-      : "conversationShell.leadTaskQueued");
+    return t(
+      row.delivery === "consumed"
+        ? "conversationShell.dispatchConsumed"
+        : "conversationShell.leadTaskQueued",
+    );
   }
   return taskStatusLabel(row.status);
 }
 
 export function LeadCollaborationGraph({
-  snapshot, lead, members, avatars, openTask, openThread,
+  snapshot,
+  lead,
+  members,
+  avatars,
+  openTask,
+  openThread,
 }: Props) {
   const graph = useRef<HTMLDivElement>(null);
   const [routes, setRoutes] = useState<Route[]>([]);
@@ -91,13 +105,20 @@ export function LeadCollaborationGraph({
   }>({ previous: snapshot, signals: [], version: 0 });
   if (motion.previous !== snapshot) {
     const signals = leadGraphSignals(motion.previous, snapshot);
-    setMotion(signals.length
-      ? { previous: snapshot, signals, version: motion.version + 1 }
-      : { ...motion, previous: snapshot });
+    setMotion(
+      signals.length
+        ? { previous: snapshot, signals, version: motion.version + 1 }
+        : { ...motion, previous: snapshot },
+    );
   }
 
   const routeKeys = snapshot.assignments
-    .map((row) => row.task_id + (ownsOriginalDelivery(row) ? "/original" : "") + (row.report_message_id ? "/reported" : ""))
+    .map(
+      (row) =>
+        row.task_id +
+        (ownsOriginalDelivery(row) ? "/original" : "") +
+        (row.report_message_id ? "/reported" : ""),
+    )
     .join(",");
   const gradient = useId();
 
@@ -108,12 +129,15 @@ export function LeadCollaborationGraph({
     function position() {
       if (!surface) return;
       const bounds = surface.getBoundingClientRect();
-      const boxes = new Map(nodes.map((node) => [node.dataset.graphRoute, node.getBoundingClientRect()]));
+      const boxes = new Map(
+        nodes.map((node) => [node.dataset.graphRoute, node.getBoundingClientRect()]),
+      );
       const sourceBox = boxes.get("source");
       const leadBox = boxes.get("lead");
       const returnBox = boxes.get("return");
       if (!sourceBox || !leadBox || !returnBox || bounds.width === 0) return;
-      const horizontal = getComputedStyle(surface).getPropertyValue("--graph-flow").trim() === "horizontal";
+      const horizontal =
+        getComputedStyle(surface).getPropertyValue("--graph-flow").trim() === "horizontal";
       const reversed = returnBox.right < leadBox.left;
       const leadExit = anchor(leadBox, "bottom", bounds);
       const reportEntry = anchor(returnBox, "top", bounds);
@@ -127,18 +151,35 @@ export function LeadCollaborationGraph({
       const lastBottom = Math.max(leadExit.y, ...tasks.map(({ rect }) => rect.bottom - bounds.top));
       const dispatchBendY = (leadExit.y + firstTop - bounds.top) / 2;
       const returnBendY = (reportEntry.y + lastBottom) / 2;
-      const next: Route[] = [{
-        kind: "source", path: verticalLink(anchor(sourceBox, "bottom", bounds), anchor(leadBox, "top", bounds)),
-      }];
+      const next: Route[] = [
+        {
+          kind: "source",
+          path: verticalLink(anchor(sourceBox, "bottom", bounds), anchor(leadBox, "top", bounds)),
+        },
+      ];
       for (const { node, taskId, rect } of tasks) {
         const inbound = reversed ? "right" : "left";
         const outbound = reversed ? "left" : "right";
         if (horizontal) {
           if (node.dataset.graphOriginal) {
-            next.push({ kind: "dispatch", taskId, path: horizontalLink(anchor(leadBox, outbound, bounds), anchor(rect, inbound, bounds)) });
+            next.push({
+              kind: "dispatch",
+              taskId,
+              path: horizontalLink(
+                anchor(leadBox, outbound, bounds),
+                anchor(rect, inbound, bounds),
+              ),
+            });
           }
           if (node.dataset.graphReported) {
-            next.push({ kind: "return", taskId, path: horizontalLink(anchor(rect, outbound, bounds), anchor(returnBox, inbound, bounds)) });
+            next.push({
+              kind: "return",
+              taskId,
+              path: horizontalLink(
+                anchor(rect, outbound, bounds),
+                anchor(returnBox, inbound, bounds),
+              ),
+            });
           }
           continue;
         }
@@ -151,11 +192,16 @@ export function LeadCollaborationGraph({
           const path = singleRow
             ? verticalLink(leadExit, anchor(rect, "top", bounds))
             : railLink([
-              leadExit,
-              ...(centered ? [{ x: leadExit.x, y: dispatchBendY }, { x: spineX, y: dispatchBendY }] : []),
-              { x: spineX, y: entry.y },
-              entry,
-            ]);
+                leadExit,
+                ...(centered
+                  ? [
+                      { x: leadExit.x, y: dispatchBendY },
+                      { x: spineX, y: dispatchBendY },
+                    ]
+                  : []),
+                { x: spineX, y: entry.y },
+                entry,
+              ]);
           next.push({ kind: "dispatch", taskId, path, sharesSpine: !singleRow });
         }
         if (node.dataset.graphReported) {
@@ -164,12 +210,12 @@ export function LeadCollaborationGraph({
           const path = singleRow
             ? verticalLink(anchor(rect, "bottom", bounds), reportEntry)
             : railLink([
-              exit,
-              { x: railX, y: exit.y },
-              { x: railX, y: returnBendY },
-              { x: reportEntry.x, y: returnBendY },
-              reportEntry,
-            ]);
+                exit,
+                { x: railX, y: exit.y },
+                { x: railX, y: returnBendY },
+                { x: reportEntry.x, y: returnBendY },
+                reportEntry,
+              ]);
           next.push({ kind: "return", taskId, path });
         }
       }
@@ -188,22 +234,34 @@ export function LeadCollaborationGraph({
   const completed = snapshot.assignments.filter((row) => row.status === "done").length;
   const total = snapshot.assignments.length;
   const highlightedTask = hoveredTask ?? focusedTask;
-  const highlight = highlightedTask && snapshot.assignments.some((row) => row.task_id === highlightedTask)
-    ? highlightedTask : null;
+  const highlight =
+    highlightedTask && snapshot.assignments.some((row) => row.task_id === highlightedTask)
+      ? highlightedTask
+      : null;
   const branchEvents = (taskId: string) => ({
     onPointerEnter: () => setHoveredTask(taskId),
     onPointerLeave: () => setHoveredTask(null),
     onFocus: () => setFocusedTask(taskId),
     onBlur: () => setFocusedTask(null),
   });
-  const leadOrbits = motion.signals.some((signal) => signal.kind === "charge" || signal.kind === "dispatch");
+  const leadOrbits = motion.signals.some(
+    (signal) => signal.kind === "charge" || signal.kind === "dispatch",
+  );
   const saw = (kind: LeadGraphSignal["kind"], taskId?: string) =>
-    motion.signals.some((signal) => signal.kind === kind
-      && ("taskId" in signal ? signal.taskId === taskId : taskId === undefined));
+    motion.signals.some(
+      (signal) =>
+        signal.kind === kind &&
+        ("taskId" in signal ? signal.taskId === taskId : taskId === undefined),
+    );
 
   return (
     <div className="lead-graph-layout">
-      <div ref={graph} className="lead-graph" data-phase={snapshot.lead?.status} data-highlight={highlight ? "task" : undefined}>
+      <div
+        ref={graph}
+        className="lead-graph"
+        data-phase={snapshot.lead?.status}
+        data-highlight={highlight ? "task" : undefined}
+      >
         <svg className="lead-graph-routes" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id={gradient}>
@@ -214,22 +272,36 @@ export function LeadCollaborationGraph({
           </defs>
           {routes.map((route) => {
             const row = snapshot.assignments.find((item) => item.task_id === route.taskId);
-            const flying = route.kind === "dispatch"
-              ? saw("dispatch", route.taskId)
-              : route.kind === "return" && saw("report", route.taskId);
+            const flying =
+              route.kind === "dispatch"
+                ? saw("dispatch", route.taskId)
+                : route.kind === "return" && saw("report", route.taskId);
             return (
               <g key={route.kind + (route.taskId ?? "")}>
                 <path
                   className="lead-graph-route"
                   data-kind={route.kind}
                   data-delivery={route.sharesSpine ? undefined : row?.delivery}
-                  data-running={route.kind === "dispatch" && !route.sharesSpine && row && leadTaskGroup(row) === "active" || undefined}
+                  data-running={
+                    (route.kind === "dispatch" &&
+                      !route.sharesSpine &&
+                      row &&
+                      leadTaskGroup(row) === "active") ||
+                    undefined
+                  }
                   data-highlighted={highlight === route.taskId || undefined}
                   d={route.path}
                 />
                 {flying && (
                   <g className="lead-graph-comet" key={motion.version}>
-                    <animateMotion ref={beginFlight} begin="indefinite" path={route.path} dur="650ms" rotate="auto" fill="freeze" />
+                    <animateMotion
+                      ref={beginFlight}
+                      begin="indefinite"
+                      path={route.path}
+                      dur="650ms"
+                      rotate="auto"
+                      fill="freeze"
+                    />
                     <path d="M -21 0 L 0 0" stroke={`url(#${gradient})`} strokeWidth="2.5" />
                     <path d="M -4 0 L -1.3 -1.3 L 0 -5 L 1.3 -1.3 L 5 0 L 1.3 1.3 L 0 5 L -1.3 1.3 Z" />
                     <circle cx="-9" cy="3.5" r="1" fill="#81a4e0" />
@@ -257,25 +329,40 @@ export function LeadCollaborationGraph({
             <span className="lead-graph-owner">
               <span className="lead-graph-portrait">
                 <Portrait agent={lead} avatars={avatars} size={AVATAR_PX.lg} />
-                {leadOrbits && <span key={motion.version} className="lead-graph-orbit" aria-hidden="true" />}
+                {leadOrbits && (
+                  <span key={motion.version} className="lead-graph-orbit" aria-hidden="true" />
+                )}
               </span>
               <strong dir="auto">{lead?.display_name || lead?.name || "Lead"}</strong>
               {lead && <small className="lead-graph-role">Lead</small>}
             </span>
             <span className="lead-graph-stage" data-state={snapshot.lead?.status}>
               <MagicMark />
-              {t(snapshot.lead ? leadPhaseLabels[snapshot.lead.status] : "conversationShell.leadWaitingForProgress")}
+              {t(
+                snapshot.lead
+                  ? leadPhaseLabels[snapshot.lead.status]
+                  : "conversationShell.leadWaitingForProgress",
+              )}
             </span>
             {total > 0 && (
               <div className="lead-graph-progress">
-                <progress max={total} value={completed} aria-label={t("conversationShell.leadCompletedTasks", { n: completed, total })} />
-                <small aria-hidden="true">{completed}/{total}</small>
+                <progress
+                  max={total}
+                  value={completed}
+                  aria-label={t("conversationShell.leadCompletedTasks", { n: completed, total })}
+                />
+                <small aria-hidden="true">
+                  {completed}/{total}
+                </small>
               </div>
             )}
           </div>
         </div>
 
-        <div className="lead-graph-branches" data-single={snapshot.assignments.length <= 1 || undefined}>
+        <div
+          className="lead-graph-branches"
+          data-single={snapshot.assignments.length <= 1 || undefined}
+        >
           {snapshot.assignments.length === 0 && (
             <div className="lead-graph-empty">
               <TaskIcon aria-hidden="true" />
@@ -284,12 +371,23 @@ export function LeadCollaborationGraph({
           )}
           {snapshot.assignments.map((row) => {
             const agent = row.assignee_agent_id ? members.get(row.assignee_agent_id) : undefined;
-            const name = agent?.display_name || agent?.name || (row.assignee_agent_id
-              ? "Agent"
-              : t(row.assignee_user_id ? "conversationShell.humanActor" : "conversationShell.unassignedWork"));
-            const effect = saw("done", row.task_id) ? "done"
-              : saw("working", row.task_id) ? "working"
-              : saw("receipt", row.task_id) ? "receipt" : undefined;
+            const name =
+              agent?.display_name ||
+              agent?.name ||
+              (row.assignee_agent_id
+                ? "Agent"
+                : t(
+                    row.assignee_user_id
+                      ? "conversationShell.humanActor"
+                      : "conversationShell.unassignedWork",
+                  ));
+            const effect = saw("done", row.task_id)
+              ? "done"
+              : saw("working", row.task_id)
+                ? "working"
+                : saw("receipt", row.task_id)
+                  ? "receipt"
+                  : undefined;
             return (
               <button
                 type="button"
@@ -304,10 +402,14 @@ export function LeadCollaborationGraph({
                 {...branchEvents(row.task_id)}
                 onClick={() => openTask(row.task_id)}
               >
-                <strong className="lead-graph-task-title" title={row.title} dir="auto">{row.title}</strong>
+                <strong className="lead-graph-task-title" title={row.title} dir="auto">
+                  {row.title}
+                </strong>
                 <span className="lead-graph-owner">
                   <Portrait agent={agent} avatars={avatars} />
-                  <span className="lead-graph-person" dir="auto">{name}</span>
+                  <span className="lead-graph-person" dir="auto">
+                    {name}
+                  </span>
                   <ArrowUpRightIcon className="lead-graph-task-link" aria-hidden="true" />
                 </span>
                 <span className="lead-graph-task-meta">
@@ -315,7 +417,12 @@ export function LeadCollaborationGraph({
                   <span className="lead-graph-task-state">{leadAssignmentStatus(row)}</span>
                 </span>
                 {effect && (
-                  <span key={motion.version} className="lead-graph-node-effect" data-effect={effect} aria-hidden="true">
+                  <span
+                    key={motion.version}
+                    className="lead-graph-node-effect"
+                    data-effect={effect}
+                    aria-hidden="true"
+                  >
                     {effect === "done" && <MagicMoment kind="finish" />}
                   </span>
                 )}
@@ -324,15 +431,25 @@ export function LeadCollaborationGraph({
           })}
         </div>
 
-        <div className="lead-graph-card lead-graph-return" data-graph-route="return" data-reported={reports.length > 0 || undefined}>
+        <div
+          className="lead-graph-card lead-graph-return"
+          data-graph-route="return"
+          data-reported={reports.length > 0 || undefined}
+        >
           <span className="lead-graph-return-icon">
-            {reports.length > 0 ? <CheckIcon aria-hidden="true" /> : <ThreadIcon aria-hidden="true" />}
+            {reports.length > 0 ? (
+              <CheckIcon aria-hidden="true" />
+            ) : (
+              <ThreadIcon aria-hidden="true" />
+            )}
           </span>
           <span className="lead-graph-return-info">
             <strong>{t("conversationShell.leadGraphReturn")}</strong>
-            <small>{reports.length
-              ? t("conversationShell.leadGraphReportCount", { n: reports.length })
-              : t("conversationShell.leadGraphNoReports")}</small>
+            <small>
+              {reports.length
+                ? t("conversationShell.leadGraphReportCount", { n: reports.length })
+                : t("conversationShell.leadGraphNoReports")}
+            </small>
           </span>
           {openThread && reports.length > 0 && (
             <div className="lead-graph-reports">
@@ -353,7 +470,12 @@ export function LeadCollaborationGraph({
             </div>
           )}
           {motion.signals.some((signal) => signal.kind === "report") && (
-            <span key={motion.version} className="lead-graph-node-effect" data-effect="report" aria-hidden="true">
+            <span
+              key={motion.version}
+              className="lead-graph-node-effect"
+              data-effect="report"
+              aria-hidden="true"
+            >
               <MagicMoment kind="finish" />
             </span>
           )}
@@ -363,12 +485,25 @@ export function LeadCollaborationGraph({
   );
 }
 
-function Portrait({ agent, avatars, size = AVATAR_PX.sm }: {
+function Portrait({
+  agent,
+  avatars,
+  size = AVATAR_PX.sm,
+}: {
   agent: AgentDto | undefined;
   avatars: Props["avatars"];
   size?: typeof AVATAR_PX.sm | typeof AVATAR_PX.lg;
 }) {
   return agent ? (
-    <AgentAvatar runtime={agent.runtime} avatarObjectUrl={avatars.get(agent.id)} size={size} alt="" />
-  ) : <span className="lead-graph-icon"><UserIcon aria-hidden="true" /></span>;
+    <AgentAvatar
+      runtime={agent.runtime}
+      avatarObjectUrl={avatars.get(agent.id)}
+      size={size}
+      alt=""
+    />
+  ) : (
+    <span className="lead-graph-icon">
+      <UserIcon aria-hidden="true" />
+    </span>
+  );
 }

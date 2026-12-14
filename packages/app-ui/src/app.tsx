@@ -15,7 +15,11 @@ import { ChatPeekSidebar } from "@/pages/chat/chat-peek-sidebar";
 import { ActivityShell } from "@/pages/activity/activity-shell";
 import { TaskShell } from "@/pages/task/task-shell";
 import { useConversationShell } from "@/features/conversation-shell/use-conversation-shell";
-import { renderConversationPanes, type ConversationContent, type WorkspacePresentation } from "@/features/conversation-shell/conversation-content";
+import {
+  renderConversationPanes,
+  type ConversationContent,
+  type WorkspacePresentation,
+} from "@/features/conversation-shell/conversation-content";
 import { ScopedMembersPage } from "@/features/conversations/scoped-members-page";
 import { useApplicationSignals } from "@/features/app-shell/application-signals";
 import { AgentShell } from "@/pages/agent/agent-shell";
@@ -60,7 +64,10 @@ import { t, useLocale } from "@/lib/i18n";
 import { desktopTitlebarContext } from "@/features/app-shell/desktop-titlebar-context";
 import { useDraftCounterpart } from "@/features/direct-pairs/use-draft-counterpart";
 import { presentCounterpart } from "@/features/direct-pairs/counterpart-presentation";
-import { LocalPreviewProvider, useLocalPreview } from "@/features/local-preview/local-preview-context";
+import {
+  LocalPreviewProvider,
+  useLocalPreview,
+} from "@/features/local-preview/local-preview-context";
 import { LocalPreviewDock } from "@/features/local-preview/local-preview-panel";
 import { WorkbenchSidebarButton } from "@/features/local-preview/studio-tools";
 
@@ -87,7 +94,12 @@ export function App({
   initialNavigationUrl = "",
 }: { initialNavigationUrl?: string } = {}): JSX.Element {
   const { appearance } = useAppearance();
-  const { loginFirst, showServerAddress = false, localOnly = false, home = "/chat" } = useAppOptions();
+  const {
+    loginFirst,
+    showServerAddress = false,
+    localOnly = false,
+    home = "/chat",
+  } = useAppOptions();
 
   useRuntimeEpochPromotion();
 
@@ -254,14 +266,25 @@ function RegisteredAppShell({
   const { navRailDots, reminderCount } = signals;
   const appUpdateState = useAppUpdateState();
   const localPreview = useLocalPreview();
-  const [workspacePresentation, setWorkspacePresentation] = useState<(WorkspacePresentation & { scope: string }) | null>(null);
-  const onWorkspacePresentation = useCallback((scope: string, presentation: WorkspacePresentation) => {
-    setWorkspacePresentation((current) => current?.scope === scope &&
-      current.surface === presentation.surface && current.stacked === presentation.stacked &&
-      current.closeActive === presentation.closeActive ? current : { scope, ...presentation });
-  }, []);
+  const [workspacePresentation, setWorkspacePresentation] = useState<
+    (WorkspacePresentation & { scope: string }) | null
+  >(null);
+  const onWorkspacePresentation = useCallback(
+    (scope: string, presentation: WorkspacePresentation) => {
+      setWorkspacePresentation((current) =>
+        current?.scope === scope &&
+        current.surface === presentation.surface &&
+        current.stacked === presentation.stacked &&
+        current.closeActive === presentation.closeActive
+          ? current
+          : { scope, ...presentation },
+      );
+    },
+    [],
+  );
   const [workspaceToggle, setWorkspaceToggle] = useState(0);
-  const presentation = workspacePresentation?.scope === pathname ? workspacePresentation : undefined;
+  const presentation =
+    workspacePresentation?.scope === pathname ? workspacePresentation : undefined;
   const visibleSurface = presentation?.surface;
   const conversation = useConversationShell(signals, false, presentation);
   const viewerAvatarObjectUrl = useViewerAvatarObjectUrl();
@@ -313,16 +336,22 @@ function RegisteredAppShell({
   const route = conversation.chat.route;
   const studio = useProjectStudio();
   const contextualChrome = explorer && !nativeTitlebar;
-  const { counterpart: draftCounterpart } = useDraftCounterpart(contextualChrome ? route.directDraftTarget : null);
+  const { counterpart: draftCounterpart } = useDraftCounterpart(
+    contextualChrome ? route.directDraftTarget : null,
+  );
   const draftLabel = draftCounterpart ? presentCounterpart(draftCounterpart).label : undefined;
   const titlebarContext = contextualChrome
     ? desktopTitlebarContext(conversation, studio, pathname, search, draftLabel)
     : undefined;
-  const showWorkNavigation = appSection === "work" && !(
-    route.channelId || route.taskDetailId || route.threadRootId || route.sideConversationId
-  );
+  const showWorkNavigation =
+    appSection === "work" &&
+    !(route.channelId || route.taskDetailId || route.threadRootId || route.sideConversationId);
   const previewScope = JSON.stringify([
-    route.section, route.chatView, route.workspaceId, route.channelId, route.directConversationId,
+    route.section,
+    route.chatView,
+    route.workspaceId,
+    route.channelId,
+    route.directConversationId,
   ]);
   const previousPreviewScope = useRef(previewScope);
   useLayoutEffect(() => {
@@ -331,12 +360,13 @@ function RegisteredAppShell({
     if (localPreview?.tab && previous !== previewScope) localPreview.close(false);
   }, [localPreview, previewScope]);
   const inConversation =
-    ((appSection === "chat" && conversation.chat.view === "channel" &&
+    (appSection === "chat" &&
+      conversation.chat.view === "channel" &&
       !isChatSidebarPage(conversation.chat, panes)) ||
-      (appSection === "activity" && conversation.activity.selectedChannelId != null));
+    (appSection === "activity" && conversation.activity.selectedChannelId != null);
   const primary = conversation.panes.primary;
-  const chatTarget = inConversation && primary.kind === "conversation"
-    ? primary.props.conversation : null;
+  const chatTarget =
+    inConversation && primary.kind === "conversation" ? primary.props.conversation : null;
   const content: ConversationContent = {
     ...panes,
     workspace: {
@@ -385,18 +415,24 @@ function RegisteredAppShell({
               context={titlebarContext}
               onBack={contextualChrome && canBack ? back : undefined}
               search={explorer ? undefined : <TitlebarSearch nav={searchNav} />}
-              actions={localPreview ? (
-                <div data-titlebar-workbench>
-                  {!inConversation && contextualChrome && localPreview.tab && (
-                    <span>{t(workbenchTabTitle[localPreview.tab])}</span>
-                  )}
-                  <WorkbenchSidebarButton
-                    preview={localPreview}
-                    open={inConversation ? !!visibleSurface && visibleSurface !== "hidden" : undefined}
-                    onToggle={inConversation ? () => setWorkspaceToggle((value) => value + 1) : undefined}
-                  />
-                </div>
-              ) : undefined}
+              actions={
+                localPreview ? (
+                  <div data-titlebar-workbench>
+                    {!inConversation && contextualChrome && localPreview.tab && (
+                      <span>{t(workbenchTabTitle[localPreview.tab])}</span>
+                    )}
+                    <WorkbenchSidebarButton
+                      preview={localPreview}
+                      open={
+                        inConversation ? !!visibleSurface && visibleSurface !== "hidden" : undefined
+                      }
+                      onToggle={
+                        inConversation ? () => setWorkspaceToggle((value) => value + 1) : undefined
+                      }
+                    />
+                  </div>
+                ) : undefined
+              }
             />
           )}
           <div
@@ -432,7 +468,9 @@ function RegisteredAppShell({
             )}
             <div
               data-section-sheet=""
-              data-native-work-navigation={showWorkNavigation && compact && getPlatform().pageBar ? "" : undefined}
+              data-native-work-navigation={
+                showWorkNavigation && compact && getPlatform().pageBar ? "" : undefined
+              }
               className="flex min-w-0 flex-1 flex-col"
             >
               {showWorkNavigation && <WorkNavigation studio={studio} />}
@@ -456,8 +494,17 @@ function RegisteredAppShell({
                     {deferredSection === "work" && (
                       <SectionLayer visible={appSection === "work"}>
                         <MobileHeaderScope section="work">
-                          <Suspense fallback={<div role="status" className="m-auto text-sm text-text-muted">{t("common.loading")}</div>}>
-                            <TeamWorkPage projectScope={studio.project} onJump={handleJumpToMessage} />
+                          <Suspense
+                            fallback={
+                              <div role="status" className="m-auto text-sm text-text-muted">
+                                {t("common.loading")}
+                              </div>
+                            }
+                          >
+                            <TeamWorkPage
+                              projectScope={studio.project}
+                              onJump={handleJumpToMessage}
+                            />
                           </Suspense>
                         </MobileHeaderScope>
                       </SectionLayer>
@@ -490,7 +537,11 @@ function RegisteredAppShell({
                           <ScopedMembersPage
                             key={route.memberScope.kind + ":" + route.memberScope.id}
                             scope={route.memberScope}
-                            projectName={studio.projects.find((project) => project.id === route.memberScope?.id)?.name}
+                            projectName={
+                              studio.projects.find(
+                                (project) => project.id === route.memberScope?.id,
+                              )?.name
+                            }
                           />
                         </SectionLayer>
                       ) : (
@@ -530,7 +581,6 @@ function RegisteredAppShell({
                 {!inConversation && localPreview?.tab ? <LocalPreviewDock /> : null}
               </div>
             </div>
-
           </div>
 
           {/* With a native tab bar this renders nothing and only syncs badges,

@@ -54,8 +54,9 @@ describe("deriveNavRailDots (#task:1408)", () => {
 });
 
 it("marks Chats for direct message unread without opening a reminder", () => {
-  expect(deriveNavRailDots({ workspaceUnread: {}, activityItemCount: 0, directUnread: true }))
-    .toEqual({ chat: true, activity: false });
+  expect(
+    deriveNavRailDots({ workspaceUnread: {}, activityItemCount: 0, directUnread: true }),
+  ).toEqual({ chat: true, activity: false });
 });
 
 it("reserves reminders for mentions, followed threads and Agent failures", () => {

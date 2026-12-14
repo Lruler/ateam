@@ -136,7 +136,10 @@
     "provider": "placement_local_host_ambiguous",
     "body": null,
     "expected_status": 409,
-    "expected_body": { "error": "multiple local daemon hosts are available", "code": "local_host_ambiguous" }
+    "expected_body": {
+      "error": "multiple local daemon hosts are available",
+      "code": "local_host_ambiguous"
+    }
   },
   {
     "name": "host_attach_pending",
@@ -145,7 +148,10 @@
     "provider": "placement_host_attach_pending",
     "body": null,
     "expected_status": 503,
-    "expected_body": { "error": "daemon host is not currently attached; retry in a moment", "code": "host_attach_pending" }
+    "expected_body": {
+      "error": "daemon host is not currently attached; retry in a moment",
+      "code": "host_attach_pending"
+    }
   },
   {
     "name": "workspace_not_provisioned",
@@ -154,7 +160,10 @@
     "provider": "start_workspace_not_provisioned",
     "body": null,
     "expected_status": 502,
-    "expected_body": { "error": "workspace is not provisioned on the daemon host", "code": "workspace_not_provisioned" }
+    "expected_body": {
+      "error": "workspace is not provisioned on the daemon host",
+      "code": "workspace_not_provisioned"
+    }
   },
   {
     "name": "runtime_binary_missing",
@@ -163,7 +172,10 @@
     "provider": "start_runtime_binary_missing",
     "body": null,
     "expected_status": 409,
-    "expected_body": { "error": "Pi is not installed on this computer.", "code": "runtime_binary_missing" }
+    "expected_body": {
+      "error": "Pi is not installed on this computer.",
+      "code": "runtime_binary_missing"
+    }
   },
   {
     "name": "runtime_version_unsupported",
@@ -172,7 +184,10 @@
     "provider": "start_runtime_version_unsupported",
     "body": null,
     "expected_status": 409,
-    "expected_body": { "error": "Grok Build 1.0.23 is not supported. Update to 1.0.24 or newer.", "code": "runtime_version_unsupported" }
+    "expected_body": {
+      "error": "Grok Build 1.0.23 is not supported. Update to 1.0.24 or newer.",
+      "code": "runtime_version_unsupported"
+    }
   },
   {
     "name": "workspace_bundle_missing",
@@ -181,7 +196,10 @@
     "provider": "start_workspace_bundle_missing",
     "body": null,
     "expected_status": 409,
-    "expected_body": { "error": "workspace bundle is missing on the daemon host", "code": "workspace_bundle_missing" }
+    "expected_body": {
+      "error": "workspace bundle is missing on the daemon host",
+      "code": "workspace_bundle_missing"
+    }
   },
   {
     "name": "registry_unavailable",
@@ -190,7 +208,10 @@
     "provider": "start_registry_unavailable",
     "body": null,
     "expected_status": 502,
-    "expected_body": { "error": "daemon runtime registry is unavailable", "code": "registry_unavailable" }
+    "expected_body": {
+      "error": "daemon runtime registry is unavailable",
+      "code": "registry_unavailable"
+    }
   },
   {
     "name": "shutting_down",
@@ -208,7 +229,10 @@
     "provider": "placement_host_attach_pending",
     "body": null,
     "expected_status": 503,
-    "expected_body": { "error": "daemon host is not currently attached; retry in a moment", "code": "host_attach_pending" }
+    "expected_body": {
+      "error": "daemon host is not currently attached; retry in a moment",
+      "code": "host_attach_pending"
+    }
   },
   {
     "name": "clear_session_host_attach_pending",
@@ -217,7 +241,10 @@
     "provider": "placement_host_attach_pending",
     "body": null,
     "expected_status": 503,
-    "expected_body": { "error": "daemon host is not currently attached; retry in a moment", "code": "host_attach_pending" }
+    "expected_body": {
+      "error": "daemon host is not currently attached; retry in a moment",
+      "code": "host_attach_pending"
+    }
   },
   {
     "name": "clear_session_timeout",

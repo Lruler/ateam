@@ -7,11 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useQueries } from "@tanstack/react-query";
-import type {
-  AgentDto,
-  ChannelAttentionModeRowDto,
-  DirectPairCounterpart,
-} from "@ateam/shared";
+import type { AgentDto, ChannelAttentionModeRowDto, DirectPairCounterpart } from "@ateam/shared";
 import { cn } from "@/lib/cn";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { LockIcon, PlusIcon, SettingsIcon, StarIcon, ThreadIcon } from "@/icons";
@@ -123,8 +119,7 @@ export function RecentList(props: {
   );
   const projects = useMemo(() => liveWorkspaces.filter((w) => !isAgentSpace(w)), [liveWorkspaces]);
   const focusedWorkspace =
-    projects.find((w) => w.id === workspaceFilter) ??
-    (projects.length === 1 ? projects[0]! : null);
+    projects.find((w) => w.id === workspaceFilter) ?? (projects.length === 1 ? projects[0]! : null);
   const workspaceIds = useMemo(() => liveWorkspaces.map((w) => w.id), [liveWorkspaces]);
 
   const channelLists = useChannelsAcrossWorkspaces(workspaceIds);
@@ -152,7 +147,9 @@ export function RecentList(props: {
     const privateChats = workspace.owner_agent_id
       ? agentHomePrivateChannels(workspaceId, channels)
       : [];
-    const owner = workspace.owner_agent_id ? props.agentsById?.get(workspace.owner_agent_id) : undefined;
+    const owner = workspace.owner_agent_id
+      ? props.agentsById?.get(workspace.owner_agent_id)
+      : undefined;
     const privateIds = new Set(privateChats.map((channel) => channel.id));
     for (const channel of channels) {
       if (channel.is_member !== true || channel.archived_at !== null || pairIds.has(channel.id)) {
@@ -166,11 +163,13 @@ export function RecentList(props: {
         id: channel.id,
         createdAt: channel.created_at,
         latest: latest?.get(channel.id) ?? null,
-        title: privateChat ? agentHomeConversationTitle(workspace.name, channel.title, owner) : channel.title,
+        title: privateChat
+          ? agentHomeConversationTitle(workspace.name, channel.title, owner)
+          : channel.title,
         workspaceId,
         workspaceName: privateChat ? "" : workspace.name,
         ownerAgentId: privateChat ? workspace.owner_agent_id : null,
-        ownerUserId: privateChat ? workspace.owner_user_id ?? null : null,
+        ownerUserId: privateChat ? (workspace.owner_user_id ?? null) : null,
         visibility: channel.roster_policy === "open" ? channel.visibility : undefined,
         rosterPolicy: channel.roster_policy,
         attention,
@@ -254,7 +253,11 @@ export function RecentList(props: {
       <ul className="flex flex-col">
         {visible.map((row, index) => (
           <li key={row.id}>
-            <RecentRowMenu row={row} pinned={pinned.has(row.id)} onCreateChannel={props.onCreateChannel}>
+            <RecentRowMenu
+              row={row}
+              pinned={pinned.has(row.id)}
+              onCreateChannel={props.onCreateChannel}
+            >
               <RecentRow
                 row={row}
                 selected={row.id === props.selectedConversationId}
@@ -539,7 +542,11 @@ function RecentRowMenu(props: {
   }
 
   return (
-    <RecentChannelMenu row={props.row} pinned={props.pinned} onCreateChannel={props.onCreateChannel}>
+    <RecentChannelMenu
+      row={props.row}
+      pinned={props.pinned}
+      onCreateChannel={props.onCreateChannel}
+    >
       {props.children}
     </RecentChannelMenu>
   );

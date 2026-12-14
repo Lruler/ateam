@@ -1,11 +1,7 @@
 import type { DirectMessageTarget } from "./target";
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  DirectPairListItem,
-  DirectPairListResponse,
-  MessageSendAck,
-} from "@ateam/shared";
+import type { DirectPairListItem, DirectPairListResponse, MessageSendAck } from "@ateam/shared";
 import { apiPaths } from "@ateam/shared";
 import { api, apiUpload } from "@/lib/api";
 import { isCurrentViewerScope, onWsFrame, subscribeViewerScope } from "@/lib/ws-client";

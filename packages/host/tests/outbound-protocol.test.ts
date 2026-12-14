@@ -78,9 +78,12 @@ describe('outbound protocol — command catalogue', () => {
       params: { agent_id: 'a1', package_id: 'qa' },
     };
     expect(OutboundServerToDaemonCommandFrameSchema.safeParse(command).success).toBe(true);
-    expect(OutboundServerToDaemonCommandFrameSchema.safeParse({
-      ...command, params: { agent_id: 'a1', package_id: '/outside/resources' },
-    }).success).toBe(false);
+    expect(
+      OutboundServerToDaemonCommandFrameSchema.safeParse({
+        ...command,
+        params: { agent_id: 'a1', package_id: '/outside/resources' },
+      }).success,
+    ).toBe(false);
   });
 
   it('keeps every runtime_* intent reachable through the outbound command catalogue', () => {

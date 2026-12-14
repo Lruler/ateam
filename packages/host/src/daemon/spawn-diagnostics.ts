@@ -198,8 +198,7 @@ export function summarizeAteamEnvPresence(
   const presentKeys: string[] = [];
   const missingKeys: string[] = [];
   for (const key of REQUIRED_ATEAM_ENV_KEYS) {
-    if (key === ATEAM_CONVERSATION_ID_ENV && options.conversationIdRequired === false)
-      continue;
+    if (key === ATEAM_CONVERSATION_ID_ENV && options.conversationIdRequired === false) continue;
     const value = env[key];
     if (typeof value === 'string' && value.length > 0) {
       presentKeys.push(key);

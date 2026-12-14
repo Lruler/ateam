@@ -16,9 +16,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               }
             ]
           }
@@ -53,9 +51,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               }
             ]
           }
@@ -90,9 +86,7 @@
             "issues": [
               {
                 "code": "custom",
-                "path": [
-                  "content"
-                ],
+                "path": ["content"],
                 "message": "message must include text or at least one attachment"
               }
             ]
@@ -128,9 +122,7 @@
             "issues": [
               {
                 "code": "custom",
-                "path": [
-                  "content"
-                ],
+                "path": ["content"],
                 "message": "message must include text or at least one attachment"
               }
             ]
@@ -166,9 +158,7 @@
             "issues": [
               {
                 "code": "custom",
-                "path": [
-                  "content"
-                ],
+                "path": ["content"],
                 "message": "message must include text or at least one attachment"
               }
             ]
@@ -205,9 +195,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "attachment_ids"
-                ]
+                "path": ["attachment_ids"]
               }
             ]
           }
@@ -233,9 +221,7 @@
       "door": "human",
       "body": {
         "content": "hi",
-        "attachment_ids": [
-          ""
-        ]
+        "attachment_ids": [""]
       },
       "reference": {
         "refused": {
@@ -245,10 +231,7 @@
             "issues": [
               {
                 "code": "too_small",
-                "path": [
-                  "attachment_ids",
-                  0
-                ]
+                "path": ["attachment_ids", 0]
               }
             ]
           }
@@ -288,10 +271,7 @@
             "issues": [
               {
                 "code": "invalid_union",
-                "path": [
-                  "attachment_ids",
-                  0
-                ]
+                "path": ["attachment_ids", 0]
               }
             ]
           }
@@ -332,10 +312,7 @@
             "issues": [
               {
                 "code": "invalid_union",
-                "path": [
-                  "attachment_ids",
-                  0
-                ]
+                "path": ["attachment_ids", 0]
               }
             ]
           }
@@ -376,11 +353,7 @@
             "issues": [
               {
                 "code": "invalid_string",
-                "path": [
-                  "attachment_ids",
-                  0,
-                  "label"
-                ]
+                "path": ["attachment_ids", 0, "label"]
               }
             ]
           }
@@ -425,9 +398,7 @@
             "issues": [
               {
                 "code": "custom",
-                "path": [
-                  "attachment_ids"
-                ],
+                "path": ["attachment_ids"],
                 "message": "attachment labels must be unique within a message"
               }
             ]
@@ -549,15 +520,11 @@
             "issues": [
               {
                 "code": "too_big",
-                "path": [
-                  "attachment_ids"
-                ]
+                "path": ["attachment_ids"]
               },
               {
                 "code": "custom",
-                "path": [
-                  "attachment_ids"
-                ],
+                "path": ["attachment_ids"],
                 "message": "attachment labels must be unique within a message"
               }
             ]
@@ -594,9 +561,7 @@
             "issues": [
               {
                 "code": "too_small",
-                "path": [
-                  "reply_to_message_id"
-                ]
+                "path": ["reply_to_message_id"]
               }
             ]
           }
@@ -632,9 +597,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "reply_to_message_id"
-                ]
+                "path": ["reply_to_message_id"]
               }
             ]
           }
@@ -671,21 +634,15 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               },
               {
                 "code": "invalid_type",
-                "path": [
-                  "attachment_ids"
-                ]
+                "path": ["attachment_ids"]
               },
               {
                 "code": "too_small",
-                "path": [
-                  "reply_to_message_id"
-                ]
+                "path": ["reply_to_message_id"]
               }
             ]
           }
@@ -784,9 +741,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               }
             ]
           }
@@ -838,9 +793,7 @@
             "issues": [
               {
                 "code": "custom",
-                "path": [
-                  "content"
-                ],
+                "path": ["content"],
                 "message": "message must include text or at least one attachment"
               }
             ]
@@ -872,9 +825,7 @@
       "door": "human",
       "body": {
         "content": "",
-        "attachment_ids": [
-          "att-1"
-        ]
+        "attachment_ids": ["att-1"]
       },
       "reference": {
         "admitted": {
@@ -918,9 +869,7 @@
       "door": "human",
       "body": {
         "content": "hi",
-        "attachment_ids": [
-          " "
-        ]
+        "attachment_ids": [" "]
       },
       "reference": {
         "admitted": {
@@ -1007,9 +956,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "target"
-                ]
+                "path": ["target"]
               }
             ]
           }
@@ -1045,9 +992,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "target"
-                ]
+                "path": ["target"]
               }
             ]
           }
@@ -1083,9 +1028,7 @@
             "issues": [
               {
                 "code": "too_small",
-                "path": [
-                  "target"
-                ]
+                "path": ["target"]
               }
             ]
           }
@@ -1121,15 +1064,11 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               },
               {
                 "code": "too_small",
-                "path": [
-                  "target"
-                ]
+                "path": ["target"]
               }
             ]
           }
@@ -1167,9 +1106,7 @@
             "issues": [
               {
                 "code": "invalid_enum_value",
-                "path": [
-                  "stale_resolution_reason"
-                ]
+                "path": ["stale_resolution_reason"]
               }
             ]
           }
@@ -1206,9 +1143,7 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "freshness_bypass"
-                ]
+                "path": ["freshness_bypass"]
               }
             ]
           }
@@ -1241,15 +1176,11 @@
             "issues": [
               {
                 "code": "invalid_type",
-                "path": [
-                  "content"
-                ]
+                "path": ["content"]
               },
               {
                 "code": "invalid_type",
-                "path": [
-                  "target"
-                ]
+                "path": ["target"]
               }
             ]
           }
@@ -1298,9 +1229,7 @@
       "body": {
         "content": "hi",
         "target": "#conv:conv-1",
-        "attachment_ids": [
-          "att-1"
-        ],
+        "attachment_ids": ["att-1"],
         "freshness_bypass": true
       },
       "reference": {

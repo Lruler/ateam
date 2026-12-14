@@ -35,9 +35,7 @@ export function chromeHarnessDirectory(token: string): string {
 export async function validateChromeRelayDirectory(): Promise<void> {
   const dir = await lstat(chromeRelayDirectory());
   if (!dir.isDirectory() || dir.uid !== process.getuid?.() || (dir.mode & 0o077) !== 0) {
-    throw new Error(
-      'Ateam Chrome relay directory must be private and owned by the current user.',
-    );
+    throw new Error('Ateam Chrome relay directory must be private and owned by the current user.');
   }
 }
 

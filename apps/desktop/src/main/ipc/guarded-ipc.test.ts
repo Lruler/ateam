@@ -194,7 +194,10 @@ describe("renderer entry URL contract", () => {
     const local = { mainDirname: "/x/out/main", loopbackOnly: true };
     for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
       const url = `http://${host}:5173`;
-      expect(resolveRendererEntry({ ...local, devServerUrl: url })).toEqual({ kind: "dev-server", url });
+      expect(resolveRendererEntry({ ...local, devServerUrl: url })).toEqual({
+        kind: "dev-server",
+        url,
+      });
     }
     const remote = { ...local, devServerUrl: "http://example.com:5173" };
     expect(() => resolveRendererEntry(remote)).toThrow("loopback");

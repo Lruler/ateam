@@ -177,6 +177,8 @@ describe("AgentProfileCard creator/read-only render branches", () => {
     expect(html).not.toContain("Archived</span>");
     expect(html).not.toContain("Personal</span>");
     expect(html).toContain("Join a project");
-    expect(html.match(/data-fact-band-grid[^>]*>(.*?)<\/div>/)?.[1]).not.toContain("Join a project");
+    expect(html.match(/data-fact-band-grid[^>]*>(.*?)<\/div>/)?.[1]).not.toContain(
+      "Join a project",
+    );
   });
 });

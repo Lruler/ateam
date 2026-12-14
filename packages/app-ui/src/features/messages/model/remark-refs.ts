@@ -127,8 +127,12 @@ function walk(
       continue;
     }
     if (child.type === "inlineCode" || child.type === "code") {
-      if (localPreviews && child.type === "inlineCode" && typeof child.value === "string" &&
-        (parseLocalPreviewUrl(child.value) || isPreviewFilePath(child.value))) {
+      if (
+        localPreviews &&
+        child.type === "inlineCode" &&
+        typeof child.value === "string" &&
+        (parseLocalPreviewUrl(child.value) || isPreviewFilePath(child.value))
+      ) {
         child.data = {
           ...child.data,
           hProperties: { ...child.data?.hProperties, [LOCAL_PREVIEW_CODE_PROP]: child.value },

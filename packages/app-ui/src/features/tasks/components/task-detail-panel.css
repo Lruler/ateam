@@ -151,7 +151,9 @@
   border-radius: var(--control-radius);
 }
 
-.task-detail-more:hover { color: var(--accent); }
+.task-detail-more:hover {
+  color: var(--accent);
+}
 
 .task-detail-runs {
   display: grid;
@@ -212,15 +214,26 @@
 }
 
 .task-detail-provenance dt,
-.task-detail-provenance dd { margin: 0; }
+.task-detail-provenance dd {
+  margin: 0;
+}
 
 @container task-pane (max-width: 350px) {
-  .task-detail-body { gap: 14px; }
+  .task-detail-body {
+    gap: 14px;
+  }
 }
 
 @media (pointer: coarse) {
   .task-detail-source-actions > button,
-  .task-detail-body :is([data-task-private-message], [data-task-file-menu]) { min-height: 44px; }
-  .task-detail-body :is([data-task-source-menu], [data-task-file-menu]) { min-width: 44px; }
-  .task-detail-property-value [data-task-finish] > button { min-height: 42px; margin-block: 0; }
+  .task-detail-body :is([data-task-private-message], [data-task-file-menu]) {
+    min-height: 44px;
+  }
+  .task-detail-body :is([data-task-source-menu], [data-task-file-menu]) {
+    min-width: 44px;
+  }
+  .task-detail-property-value [data-task-finish] > button {
+    min-height: 42px;
+    margin-block: 0;
+  }
 }

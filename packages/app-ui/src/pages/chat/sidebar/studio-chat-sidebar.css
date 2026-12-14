@@ -189,9 +189,7 @@
   }
 }
 
-.ateam-chat-navigation
-  :is(.ateam-project-tree, .ateam-private-chats)
-  [data-sidebar-row] {
+.ateam-chat-navigation :is(.ateam-project-tree, .ateam-private-chats) [data-sidebar-row] {
   min-height: 33px;
 }
 

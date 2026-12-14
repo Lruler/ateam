@@ -197,7 +197,12 @@ export function ProjectDiff({
         </div>
         {source && <ProjectDiffLayout split={split} onChange={setSplit} />}
       </div>
-      <ProjectDiffContent source={source} fallback={fallback} split={split} onSelectLine={onSelectLine} />
+      <ProjectDiffContent
+        source={source}
+        fallback={fallback}
+        split={split}
+        onSelectLine={onSelectLine}
+      />
     </>
   );
 }

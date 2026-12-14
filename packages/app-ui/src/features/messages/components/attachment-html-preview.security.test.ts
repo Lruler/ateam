@@ -2,7 +2,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AttachmentHtmlPreview } from "./attachment-html-preview";
-import { HTML_PREVIEW_CSP, HTML_PREVIEW_ESCAPE_TYPE } from "@/features/attachments/html-preview-csp";
+import {
+  HTML_PREVIEW_CSP,
+  HTML_PREVIEW_ESCAPE_TYPE,
+} from "@/features/attachments/html-preview-csp";
 
 /**
  * Security fence for the real HTML preview carrier. SSR markup is tested rather

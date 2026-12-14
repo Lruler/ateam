@@ -99,7 +99,11 @@
    The dedicated conversation surfaces keep their existing compact row rhythm. */
 .task-workspace [data-task-row] {
   display: grid;
-  grid-template-columns: 2.85rem minmax(0, 1fr) clamp(5.5rem, 11cqi, 9rem) clamp(4.5rem, 8cqi, 6.75rem) 7.25rem;
+  grid-template-columns: 2.85rem minmax(0, 1fr) clamp(5.5rem, 11cqi, 9rem) clamp(
+      4.5rem,
+      8cqi,
+      6.75rem
+    ) 7.25rem;
   grid-template-areas:
     "number title assignee time status"
     "number source assignee time status";
@@ -309,12 +313,19 @@
   background: transparent;
 }
 
-.task-workspace [data-task-view="board"] [data-task-row-status] > button:is(:hover, [data-state="open"]) {
+.task-workspace
+  [data-task-view="board"]
+  [data-task-row-status]
+  > button:is(:hover, [data-state="open"]) {
   border-color: transparent;
   background: var(--bg-primary);
 }
 
-.task-workspace [data-task-view="board"] [data-task-row-status] > button > span:not([data-task-cube]) {
+.task-workspace
+  [data-task-view="board"]
+  [data-task-row-status]
+  > button
+  > span:not([data-task-cube]) {
   display: none;
 }
 

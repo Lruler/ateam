@@ -90,14 +90,27 @@
   font-size: 13px;
 }
 @container (max-width: 500px) {
-  .agent-directory-header { min-height: 64px; }
+  .agent-directory-header {
+    min-height: 64px;
+  }
   .agent-directory-row {
     grid-template-columns: auto minmax(0, 1fr) auto 14px;
     gap: 7px 9px;
     padding-inline: 7px;
   }
-  .agent-directory-runtime { grid-column: 3; }
-  .agent-directory-status { grid-column: 3; grid-row: 2; }
-  .agent-directory-chevron { grid-column: 4; grid-row: 1 / span 2; }
-  .agent-directory-identity, .agent-directory-row > :first-child { grid-row: 1 / span 2; }
+  .agent-directory-runtime {
+    grid-column: 3;
+  }
+  .agent-directory-status {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .agent-directory-chevron {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+  .agent-directory-identity,
+  .agent-directory-row > :first-child {
+    grid-row: 1 / span 2;
+  }
 }

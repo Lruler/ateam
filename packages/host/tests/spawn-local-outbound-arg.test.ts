@@ -87,9 +87,7 @@ async function captureSpawnArgs(
       : {}),
     ...(opts.runtimePidRootDir !== undefined ? { runtimePidRootDir: opts.runtimePidRootDir } : {}),
     ...(opts.computersRootDir !== undefined ? { computersRootDir: opts.computersRootDir } : {}),
-    ...(opts.ateamStateRootDir !== undefined
-      ? { ateamStateRootDir: opts.ateamStateRootDir }
-      : {}),
+    ...(opts.ateamStateRootDir !== undefined ? { ateamStateRootDir: opts.ateamStateRootDir } : {}),
     ...(opts.daemonIdentityPath !== undefined
       ? { daemonIdentityPath: opts.daemonIdentityPath }
       : {}),

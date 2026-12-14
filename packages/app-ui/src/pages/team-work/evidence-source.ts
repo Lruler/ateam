@@ -18,6 +18,10 @@ export function openEvidenceSource(
       threadRootId: record.source_message.thread_root_id,
     });
   }
-  go(direct ? routes.chatDirect(record.channel_id) : routes.chatChannel(projectId, record.channel_id));
+  go(
+    direct
+      ? routes.chatDirect(record.channel_id)
+      : routes.chatChannel(projectId, record.channel_id),
+  );
   return true;
 }

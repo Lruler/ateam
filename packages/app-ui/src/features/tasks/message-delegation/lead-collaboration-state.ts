@@ -26,9 +26,7 @@ export function leadTaskGroup(row: Assignment): LeadTaskGroup {
 }
 
 type TaskSignal = "dispatch" | "receipt" | "working" | "done" | "report";
-export type LeadGraphSignal =
-  | { kind: "charge" }
-  | { kind: TaskSignal; taskId: string };
+export type LeadGraphSignal = { kind: "charge" } | { kind: TaskSignal; taskId: string };
 
 /** Only a newly observed fact can animate. A task's status never implies a report. */
 export function leadGraphSignals(
@@ -43,10 +41,18 @@ export function leadGraphSignals(
   for (const row of next.assignments) {
     const prior = tasks.get(row.task_id);
     const taskId = row.task_id;
-    if (ownsOriginalDelivery(row) && row.delivery !== "failed" && (!prior || prior.delivery === "failed")) {
+    if (
+      ownsOriginalDelivery(row) &&
+      row.delivery !== "failed" &&
+      (!prior || prior.delivery === "failed")
+    ) {
       signals.push({ kind: "dispatch", taskId });
     }
-    if (ownsOriginalDelivery(row) && row.delivery === "consumed" && prior?.delivery !== "consumed") {
+    if (
+      ownsOriginalDelivery(row) &&
+      row.delivery === "consumed" &&
+      prior?.delivery !== "consumed"
+    ) {
       signals.push({ kind: "receipt", taskId });
     }
     if (row.status === "in_progress" && prior?.status !== "in_progress") {
@@ -61,4 +67,3 @@ export function leadGraphSignals(
   }
   return signals;
 }
-

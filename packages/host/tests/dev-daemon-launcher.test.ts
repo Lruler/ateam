@@ -170,9 +170,7 @@ describe('dev daemon package runtime handoff', () => {
         entryUrl: pathToFileURL(join(root, 'packages/host/dist/daemon.js')).href,
       });
       expect(absent).toBeNull();
-      await expect(fallbackSupervisor.start(params)).rejects.toThrow(
-        'no ateam CLI launcher',
-      );
+      await expect(fallbackSupervisor.start(params)).rejects.toThrow('no ateam CLI launcher');
       expect(spawns).toBe(1);
       const fromServer = await fallbackSupervisor.start({
         ...params,

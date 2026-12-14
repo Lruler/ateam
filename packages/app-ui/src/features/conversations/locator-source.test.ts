@@ -16,9 +16,7 @@ function row(overrides: Partial<LocatorWorkspaceRow> = {}): LocatorWorkspaceRow 
 
 describe("locatorWorkspaceName", () => {
   it("regular workspace → its spellable name", () => {
-    expect(locatorWorkspaceName(row({ name: "ateam", owner_agent_id: null }))).toBe(
-      "ateam",
-    );
+    expect(locatorWorkspaceName(row({ name: "ateam", owner_agent_id: null }))).toBe("ateam");
   });
 
   it("Agent Space → null (name is not one this grammar can spell)", () => {

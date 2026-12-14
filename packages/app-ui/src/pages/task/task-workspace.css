@@ -147,7 +147,9 @@
     scroll-snap-align: start;
   }
 
-  & [data-task-view="board"] [data-tasks-column]:has(> [data-tasks-column-header][aria-expanded="false"]) {
+  &
+    [data-task-view="board"]
+    [data-tasks-column]:has(> [data-tasks-column-header][aria-expanded="false"]) {
     min-height: 0;
   }
 

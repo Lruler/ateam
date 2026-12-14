@@ -75,11 +75,14 @@ function render(
 
 describe("element references in chat", () => {
   it("shows a compact element chip alongside the user's request", () => {
-    const html = render("把按钮改成「新增任务」。" + encodePreviewElement({
-      page: "/project/index.html",
-      selector: "#form > button",
-      text: "添加",
-    }));
+    const html = render(
+      "把按钮改成「新增任务」。" +
+        encodePreviewElement({
+          page: "/project/index.html",
+          selector: "#form > button",
+          text: "添加",
+        }),
+    );
     expect(html).toContain("把按钮改成「新增任务」。");
     expect(html).toContain("data-message-element-reference");
     expect(html).toContain(">添加<");
@@ -93,11 +96,14 @@ describe("element references in chat", () => {
   });
 
   it("keeps the element label when the prompt ends in an unfinished code block", () => {
-    const html = render("请参考这段代码\n\n```js\nconst example = true;" + encodePreviewElement({
-      page: "index.html",
-      selector: "#form > button",
-      text: "添加",
-    }));
+    const html = render(
+      "请参考这段代码\n\n```js\nconst example = true;" +
+        encodePreviewElement({
+          page: "index.html",
+          selector: "#form > button",
+          text: "添加",
+        }),
+    );
     expect(html.replace(/<[^>]+>/g, "")).toContain("const example = true;");
     expect(html).toContain("data-message-element-reference");
     expect(html).not.toContain('"selector"');
@@ -137,7 +143,10 @@ describe("local web previews", () => {
 
       const exported = renderToStaticMarkup(
         React.createElement(LocalPreviewProvider, {
-          children: React.createElement(Markdown, { content: `\`${url}\` <${url}>`, interactive: false }),
+          children: React.createElement(Markdown, {
+            content: `\`${url}\` <${url}>`,
+            interactive: false,
+          }),
         }),
       );
       expect(exported).not.toContain("local-preview-button");
@@ -1152,9 +1161,7 @@ describe("Markdown canonical references (#task:2000)", () => {
 
     it(`shows a short agent mention as the same named chip as a human-authored mention (${branch})`, () => {
       const alias = renderRef("@agent-d50e8515 请确认", interactive, [backend]);
-      const canonical = renderRef(`<ateam://agent/${backend.name}> 请确认`, interactive, [
-        backend,
-      ]);
+      const canonical = renderRef(`<ateam://agent/${backend.name}> 请确认`, interactive, [backend]);
       expect(alias).toBe(canonical);
       expect(alias).toContain("@Be CRUD 专业户");
     });
@@ -2003,10 +2010,7 @@ describe("Markdown locators (#task:2120)", () => {
     const branch = interactive ? "live" : "export";
 
     it(`draws a channel coordinate whose name the href can no longer spell (${branch})`, () => {
-      const html = renderLocator(
-        "see <ateam://workspace/ateam/UI%2FUX%20优化>",
-        interactive,
-      );
+      const html = renderLocator("see <ateam://workspace/ateam/UI%2FUX%20优化>", interactive);
 
       expect(html).not.toContain("data-locator-ref=");
       expect(html).toContain("UI%2FUX%20优化");

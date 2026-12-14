@@ -29,7 +29,11 @@ export function AgentDirectory({ onSelectAgent }: { onSelectAgent: (id: string) 
       tabs: null,
       addTabs: null,
     },
-    { action: ({ id }) => { if (id === "new-agent") setCreateOpen(true); } },
+    {
+      action: ({ id }) => {
+        if (id === "new-agent") setCreateOpen(true);
+      },
+    },
   );
 
   return (
@@ -98,12 +102,23 @@ function AgentDirectoryRow({
     >
       <AgentAvatar runtime={agent.runtime} size={AVATAR_PX.md} avatarObjectUrl={avatarUrl} alt="" />
       <span className="agent-directory-identity">
-        <strong id={id} dir="auto">{label}</strong>
-        <span id={`${id}-description`} dir="auto">{agent.description?.trim() || `@${agent.name}`}</span>
+        <strong id={id} dir="auto">
+          {label}
+        </strong>
+        <span id={`${id}-description`} dir="auto">
+          {agent.description?.trim() || `@${agent.name}`}
+        </span>
       </span>
-      <span className="agent-directory-runtime" id={`${id}-runtime`}>{runtimeCliLabel(agent.runtime)}</span>
+      <span className="agent-directory-runtime" id={`${id}-runtime`}>
+        {runtimeCliLabel(agent.runtime)}
+      </span>
       {status ? (
-        <span className="agent-directory-status" id={`${id}-status`} aria-label={status.a11yLabel} title={status.detail}>
+        <span
+          className="agent-directory-status"
+          id={`${id}-status`}
+          aria-label={status.a11yLabel}
+          title={status.detail}
+        >
           <i aria-hidden className={PRESENCE_TONE_DOT[status.tone]} />
           {status.label}
         </span>

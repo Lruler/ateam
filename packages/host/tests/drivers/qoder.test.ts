@@ -137,9 +137,7 @@ describe('QoderDriver.buildArgs', () => {
     const path = args[args.indexOf('--mcp-config') + 1]!;
     expect(path).toBe(join(built.ctx.workspacePath, 'profile-mcp.json'));
     expect(args).not.toContain('--strict-mcp-config');
-    expect(JSON.parse(readFileSync(path, 'utf-8')).mcpServers).toHaveProperty(
-      'ateam_profile__fs',
-    );
+    expect(JSON.parse(readFileSync(path, 'utf-8')).mcpServers).toHaveProperty('ateam_profile__fs');
   });
 });
 

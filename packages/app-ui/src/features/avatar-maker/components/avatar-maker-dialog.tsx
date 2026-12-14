@@ -143,7 +143,11 @@ function AvatarMakerBody({
         <Button variant="cancel" onClick={onCancel} disabled={saving}>
           {t("common.cancel")}
         </Button>
-        <Button variant="primary" onClick={() => void save()} disabled={saving || !config.character}>
+        <Button
+          variant="primary"
+          onClick={() => void save()}
+          disabled={saving || !config.character}
+        >
           {saving ? t("avatarMaker.saving") : t("avatarMaker.useAvatar")}
         </Button>
       </div>

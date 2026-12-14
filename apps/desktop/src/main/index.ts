@@ -240,10 +240,15 @@ const guardedIpc = createGuardedIpcRegistrar({
 const feishuConnections = registerFeishuOnboarding(
   guardedIpc,
   join(dataRoot, "integrations", "feishu-agents"),
-  () => backend && userSessionUser && userSessionToken ? {
-    userId: userSessionUser.id, token: userSessionToken, origin: requireBackendUrl(),
-    scope: backend.kind === "embedded" ? "embedded" : requireBackendUrl()
-  } : null,
+  () =>
+    backend && userSessionUser && userSessionToken
+      ? {
+          userId: userSessionUser.id,
+          token: userSessionToken,
+          origin: requireBackendUrl(),
+          scope: backend.kind === "embedded" ? "embedded" : requireBackendUrl(),
+        }
+      : null,
   backendFetch,
 );
 
@@ -1114,7 +1119,10 @@ async function triggerLocalHostOutboundAttach(input: {
     DESKTOP_LOCAL_ONLY &&
     readDaemonHostConfig(input.configPath)?.server_url !== requireBackendUrl()
   ) {
-    logger?.warn({ localHostId: input.localHostId }, "local-only desktop ignored stale host binding");
+    logger?.warn(
+      { localHostId: input.localHostId },
+      "local-only desktop ignored stale host binding",
+    );
     return;
   }
 
@@ -1677,7 +1685,7 @@ async function bootstrap(): Promise<void> {
     const allowInsecureRemote = desktopAllowsInsecureRemote();
     const forceEmbedded = readForceEmbeddedFlag(process.env);
     const effectiveBootProfile = DESKTOP_LOCAL_ONLY
-      ? { source: "none", profileView: null, warning: null } as const
+      ? ({ source: "none", profileView: null, warning: null } as const)
       : resolveEffectiveBootProfile({
           savedProfileView: readServerConnectionProfileViewOrNull({
             profilePath: desktopAppPaths().desktop.serverProfile,
@@ -2642,32 +2650,32 @@ registerLocalWorkbenchIpc(guardedIpc);
 registerProjectGit(
   guardedIpc,
   () => {
-    if (!userSessionUser || !backend) throw new Error('git_session_required');
+    if (!userSessionUser || !backend) throw new Error("git_session_required");
     return JSON.stringify([
-      backend.kind === 'embedded' ? 'embedded' : backend.url,
+      backend.kind === "embedded" ? "embedded" : backend.url,
       userSessionUser.id,
     ]);
   },
   async (project) => {
     if (
       !project ||
-      typeof project !== 'string' ||
+      typeof project !== "string" ||
       project.length > 256 ||
-      project === '.' ||
-      project === '..' ||
+      project === "." ||
+      project === ".." ||
       !userSessionToken
     )
-      throw new Error('git_session_required');
+      throw new Error("git_session_required");
     const token = userSessionToken,
       selectedBackend = backend;
     const response = await backendFetch(backendUrl(apiPaths.project(project)), {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok || token !== userSessionToken || backend !== selectedBackend)
-      throw new Error('git_access_changed');
+      throw new Error("git_access_changed");
     const result = (await response.json()) as {
       can_edit: boolean;
-      brief: { repositories?: import('@ateam/shared').ProjectRepository[] };
+      brief: { repositories?: import("@ateam/shared").ProjectRepository[] };
     };
     return { canEdit: result.can_edit, repos: result.brief.repositories ?? [] };
   },

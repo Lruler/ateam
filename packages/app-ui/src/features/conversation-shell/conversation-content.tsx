@@ -11,14 +11,21 @@ export type RoutedWorkspaceTab = {
 
 function routedTab(model: ConversationPanesModel["secondary"]): RoutedWorkspaceTab | null {
   switch (model.kind) {
-    case "none": return null;
-    case "thread": return { kind: model.kind, target: model.props.rootMessageId };
-    case "task": return { kind: model.kind, target: model.props.taskId };
-    case "agent": return { kind: model.kind, target: model.props.agentId };
-    case "human": return { kind: model.kind, target: model.props.userId };
-    case "settings": return { kind: model.kind, target: model.channelId };
+    case "none":
+      return null;
+    case "thread":
+      return { kind: model.kind, target: model.props.rootMessageId };
+    case "task":
+      return { kind: model.kind, target: model.props.taskId };
+    case "agent":
+      return { kind: model.kind, target: model.props.agentId };
+    case "human":
+      return { kind: model.kind, target: model.props.userId };
+    case "settings":
+      return { kind: model.kind, target: model.channelId };
     case "conversation": {
-      const target = model.status === "resolved" ? model.props.conversation?.id : model.props.conversationId;
+      const target =
+        model.status === "resolved" ? model.props.conversation?.id : model.props.conversationId;
       return target ? { kind: model.kind, target } : null;
     }
   }
@@ -40,7 +47,10 @@ export type WorkspacePresentation = {
   closeActive: () => boolean;
 };
 
-export type ConversationContent = Pick<ReturnType<typeof renderConversationPanes>, "primary" | "secondary"> & {
+export type ConversationContent = Pick<
+  ReturnType<typeof renderConversationPanes>,
+  "primary" | "secondary"
+> & {
   secondaryTab?: RoutedWorkspaceTab | null;
   workspace?: {
     scope: string;

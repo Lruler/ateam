@@ -9,4 +9,4 @@ export { classifyMeFetchOutcome } from "./session/validation.js";
 export type { SessionValidationResult, MeFetchOutcome } from "./session/validation.js";
 export { SessionGeneration } from "./session/generation.js";
 
-export type * from './platform/project-git.js';
+export type * from "./platform/project-git.js";

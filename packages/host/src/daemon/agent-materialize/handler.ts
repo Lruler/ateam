@@ -50,7 +50,10 @@ import {
   getAgentHomeTemplate,
 } from './template.js';
 import { compareSentinel, readSentinel, writeSentinelAtomic } from './sentinel.js';
-import { capabilityHomeTemplate, loadBundledCapabilities } from '../agent-capabilities/resources.js';
+import {
+  capabilityHomeTemplate,
+  loadBundledCapabilities,
+} from '../agent-capabilities/resources.js';
 import { DaemonTypedError } from '../typed-error.js';
 import { assertSafeWorkspaceIdSegment } from '../workspace-path-authority.js';
 
@@ -305,12 +308,16 @@ export async function materializeAgent(
 
   if (capability.success) {
     try {
-      const pack = loadBundledCapabilities({ resourcesDir: deps.capabilityResourcesDir })
-        .find(candidate => candidate.id === capability.data);
+      const pack = loadBundledCapabilities({ resourcesDir: deps.capabilityResourcesDir }).find(
+        (candidate) => candidate.id === capability.data,
+      );
       if (!pack) throw new Error('bundle does not contain the selected role');
       template = capabilityHomeTemplate(template, pack);
     } catch {
-      throw new AgentMaterializeError('fs_unavailable', 'Ateam capability bundle is missing or invalid on the Agent computer');
+      throw new AgentMaterializeError(
+        'fs_unavailable',
+        'Ateam capability bundle is missing or invalid on the Agent computer',
+      );
     }
   }
 

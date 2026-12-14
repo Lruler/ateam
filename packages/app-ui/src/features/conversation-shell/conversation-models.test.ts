@@ -331,19 +331,17 @@ describe("conversation pane coordination", () => {
     expect(h.reads).not.toHaveBeenCalled();
   });
 
-  it.each([
-    "channelSettingsId",
-    "agentPanelId",
-    "humanPanelId",
-    "taskDetailId",
-  ] as const)("does not read or suppress notifications behind compact %s", (panel) => {
-    h.compact = true;
-    h.route.threadRootId = "preserved-root";
-    Object.assign(h.route, { [panel]: "panel" });
-    const model = render();
-    expect(h.reads).not.toHaveBeenCalled();
-    expect(model.focusedConversation).toBeNull();
-  });
+  it.each(["channelSettingsId", "agentPanelId", "humanPanelId", "taskDetailId"] as const)(
+    "does not read or suppress notifications behind compact %s",
+    (panel) => {
+      h.compact = true;
+      h.route.threadRootId = "preserved-root";
+      Object.assign(h.route, { [panel]: "panel" });
+      const model = render();
+      expect(h.reads).not.toHaveBeenCalled();
+      expect(model.focusedConversation).toBeNull();
+    },
+  );
 
   it("marks each visible pane once, suppresses the hidden primary, and restores it once", () => {
     h.route.sideConversationId = "dm";

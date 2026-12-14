@@ -102,12 +102,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.execution-activity td button[data-level="0"] { color: var(--text-muted); }
-.execution-activity td button[data-level="1"] { background: color-mix(in srgb, var(--activity-warm) 14%, var(--bg-base)); }
-.execution-activity td button[data-level="2"] { background: color-mix(in srgb, var(--activity-warm) 25%, var(--bg-base)); }
-.execution-activity td button[data-level="3"] { background: color-mix(in srgb, var(--activity-warm) 37%, var(--bg-base)); }
-.execution-activity td button[data-level="4"] { background: color-mix(in srgb, var(--activity-warm) 52%, var(--bg-base)); }
-.execution-activity td button:is(:hover,[aria-pressed="true"]) { border-color: var(--text-secondary); }
+.execution-activity td button[data-level="0"] {
+  color: var(--text-muted);
+}
+.execution-activity td button[data-level="1"] {
+  background: color-mix(in srgb, var(--activity-warm) 14%, var(--bg-base));
+}
+.execution-activity td button[data-level="2"] {
+  background: color-mix(in srgb, var(--activity-warm) 25%, var(--bg-base));
+}
+.execution-activity td button[data-level="3"] {
+  background: color-mix(in srgb, var(--activity-warm) 37%, var(--bg-base));
+}
+.execution-activity td button[data-level="4"] {
+  background: color-mix(in srgb, var(--activity-warm) 52%, var(--bg-base));
+}
+.execution-activity td button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--text-secondary);
+}
 
 .execution-activity-details:not(:empty) {
   margin-block-start: 10px;
@@ -121,7 +133,7 @@
   font-weight: 650;
 }
 
-.execution-activity-details :is(ul,p) {
+.execution-activity-details :is(ul, p) {
   margin-block: 6px 0;
 }
 
@@ -150,10 +162,21 @@
   overflow-wrap: anywhere;
 }
 
-.execution-activity-details li svg { width: 13px; height: 13px; flex: none; }
-.execution-activity-details li button:hover { text-decoration: underline; }
+.execution-activity-details li svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.execution-activity-details li button:hover {
+  text-decoration: underline;
+}
 
 @container (max-width: 510px) {
-  .execution-activity { padding: 12px 9px; }
-  .execution-activity table { font-size: 10px; border-spacing: 2px; }
+  .execution-activity {
+    padding: 12px 9px;
+  }
+  .execution-activity table {
+    font-size: 10px;
+    border-spacing: 2px;
+  }
 }

@@ -38,7 +38,16 @@ describe('runtime catalog (shared source of truth)', () => {
     // The implemented runtimes are offered; cursor/gemini remain
     // roadmap. The host-side test asserts selectable ⇒ hasDriver.
     const selectable = RUNTIME_CATALOG.filter((e) => e.selectable).map((e) => e.kind);
-    expect(selectable).toEqual(['claude', 'codex', 'qoder', 'opencode', 'pi', 'grok', 'trae', 'antigravity']);
+    expect(selectable).toEqual([
+      'claude',
+      'codex',
+      'qoder',
+      'opencode',
+      'pi',
+      'grok',
+      'trae',
+      'antigravity',
+    ]);
   });
 
   it('every catalog reasoning option is a structurally-valid bounded token', () => {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { normalizeAgentSideSection, resolveAgentSideSection, visibleAgentSideSections } from "./side-section-access";
+import {
+  normalizeAgentSideSection,
+  resolveAgentSideSection,
+  visibleAgentSideSections,
+} from "./side-section-access";
 
 describe("agent side section access", () => {
   it.each([

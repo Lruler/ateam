@@ -31,7 +31,12 @@ import {
   dateFilterSince,
   type DateFilterValue,
 } from "@/components/ui/date-filter-select";
-import { ArchivePurgeButton, ArchivePurgeDialog, usePurgePreviews, type PurgePreview } from "./archive-purge";
+import {
+  ArchivePurgeButton,
+  ArchivePurgeDialog,
+  usePurgePreviews,
+  type PurgePreview,
+} from "./archive-purge";
 import { ArchivedListSkeleton } from "./archived-list-skeleton";
 import { FloatingPaneChrome, PaneHeader, PaneShell } from "../../components/layout/pane-shell";
 import { t } from "@/lib/i18n";
@@ -105,20 +110,35 @@ export function ArchivedChannelsPanel({
     () => archivedWorkspaceRows(workspaces, { workspaceId, since }),
     [workspaces, workspaceId, since],
   );
-  const archivedVersions = workspaces.filter((row) => row.archived_at !== null).map((row) => [row.id, row.archived_at] as const);
+  const archivedVersions = workspaces
+    .filter((row) => row.archived_at !== null)
+    .map((row) => [row.id, row.archived_at] as const);
   const purgePreviews = usePurgePreviews(archivedVersions);
   const previews = purgePreviews.data;
-  const targets = useMemo(() => new Map(previews?.map((target) => [`${target.kind}/${target.id}`, target])), [previews]);
+  const targets = useMemo(
+    () => new Map(previews?.map((target) => [`${target.kind}/${target.id}`, target])),
+    [previews],
+  );
   const [selected, setSelected] = useState<{ preview: PurgePreview; name: string } | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const purgeAction = (kind: PurgePreview["kind"], id: string, name: string, archivedAt: number | null) => {
+  const purgeAction = (
+    kind: PurgePreview["kind"],
+    id: string,
+    name: string,
+    archivedAt: number | null,
+  ) => {
     const preview = targets.get(`${kind}/${id}`);
     if (!preview || preview.archived_at !== archivedAt) return null;
-    return <ArchivePurgeButton name={name} onSelect={(button) => {
-      trigger.current = button;
-      setSelected({ preview, name });
-    }} />;
+    return (
+      <ArchivePurgeButton
+        name={name}
+        onSelect={(button) => {
+          trigger.current = button;
+          setSelected({ preview, name });
+        }}
+      />
+    );
   };
   // Identity for the workspace rows: an agent space shows its owning agent's
   // avatar, the same primitive the rail shows — this view REPLACES the sidebar's
@@ -174,9 +194,19 @@ export function ArchivedChannelsPanel({
       <div ref={list} tabIndex={-1} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
         {purgePreviews.isError && (workspaceRows.length > 0 || channels.length > 0) && (
           <div role="status" className="flex items-center gap-3 px-1 text-sm text-text-secondary">
-            {t(purgePreviews.error instanceof ApiError && purgePreviews.error.status === 404 ? "chat.purgeUnavailable" : "chat.purgeLoadFailed")}
-            <button type="button" className="focus-outline shrink-0 rounded px-1 text-text-primary underline"
-              disabled={purgePreviews.isFetching} onClick={() => void purgePreviews.refetch()}>{t("common.retry")}</button>
+            {t(
+              purgePreviews.error instanceof ApiError && purgePreviews.error.status === 404
+                ? "chat.purgeUnavailable"
+                : "chat.purgeLoadFailed",
+            )}
+            <button
+              type="button"
+              className="focus-outline shrink-0 rounded px-1 text-text-primary underline"
+              disabled={purgePreviews.isFetching}
+              onClick={() => void purgePreviews.refetch()}
+            >
+              {t("common.retry")}
+            </button>
           </div>
         )}
         {/* Workspaces first: restoring a workspace is the precondition for
@@ -191,7 +221,12 @@ export function ArchivedChannelsPanel({
                   workspace={workspace}
                   agentsById={agentsById}
                   agentAvatarUrls={agentAvatarUrls}
-                  purgeAction={purgeAction("workspace", workspace.id, workspace.name, workspace.archived_at)}
+                  purgeAction={purgeAction(
+                    "workspace",
+                    workspace.id,
+                    workspace.name,
+                    workspace.archived_at,
+                  )}
                   restorePending={archiveWorkspace.isPending}
                   onOpen={() => onOpenWorkspace(workspace.id)}
                   onSettings={() => onOpenWorkspaceSettings(workspace.id)}
@@ -217,7 +252,12 @@ export function ArchivedChannelsPanel({
                 <ArchivedChannelRow
                   key={item.channel.id}
                   item={item}
-                  purgeAction={purgeAction("channel", item.channel.id, item.channel.title, item.channel.archived_at)}
+                  purgeAction={purgeAction(
+                    "channel",
+                    item.channel.id,
+                    item.channel.title,
+                    item.channel.archived_at,
+                  )}
                   restorePending={archiveChannel.isPending}
                   onOpen={() => {
                     const target = archivedRowOpenTarget(item);
@@ -240,9 +280,15 @@ export function ArchivedChannelsPanel({
           />
         ) : null}
       </div>
-      {selected && <ArchivePurgeDialog {...selected}
-        onClose={() => setSelected(null)}
-        restoreFocus={() => (trigger.current?.isConnected ? trigger.current : list.current)?.focus()} />}
+      {selected && (
+        <ArchivePurgeDialog
+          {...selected}
+          onClose={() => setSelected(null)}
+          restoreFocus={() =>
+            (trigger.current?.isConnected ? trigger.current : list.current)?.focus()
+          }
+        />
+      )}
     </PaneShell>
   );
 }

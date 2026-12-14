@@ -42,9 +42,10 @@ function render(
       counts,
       workspaceNames,
       window: FIRST_COLUMN_WINDOW,
-      isCollapsed: (status) => view === "board"
-        ? status === "done" || status === "closed"
-        : status !== "todo" || items.length === 0,
+      isCollapsed: (status) =>
+        view === "board"
+          ? status === "done" || status === "closed"
+          : status !== "todo" || items.length === 0,
       onToggleCollapse: noop,
       onGrow: noop,
       onOpenTask: noop,
@@ -74,7 +75,10 @@ it("uses authoritative totals for the chart and leaves empty status groups out o
   expect(html.match(/data-tasks-column-header=/g)).toHaveLength(2);
   expect(html.match(/class="task-progress-segment"/g)).toHaveLength(2);
   expect(html).toContain(t("taskPage.progressJump", { status: t("tasks.todo"), count: 3 }));
-  const empty = render([], undefined, undefined, { known: true, value: { ...counts, todo: 0, in_review: 0 } });
+  const empty = render([], undefined, undefined, {
+    known: true,
+    value: { ...counts, todo: 0, in_review: 0 },
+  });
   expect(empty).toContain(t("taskPage.noTasks"));
   expect(empty).not.toContain("data-tasks-column-header");
   const failure = render([], undefined, undefined, { known: false, failed: true });
@@ -83,10 +87,16 @@ it("uses authoritative totals for the chart and leaves empty status groups out o
 });
 
 it("keeps the three active lanes available in Board view and shows populated terminal lanes", () => {
-  const html = render([], undefined, undefined, {
-    known: true,
-    value: { todo: 0, in_progress: 0, in_review: 1, done: 2, closed: 0 },
-  }, "board");
+  const html = render(
+    [],
+    undefined,
+    undefined,
+    {
+      known: true,
+      value: { todo: 0, in_progress: 0, in_review: 1, done: 2, closed: 0 },
+    },
+    "board",
+  );
   expect(html).toContain('data-task-view="board"');
   expect(html.match(/data-status="[^"]+"/g)).toEqual([
     'data-status="todo"',
@@ -96,7 +106,6 @@ it("keeps the three active lanes available in Board view and shows populated ter
   ]);
   expect(html.split(t("tasks.emptyColumn"))).toHaveLength(2);
 });
-
 
 it("shows each aggregate task's project even when projects share task numbers and channel names", () => {
   const row = (id: string, place: TaskSummaryDto["place"]): TaskSummaryDto => ({
@@ -128,10 +137,15 @@ it("shows each aggregate task's project even when projects share task numbers an
     conversation_id: "pair",
     pair_key: "pair-key",
   });
-  const names = new Map([["atlas", "Project Atlas"], ["field", "Project Field"]]);
+  const names = new Map([
+    ["atlas", "Project Atlas"],
+    ["field", "Project Field"],
+  ]);
   const aggregate = render([atlas, field, direct], names);
 
-  const projects = [...aggregate.matchAll(/<span data-task-row-project="true" dir="auto">([^<]+)<\/span>/g)];
+  const projects = [
+    ...aggregate.matchAll(/<span data-task-row-project="true" dir="auto">([^<]+)<\/span>/g),
+  ];
   expect(projects.map((match) => match[1])).toEqual([
     "Project Atlas",
     "Project Field",

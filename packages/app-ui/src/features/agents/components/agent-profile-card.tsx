@@ -96,12 +96,7 @@ export function AgentProfileCard({ agent }: AgentProfileCardProps): JSX.Element 
             </div>
           </div>
           <div className={cn("flex gap-1", descriptionEditing ? "items-start" : "items-center")}>
-            <div
-              className={cn(
-                "min-w-0 wrap-break-word",
-                descriptionEditing && "flex-1",
-              )}
-            >
+            <div className={cn("min-w-0 wrap-break-word", descriptionEditing && "flex-1")}>
               {canEdit ? (
                 <InlineTextarea
                   value={agent.description}

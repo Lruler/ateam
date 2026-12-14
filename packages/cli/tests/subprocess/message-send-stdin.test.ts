@@ -202,7 +202,9 @@ it('submits Lead control JSON through its own route and keeps the assigned targe
   expect(captured).toHaveLength(1);
   expect(captured[0]!.path).toBe('/internal/agents/agent-1/lead-submit');
   expect(JSON.parse(captured[0]!.bodyBytes.toString('utf8'))).toEqual({
-    assignments, target: THREAD_TARGET, planning_delivery_id: 'delivery-42',
+    assignments,
+    target: THREAD_TARGET,
+    planning_delivery_id: 'delivery-42',
   });
 });
 

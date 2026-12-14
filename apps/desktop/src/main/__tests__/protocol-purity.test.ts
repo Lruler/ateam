@@ -94,39 +94,42 @@ describe("Desktop architecture boundaries (no renderer execution)", () => {
     { remoteOnly: "0", localOnly: "0" },
     { remoteOnly: "0", localOnly: "1" },
     { remoteOnly: "1", localOnly: "0" },
-  ])("evaluates the build profile remoteOnly=$remoteOnly localOnly=$localOnly", ({ remoteOnly, localOnly }) => {
-    const result = spawnSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        `
+  ])(
+    "evaluates the build profile remoteOnly=$remoteOnly localOnly=$localOnly",
+    ({ remoteOnly, localOnly }) => {
+      const result = spawnSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `
       import { loadConfigFromFile } from "electron-vite";
       const { config } = await loadConfigFromFile(
         { command: "build", mode: "production" }, "electron.vite.config.ts", process.cwd());
       console.log(JSON.stringify({ main: config.main, preload: config.preload, renderer: config.renderer }));
     `,
-      ],
-      {
-        cwd: desktopRoot,
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          ATEAM_DESKTOP_REMOTE_ONLY: remoteOnly,
-          ATEAM_DESKTOP_LOCAL_ONLY: localOnly,
+        ],
+        {
+          cwd: desktopRoot,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            ATEAM_DESKTOP_REMOTE_ONLY: remoteOnly,
+            ATEAM_DESKTOP_LOCAL_ONLY: localOnly,
+          },
         },
-      },
-    );
-    expect(result.status, result.stderr).toBe(0);
-    const config = JSON.parse(result.stdout);
-    for (const part of [config.main, config.preload]) {
-      expect(part.define.__ATEAM_DESKTOP_REMOTE_ONLY__).toBe(String(remoteOnly === "1"));
-      expect(part.build.externalizeDeps.exclude).toContain("@ateam/shared");
-    }
-    for (const part of [config.main, config.renderer]) {
-      expect(part.define.__ATEAM_DESKTOP_LOCAL_ONLY__).toBe(String(localOnly === "1"));
-    }
-  });
+      );
+      expect(result.status, result.stderr).toBe(0);
+      const config = JSON.parse(result.stdout);
+      for (const part of [config.main, config.preload]) {
+        expect(part.define.__ATEAM_DESKTOP_REMOTE_ONLY__).toBe(String(remoteOnly === "1"));
+        expect(part.build.externalizeDeps.exclude).toContain("@ateam/shared");
+      }
+      for (const part of [config.main, config.renderer]) {
+        expect(part.define.__ATEAM_DESKTOP_LOCAL_ONLY__).toBe(String(localOnly === "1"));
+      }
+    },
+  );
 
   it.each(["electron-builder.yml", "electron-builder.remote-only.yml"])(
     "%s ships without deriving an update feed from the Git remote",

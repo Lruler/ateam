@@ -505,7 +505,11 @@
   inset: 0 0 0 auto;
   width: min(43%, 24rem);
   pointer-events: none;
-  background: radial-gradient(ellipse at 72% 45%, color-mix(in srgb, #8f9be8 22%, transparent), transparent 70%);
+  background: radial-gradient(
+    ellipse at 72% 45%,
+    color-mix(in srgb, #8f9be8 22%, transparent),
+    transparent 70%
+  );
 }
 .project-heading-magic::before,
 .project-heading-magic::after {
@@ -568,8 +572,14 @@
     animation: project-star-appear 440ms ease-out both;
   }
   @keyframes project-star-appear {
-    from { opacity: 0; transform: translateY(5px) scale(0.7); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 }
 @container (max-width: 400px) {

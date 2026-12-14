@@ -134,10 +134,10 @@ export interface PreviewElementInspection {
 }
 
 export type PreviewInspectorAction =
-  | { kind: 'pick' }
-  | { kind: 'cancel' }
-  | { kind: 'restore'; selection: string }
-  | { kind: 'apply'; selection: string; text: string };
+  | { kind: "pick" }
+  | { kind: "cancel" }
+  | { kind: "restore"; selection: string }
+  | { kind: "apply"; selection: string; text: string };
 
 /** The UI owns the pane. The desktop host draws the isolated page in its viewport. */
 export interface LocalPreviewCapability {

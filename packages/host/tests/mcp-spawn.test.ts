@@ -106,9 +106,7 @@ describe('buildProfileMcpSpawnArgs', () => {
       if (runtimeKind === 'claude') {
         expect(result.args?.[0]).toBe('--mcp-config');
         const projected = JSON.parse(readFileSync(result.args![1]!, 'utf8'));
-        expect(projected.mcpServers.ateam_profile__current_chrome.args).toContain(
-          '--autoConnect',
-        );
+        expect(projected.mcpServers.ateam_profile__current_chrome.args).toContain('--autoConnect');
       } else {
         expect(result.profileMcp).toEqual(JSON.parse(raw));
       }
@@ -353,10 +351,7 @@ describe('buildProfileMcpSpawnArgs', () => {
     expect(content.agent.ateam.prompt).toBe(STANDING_PROMPT);
     // Servers are domain-prefixed (never shadow the user's own) and projected
     // to opencode's native local/remote shape.
-    expect(Object.keys(content.mcp).sort()).toEqual([
-      'ateam_profile__fs',
-      'ateam_profile__remote',
-    ]);
+    expect(Object.keys(content.mcp).sort()).toEqual(['ateam_profile__fs', 'ateam_profile__remote']);
     expect(content.mcp.ateam_profile__fs).toEqual({
       type: 'local',
       command: ['npx', '-y', 'server-fs'],

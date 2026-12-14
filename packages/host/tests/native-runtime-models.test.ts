@@ -178,10 +178,13 @@ it('OpenCode version output is bounded and never starts an unknown service', asy
   expect(await readdir(root)).toEqual(['runtime']);
 });
 
-it.each([false, true])('Antigravity reads model-specific thinking levels and protects existing sessions (%s)', async (existing) => {
-  const id = 'a7ca6905-3dcb-47b4-9133-3010a19d0ee0';
-  const { runtime, root } = await fake('antigravity',
-    `${lines}
+it.each([false, true])(
+  'Antigravity reads model-specific thinking levels and protects existing sessions (%s)',
+  async (existing) => {
+    const id = 'a7ca6905-3dcb-47b4-9133-3010a19d0ee0';
+    const { runtime, root } = await fake(
+      'antigravity',
+      `${lines}
     if (!process.argv.includes('acp') || process.env.SSH_TTY) process.exit(4);
     const model = currentValue => ({id:'model',currentValue,options:[
       {value:'fast',name:'Fast model'},{value:'deep',name:'Deep model'}]});
@@ -196,16 +199,20 @@ it.each([false, true])('Antigravity reads model-specific thinking levels and pro
       send({id:m.id,result:{configOptions:[model('deep'),{id:'thought_level',options:[{value:'max'},{value:'BAD'}]}]}});
     } else if(m.method==='session/close') send({id:m.id,result:{}});
     else process.exit(3);
-  });`);
-  const dir = join(root, '.gemini', 'antigravity-cli', 'conversations');
-  await mkdir(dir,{recursive:true});
-  if (existing) await writeFile(join(dir,id+'.db'),'existing');
-  const env = { ...process.env, HOME: root, SSH_TTY: 'ssh' };
-  expect(await probeNativeRuntimeModels(runtime, {root, env})).toEqual({
-    status: 'ok', models: ['fast','deep'], default_model: 'fast',
-    model_names: {fast:'Fast model', deep:'Deep model'},
-    reasoning_by_model: {fast:{supported_efforts:[]},deep:{supported_efforts:['max']}},
-  });
-  if (existing) expect(await readFile(join(dir,id+'.db'),'utf8')).toBe('existing');
-  else expect(await readdir(dir)).toEqual([]);
-});
+  });`,
+    );
+    const dir = join(root, '.gemini', 'antigravity-cli', 'conversations');
+    await mkdir(dir, { recursive: true });
+    if (existing) await writeFile(join(dir, id + '.db'), 'existing');
+    const env = { ...process.env, HOME: root, SSH_TTY: 'ssh' };
+    expect(await probeNativeRuntimeModels(runtime, { root, env })).toEqual({
+      status: 'ok',
+      models: ['fast', 'deep'],
+      default_model: 'fast',
+      model_names: { fast: 'Fast model', deep: 'Deep model' },
+      reasoning_by_model: { fast: { supported_efforts: [] }, deep: { supported_efforts: ['max'] } },
+    });
+    if (existing) expect(await readFile(join(dir, id + '.db'), 'utf8')).toBe('existing');
+    else expect(await readdir(dir)).toEqual([]);
+  },
+);

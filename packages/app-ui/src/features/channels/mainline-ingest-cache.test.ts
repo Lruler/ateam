@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
-import type {
-  ConversationMessagesDto,
-  MessageDto,
-  ThreadReplyPreviewRow,
-} from "@ateam/shared";
+import type { ConversationMessagesDto, MessageDto, ThreadReplyPreviewRow } from "@ateam/shared";
 import { decodeMessageSeq } from "@ateam/shared";
 import {
   applyMainlineMessageToChannelCaches,

@@ -25,7 +25,12 @@ vi.mock("@/lib/ws-client", () => ws);
 const task: TaskDetailDto = {
   id: "task",
   task_number: 2,
-  place: { kind: "workspace", workspace_id: "project", conversation_id: "revoked", channel_name: "Review" },
+  place: {
+    kind: "workspace",
+    workspace_id: "project",
+    conversation_id: "revoked",
+    channel_name: "Review",
+  },
   thread_root_id: null,
   status: "in_progress",
   title: "Prior authorized title",
@@ -85,15 +90,23 @@ it("shares one viewer subscription for a task until its last observer leaves, wi
 });
 
 it("clears a mounted task immediately on access loss and settles on the authoritative 404", async () => {
-  const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  const qc = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  });
   const key = taskDetailKey(task.id);
   qc.setQueryData(key, task);
   qc.setQueryData(taskDetailKey("dormant"), { ...task, id: "dormant" });
-  const unrelated = { ...task, id: "unrelated", place: { ...task.place, conversation_id: "intact" } };
+  const unrelated = {
+    ...task,
+    id: "unrelated",
+    place: { ...task.place, conversation_id: "intact" },
+  };
   qc.setQueryData(taskDetailKey("unrelated"), unrelated);
 
   const notFound = new ApiError(404, "Not Found", "");
-  const queryFn = vi.fn(async () => { throw notFound; });
+  const queryFn = vi.fn(async () => {
+    throw notFound;
+  });
   const observer = new QueryObserver(qc, { queryKey: key, queryFn });
   const updates: unknown[] = [];
   const unsubscribe = observer.subscribe((result) => updates.push(result.data));

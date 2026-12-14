@@ -7,8 +7,12 @@ import { apiPaths } from '../src/api/paths.js';
 
 describe('embedded profile setup contract', () => {
   it('sends one addressable username, including Chinese text', () => {
-    expect(CompleteEmbeddedProfileSetupInputSchema.parse({ name: '小满_1' })).toEqual({ name: '小满_1' });
-    expect(CompleteEmbeddedProfileSetupInputSchema.parse({ name: 'Cafe\u0301' })).toEqual({ name: 'Café' });
+    expect(CompleteEmbeddedProfileSetupInputSchema.parse({ name: '小满_1' })).toEqual({
+      name: '小满_1',
+    });
+    expect(CompleteEmbeddedProfileSetupInputSchema.parse({ name: 'Cafe\u0301' })).toEqual({
+      name: 'Café',
+    });
     for (const input of [
       { name: '123' },
       { name: '小 满' },

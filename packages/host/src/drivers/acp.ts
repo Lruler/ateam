@@ -166,7 +166,10 @@ export class AcpClient {
   private sessionResult: Record<string, unknown> = {};
   private emittedToolCalls = new Set<string>();
 
-  constructor(private readonly adapter: AcpRuntimeAdapter, private readonly reply?: AcpReplyObserver) {}
+  constructor(
+    private readonly adapter: AcpRuntimeAdapter,
+    private readonly reply?: AcpReplyObserver,
+  ) {}
 
   bindIO(io: DriverIO): void {
     this.io = io;
@@ -265,7 +268,8 @@ export class AcpClient {
       const params = (message as JsonRpcNotification).params;
       if (this.reply && recordField(params).sessionId !== this.sessionId) return [];
       const events = this.mapSessionUpdate(params);
-      if (this.activePromptRequestId !== null && this.compactRequestId === null) this.reply?.update(events);
+      if (this.activePromptRequestId !== null && this.compactRequestId === null)
+        this.reply?.update(events);
       return events;
     }
 
@@ -322,11 +326,20 @@ export class AcpClient {
     }
 
     if (message.error) {
-      const duringInit = !this.sessionAnnounced && message.id !== null &&
-        [this.initializeRequestId, this.sessionRequestId, this.activeSessionConfigRequestId, this.sessionFinalizeRequestId].includes(message.id);
+      const duringInit =
+        !this.sessionAnnounced &&
+        message.id !== null &&
+        [
+          this.initializeRequestId,
+          this.sessionRequestId,
+          this.activeSessionConfigRequestId,
+          this.sessionFinalizeRequestId,
+        ].includes(message.id);
       if (duringInit && this.adapter.initializationError) {
         this.clearPendingForResponse(message.id);
-        return [{ kind: 'error', message: this.adapter.initializationError(message.error), fatal: true }];
+        return [
+          { kind: 'error', message: this.adapter.initializationError(message.error), fatal: true },
+        ];
       }
       const busy = this.pendingBusyRequests.get(message.id);
       this.clearPendingForResponse(message.id);

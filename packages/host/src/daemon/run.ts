@@ -78,10 +78,7 @@ import {
 import type { SupervisorContract } from './supervisor-contract.js';
 import { readDaemonProxyConfig, writeDaemonProxyConfig } from './proxy-config.js';
 import { computerProxyConfigPath } from './computer-profile.js';
-import {
-  resolveLocalAteamCliLauncher,
-  type AteamCliLauncher,
-} from './ateam-cli-launcher.js';
+import { resolveLocalAteamCliLauncher, type AteamCliLauncher } from './ateam-cli-launcher.js';
 
 export interface RunDaemonOptions {
   /** Absolute path where the daemon should bind its Unix socket. */
@@ -364,9 +361,7 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
 
   const claim = claimPidFile(opts.pidFilePath);
   if (claim.status === 'conflict') {
-    const err = new Error(
-      `another ateam-daemon is already running (pid=${claim.conflictingPid})`,
-    );
+    const err = new Error(`another ateam-daemon is already running (pid=${claim.conflictingPid})`);
     (err as NodeJS.ErrnoException).code = 'EALREADY';
     logger.error(
       { pidFilePath: opts.pidFilePath, conflictingPid: claim.conflictingPid },

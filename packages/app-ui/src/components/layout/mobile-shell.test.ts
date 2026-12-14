@@ -72,11 +72,16 @@ it("leaves a scoped member page to render its own header while retaining the des
 });
 
 it("keeps reminders on Chats and highlights Tasks for a project opened from Me", () => {
-  const html = renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/projects"]},
-    createElement(MobileTabBar,{dots:{chat:true, activity:true},avatarObjectUrl:null})));
+  const html = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: ["/projects"] },
+      createElement(MobileTabBar, { dots: { chat: true, activity: true }, avatarObjectUrl: null }),
+    ),
+  );
   expect(html.match(/<button /g)).toHaveLength(3);
   expect(html.match(/mobile-attention/g)).toHaveLength(1);
-  expect(html).toMatch(new RegExp('aria-current="page"[^>]*>[\\s\\S]*?'+t("ui.tasks")));
-  expect(html).toContain(">"+t("ui.chats")+"<");
-  expect(html).not.toContain(">"+t("ui.activity")+"<");
+  expect(html).toMatch(new RegExp('aria-current="page"[^>]*>[\\s\\S]*?' + t("ui.tasks")));
+  expect(html).toContain(">" + t("ui.chats") + "<");
+  expect(html).not.toContain(">" + t("ui.activity") + "<");
 });

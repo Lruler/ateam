@@ -156,7 +156,10 @@ export function SettingsShell(): JSX.Element {
 
   const content = (
     <PaneShell className="settings-detail">
-      <PaneHeader icon={<SectionIcon className="size-3.5" />} title={settingsSectionTitle(section)} />
+      <PaneHeader
+        icon={<SectionIcon className="size-3.5" />}
+        title={settingsSectionTitle(section)}
+      />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {section === "appearance" ? (
@@ -209,7 +212,8 @@ export function SettingsShell(): JSX.Element {
 export function SettingsPeekSidebar(): JSX.Element {
   const location = useLocation();
   const nav = useNav();
-  const current = location.pathname === "/settings" ? resolveSettingsSection(location.search) : null;
+  const current =
+    location.pathname === "/settings" ? resolveSettingsSection(location.search) : null;
 
   return (
     <Sidebar
@@ -270,10 +274,7 @@ function SettingsRailNav({
       {bare ? (
         <ul className="space-y-0.5">{rows}</ul>
       ) : (
-        <SidebarSection
-          label={t("settings.title")}
-          icon={<SettingsIcon className="size-3.5" />}
-        >
+        <SidebarSection label={t("settings.title")} icon={<SettingsIcon className="size-3.5" />}>
           {rows}
         </SidebarSection>
       )}

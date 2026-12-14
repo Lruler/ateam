@@ -110,7 +110,9 @@ export function AgentView({
     ? ["profile"]
     : visibleAgentSideSections(canViewFiles, canManageSchedules);
   const sections = agentSections().filter((item) => visibleSections.includes(item.id));
-  const effectiveSection = publicView ? "profile" : resolveAgentSideSection(section, visibleSections);
+  const effectiveSection = publicView
+    ? "profile"
+    : resolveAgentSideSection(section, visibleSections);
   const showChatAudit = canAuditChats && chatAuditAgent === agentId;
   const dismissChatAudit = () => setChatAuditAgent(null);
   const showingSettings = !showChatAudit && effectiveSection === "settings";
@@ -124,7 +126,9 @@ export function AgentView({
   useEffect(() => {
     if (mode === "full" && activityRequest) {
       setChatAuditAgent(null);
-      setSelection((current) => (current.full === "activity" ? current : { ...current, full: "activity" }));
+      setSelection((current) =>
+        current.full === "activity" ? current : { ...current, full: "activity" },
+      );
     }
   }, [mode, activityRequest]);
 
@@ -156,7 +160,9 @@ export function AgentView({
   let body: JSX.Element | null;
   if (ready) {
     if (showChatAudit) {
-      body = <AgentChatsPane agentId={agent.id} onOpenChat={onOpenChat} onBack={dismissChatAudit} />;
+      body = (
+        <AgentChatsPane agentId={agent.id} onOpenChat={onOpenChat} onBack={dismissChatAudit} />
+      );
     } else if (effectiveSection === "settings") {
       body = null;
     } else {
@@ -226,23 +232,35 @@ export function AgentView({
       }
       navigation={
         ready && !publicView ? (
-          <AgentSectionTabs sections={sections} active={showChatAudit ? null : effectiveSection} onChange={setSection} />
+          <AgentSectionTabs
+            sections={sections}
+            active={showChatAudit ? null : effectiveSection}
+            onChange={setSection}
+          />
         ) : null
       }
     >
       {body}
-      {ready && fullAgent && canViewFiles && (showingSettings || openedSettings === settingsKey) && (
-        <div key={settingsKey} hidden={!showingSettings} className="agent-section-scroll" data-scroll-root>
-          <div className="agent-detail-column">
-            <AgentSettingsPane
-              agent={fullAgent}
-              mode={mode}
-              initialSection={mode === "side" ? sidePreference.settings : "runtime"}
-              workspaceId={contextWorkspaceId}
-            />
+      {ready &&
+        fullAgent &&
+        canViewFiles &&
+        (showingSettings || openedSettings === settingsKey) && (
+          <div
+            key={settingsKey}
+            hidden={!showingSettings}
+            className="agent-section-scroll"
+            data-scroll-root
+          >
+            <div className="agent-detail-column">
+              <AgentSettingsPane
+                agent={fullAgent}
+                mode={mode}
+                initialSection={mode === "side" ? sidePreference.settings : "runtime"}
+                workspaceId={contextWorkspaceId}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </AgentPageLayout>
   );
 }

@@ -81,7 +81,10 @@ describe('runtime catalog ⟺ host invariants', () => {
               id: requests[0].id,
               result: {
                 protocolVersion: 1,
-                agentCapabilities: { sessionCapabilities: { resume: {} }, _meta: { antigravity: { systemPrompt: { append: true } } } },
+                agentCapabilities: {
+                  sessionCapabilities: { resume: {} },
+                  _meta: { antigravity: { systemPrompt: { append: true } } },
+                },
               },
             }),
           );
@@ -94,7 +97,8 @@ describe('runtime catalog ⟺ host invariants', () => {
           requests.some(
             (r) =>
               r.method === 'session/set_config_option' &&
-              r.params.configId === (entry.kind === 'antigravity' ? 'thought_level' : 'reasoning_effort') &&
+              r.params.configId ===
+                (entry.kind === 'antigravity' ? 'thought_level' : 'reasoning_effort') &&
               r.params.value === 'high',
           );
         expect(forwardsReasoning).toBe(entry.reasoningEffortOptions.length > 0);
@@ -145,7 +149,10 @@ describe('runtime catalog ⟺ host invariants', () => {
         const hasMcpLayer =
           entry.kind === 'opencode'
             ? Boolean(JSON.parse(result.env?.OPENCODE_CONFIG_CONTENT ?? '{}').mcp)
-            : entry.kind === 'grok' || entry.kind === 'qoder' || entry.kind === 'trae' || entry.kind === 'antigravity'
+            : entry.kind === 'grok' ||
+                entry.kind === 'qoder' ||
+                entry.kind === 'trae' ||
+                entry.kind === 'antigravity'
               ? Boolean(result.profileMcp)
               : (result.args?.length ?? 0) > 0;
         expect(hasMcpLayer).toBe(entry.supportsProfileMcp);

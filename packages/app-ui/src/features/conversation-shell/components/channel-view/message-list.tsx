@@ -743,7 +743,11 @@ export function MessageList({
   const dateHeadings = useMemo(() => {
     const starts = new Map<string, string>();
     if (!workspaceId || leadingMessage) return starts;
-    const formatter = new Intl.DateTimeFormat(localeTag, { month: "long", day: "numeric", weekday: "short" });
+    const formatter = new Intl.DateTimeFormat(localeTag, {
+      month: "long",
+      day: "numeric",
+      weekday: "short",
+    });
     let previous = "";
     for (const item of items) {
       const message = item.kind === "message" ? item.message : item.messages[0];
@@ -759,7 +763,9 @@ export function MessageList({
   const renderRow = useCallback(
     (item: StreamItem) => (
       <div className="mx-auto max-w-[var(--message-content-width,75rem)] px-(--message-list-gutter) py-0.5">
-        {dateHeadings.has(itemKey(item)) && <div className="transcript-date">{dateHeadings.get(itemKey(item))}</div>}
+        {dateHeadings.has(itemKey(item)) && (
+          <div className="transcript-date">{dateHeadings.get(itemKey(item))}</div>
+        )}
         {renderItem(item)}
       </div>
     ),

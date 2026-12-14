@@ -149,7 +149,13 @@ export function AgentActivityOverview({
                 })}
               </ul>
             ) : (
-              <p>{t(hasEarlier ? "agents.activityNoLoadedEventsInBucket" : "agents.activityNoEventsInBucket")}</p>
+              <p>
+                {t(
+                  hasEarlier
+                    ? "agents.activityNoLoadedEventsInBucket"
+                    : "agents.activityNoEventsInBucket",
+                )}
+              </p>
             )}
           </div>
         ) : null}

@@ -20,11 +20,7 @@
  * arrives at the boundary as a refusal code to look up. Same datum, same claim; the
  * layout differs, the semantics cannot.
  */
-import {
-  DELIVERY_REACH,
-  SLOT_REACH_REFUSAL_CODE,
-  type AddressedOperation,
-} from '@ateam/shared';
+import { DELIVERY_REACH, SLOT_REACH_REFUSAL_CODE, type AddressedOperation } from '@ateam/shared';
 
 /**
  * What an agent-scoped session does with the stream it reaches, per door.

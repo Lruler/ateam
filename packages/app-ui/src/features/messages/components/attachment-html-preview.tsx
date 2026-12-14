@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
-import { HTML_PREVIEW_ESCAPE_TYPE, htmlPreviewSrcDoc, readPinchDelta } from "@/features/attachments/html-preview-csp";
+import {
+  HTML_PREVIEW_ESCAPE_TYPE,
+  htmlPreviewSrcDoc,
+  readPinchDelta,
+} from "@/features/attachments/html-preview-csp";
 
 export function AttachmentHtmlPreview({
   html,

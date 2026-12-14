@@ -35,9 +35,10 @@ export function TaskShell({
   const scope = isTaskPage ? (params.get("project") ?? "") : "";
   const workspaceId = scope || null;
   const [savedFilters, saveFilters] = useState<TaskFilters>(DEFAULT_TASK_FILTERS);
-  const filters = savedFilters.workspaceId === workspaceId
-    ? savedFilters
-    : { ...DEFAULT_TASK_FILTERS, workspaceId };
+  const filters =
+    savedFilters.workspaceId === workspaceId
+      ? savedFilters
+      : { ...DEFAULT_TASK_FILTERS, workspaceId };
   const route = useRouteState();
   const nav = useNav();
   function setFilters(next: TaskFilters) {
@@ -96,10 +97,18 @@ export function TaskShell({
         onOpenDelivery={(projectId) => nav.go(scopedStudioUrl("changes", projectId))}
       />
     ) : direct.kind === "ready" ? (
-      <DirectTaskBoard key={directScope} pair={direct.pair} onOpenTask={openTask} selectedTaskId={taskId} />
+      <DirectTaskBoard
+        key={directScope}
+        pair={direct.pair}
+        onOpenTask={openTask}
+        selectedTaskId={taskId}
+      />
     ) : (
       <PaneShell>
-        <PaneHeader title={t("taskPage.conversationTasks")} icon={<TaskIcon className="size-4" />} />
+        <PaneHeader
+          title={t("taskPage.conversationTasks")}
+          icon={<TaskIcon className="size-4" />}
+        />
         <p className="px-4 py-3 text-sm text-text-muted" role="status">
           {direct.kind === "resolving"
             ? t("common.loading")
@@ -127,13 +136,26 @@ export function TaskShell({
       <div
         className="flex h-full min-w-0 flex-1"
         onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented || !taskId || editingRef.current) return;
-          if (event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"], [data-popover-frame]')) return;
+          if (event.key !== "Escape" || event.defaultPrevented || !taskId || editingRef.current)
+            return;
+          if (
+            event.target instanceof Element &&
+            event.target.closest('[role="dialog"], [role="menu"], [data-popover-frame]')
+          )
+            return;
           event.preventDefault();
           closeTask();
         }}
       >
-        <SplitPane left={board} right={detail} stacked={compact} defaultRatio={0.57} minRatio={0.4} maxRatio={0.67} storageKey="ateam.taskDetailRatio" />
+        <SplitPane
+          left={board}
+          right={detail}
+          stacked={compact}
+          defaultRatio={0.57}
+          minRatio={0.4}
+          maxRatio={0.67}
+          storageKey="ateam.taskDetailRatio"
+        />
       </div>
     </SectionLayer>
   );

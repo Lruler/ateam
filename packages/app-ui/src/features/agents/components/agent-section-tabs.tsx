@@ -1,10 +1,5 @@
 import { type ComponentType, type SVGProps } from "react";
-import {
-  ActivityIcon,
-  AlarmIcon,
-  SettingsIcon,
-  UserIcon,
-} from "@/icons";
+import { ActivityIcon, AlarmIcon, SettingsIcon, UserIcon } from "@/icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { AgentSideSection } from "../model/side-section-access";
@@ -72,7 +67,10 @@ export function AgentSectionTabs<T extends string>({
             aria-current={selected ? "page" : undefined}
             onClick={() => onChange(item.id)}
             title={item.hint}
-            className={cn("agent-section-tab focus-outline", selected && "agent-section-tab-selected")}
+            className={cn(
+              "agent-section-tab focus-outline",
+              selected && "agent-section-tab-selected",
+            )}
           >
             <Icon className="size-3.5 shrink-0" aria-hidden />
             <span>{item.label}</span>

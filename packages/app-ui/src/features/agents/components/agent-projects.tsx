@@ -1,7 +1,13 @@
 import { useId, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   useAddWorkspaceMember,
   useWorkspaces,
@@ -21,12 +27,15 @@ export function AgentProjects({ agentId, canEnroll }: { agentId: string; canEnro
   const workspaces = useWorkspaces();
   const projects =
     workspaces.data?.filter((row) => row.archived_at === null && !isAgentSpace(row)) ?? [];
-  const membership = useQueries({ queries: projects.map(({ id }) => workspaceMemberListsOptions(id)) });
+  const membership = useQueries({
+    queries: projects.map(({ id }) => workspaceMemberListsOptions(id)),
+  });
   const rows = projects.map((project, index) => {
     const roster = membership[index];
     return {
       project,
-      joined: roster?.isSuccess === true && roster.data.agents.some((agent) => agent.id === agentId),
+      joined:
+        roster?.isSuccess === true && roster.data.agents.some((agent) => agent.id === agentId),
       canJoin: roster?.isSuccess === true && roster.data.viewerRole != null,
     };
   });
@@ -46,7 +55,9 @@ export function AgentProjects({ agentId, canEnroll }: { agentId: string; canEnro
   return (
     <section aria-labelledby={labelId} data-agent-projects className="agent-profile-projects">
       <header className="flex min-h-7 items-center justify-between gap-2">
-        <h3 id={labelId} className="text-sm font-semibold text-text-primary">{t("agentPage.agentProjects")}</h3>
+        <h3 id={labelId} className="text-sm font-semibold text-text-primary">
+          {t("agentPage.agentProjects")}
+        </h3>
         {canEnroll && (
           <Dialog
             open={open}
@@ -66,7 +77,9 @@ export function AgentProjects({ agentId, canEnroll }: { agentId: string; canEnro
                 <DialogTitle>{t("agentPage.joinAgentProject")}</DialogTitle>
               </DialogHeader>
               {pending && dialogRows.length === 0 ? (
-                <p role="status" className="text-sm text-text-muted">{t("common.loading")}</p>
+                <p role="status" className="text-sm text-text-muted">
+                  {t("common.loading")}
+                </p>
               ) : failed && dialogRows.length === 0 ? (
                 <Button variant="ghost" size="sm" onClick={retry}>
                   {t("common.retry")}
@@ -103,7 +116,9 @@ export function AgentProjects({ agentId, canEnroll }: { agentId: string; canEnro
                 onClick={() => nav.go(routes.project(project.id))}
               >
                 <FolderIcon className="size-3.5 shrink-0 text-text-muted" aria-hidden />
-                <span className="truncate" dir="auto">{project.name}</span>
+                <span className="truncate" dir="auto">
+                  {project.name}
+                </span>
                 <ArrowUpRightIcon className="size-3 shrink-0 text-text-muted" aria-hidden />
               </button>
             </li>
@@ -111,11 +126,15 @@ export function AgentProjects({ agentId, canEnroll }: { agentId: string; canEnro
         </ul>
       )}
       {pending && joined.length === 0 ? (
-        <p role="status" className="text-sm text-text-muted">{t("common.loading")}</p>
+        <p role="status" className="text-sm text-text-muted">
+          {t("common.loading")}
+        </p>
       ) : failed ? (
         <div role="status" className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
           <p>{t("agentPage.agentProjectsPartiallyLoaded")}</p>
-          <Button variant="ghost" size="xs" onClick={retry}>{t("common.retry")}</Button>
+          <Button variant="ghost" size="xs" onClick={retry}>
+            {t("common.retry")}
+          </Button>
         </div>
       ) : joined.length === 0 ? (
         <p className="text-sm text-text-muted">{t("agentPage.noJoinedAgentProjects")}</p>
@@ -144,7 +163,9 @@ function ProjectJoinRow({
   return (
     <li className="rounded-(--control-radius) p-1.5">
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-sm" dir="auto">{name}</span>
+        <span className="min-w-0 truncate text-sm" dir="auto">
+          {name}
+        </span>
         <Button
           variant={joined ? "ghost" : "neutral"}
           size="sm"

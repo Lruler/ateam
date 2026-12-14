@@ -3,11 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { t } from "@/lib/i18n";
 import type { QueryClient } from "@tanstack/react-query";
-import type {
-  FavoriteRowDto,
-  ListFavoritesDto,
-  UnreadUpdatedMessagePayload,
-} from "@ateam/shared";
+import type { FavoriteRowDto, ListFavoritesDto, UnreadUpdatedMessagePayload } from "@ateam/shared";
 import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
 import type { FavoritesWatchScope } from "@/features/workspaces/home-grouping";

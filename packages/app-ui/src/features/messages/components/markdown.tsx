@@ -170,7 +170,10 @@ function MarkdownInner({
     [content, budget],
   );
   const { body, element } = useMemo(
-    () => oversizedBytes === null ? splitPreviewElementMessage(content) : { body: content, element: null },
+    () =>
+      oversizedBytes === null
+        ? splitPreviewElementMessage(content)
+        : { body: content, element: null },
     [content, oversizedBytes],
   );
 
@@ -529,13 +532,19 @@ function MarkdownInner({
           },
           code: ({ node, children, ...rest }) => {
             const href = node?.properties[LOCAL_PREVIEW_CODE_PROP];
-            const code = <code {...rest} data-ateam-local-preview={undefined}>{children}</code>;
+            const code = (
+              <code {...rest} data-ateam-local-preview={undefined}>
+                {children}
+              </code>
+            );
             return typeof href === "string" ? (
               <>
                 {code}
                 <LocalPreviewButton href={href} filePath />
               </>
-            ) : code;
+            ) : (
+              code
+            );
           },
         }}
       >

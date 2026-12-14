@@ -19,13 +19,21 @@
   min-width: 0;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, .8fr);
+  grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 0.8fr);
   align-items: center;
   gap: var(--graph-gap);
   padding: 22px clamp(18px, 5cqi, 36px) 30px;
   background:
-    radial-gradient(ellipse at 88% 75%, color-mix(in srgb, var(--graph-star) 10%, transparent), transparent 58%),
-    radial-gradient(ellipse at 15% 25%, color-mix(in srgb, var(--lead-active) 10%, transparent), transparent 66%),
+    radial-gradient(
+      ellipse at 88% 75%,
+      color-mix(in srgb, var(--graph-star) 10%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 15% 25%,
+      color-mix(in srgb, var(--lead-active) 10%, transparent),
+      transparent 66%
+    ),
     var(--bg-base);
 }
 
@@ -33,7 +41,11 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(color-mix(in srgb, var(--graph-route) 26%, transparent) .8px, transparent .8px) 0 0 / 16px 16px;
+  background: radial-gradient(
+      color-mix(in srgb, var(--graph-route) 26%, transparent) 0.8px,
+      transparent 0.8px
+    )
+    0 0 / 16px 16px;
   mask-image: linear-gradient(180deg, transparent, black 12%, black 87%, transparent);
   pointer-events: none;
   content: "";
@@ -77,7 +89,7 @@
 }
 
 .lead-graph[data-highlight] .lead-graph-route:not([data-highlighted], [data-kind="source"]) {
-  opacity: .43;
+  opacity: 0.43;
 }
 
 .lead-graph-route[data-highlighted] {
@@ -426,15 +438,25 @@ button.lead-graph-card:not(:disabled):hover {
 }
 
 .lead-graph-node-effect[data-effect="working"] {
-  background: linear-gradient(110deg, transparent 25%, var(--glow) 50%, transparent 76%) 0 0 / 54% 2px no-repeat;
+  background: linear-gradient(110deg, transparent 25%, var(--glow) 50%, transparent 76%) 0 0 / 54%
+    2px no-repeat;
 }
 
 .lead-graph-orbit {
   inset: -4px;
   border-radius: 10px;
   padding: 1.5px;
-  background: conic-gradient(from 18deg, transparent 0 15%, #9abffa 37%, transparent 57%, #e7b36b 80%, transparent 99%);
-  mask: linear-gradient(black, black) content-box, linear-gradient(black, black);
+  background: conic-gradient(
+    from 18deg,
+    transparent 0 15%,
+    #9abffa 37%,
+    transparent 57%,
+    #e7b36b 80%,
+    transparent 99%
+  );
+  mask:
+    linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
   mask-composite: exclude;
 }
 
@@ -447,7 +469,7 @@ button.lead-graph-card:not(:disabled):hover {
 @container lead-graph (min-width: 565px) {
   .lead-graph {
     --graph-flow: horizontal;
-    grid-template-columns: minmax(0, .99fr) minmax(0, 1.38fr) minmax(0, .94fr);
+    grid-template-columns: minmax(0, 0.99fr) minmax(0, 1.38fr) minmax(0, 0.94fr);
     grid-template-rows: auto;
     align-content: safe center;
     column-gap: clamp(24px, 4cqi, 48px);
@@ -474,7 +496,9 @@ button.lead-graph-card:not(:disabled):hover {
 
 @media (prefers-reduced-motion: no-preference) {
   .lead-graph-route {
-    transition: opacity 160ms ease, stroke-width 160ms ease;
+    transition:
+      opacity 160ms ease,
+      stroke-width 160ms ease;
   }
 
   .lead-graph-route[data-running] {
@@ -487,7 +511,9 @@ button.lead-graph-card:not(:disabled):hover {
   }
 
   button.lead-graph-card:not(:disabled) {
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
   .lead-graph-comet {
@@ -521,27 +547,57 @@ button.lead-graph-card:not(:disabled):hover {
   }
 
   @keyframes lead-graph-comet-flight {
-    0%, 100% { visibility: hidden; opacity: 0; }
-    15%, 82% { visibility: visible; opacity: 1; }
+    0%,
+    100% {
+      visibility: hidden;
+      opacity: 0;
+    }
+    15%,
+    82% {
+      visibility: visible;
+      opacity: 1;
+    }
   }
 
   @keyframes lead-graph-flow {
-    to { stroke-dashoffset: -18; }
+    to {
+      stroke-dashoffset: -18;
+    }
   }
 
   @keyframes lead-graph-signal {
-    50% { opacity: .5; transform: scale(1.25); }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.25);
+    }
   }
 
   @keyframes lead-graph-orbit-once {
-    0% { opacity: 0; transform: rotate(-35deg); }
-    25%, 64% { opacity: 1; }
-    100% { opacity: 0; transform: rotate(220deg); }
+    0% {
+      opacity: 0;
+      transform: rotate(-35deg);
+    }
+    25%,
+    64% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(220deg);
+    }
   }
 
   @keyframes lead-graph-halo {
-    0% { opacity: 0; }
-    30%, 55% { opacity: 1; }
-    100% { opacity: 0; background-position: 100% 0; }
+    0% {
+      opacity: 0;
+    }
+    30%,
+    55% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      background-position: 100% 0;
+    }
   }
 }

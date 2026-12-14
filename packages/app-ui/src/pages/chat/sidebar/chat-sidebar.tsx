@@ -75,10 +75,11 @@ interface ChatSidebarProps {
 }
 
 export const ChatSidebar = memo(function ChatSidebar(props: ChatSidebarProps): JSX.Element {
-  const { allVisibleIds: watchWorkspaceIds, regular: projects, agentSpaces } = useMemo(
-    () => partitionRailWorkspaces(props.workspaces),
-    [props.workspaces],
-  );
+  const {
+    allVisibleIds: watchWorkspaceIds,
+    regular: projects,
+    agentSpaces,
+  } = useMemo(() => partitionRailWorkspaces(props.workspaces), [props.workspaces]);
   const ownerAvatarSources = useMemo<AgentAvatarSource[]>(
     () =>
       props.workspaces.flatMap((workspace) => {

@@ -3,9 +3,9 @@ import { plainTextFromMarkdown } from "./plain-text-from-markdown";
 
 describe("plainTextFromMarkdown", () => {
   it("reads references and locators as the names a message shows", () => {
-    expect(
-      plainTextFromMarkdown("<ateam://human/shiki> done, cc <ateam://agent/Alice>"),
-    ).toBe("@shiki done, cc @Alice");
+    expect(plainTextFromMarkdown("<ateam://human/shiki> done, cc <ateam://agent/Alice>")).toBe(
+      "@shiki done, cc @Alice",
+    );
     expect(plainTextFromMarkdown("see <ateam://workspace/ateam/ui%20polish>")).toBe(
       "see #ui polish",
     );

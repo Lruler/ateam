@@ -29,13 +29,13 @@ shasum -a 256 -c Ateam-0.5.0-arm64.dmg.sha256
 
 ## 架构
 
-| 模块 | 负责什么 |
-| --- | --- |
-| `apps/desktop`、`packages/app-ui` | Electron 主进程和共享 React 界面，桌面内嵌本地服务端 |
-| `rust` | 工作区、消息、任务、身份和权限等服务，使用本地 SQLite 持久化 |
-| `packages/host`、`packages/ateam-daemon` | 管理连接电脑上的 Agent 运行时和本地工作目录 |
-| `packages/cli`、`packages/shared` | Agent 协作命令、消息及任务接口、客户端和服务端共享契约 |
-| `integrations/feishu` | 可选的飞书连接器 |
+| 模块                                     | 负责什么                                                     |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `apps/desktop`、`packages/app-ui`        | Electron 主进程和共享 React 界面，桌面内嵌本地服务端         |
+| `rust`                                   | 工作区、消息、任务、身份和权限等服务，使用本地 SQLite 持久化 |
+| `packages/host`、`packages/ateam-daemon` | 管理连接电脑上的 Agent 运行时和本地工作目录                  |
+| `packages/cli`、`packages/shared`        | Agent 协作命令、消息及任务接口、客户端和服务端共享契约       |
+| `integrations/feishu`                    | 可选的飞书连接器                                             |
 
 ## 从源码启动
 

@@ -1,10 +1,5 @@
 import { memo } from "react";
-import {
-  type MessageDto,
-  type SystemSubtype,
-  type UserDto,
-  resolveSubtype,
-} from "@ateam/shared";
+import { type MessageDto, type SystemSubtype, type UserDto, resolveSubtype } from "@ateam/shared";
 import type { ChannelReference } from "./channel-ref";
 import type { WorkspaceChannelReference } from "./conversation-ref";
 import { type SystemMessageRenderer, GenericNarrationFallback } from "./system-message/shared";

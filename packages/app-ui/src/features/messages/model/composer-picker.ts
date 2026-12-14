@@ -125,7 +125,10 @@ export interface PickerResult {
  *  gate — so a candidate the picker offers is exactly one the send path can
  *  resolve (#task:2147). See the `mentionSource` memo for the per-arm derivation
  *  of `sourceKnown` (the three-value authority fact). */
-export type ComposerMentionResolver = (handle: string, pickedKind?: ReferenceKind) => ReferenceKind | null;
+export type ComposerMentionResolver = (
+  handle: string,
+  pickedKind?: ReferenceKind,
+) => ReferenceKind | null;
 
 export interface ComposerMentionSource {
   /** Whether this arm's authority has ANSWERED. Feeds
@@ -175,8 +178,8 @@ export function buildShorthandResolver(
   agents: AgentDto[],
   humans: WorkspaceHumanMember[],
 ): ComposerMentionResolver {
-  const agentHandles = new Set(agents.map(agent => agent.name));
-  const humanHandles = new Set(humans.map(human => human.name));
+  const agentHandles = new Set(agents.map((agent) => agent.name));
+  const humanHandles = new Set(humans.map((human) => human.name));
   return (handle, pickedKind) => {
     if (pickedKind !== "human" && agentHandles.has(handle)) return "agent";
     if (pickedKind !== "agent" && humanHandles.has(handle)) return "human";
@@ -215,12 +218,16 @@ export function filterMentionPeople(
   const q = query.normalize("NFC").toLowerCase();
   const matchedAgents = q
     ? agents.filter(
-        (a) => a.name.toLowerCase().includes(q) || (a.display_name ?? "").normalize("NFC").toLowerCase().includes(q),
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          (a.display_name ?? "").normalize("NFC").toLowerCase().includes(q),
       )
     : agents;
   const matchedHumans = q
     ? humans.filter(
-        (h) => h.name.toLowerCase().includes(q) || h.display_name.normalize("NFC").toLowerCase().includes(q),
+        (h) =>
+          h.name.toLowerCase().includes(q) ||
+          h.display_name.normalize("NFC").toLowerCase().includes(q),
       )
     : humans;
   // Build the two sections. Each section orders humans before agents
@@ -331,7 +338,9 @@ export function selectViewerMentionCandidates(
   const q = query.normalize("NFC").toLowerCase();
   const matched = q
     ? agents.filter(
-        (a) => a.name.toLowerCase().includes(q) || (a.display_name ?? "").normalize("NFC").toLowerCase().includes(q),
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          (a.display_name ?? "").normalize("NFC").toLowerCase().includes(q),
       )
     : agents;
   const inAgents: PickerItem[] = matched
@@ -355,8 +364,8 @@ export function selectViewerMentionCandidates(
  * authored. No human arm — a `direct_pair` names no humans (#task:2147).
  */
 export function buildViewerShorthandResolver(agents: MentionAgent[]): ComposerMentionResolver {
-  const handles = new Set(agents.map(agent => agent.name));
-  return (handle, pickedKind) => pickedKind !== "human" && handles.has(handle) ? "agent" : null;
+  const handles = new Set(agents.map((agent) => agent.name));
+  return (handle, pickedKind) => (pickedKind !== "human" && handles.has(handle) ? "agent" : null);
 }
 
 /** The per-workspace query slice {@link filterViewerChannels} reads — just the

@@ -49,8 +49,7 @@ export function workspaceCreateInput(
     member_agent_ids: selected.flatMap((c) => (c.kind === "agent" ? [c.agent.id] : [])),
     member_user_ids: selected.flatMap((c) => (c.kind === "human" ? [c.user.id] : [])),
   };
-  if (goal !== undefined)
-    input.project = { goal: goal.trim(), acceptance: "", links: [] };
+  if (goal !== undefined) input.project = { goal: goal.trim(), acceptance: "", links: [] };
   return input;
 }
 

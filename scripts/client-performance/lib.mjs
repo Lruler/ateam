@@ -23,9 +23,9 @@ export function summarizePhase(raw) {
     renderer_ended_at_ms: finiteOrNull(raw.rendererEndedAtMs),
     frames: frameGaps.length,
     frame_gap_ms: summarizeDistribution(frameGaps),
-    frames_over_16_7_ms: frameGaps.filter(value => value > 16.7).length,
-    frames_over_33_3_ms: frameGaps.filter(value => value > 33.3).length,
-    frames_over_50_ms: frameGaps.filter(value => value > 50).length,
+    frames_over_16_7_ms: frameGaps.filter((value) => value > 16.7).length,
+    frames_over_33_3_ms: frameGaps.filter((value) => value > 33.3).length,
+    frames_over_50_ms: frameGaps.filter((value) => value > 50).length,
     long_tasks: {
       count: longTasks.length,
       total_ms: round(longTasks.reduce((sum, value) => sum + value, 0)),
@@ -112,7 +112,8 @@ function validateAction(action, label) {
     'sidebar-reverse',
     'manual',
   ]);
-  if (!allowed.has(action.kind)) throw new Error(`${label}: unsupported action ${String(action.kind)}`);
+  if (!allowed.has(action.kind))
+    throw new Error(`${label}: unsupported action ${String(action.kind)}`);
   if (action.kind === 'navigate') requireNonEmptyString(action.path, `${label}: action.path`);
   if (action.kind === 'click' || action.kind === 'type' || action.kind === 'scroll') {
     requireNonEmptyString(action.selector, `${label}: action.selector`);
@@ -135,7 +136,8 @@ function validateAction(action, label) {
   ) {
     throw new Error(`${label}: action.interval_ms must be a non-negative integer`);
   }
-  if (action.kind === 'manual') requireNonEmptyString(action.instruction, `${label}: action.instruction`);
+  if (action.kind === 'manual')
+    requireNonEmptyString(action.instruction, `${label}: action.instruction`);
 }
 
 function finiteNumbers(values) {

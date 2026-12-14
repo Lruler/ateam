@@ -19,7 +19,11 @@ import {
 } from "@/components/ui/dialog";
 import { messagesKey } from "@/features/channels/message-cache-core";
 import { directPairsKey, findAgentDirectPair, useDirectPairs } from "@/features/direct-pairs/hooks";
-import { clearComposerDraft, patchComposerDraftText, readComposerDraft } from "@/features/messages/composer-draft-cache";
+import {
+  clearComposerDraft,
+  patchComposerDraftText,
+  readComposerDraft,
+} from "@/features/messages/composer-draft-cache";
 import { getCurrentUserId } from "@/features/session/current-user";
 import { useWorkspaces } from "@/features/workspaces/hooks";
 import { ProjectDiffContent, recordedDiff } from "@/features/workspaces/project-file-diff";
@@ -62,13 +66,25 @@ function useTaskPrivateWorkTarget(detail: TaskDetailDto): Target | null {
 export function TaskPrivateMessageAction({ detail, disabled }: TaskPrivateActionProps) {
   const target = useTaskPrivateWorkTarget(detail);
   if (!target) return null;
-  return <TaskMessageDialog key={JSON.stringify([target.taskId, target.agentId])} target={target} disabled={disabled} />;
+  return (
+    <TaskMessageDialog
+      key={JSON.stringify([target.taskId, target.agentId])}
+      target={target}
+      disabled={disabled}
+    />
+  );
 }
 
 export function TaskPrivateEvidenceAction({ detail, disabled }: TaskPrivateActionProps) {
   const target = useTaskPrivateWorkTarget(detail);
   if (!target) return null;
-  return <TaskEvidenceDialog key={JSON.stringify([target.taskId, target.agentId])} target={target} disabled={disabled} />;
+  return (
+    <TaskEvidenceDialog
+      key={JSON.stringify([target.taskId, target.agentId])}
+      target={target}
+      disabled={disabled}
+    />
+  );
 }
 
 export function TaskPrivateWork({ detail, disabled }: TaskPrivateActionProps) {
@@ -84,7 +100,12 @@ export function TaskPrivateWork({ detail, disabled }: TaskPrivateActionProps) {
 }
 
 function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boolean }) {
-  const draftKey = JSON.stringify(["task-message", getCurrentUserId(), target.taskId, target.agentId]);
+  const draftKey = JSON.stringify([
+    "task-message",
+    getCurrentUserId(),
+    target.taskId,
+    target.agentId,
+  ]);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => readComposerDraft(draftKey)?.text ?? "");
   const inputId = useId();
@@ -151,7 +172,9 @@ function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boo
           data-task-private-message
         >
           <DirectMessageIcon className="size-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0 truncate">{t("tasks.messageTaskAssignee", { agent: target.agentName })}</span>
+          <span className="min-w-0 truncate">
+            {t("tasks.messageTaskAssignee", { agent: target.agentName })}
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">

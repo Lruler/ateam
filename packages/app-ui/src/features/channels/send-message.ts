@@ -107,7 +107,8 @@ export function useSendMessage(
       if (!channelId) throw new Error("no channel selected");
       const logical = (input.logicalSend ??= createLogicalSend(channelId, threadRootId ?? null));
       if (logical.leadAgentId && threadRootId) throw new Error("Lead requests start in the group");
-      if (logical.leadQuestionMessageId && !threadRootId) throw new Error("Lead clarification requires a thread");
+      if (logical.leadQuestionMessageId && !threadRootId)
+        throw new Error("Lead clarification requires a thread");
       if (logical.conversationId !== channelId || logical.threadRootId !== (threadRootId ?? null)) {
         throw new Error("Send target changed");
       }
@@ -225,10 +226,13 @@ export function useSendMessage(
         // avatar cannot outlive the commit.
         author,
         content: input.content,
-        metadata: input.quote || logical.leadAgentId ? {
-          ...(input.quote ? { quote: input.quote } : {}),
-          ...(logical.leadAgentId ? { lead_agent_id: logical.leadAgentId } : {}),
-        } : null,
+        metadata:
+          input.quote || logical.leadAgentId
+            ? {
+                ...(input.quote ? { quote: input.quote } : {}),
+                ...(logical.leadAgentId ? { lead_agent_id: logical.leadAgentId } : {}),
+              }
+            : null,
         attachments: snapshots,
         // No `seq`: the server allocates the MessageSeq on commit. `created_at`
         // is the honest local send time (epoch-ms wall-clock), used only for the

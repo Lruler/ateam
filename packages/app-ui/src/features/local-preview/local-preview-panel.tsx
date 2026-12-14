@@ -85,7 +85,11 @@ export function LocalPreviewPanel({
   const panels = (
     <>
       <section {...tabPanelProps("web")}>
-        <WorkbenchWeb preview={preview} visible={visible && tab === "web"} chatTarget={chatTarget} />
+        <WorkbenchWeb
+          preview={preview}
+          visible={visible && tab === "web"}
+          chatTarget={chatTarget}
+        />
       </section>
       <section {...tabPanelProps("files")}>
         <WorkbenchFiles preview={preview} />
@@ -110,7 +114,11 @@ export function LocalPreviewPanel({
     </>
   );
   if (embedded) {
-    return <div className={visible ? "flex h-full min-h-0 min-w-0 flex-1 flex-col" : "hidden"}>{panels}</div>;
+    return (
+      <div className={visible ? "flex h-full min-h-0 min-w-0 flex-1 flex-col" : "hidden"}>
+        {panels}
+      </div>
+    );
   }
   return (
     <PaneShell role="side" className="relative" style={visible ? undefined : { display: "none" }}>

@@ -21,7 +21,11 @@ import {
 import type { TaskDetailFailure } from "@/features/tasks/model/task-detail";
 import { taskPlaceIsWritable } from "@/features/tasks/model/task-place";
 import { useConversationMembers } from "@/features/conversations/use-conversation-members";
-import { useDirectPairs, useDirectPairPane, projectDirectPairAssignee } from "@/features/direct-pairs/hooks";
+import {
+  useDirectPairs,
+  useDirectPairPane,
+  projectDirectPairAssignee,
+} from "@/features/direct-pairs/hooks";
 import {
   isBackendUnreachable,
   isRegistrationRequired,
@@ -184,7 +188,11 @@ export function useTaskMetaRows({
       label: t("tasks.status"),
       error: canWrite && statusFailed ? t("tasks.couldntUpdateStatus") : null,
       value: (
-        <span data-task-finish={view.id} data-task-finish-status={view.status} className="relative flex items-center gap-1.5">
+        <span
+          data-task-finish={view.id}
+          data-task-finish-status={view.status}
+          className="relative flex items-center gap-1.5"
+        >
           {/* The meta grid lines up 16px rows by their first line; the 24px
               button overhangs its row by 4px each way so its label centres on
               the row label like every other value. */}
@@ -199,7 +207,9 @@ export function useTaskMetaRows({
               />
               {statusPending ? <PendingSpinner /> : null}
             </>
-          ) : <TaskStatusBadge status={view.status} accentDone={accentDone} />}
+          ) : (
+            <TaskStatusBadge status={view.status} accentDone={accentDone} />
+          )}
         </span>
       ),
     },

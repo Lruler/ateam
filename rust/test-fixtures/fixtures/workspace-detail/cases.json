@@ -35,10 +35,7 @@
             "owner_agent_id": "agent-1",
             "owner_user_id": null,
             "dm_channel_id": "conv-onboarding",
-            "dm_channel_ids": [
-              "conv-onboarding",
-              "conv-dm"
-            ],
+            "dm_channel_ids": ["conv-onboarding", "conv-dm"],
             "archived_at": null,
             "created_at": 1,
             "updated_at": 200

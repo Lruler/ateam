@@ -87,7 +87,9 @@ export function DelegationDialog(props: DelegationDialogProps) {
       openThread={props.openThread}
       openManual={() => setManual(true)}
     />
-  ) : <ManualDelegationDialog {...props} />;
+  ) : (
+    <ManualDelegationDialog {...props} />
+  );
 }
 
 function ManualDelegationDialog({
@@ -249,20 +251,24 @@ function ManualDelegationDialog({
                 <span dir="auto">{current?.content || t("conversationShell.attachments")}</span>
               </blockquote>
             </section>
-            {current && !readLeadAgentId(current) && prior.isSuccess && membersState === "ready" && agents.length > 0 && (
-              <fieldset disabled={send.isPending} className="cw-lead-field">
-                <LeadProposalControl
-                  key={current.id}
-                  source={current}
-                  agents={agents}
-                  eligible={eligible}
-                  apply={(rows) => {
-                    setDraft(Object.fromEntries(rows.map((r) => [r.agent_id, r.title])));
-                    send.reset();
-                  }}
-                />
-              </fieldset>
-            )}
+            {current &&
+              !readLeadAgentId(current) &&
+              prior.isSuccess &&
+              membersState === "ready" &&
+              agents.length > 0 && (
+                <fieldset disabled={send.isPending} className="cw-lead-field">
+                  <LeadProposalControl
+                    key={current.id}
+                    source={current}
+                    agents={agents}
+                    eligible={eligible}
+                    apply={(rows) => {
+                      setDraft(Object.fromEntries(rows.map((r) => [r.agent_id, r.title])));
+                      send.reset();
+                    }}
+                  />
+                </fieldset>
+              )}
             <fieldset disabled={send.isPending}>
               <legend>{t("conversationShell.dispatchRecipients")}</legend>
               {prior.isPending && <p role="status">{t("common.loading")}</p>}

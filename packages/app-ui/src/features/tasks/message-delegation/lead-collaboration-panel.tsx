@@ -25,7 +25,11 @@ import {
 } from "./lead-collaboration-state";
 import { LeadCollaborationGraph, leadAssignmentStatus } from "./lead-collaboration-graph";
 import { kickoffProposalKey, readLeadDraft } from "./lead-proposal";
-import { leadCollaborationKey, useLeadCollaboration, useLeadCollaborationEvents } from "./use-lead-collaboration";
+import {
+  leadCollaborationKey,
+  useLeadCollaboration,
+  useLeadCollaborationEvents,
+} from "./use-lead-collaboration";
 
 type Assignment = MessageDelegationResult["assignments"][number];
 
@@ -117,11 +121,16 @@ export function LeadCollaborationPanel({
   });
   const retryDelivery = useMutation({
     mutationFn: (taskId: string) =>
-      api(apiPaths.messageDelegationRetry(source.conversation_id, source.id) +
-        "?" + new URLSearchParams({ task_id: taskId }), { method: "POST" }),
-    onSettled: () => qc.invalidateQueries({
-      queryKey: leadCollaborationKey(source.conversation_id, source.id),
-    }),
+      api(
+        apiPaths.messageDelegationRetry(source.conversation_id, source.id) +
+          "?" +
+          new URLSearchParams({ task_id: taskId }),
+        { method: "POST" },
+      ),
+    onSettled: () =>
+      qc.invalidateQueries({
+        queryKey: leadCollaborationKey(source.conversation_id, source.id),
+      }),
   });
 
   const status = leadState?.status;
@@ -164,9 +173,11 @@ export function LeadCollaborationPanel({
   const viewerId = getCurrentUserId();
   const isRequester = canManage && viewerId !== null && source.from_user_id === viewerId;
   const canContinue = isRequester && canRecover;
-  const failedDeliveries = isRequester ? assignments.filter(
-    (row) => ownsOriginalDelivery(row) && row.status === "todo" && row.delivery === "failed",
-  ) : [];
+  const failedDeliveries = isRequester
+    ? assignments.filter(
+        (row) => ownsOriginalDelivery(row) && row.status === "todo" && row.delivery === "failed",
+      )
+    : [];
   const grouped = leadTaskGroups
     .map((group) => ({
       group,
@@ -191,7 +202,11 @@ export function LeadCollaborationPanel({
     openTask(id);
   };
   const switchView = query.data && (
-    <div className="lead-collaboration-view" role="group" aria-label={t("conversationShell.leadMilestones")}>
+    <div
+      className="lead-collaboration-view"
+      role="group"
+      aria-label={t("conversationShell.leadMilestones")}
+    >
       {(Object.keys(viewLabels) as (keyof typeof viewLabels)[]).map((kind) => (
         <button key={kind} type="button" aria-pressed={view === kind} onClick={() => setView(kind)}>
           {t(viewLabels[kind])}
@@ -219,13 +234,21 @@ export function LeadCollaborationPanel({
         </h2>
         {keepOpenOnNavigate && switchView}
         {!keepOpenOnNavigate && (
-          <button ref={closeButton} type="button" className="lead-panel-icon-button"
-            aria-label={t("common.close")} onClick={closePanel}>
+          <button
+            ref={closeButton}
+            type="button"
+            className="lead-panel-icon-button"
+            aria-label={t("common.close")}
+            onClick={closePanel}
+          >
             <CloseIcon aria-hidden="true" />
           </button>
         )}
       </header>
-      <div className="lead-collaboration-body" data-graph={view === "graph" && !!query.data || undefined}>
+      <div
+        className="lead-collaboration-body"
+        data-graph={(view === "graph" && !!query.data) || undefined}
+      >
         <blockquote className="lead-collaboration-excerpt" dir="auto">
           {plainTextFromMarkdown(source.content) || t("conversationShell.attachments")}
         </blockquote>
@@ -321,10 +344,17 @@ export function LeadCollaborationPanel({
         )}
 
         {query.data && (!keepOpenOnNavigate || (view === "list" && followThread)) && (
-          <div className="lead-collaboration-toolbar" data-embedded={keepOpenOnNavigate || undefined}>
+          <div
+            className="lead-collaboration-toolbar"
+            data-embedded={keepOpenOnNavigate || undefined}
+          >
             {!keepOpenOnNavigate && switchView}
             {view === "list" && followThread && (
-              <button type="button" className="lead-collaboration-thread" onClick={() => followThread()}>
+              <button
+                type="button"
+                className="lead-collaboration-thread"
+                onClick={() => followThread()}
+              >
                 <ThreadIcon aria-hidden="true" />
                 {t("conversationShell.leadOpenSourceThread")}
               </button>
@@ -333,7 +363,9 @@ export function LeadCollaborationPanel({
         )}
         {failedDeliveries.map((row) => (
           <div className="lead-collaboration-notice" key={row.task_id} data-attention>
-            <b dir="auto">#{row.task_number} {row.title}</b>
+            <b dir="auto">
+              #{row.task_number} {row.title}
+            </b>
             <Button
               size="sm"
               variant="outline"
@@ -411,9 +443,7 @@ export function LeadCollaborationPanel({
                     agent={
                       row.assignee_agent_id ? memberById.get(row.assignee_agent_id) : undefined
                     }
-                    avatarUrl={
-                      row.assignee_agent_id ? avatars.get(row.assignee_agent_id) : null
-                    }
+                    avatarUrl={row.assignee_agent_id ? avatars.get(row.assignee_agent_id) : null}
                     open={() => followTask(row.task_id)}
                   />
                 </li>

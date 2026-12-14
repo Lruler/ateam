@@ -1,9 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import {
-  apiPaths,
-  ProfileMessageCountsSchema,
-  type ProfileMessageCounts,
-} from "@ateam/shared";
+import { apiPaths, ProfileMessageCountsSchema, type ProfileMessageCounts } from "@ateam/shared";
 import { api } from "@/lib/api";
 import { getCurrentUserId } from "@/features/session/current-user";
 

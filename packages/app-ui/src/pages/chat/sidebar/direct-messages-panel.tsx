@@ -144,13 +144,17 @@ export function DirectMessagesGroup(props: {
           agentsById={props.agentsById}
           ownerAgentAvatarUrls={props.ownerAgentAvatarUrls}
           onSelect={() => props.onSelectChannel?.(row.channel.id, row.home.id)}
-          onCreate={props.onCreateAgentChat ? () => props.onCreateAgentChat?.(row.home.id) : undefined}
+          onCreate={
+            props.onCreateAgentChat ? () => props.onCreateAgentChat?.(row.home.id) : undefined
+          }
         />
       ))}
       {homeChats.failed ? (
         <li className="flex items-center gap-1 px-3 text-xs text-text-muted" role="status">
           {t("chat.channelsFailed")}
-          <Button size="sm" variant="ghost" onClick={homeChats.retry}>{t("common.retry")}</Button>
+          <Button size="sm" variant="ghost" onClick={homeChats.retry}>
+            {t("common.retry")}
+          </Button>
         </li>
       ) : null}
     </SidebarSection>
@@ -206,7 +210,9 @@ function DirectMessageRow({
 
 export function DirectPairTasksMenuItem({
   conversationId,
-}: { conversationId: string }): JSX.Element {
+}: {
+  conversationId: string;
+}): JSX.Element {
   const nav = useNavActions();
   return (
     <AppContextMenuItem
@@ -278,7 +284,9 @@ export const DirectLineRowView = forwardRef<
           <DeletedActorMarker />
         </span>
       ) : null}
-      {badge ? <SidebarUnreadDot count={badge.count} tier={badge.tier} className="ml-auto" /> : null}
+      {badge ? (
+        <SidebarUnreadDot count={badge.count} tier={badge.tier} className="ml-auto" />
+      ) : null}
     </ConversationRowLayout>
   );
 });

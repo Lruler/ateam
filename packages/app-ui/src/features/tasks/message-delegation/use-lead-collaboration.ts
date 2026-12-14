@@ -21,7 +21,8 @@ export function useLeadCollaborationEvents(channelId: string, messageId: string)
     const scope = conversationScope(channelId);
     const subscription = subscribeWsScope(scope);
     const unsubscribe = onWsFrame((frame) => {
-      if ((frame.type !== "event" && frame.type !== "snapshot_required") || frame.scope !== scope) return;
+      if ((frame.type !== "event" && frame.type !== "snapshot_required") || frame.scope !== scope)
+        return;
       if (frame.type === "event") {
         if (frame.kind === "message") {
           const message = (frame.payload as MessageEventPayload | null)?.message;
@@ -33,7 +34,10 @@ export function useLeadCollaborationEvents(channelId: string, messageId: string)
           return;
         }
       }
-      void client.invalidateQueries({ queryKey: leadCollaborationKey(channelId, messageId), exact: true });
+      void client.invalidateQueries({
+        queryKey: leadCollaborationKey(channelId, messageId),
+        exact: true,
+      });
     });
     return () => {
       unsubscribe();

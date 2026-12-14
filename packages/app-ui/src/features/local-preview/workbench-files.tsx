@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import type {
   LocalWorkbenchCapability,
   LocalWorkbenchDirectory,
   LocalWorkbenchFolder,
-} from '@ateam/client';
-import { Button } from '@/components/ui/button';
+} from "@ateam/client";
+import { Button } from "@/components/ui/button";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
@@ -14,9 +14,9 @@ import {
   FolderOpenIcon,
   GlobeIcon,
   RefreshIcon,
-} from '@/icons';
-import { t } from '@/lib/i18n';
-import type { LocalPreview } from './local-preview-context';
+} from "@/icons";
+import { t } from "@/lib/i18n";
+import type { LocalPreview } from "./local-preview-context";
 import {
   previewFilename,
   previewSourceLocation,
@@ -24,11 +24,11 @@ import {
   type PreviewFileContent,
   type PreviewFileResult,
   type PreviewFileSource,
-} from './preview-file-content';
-import { PreviewMarkdown } from './preview-markdown';
+} from "./preview-file-content";
+import { PreviewMarkdown } from "./preview-markdown";
 
 export const workbenchIconButton =
-  'flex size-7 shrink-0 items-center justify-center rounded-(--control-radius) text-text-secondary hover:bg-bg-hover focus-outline disabled:opacity-40';
+  "flex size-7 shrink-0 items-center justify-center rounded-(--control-radius) text-text-secondary hover:bg-bg-hover focus-outline disabled:opacity-40";
 
 interface TreeProps {
   workbench: LocalWorkbenchCapability;
@@ -39,7 +39,7 @@ interface TreeProps {
 }
 
 function Directory({ level, path, ...props }: TreeProps & { path: string; level: number }) {
-  const [read, setRead] = useState<LocalWorkbenchDirectory | 'failed' | null>(null);
+  const [read, setRead] = useState<LocalWorkbenchDirectory | "failed" | null>(null);
   const { workbench, folder, revision } = props;
   useEffect(() => {
     let current = true;
@@ -48,7 +48,7 @@ function Directory({ level, path, ...props }: TreeProps & { path: string; level:
         if (current) setRead(next);
       },
       () => {
-        if (current) setRead('failed');
+        if (current) setRead("failed");
       },
     );
     return () => {
@@ -56,35 +56,35 @@ function Directory({ level, path, ...props }: TreeProps & { path: string; level:
     };
   }, [workbench, folder.id, path, revision]);
 
-  if (read === 'failed')
+  if (read === "failed")
     return (
       <p role="alert" className="px-2 py-1.5 text-xs text-error">
-        {t('messages.workbenchDirectoryFailed')}
+        {t("messages.workbenchDirectoryFailed")}
       </p>
     );
   if (!read)
     return (
       <p role="status" className="px-2 py-1.5 text-xs text-text-muted">
-        {t('messages.loading')}
+        {t("messages.loading")}
       </p>
     );
   if (!read.entries.length)
     return (
-      <p className="px-2 py-1.5 text-xs text-text-muted">{t('messages.workbenchEmptyFolder')}</p>
+      <p className="px-2 py-1.5 text-xs text-text-muted">{t("messages.workbenchEmptyFolder")}</p>
     );
 
   return (
     <ul>
       {read.entries.map((entry) => {
-        const childPath = path ? path + '/' + entry.name : entry.name;
-        return entry.kind === 'directory' ? (
+        const childPath = path ? path + "/" + entry.name : entry.name;
+        return entry.kind === "directory" ? (
           <FolderRow key={childPath} {...props} path={childPath} title={entry.name} level={level} />
         ) : (
           <li key={childPath}>
             <button
               type="button"
               title={childPath}
-              aria-current={props.selectedPath === childPath ? 'true' : undefined}
+              aria-current={props.selectedPath === childPath ? "true" : undefined}
               style={{ paddingInlineStart: 10 + level * 13 }}
               className="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-(--control-radius) pr-1.5 text-left text-xs text-text-secondary hover:bg-bg-hover focus-outline aria-[current=true]:bg-accent-soft aria-[current=true]:font-medium aria-[current=true]:text-text-primary"
               onClick={() => props.select(childPath, entry.name)}
@@ -97,7 +97,7 @@ function Directory({ level, path, ...props }: TreeProps & { path: string; level:
       })}
       {read.truncated && (
         <li className="px-2 py-1.5 text-xs text-text-muted">
-          {t('messages.workbenchDirectoryTruncated')}
+          {t("messages.workbenchDirectoryTruncated")}
         </li>
       )}
     </ul>
@@ -136,20 +136,20 @@ export function WorkbenchFiles({ preview }: { preview: LocalPreview }) {
   const { capability, workbench, folder, file } = preview;
   const [revision, setRevision] = useState(0);
   const selectedPath =
-    file?.kind === 'folder' && file.folderId === folder?.id ? file.relativePath : undefined;
+    file?.kind === "folder" && file.folderId === folder?.id ? file.relativePath : undefined;
 
   return (
     <>
       <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-3">
         <span className="min-w-0 flex-1 truncate text-xs text-text-secondary" title={folder?.path}>
-          {folder?.name ?? t('messages.workbenchFiles')}
+          {folder?.name ?? t("messages.workbenchFiles")}
         </span>
         {workbench && (
           <button
             type="button"
             className={workbenchIconButton}
-            aria-label={t('messages.workbenchChooseFolder')}
-            title={t('messages.workbenchChooseFolder')}
+            aria-label={t("messages.workbenchChooseFolder")}
+            title={t("messages.workbenchChooseFolder")}
             onClick={() => void preview.chooseFolder()}
           >
             <FolderOpenIcon className="size-3.5" />
@@ -158,8 +158,8 @@ export function WorkbenchFiles({ preview }: { preview: LocalPreview }) {
         <button
           type="button"
           className={workbenchIconButton}
-          aria-label={t('messages.openPreviewFile')}
-          title={t('messages.openPreviewFile')}
+          aria-label={t("messages.openPreviewFile")}
+          title={t("messages.openPreviewFile")}
           onClick={(event) => void preview.pickFile(event.currentTarget)}
         >
           <DocumentIcon className="size-3.5" />
@@ -167,8 +167,8 @@ export function WorkbenchFiles({ preview }: { preview: LocalPreview }) {
         <button
           type="button"
           className={workbenchIconButton}
-          aria-label={t('messages.reloadPreviewFile')}
-          title={t('messages.reloadPreviewFile')}
+          aria-label={t("messages.reloadPreviewFile")}
+          title={t("messages.reloadPreviewFile")}
           onClick={() => setRevision((value) => value + 1)}
           disabled={!folder && !file}
         >
@@ -178,7 +178,7 @@ export function WorkbenchFiles({ preview }: { preview: LocalPreview }) {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {folder && workbench && (
           <nav
-            aria-label={t('messages.workbenchFileTree')}
+            aria-label={t("messages.workbenchFileTree")}
             className="min-w-24 w-[36%] max-w-56 shrink-0 overflow-auto border-e border-border-subtle px-1.5 py-2"
           >
             <Directory
@@ -204,10 +204,10 @@ export function WorkbenchFiles({ preview }: { preview: LocalPreview }) {
         ) : (
           <div className="m-auto flex min-w-0 flex-col items-center gap-2 px-4 text-center text-sm text-text-muted">
             {folder
-              ? t('messages.workbenchSelectFile')
+              ? t("messages.workbenchSelectFile")
               : workbench && (
                   <Button size="sm" variant="outline" onClick={() => void preview.chooseFolder()}>
-                    <FolderOpenIcon className="size-4" /> {t('messages.workbenchChooseFolder')}
+                    <FolderOpenIcon className="size-4" /> {t("messages.workbenchChooseFolder")}
                   </Button>
                 )}
           </div>
@@ -224,11 +224,11 @@ function WorkbenchDocument({
   revision,
   openHtml,
 }: {
-  capability: LocalPreview['capability'];
-  workbench: LocalPreview['workbench'];
+  capability: LocalPreview["capability"];
+  workbench: LocalPreview["workbench"];
   source: PreviewFileSource;
   revision: number;
-  openHtml: LocalPreview['previewHtml'];
+  openHtml: LocalPreview["previewHtml"];
 }) {
   const [read, setRead] = useState<{
     source: PreviewFileSource;
@@ -241,7 +241,7 @@ function WorkbenchDocument({
       if (current) setRead({ source, revision, value });
     };
     void readPreviewSource(capability, workbench, source).then(publish, () =>
-      publish({ state: 'failed' }),
+      publish({ state: "failed" }),
     );
     return () => {
       current = false;
@@ -256,14 +256,14 @@ function WorkbenchDocument({
     >
       <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border-subtle px-3 text-xs text-text-secondary">
         <span className="min-w-0 flex-1 truncate" title={previewSourceLocation(source)}>
-          {source.kind === 'folder' ? source.relativePath : previewFilename(source)}
+          {source.kind === "folder" ? source.relativePath : previewFilename(source)}
         </span>
-        {result?.state === 'ready' && result.content.kind === 'html' && (
+        {result?.state === "ready" && result.content.kind === "html" && (
           <button
             type="button"
             className={workbenchIconButton}
-            aria-label={t('messages.workbenchViewHtml')}
-            title={t('messages.workbenchViewHtml')}
+            aria-label={t("messages.workbenchViewHtml")}
+            title={t("messages.workbenchViewHtml")}
             onClick={() => openHtml(source)}
           >
             <GlobeIcon className="size-3.5" />
@@ -272,36 +272,36 @@ function WorkbenchDocument({
       </div>
       {!result && (
         <p role="status" className="m-auto text-xs text-text-muted">
-          {t('messages.loading')}
+          {t("messages.loading")}
         </p>
       )}
-      {result?.state === 'failed' && <PreviewFileError reason={result.reason} />}
-      {result?.state === 'ready' && (
+      {result?.state === "failed" && <PreviewFileError reason={result.reason} />}
+      {result?.state === "ready" && (
         <PreviewFileBody content={result.content} filename={previewFilename(source)} />
       )}
     </section>
   );
 }
 
-export function PreviewFileError({ reason }: { reason?: 'size' | 'format' }) {
+export function PreviewFileError({ reason }: { reason?: "size" | "format" }) {
   return (
     <p role="alert" className="m-auto px-4 text-center text-sm text-text-muted">
       {t(
-        reason === 'size'
-          ? 'messages.previewFileTooLarge'
-          : reason === 'format'
-            ? 'messages.unsupportedPreviewFile'
-            : 'messages.openPreviewFileFailed',
+        reason === "size"
+          ? "messages.previewFileTooLarge"
+          : reason === "format"
+            ? "messages.unsupportedPreviewFile"
+            : "messages.openPreviewFileFailed",
       )}
     </p>
   );
 }
 
 function PreviewFileBody({ content, filename }: { content: PreviewFileContent; filename: string }) {
-  if (content.kind === 'image') return <PreviewImage blob={content.blob} filename={filename} />;
+  if (content.kind === "image") return <PreviewImage blob={content.blob} filename={filename} />;
   return (
     <div className="min-h-0 flex-1 overflow-auto p-3">
-      {content.kind === 'markdown' ? (
+      {content.kind === "markdown" ? (
         <PreviewMarkdown text={content.text} />
       ) : (
         <pre className="whitespace-pre font-mono text-xs leading-relaxed">{content.text}</pre>

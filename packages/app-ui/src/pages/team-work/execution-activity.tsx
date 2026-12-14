@@ -2,7 +2,13 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ProjectWork } from "@ateam/shared";
 import { ArrowUpRightIcon } from "@/icons";
 import { t, useLocale } from "@/lib/i18n";
-import { executionBuckets, groupExecutionActivity, type ExecutionActivity, type ExecutionBucket, type ExecutionRange } from "./execution-activity-model";
+import {
+  executionBuckets,
+  groupExecutionActivity,
+  type ExecutionActivity,
+  type ExecutionBucket,
+  type ExecutionRange,
+} from "./execution-activity-model";
 import type { MemberWork, WorkEvidence } from "./team-work-model";
 import "./execution-activity.css";
 
@@ -21,7 +27,10 @@ function hourLabel(hour: number) {
 }
 
 export function ExecutionActivityChart({
-  rows, work, openTask, openEvidence,
+  rows,
+  work,
+  openTask,
+  openEvidence,
 }: {
   rows: readonly MemberWork[];
   work: ProjectWork;
@@ -29,8 +38,15 @@ export function ExecutionActivityChart({
   openEvidence: (entry: WorkEvidence) => void;
 }) {
   const language = useLocale();
-  const dayLabel = useMemo(() => new Intl.DateTimeFormat(language, { month: "numeric", day: "numeric" }), [language]);
-  const timeLabel = useMemo(() => new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), [language]);
+  const dayLabel = useMemo(
+    () => new Intl.DateTimeFormat(language, { month: "numeric", day: "numeric" }),
+    [language],
+  );
+  const timeLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    [language],
+  );
   const labelId = useId();
   const detailsId = useId();
   const [range, setRange] = useState<ExecutionRange>("today");
@@ -44,7 +60,15 @@ export function ExecutionActivityChart({
   }, [selected]);
   const calendarDay = new Date().setHours(0, 0, 0, 0);
   const buckets = useMemo(() => executionBuckets(range, calendarDay), [range, calendarDay]);
-  const series = useMemo(() => groupExecutionActivity(rows.map((row) => row.agent.id), work, buckets), [rows, work, buckets]);
+  const series = useMemo(
+    () =>
+      groupExecutionActivity(
+        rows.map((row) => row.agent.id),
+        work,
+        buckets,
+      ),
+    [rows, work, buckets],
+  );
   const column = buckets.findIndex((bucket) => bucket.start === selected?.start);
   const chosenBucket = buckets[column];
   const member = rows.find((row) => row.agent.id === selected?.agent);
@@ -69,14 +93,27 @@ export function ExecutionActivityChart({
         <div className="execution-activity-title">
           <h2 id={labelId}>{t("teamWork.executionActivity")}</h2>
           <span title={work.has_more_changes ? t("teamWork.boardWindowLimited") : undefined}>
-            {t(work.has_more_changes ? "teamWork.activityLoaded" : "teamWork.activityRecords", { count: eventsCount })}
+            {t(work.has_more_changes ? "teamWork.activityLoaded" : "teamWork.activityRecords", {
+              count: eventsCount,
+            })}
           </span>
         </div>
-        <div role="group" aria-label={t("teamWork.activityRange")} className="execution-activity-range">
+        <div
+          role="group"
+          aria-label={t("teamWork.activityRange")}
+          className="execution-activity-range"
+        >
           {(["today", "week"] as const).map((key) => (
-            <button type="button" className="focus-outline" key={key}
+            <button
+              type="button"
+              className="focus-outline"
+              key={key}
               aria-pressed={range === key}
-              onClick={() => { setRange(key); setSelected(undefined); }}>
+              onClick={() => {
+                setRange(key);
+                setSelected(undefined);
+              }}
+            >
               {t(key === "today" ? "teamWork.activityToday" : "teamWork.activityWeek")}
             </button>
           ))}
@@ -97,20 +134,33 @@ export function ExecutionActivityChart({
           <tbody>
             {rows.map(({ agent, name }) => (
               <tr key={agent.id}>
-                <th scope="row" title={name}><span dir="auto">{name}</span></th>
+                <th scope="row" title={name}>
+                  <span dir="auto">{name}</span>
+                </th>
                 {buckets.map((bucket, index) => {
                   const events = series.get(agent.id)?.[index] ?? [];
                   const { start } = bucket;
                   const picked = selected?.agent === agent.id && selected.start === start;
-                  const label = t("teamWork.activityCell", { name, period: period(bucket), count: events.length });
+                  const label = t("teamWork.activityCell", {
+                    name,
+                    period: period(bucket),
+                    count: events.length,
+                  });
                   return (
                     <td key={start}>
-                      <button type="button" className="focus-outline" aria-label={label} title={label}
-                        data-level={Math.min(4, events.length)} aria-pressed={picked} aria-controls={detailsId}
+                      <button
+                        type="button"
+                        className="focus-outline"
+                        aria-label={label}
+                        title={label}
+                        data-level={Math.min(4, events.length)}
+                        aria-pressed={picked}
+                        aria-controls={detailsId}
                         onClick={(event) => {
                           focusDetails.current = event.detail === 0 && !picked && events.length > 0;
                           setSelected(picked ? undefined : { agent: agent.id, start });
-                        }}>
+                        }}
+                      >
                         {events.length || <span aria-hidden>·</span>}
                       </button>
                     </td>
@@ -124,23 +174,38 @@ export function ExecutionActivityChart({
       <div ref={details} id={detailsId} className="execution-activity-details" aria-live="polite">
         {member && chosenBucket && selectedEvents && (
           <>
-            <h3>{member.name} · {period(chosenBucket)}</h3>
+            <h3>
+              {member.name} · {period(chosenBucket)}
+            </h3>
             {selectedEvents.length ? (
               <ul>
                 {selectedEvents.map((activity) => {
                   const { title, label } = activityLabel(activity);
                   return (
                     <li key={activity.kind + ":" + activity.key}>
-                      <time dateTime={new Date(activity.at).toISOString()}>{timeLabel.format(activity.at)}</time>
+                      <time dateTime={new Date(activity.at).toISOString()}>
+                        {timeLabel.format(activity.at)}
+                      </time>
                       <span>{label}</span>
-                      <button type="button" className="focus-outline" onClick={() => activate(activity)}>
-                        <strong dir="auto">{title}</strong><ArrowUpRightIcon aria-hidden />
+                      <button
+                        type="button"
+                        className="focus-outline"
+                        onClick={() => activate(activity)}
+                      >
+                        <strong dir="auto">{title}</strong>
+                        <ArrowUpRightIcon aria-hidden />
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            ) : <p>{t(work.has_more_changes ? "teamWork.activityLoadedEmpty" : "teamWork.activityEmpty")}</p>}
+            ) : (
+              <p>
+                {t(
+                  work.has_more_changes ? "teamWork.activityLoadedEmpty" : "teamWork.activityEmpty",
+                )}
+              </p>
+            )}
           </>
         )}
       </div>
