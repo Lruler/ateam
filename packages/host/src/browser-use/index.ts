@@ -113,7 +113,7 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
                 ...(setupRequired && {
                   setup_required: true,
                   message:
-                    'On the Agent’s Mac, set up Ego Lite and select a profile in Ateam Agent settings → MCP → Browser Use · Ego Lite.',
+                    'On the Agent’s Mac, enable Ego Lite in Ateam Agent settings → MCP → Browser Use · Ego Lite.',
                 }),
               }),
             },
@@ -125,7 +125,7 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
           content: [
             {
               type: 'text' as const,
-              text: 'The default browser setting could not be read. Open Ateam Browser Use settings to choose the browser again.',
+              text: 'The default browser setting could not be read. Enable Ego Lite again or switch to Chrome in Ateam Browser Use settings.',
             },
           ],
         };

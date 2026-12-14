@@ -45,8 +45,8 @@ deliverable when available.
 
 ## Browser Use on the Agent's computer
 For a new ordinary browser task, call browser_backend first. If it returns setup_required, ask the
-user to set up Ego Lite and choose a profile on the Agent’s Mac in Ateam Agent settings → MCP →
-Browser Use · Ego Lite, then wait for them before continuing. With a ready Ego profile use ego_*.
+user to enable Ego Lite on the Agent’s Mac in Ateam Agent settings → MCP →
+Browser Use · Ego Lite, then wait for them before continuing. When enabled, use ego_*.
 When it returns chrome, use browser_*. If the tool reports an error reading the settings or data
 directory, report the error and wait for the user to address it.
 When the user explicitly asks to operate the current Chrome or one of its existing tabs, use

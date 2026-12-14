@@ -17,7 +17,7 @@ function tool(
 
 export const BROWSER_BACKEND_TOOL = tool(
   'browser_backend',
-  'Read the default browser for a new task on this Agent computer. Call before ordinary browsing. If setup_required is true, complete Ego Lite setup on the Agent’s Mac first. Use ego_* with a ready Ego profile and browser_* when it returns chrome. A request to operate a current Chrome tab always uses browser_*.',
+  'Read the default browser for a new task on this Agent computer. Call before ordinary browsing. If setup_required is true, enable Ego Lite in Ateam Agent settings on the Agent’s Mac. Use ego_* when Ego Lite is enabled and browser_* when the result is chrome. A request to operate a current Chrome tab always uses browser_*.',
 );
 
 /** Deliberately omit raw browser-level CDP, daemon control and arbitrary target_id bypasses. */

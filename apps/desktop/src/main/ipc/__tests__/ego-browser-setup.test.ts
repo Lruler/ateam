@@ -19,21 +19,20 @@ describe("desktop Ego Lite setup IPC", () => {
   it("requires a signed-in Ateam desktop session before dispatching setup", () => {
     runEgoBrowserSetup.mockClear();
     const invoke = register(() => false);
-    expect(() => invoke({ type: "prepare" })).toThrow("sign-in is required");
+    expect(() => invoke({ type: "enable" })).toThrow("sign-in is required");
     expect(runEgoBrowserSetup).not.toHaveBeenCalled();
   });
 
-  it("uses the desktop's trusted data root for profile import", async () => {
+  it("enables Ego Lite against the desktop's trusted data root", async () => {
     const result = {
       supported: true,
       installed: true,
       defaultBrowser: "ego",
-      enabled: false,
-      profileId: null,
+      enabled: true,
     };
     runEgoBrowserSetup.mockResolvedValue(result);
     const invoke = register(() => true);
-    const action = { type: "import", profileId: "Profile 2" };
+    const action = { type: "enable" };
     await expect(invoke(action)).resolves.toBe(result);
     expect(runEgoBrowserSetup).toHaveBeenCalledWith("/test/mac-data", action);
   });

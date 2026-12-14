@@ -9,7 +9,11 @@ import {
 } from '../src/browser-use/ego-setup.js';
 
 const { execFile } = vi.hoisted(() => ({ execFile: vi.fn() }));
-const homeFixture = vi.hoisted(() => ({ path: '' }));
+const homeFixture = vi.hoisted(() => ({
+  path: '',
+  failSelectionRead: false,
+  failSelectionWrite: false,
+}));
 vi.mock('node:child_process', () => ({ execFile }));
 vi.mock('node:os', async (importOriginal) => ({
   ...(await importOriginal<typeof import('node:os')>()),
@@ -17,14 +21,28 @@ vi.mock('node:os', async (importOriginal) => ({
 }));
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();
-  const { homedir } = await import('node:os');
   return {
     ...actual,
     realpath: async (file: string) => {
-      if (file.startsWith('/Applications/') || file.startsWith(`${homedir()}/Applications/`)) {
+      if (
+        file.startsWith('/Applications/') ||
+        file.startsWith(`${homeFixture.path}/Applications/`)
+      ) {
         throw Object.assign(new Error('App not present in test fixture'), { code: 'ENOENT' });
       }
       return actual.realpath(file);
+    },
+    readFile: async (file: string, encoding: BufferEncoding) => {
+      if (homeFixture.failSelectionRead && file.endsWith('.json')) {
+        throw Object.assign(new Error('Could not read browser settings'), { code: 'EACCES' });
+      }
+      return actual.readFile(file, encoding);
+    },
+    rename: async (source: string, destination: string) => {
+      if (homeFixture.failSelectionWrite && destination.endsWith('.json')) {
+        throw new Error('Could not save browser settings');
+      }
+      return actual.rename(source, destination);
     },
   };
 });
@@ -32,16 +50,26 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
 let root: string;
 let cli: string;
+let egoProfiles: { id: string; isDefault?: boolean }[];
+const chromeProfiles = [
+  { dir_name: 'Default', is_default: false },
+  { dir_name: 'Profile 2', is_default: true },
+];
+const enabled = { supported: true, installed: true, enabled: true, defaultBrowser: 'ego' };
+const importArgs = ['import', '--browser', 'chrome', '--profile', 'Profile 2', '--no-default'];
 
 beforeEach(async () => {
   Object.defineProperty(process, 'platform', { ...platform, value: 'darwin' });
   homeFixture.path = await mkdtemp(join(tmpdir(), 'ateam-ego-setup-test-'));
+  homeFixture.failSelectionRead = false;
+  homeFixture.failSelectionWrite = false;
   root = join(homeFixture.path, 'studio');
   await mkdir(root);
   cli = join(
     root,
     'browser-use/ego/ego lite.app/Contents/Frameworks/ego Framework.framework/Versions/Current/Helpers/ego-browser',
   );
+  egoProfiles = [{ id: 'Default', isDefault: true }];
   execFile.mockReset();
 });
 
@@ -50,49 +78,55 @@ afterEach(async () => {
   await rm(homeFixture.path, { recursive: true, force: true });
 });
 
-async function installed() {
-  await mkdir(dirname(cli), { recursive: true });
-  await writeFile(cli, '', { mode: 0o700 });
+function mockEgoCli(
+  options: { noChrome?: boolean; failImport?: boolean; startDelay?: boolean } = {},
+) {
+  let serviceStarting = options.startDelay;
   execFile.mockImplementation((file: string, args: string[], _options, callback) => {
     if (file === '/usr/bin/codesign' && args.includes('-dv')) {
       callback(null, '', 'Identifier=com.citrolabs.ego.lite\nTeamIdentifier=JGQLC6YQYJ\n');
     } else if (file.endsWith('/ego-browser') && args[0] === 'nodejs') {
-      callback(
-        null,
-        '',
-        JSON.stringify({
-          profiles: [
-            { id: 'Default', name: 'Ego default' },
-            { id: 'Profile 1', name: 'Imported work' },
-          ],
-        }),
-      );
-    } else if (file.endsWith('/ego-browser') && args[1] === 'list') {
-      callback(
-        null,
-        '',
-        JSON.stringify({
-          success: true,
-          browser_sources: [
-            {
-              browser_source: 'chrome',
-              profiles: [
-                { dir_name: 'Default', display_name: 'Work', email: 'not-returned@example.test' },
-              ],
-            },
-            {
-              browser_source: 'edge',
-              profiles: [{ dir_name: 'Profile 5', display_name: 'Edge work' }],
-            },
-          ],
-        }),
-      );
+      if (serviceStarting) {
+        serviceStarting = false;
+        callback(new Error('service is starting'), '', '');
+        return;
+      }
+      callback(null, '', JSON.stringify({ profiles: egoProfiles }));
+    } else if (file.endsWith('/ego-browser') && args[0] === 'import' && args[1] === 'list') {
+      const sources = [{ browser_source: 'edge', profiles: [{ dir_name: 'Default' }] }];
+      if (!options.noChrome) sources.push({ browser_source: 'chrome', profiles: chromeProfiles });
+      callback(null, '', JSON.stringify({ success: true, browser_sources: sources }));
     } else if (file.endsWith('/ego-browser') && args[0] === 'import') {
+      if (options.failImport) {
+        callback(null, '', JSON.stringify({ success: false, new_profile_dirs: [] }));
+        return;
+      }
+      egoProfiles.push({ id: 'Profile 1' });
       callback(null, '', JSON.stringify({ success: true, new_profile_dirs: ['Profile 1'] }));
+    } else if (file === '/usr/bin/ditto') {
+      const destination = args[1];
+      const helperPath = cli.split('.app/')[1];
+      if (!destination || !helperPath) {
+        callback(new Error('Missing staged Ego Lite helper'), '', '');
+        return;
+      }
+      const stagedHelper = join(destination, helperPath);
+      void mkdir(dirname(stagedHelper), { recursive: true })
+        .then(() => writeFile(stagedHelper, '', { mode: 0o700 }))
+        .then(
+          () => callback(null, '', ''),
+          (error) => callback(error, '', ''),
+        );
     } else {
       callback(null, '', '');
     }
   });
+}
+
+async function installed(options?: Parameters<typeof mockEgoCli>[0]) {
+  await mkdir(dirname(cli), { recursive: true });
+  await writeFile(cli, '', { mode: 0o700 });
+  mockEgoCli(options);
 }
 
 async function savedSelection(contents: string) {
@@ -101,10 +135,16 @@ async function savedSelection(contents: string) {
   await writeFile(file, contents);
 }
 
+const callsTo = (file: string) => execFile.mock.calls.filter(([name]) => name === file);
+const importCommands = () =>
+  execFile.mock.calls.filter(
+    ([file, args]) => file.endsWith('/ego-browser') && args[1] === '--browser',
+  );
+
 describe('Ego Browser Use setup', () => {
-  it('keeps the authorized profile when this instance is reset and isolates other instances', async () => {
+  it('keeps an approved profile through a Studio reset and isolates other instances', async () => {
     await installed();
-    await runEgoBrowserSetup(root, { type: 'select', profileId: 'Profile 1' });
+    await runEgoBrowserSetup(root, { type: 'enable' });
     await rm(root, { recursive: true });
     await mkdir(root);
     await expect(readLocalBrowserPreference(root)).resolves.toEqual({
@@ -119,7 +159,7 @@ describe('Ego Browser Use setup', () => {
     });
   });
 
-  it('adopts a valid legacy selection and keeps a later switch to Chrome across a reset', async () => {
+  it('migrates the previous settings and safely switches to Chrome across a reset', async () => {
     await savedSelection('{"profileId":"Profile 1"}');
     const authorized = { browser: 'ego', profileId: 'Profile 1' };
     await expect(
@@ -129,7 +169,7 @@ describe('Ego Browser Use setup', () => {
     await mkdir(root);
     await expect(readLocalBrowserPreference(root)).resolves.toEqual(authorized);
 
-    await runEgoBrowserSetup(root, { type: 'select', profileId: null });
+    await runEgoBrowserSetup(root, { type: 'use-chrome' });
     await savedSelection('{"profileId":"Profile 1"}');
     await expect(readLocalBrowserPreference(root)).resolves.toEqual({ browser: 'chrome' });
     await rm(root, { recursive: true });
@@ -137,23 +177,23 @@ describe('Ego Browser Use setup', () => {
     await expect(readLocalBrowserPreference(root)).resolves.toEqual({ browser: 'chrome' });
   });
 
-  it('checks status without launching or installing the browser', async () => {
+  it('checks status without starting a browser or copying data', async () => {
     await expect(runEgoBrowserSetup(root, { type: 'status' })).resolves.toEqual({
       supported: true,
       installed: false,
       enabled: false,
       defaultBrowser: 'ego',
-      profileId: null,
     });
     await installed();
     await expect(runEgoBrowserSetup(root, { type: 'status' })).resolves.toMatchObject({
       installed: true,
+      enabled: false,
     });
     expect(execFile).not.toHaveBeenCalled();
   });
 
   it.each(['{broken', '{"profileId":7}'])(
-    'stops routing on a corrupt selection and allows reverting to Chrome',
+    'allows a corrupt configuration to switch to Chrome without launching Ego',
     async (selection) => {
       await savedSelection(selection);
       await expect(readLocalBrowserPreference(root)).rejects.toThrow('selection is invalid');
@@ -161,103 +201,136 @@ describe('Ego Browser Use setup', () => {
         installed: false,
         selectionInvalid: true,
       });
-      await expect(runEgoBrowserSetup(root, { type: 'select', profileId: null })).resolves.toEqual({
+      await expect(runEgoBrowserSetup(root, { type: 'use-chrome' })).resolves.toEqual({
         supported: true,
         installed: false,
         enabled: false,
         defaultBrowser: 'chrome',
-        profileId: null,
       });
-      await expect(readLocalBrowserPreference(root)).resolves.toEqual({ browser: 'chrome' });
       expect(execFile).not.toHaveBeenCalled();
     },
   );
 
-  it('keeps the chosen backend when the Ego Lite app is removed', async () => {
-    await savedSelection('{"profileId":"Profile 1"}');
-    await expect(runEgoBrowserSetup(root, { type: 'status' })).resolves.toMatchObject({
-      installed: false,
-      enabled: true,
-      profileId: 'Profile 1',
-    });
-  });
-
-  it('replaces a corrupt selection with a verified Ego profile', async () => {
-    await savedSelection('{broken');
-    await installed();
-    const status = await runEgoBrowserSetup(root, { type: 'select', profileId: 'Profile 1' });
-    expect(status.selectionInvalid).toBeUndefined();
-    expect(status).toMatchObject({ installed: true, enabled: true, profileId: 'Profile 1' });
+  it('uses the official default Chrome profile and activates the returned Ego profile', async () => {
+    await installed({ startDelay: true });
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).resolves.toEqual(enabled);
+    expect(callsTo('/usr/bin/open')).toHaveLength(1);
+    expect(callsTo('/usr/bin/open')[0]?.[1]).toEqual([
+      '-g',
+      '-a',
+      expect.stringMatching(/ego lite\.app$/),
+      '--args',
+      '--skip-onboarding',
+      '--no-startup-window',
+    ]);
+    expect(importCommands().map(([, args]) => args)).toEqual([importArgs]);
     await expect(readLocalBrowserPreference(root)).resolves.toEqual({
       browser: 'ego',
       profileId: 'Profile 1',
     });
   });
 
-  it('imports the selected Chrome profile through the official CLI and keeps the default unchanged', async () => {
+  it('retains the existing selected profile and reuses it after switching from Chrome', async () => {
     await installed();
-    await runEgoBrowserSetup(root, { type: 'select', profileId: 'Default' });
-    const result = await runEgoBrowserSetup(root, { type: 'import', profileId: 'Default' });
-    expect(result).toMatchObject({
-      enabled: true,
-      profileId: 'Default',
-      importedProfileId: 'Profile 1',
-      chromeProfiles: [{ id: 'Default', name: 'Work' }],
-      profiles: [
-        { id: 'Default', name: 'Ego default' },
-        { id: 'Profile 1', name: 'Imported work' },
-      ],
+    await savedSelection('{"profileId":"Profile 1"}');
+    egoProfiles.push({ id: 'Profile 1' });
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).resolves.toEqual(enabled);
+    await runEgoBrowserSetup(root, { type: 'use-chrome' });
+    await expect(readLocalBrowserPreference(root)).resolves.toEqual({ browser: 'chrome' });
+    await runEgoBrowserSetup(root, { type: 'enable' });
+    expect(importCommands()).toHaveLength(0);
+    await expect(readLocalBrowserPreference(root)).resolves.toEqual({
+      browser: 'ego',
+      profileId: 'Profile 1',
     });
-    expect(await readLocalBrowserPreference(root)).toEqual({
+  });
+
+  it('uses Ego Lite’s own default when Chrome has no local profiles', async () => {
+    await installed({ noChrome: true });
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).resolves.toEqual(enabled);
+    expect(importCommands()).toHaveLength(0);
+    await expect(readLocalBrowserPreference(root)).resolves.toEqual({
       browser: 'ego',
       profileId: 'Default',
     });
-    const calls = execFile.mock.calls.filter(
-      ([file, args]) => file.endsWith('/ego-browser') && args[1] === '--browser',
+  });
+
+  it('keeps Chrome active when the importer fails', async () => {
+    await installed({ failImport: true });
+    await runEgoBrowserSetup(root, { type: 'use-chrome' });
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).rejects.toThrow(
+      'could not copy the default Chrome profile',
     );
-    expect(calls.map(([, args]) => args)).toEqual([
-      ['import', '--browser', 'chrome', '--profile', 'Default', '--no-default'],
-    ]);
-    expect(JSON.stringify(result)).not.toContain('not-returned@example.test');
-    await runEgoBrowserSetup(root, { type: 'select', profileId: null });
-    expect(await readLocalBrowserPreference(root)).toEqual({ browser: 'chrome' });
+    await expect(readLocalBrowserPreference(root)).resolves.toEqual({ browser: 'chrome' });
   });
 
-  it('keeps the successful import receipt when refreshing the profile list fails', async () => {
+  it('keeps an unreadable authorization from triggering a new copy', async () => {
     await installed();
+    homeFixture.failSelectionRead = true;
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).rejects.toThrow(
+      'Could not read browser settings',
+    );
+    expect(callsTo('/usr/bin/open')).toHaveLength(0);
+    expect(importCommands()).toHaveLength(0);
+    await expect(runEgoBrowserSetup(root, { type: 'use-chrome' })).resolves.toMatchObject({
+      defaultBrowser: 'chrome',
+    });
+  });
+
+  it('retries a failed settings write without copying Chrome again', async () => {
+    await installed();
+    homeFixture.failSelectionWrite = true;
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).rejects.toThrow(
+      'Could not save browser settings',
+    );
+    await expect(readLocalBrowserPreference(root)).resolves.toEqual({
+      browser: 'ego',
+      profileId: null,
+    });
+    homeFixture.failSelectionWrite = false;
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).resolves.toEqual(enabled);
+    expect(importCommands()).toHaveLength(1);
+  });
+
+  it('serializes enable and browser preference writes during a migration', async () => {
+    await installed();
+    let markImportStarted!: () => void;
+    let finishImport!: () => void;
+    const importStarted = new Promise<void>((resolve) => {
+      markImportStarted = resolve;
+    });
     const run = execFile.getMockImplementation()!;
-    execFile.mockImplementation((file: string, args: string[], options, callback) => {
-      if (file.endsWith('/ego-browser') && args[0] === 'nodejs') {
-        callback(new Error('Profile list unavailable'), '', '');
-        return;
+    execFile.mockImplementation((file, args, options, callback) => {
+      if (file.endsWith('/ego-browser') && args[1] === '--browser') {
+        finishImport = () => run(file, args, options, callback);
+        markImportStarted();
+      } else {
+        run(file, args, options, callback);
       }
-      run(file, args, options, callback);
     });
-    const result = await runEgoBrowserSetup(root, { type: 'import', profileId: 'Default' });
-    expect(result).toMatchObject({
-      importedProfileId: 'Profile 1',
-      message: expect.stringContaining('imported'),
-    });
-    expect(result.profiles).toBeUndefined();
-    expect(
-      execFile.mock.calls.filter(
-        ([file, args]) => file.endsWith('/ego-browser') && args[1] === '--browser',
-      ),
-    ).toHaveLength(1);
+    const enable = runEgoBrowserSetup(root, { type: 'enable' });
+    await importStarted;
+    try {
+      await expect(runEgoBrowserSetup(root, { type: 'use-chrome' })).rejects.toThrow(
+        'already in progress',
+      );
+    } finally {
+      finishImport();
+    }
+    await expect(enable).resolves.toEqual(enabled);
   });
 
-  it('rejects unlisted profiles and refuses to use a helper from an unsigned app', async () => {
+  it('ignores private client-supplied profile settings and verifies the vendor app', async () => {
     await installed();
     await expect(
-      runEgoBrowserSetup(root, { type: 'select', profileId: 'Unknown' }),
-    ).rejects.toThrow('profile is unavailable');
-    await expect(
-      runEgoBrowserSetup(root, { type: 'import', profileId: '--clear-existing-profiles' }),
+      runEgoBrowserSetup(root, { type: 'enable', profileId: '--clear-existing-profiles' }),
     ).rejects.toThrow('Invalid');
-    expect(await readLocalBrowserPreference(root)).toEqual({ browser: 'ego', profileId: null });
     execFile.mockImplementation((_file, _args, _options, callback) => callback(null, '', ''));
-    await writeFile(cli, 'changed helper');
-    await expect(findEgoBrowserCli(root)).rejects.toThrow('Citro Labs signature');
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).rejects.toThrow(
+      'Citro Labs signature',
+    );
+    expect(callsTo('/usr/bin/open')).toHaveLength(0);
+    expect(importCommands()).toHaveLength(0);
   });
 
   it('shares successful verification until the signed installation changes', async () => {
@@ -268,52 +341,25 @@ describe('Ego Browser Use setup', () => {
     ]);
     await findEgoBrowserCli(root);
     const verifications = () =>
-      execFile.mock.calls.filter(
-        ([file, args]) => file === '/usr/bin/codesign' && args.includes('--verify'),
-      );
+      callsTo('/usr/bin/codesign').filter(([, args]) => args.includes('--verify'));
     expect(verifications()).toHaveLength(1);
     await writeFile(cli, 'new helper');
-    await findEgoBrowserCli(root);
+    await expect(findEgoBrowserCli(root)).resolves.toBe(cli.replace(/^\/var\//, '/private/var/'));
     expect(verifications()).toHaveLength(2);
   });
 
-  it('installs the verified official app only when setup is requested', async () => {
-    execFile.mockImplementation((file: string, args: string[], _options, callback) => {
-      if (file === '/usr/bin/ditto') {
-        const destination = args[1];
-        if (!destination) return callback(new Error('Missing staged app path'), '', '');
-        const stagedHelper = join(
-          destination,
-          'Contents/Frameworks/ego Framework.framework/Versions/Current/Helpers/ego-browser',
-        );
-        void mkdir(dirname(stagedHelper), { recursive: true })
-          .then(() => writeFile(stagedHelper, '', { mode: 0o700 }))
-          .then(
-            () => callback(null, '', ''),
-            (error) => callback(error, '', ''),
-          );
-      } else if (file === '/usr/bin/codesign' && args.includes('-dv')) {
-        callback(null, '', 'Identifier=com.citrolabs.ego.lite\nTeamIdentifier=JGQLC6YQYJ\n');
-      } else {
-        callback(null, '', '');
-      }
-    });
-    await expect(runEgoBrowserSetup(root, { type: 'prepare' })).resolves.toMatchObject({
-      installed: true,
-      enabled: false,
-    });
-    const invocations = execFile.mock.calls.map(([file]) => file);
-    expect(invocations[0]).toBe('/usr/bin/curl');
-    expect(execFile.mock.calls[0]?.[1]?.at(-1)).toMatch(
+  it('installs and activates the signed official app with the same enable action', async () => {
+    mockEgoCli();
+    await expect(runEgoBrowserSetup(root, { type: 'enable' })).resolves.toEqual(enabled);
+    expect(callsTo('/usr/bin/curl')[0]?.[1].at(-1)).toMatch(
       /^https:\/\/cdn\.ego\.app\/setup\/macos\/(arm64|x64)\//,
     );
-    expect(invocations).toContain('/usr/sbin/spctl');
+    const invocations = execFile.mock.calls.map(([file]) => file);
     expect(invocations.indexOf('/usr/sbin/spctl')).toBeLessThan(
       invocations.indexOf('/usr/bin/open'),
     );
-    await expect(runEgoBrowserSetup(root, { type: 'status' })).resolves.toMatchObject({
-      installed: true,
-    });
-    expect(execFile.mock.calls.filter(([file]) => file === '/usr/bin/curl')).toHaveLength(1);
+    expect(importCommands()).toHaveLength(1);
+    await expect(runEgoBrowserSetup(root, { type: 'status' })).resolves.toEqual(enabled);
+    expect(callsTo('/usr/bin/curl')).toHaveLength(1);
   });
 });

@@ -9,6 +9,9 @@ describe("default Browser Use capability", () => {
     const html = renderToStaticMarkup(React.createElement(CurrentChromeCard));
     expect(html).toContain(t("agents.browserUseTitle"));
     expect(html).toContain(t("agents.browserUseDefault"));
+    expect(html).toMatch(/<details[^>]*><summary/);
+    expect(html).not.toMatch(/<details[^>]*\bopen(?:\s|=|>)/);
+    expect(html).toContain(t("agents.browserUseConnectionHelp"));
     expect(html).toContain(t("agents.browserUseStatus"));
     expect(html).toContain("ateam browser chrome-setup");
     expect(html).toContain("chrome://inspect/#remote-debugging");

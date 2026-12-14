@@ -205,27 +205,14 @@ export interface ContextMenuCapability {
   show(menu: ContextMenu): Promise<ContextMenuChoice | null>;
 }
 
-export type EgoBrowserSetupAction =
-  | { type: "status" | "prepare" | "profiles" | "chrome-profiles" }
-  | { type: "import"; profileId: string }
-  | { type: "select"; profileId: string | null };
-
-export interface BrowserProfileChoice {
-  id: string;
-  name: string;
-}
+export type EgoBrowserSetupAction = { type: "status" | "enable" | "use-chrome" };
 
 export interface EgoBrowserSetupResult {
   supported: boolean;
   installed: boolean;
   defaultBrowser: "ego" | "chrome";
   enabled: boolean;
-  profileId: string | null;
   selectionInvalid?: boolean;
-  profiles?: BrowserProfileChoice[];
-  chromeProfiles?: BrowserProfileChoice[];
-  importedProfileId?: string;
-  message?: string;
 }
 
 export type EgoBrowserSetupCapability = (

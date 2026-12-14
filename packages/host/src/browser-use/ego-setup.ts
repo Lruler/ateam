@@ -15,6 +15,7 @@ import {
 } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 
 const APP_NAME = 'ego lite.app';
@@ -27,36 +28,27 @@ const CLI_TIMEOUT = 30_000;
 // The official importer may wait for the user's macOS Keychain confirmation.
 const IMPORT_TIMEOUT = 10 * 60_000;
 const busySetups = new Set<string>();
+const pendingImports = new Map<string, string>();
 
 const profileIdSchema = z
   .string()
   .min(1)
   .max(160)
   .refine((id) => !id.startsWith('-') && id !== '.' && id !== '..' && !/[/\\\p{Cc}]/u.test(id));
-const selectionSchema = z.object({ profileId: profileIdSchema.nullable() });
+const selectionSchema = z.object({
+  profileId: profileIdSchema.nullable(),
+  lastEgoProfileId: profileIdSchema.optional(),
+});
 type EgoSelection = z.infer<typeof selectionSchema>;
-const setupActionSchema = z.union([
-  z.object({ type: z.enum(['status', 'prepare', 'profiles', 'chrome-profiles']) }),
-  z.object({ type: z.literal('import'), profileId: profileIdSchema }),
-  z.object({ type: z.literal('select'), profileId: profileIdSchema.nullable() }),
-]);
-
-interface BrowserProfile {
-  id: string;
-  name: string;
-}
+const setupActionSchema = z.object({ type: z.enum(['status', 'enable', 'use-chrome']) }).strict();
+class InvalidEgoSelection extends Error {}
 
 export interface EgoBrowserSetupResult {
   supported: boolean;
   installed: boolean;
   enabled: boolean;
   defaultBrowser: 'ego' | 'chrome';
-  profileId: string | null;
   selectionInvalid?: boolean;
-  profiles?: BrowserProfile[];
-  chromeProfiles?: BrowserProfile[];
-  importedProfileId?: string;
-  message?: string;
 }
 
 interface Installation {
@@ -103,7 +95,13 @@ export async function readLocalBrowserPreference(
   dataRoot: string,
 ): Promise<LocalBrowserPreference> {
   if (!supportsEgoBrowser() || !isAbsolute(dataRoot)) return { browser: 'chrome' };
-  const destination = await preferencePath(dataRoot);
+  const selection = await resolveSelection(dataRoot, await preferencePath(dataRoot));
+  return selection?.profileId === null
+    ? { browser: 'chrome' }
+    : { browser: 'ego', profileId: selection?.profileId ?? null };
+}
+
+async function resolveSelection(dataRoot: string, destination: string) {
   let selection = await readSelection(destination);
   if (!selection) {
     const legacy = await readSelection(legacySelectionPath(dataRoot));
@@ -112,9 +110,7 @@ export async function readLocalBrowserPreference(
       selection = await readSelection(destination);
     }
   }
-  return selection?.profileId === null
-    ? { browser: 'chrome' }
-    : { browser: 'ego', profileId: selection?.profileId ?? null };
+  return selection;
 }
 
 async function readSelection(path: string): Promise<EgoSelection | undefined> {
@@ -123,8 +119,8 @@ async function readSelection(path: string): Promise<EgoSelection | undefined> {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
     if (error instanceof SyntaxError || error instanceof z.ZodError) {
-      throw new Error(
-        'The saved Ego Lite profile selection is invalid. Choose a profile again or switch to Chrome.',
+      throw new InvalidEgoSelection(
+        'The saved Ego Lite profile selection is invalid. Enable Ego Lite again in Browser Use settings.',
       );
     }
     throw error;
@@ -316,13 +312,13 @@ async function installEgoApp(dataRoot: string): Promise<Installation> {
   }
 }
 
-async function whilePreparing<T>(dataRoot: string, run: () => Promise<T>): Promise<T> {
-  if (busySetups.has(dataRoot)) throw new Error('Ego Lite setup is already in progress.');
-  busySetups.add(dataRoot);
+async function whilePreparing<T>(destination: string, run: () => Promise<T>): Promise<T> {
+  if (busySetups.has(destination)) throw new Error('Ego Lite setup is already in progress.');
+  busySetups.add(destination);
   try {
     return await run();
   } finally {
-    busySetups.delete(dataRoot);
+    busySetups.delete(destination);
   }
 }
 
@@ -341,9 +337,7 @@ function parseCliOutput(result: CommandResult): unknown {
       }
     }
   }
-  throw new Error(
-    'Ego Lite did not return a usable reply. Open the app and finish first-run setup.',
-  );
+  throw new Error('Ego Lite did not return a usable reply.');
 }
 
 async function egoCli(cli: string, args: string[], timeout = CLI_TIMEOUT): Promise<unknown> {
@@ -356,14 +350,16 @@ async function egoCli(cli: string, args: string[], timeout = CLI_TIMEOUT): Promi
 }
 
 const egoProfilesSchema = z.object({
-  profiles: z.array(z.object({ id: profileIdSchema, name: z.string() })),
+  profiles: z.array(z.object({ id: profileIdSchema, isDefault: z.boolean().optional() })),
 });
 const chromeProfilesSchema = z.object({
   success: z.literal(true),
   browser_sources: z.array(
     z.object({
       browser_source: z.string(),
-      profiles: z.array(z.object({ dir_name: profileIdSchema, display_name: z.string() })),
+      profiles: z.array(
+        z.object({ dir_name: profileIdSchema, is_default: z.boolean().optional() }),
+      ),
     }),
   ),
 });
@@ -372,29 +368,53 @@ const importResultSchema = z.object({
   new_profile_dirs: z.array(profileIdSchema),
 });
 
-async function getEgoProfiles(cli: string): Promise<BrowserProfile[]> {
-  const raw = await egoCli(cli, [
-    'nodejs',
-    '-e',
-    'console.log(JSON.stringify(await listProfiles()));',
-  ]);
+async function getEgoProfiles(cli: string, timeout: number) {
+  const raw = await egoCli(
+    cli,
+    ['nodejs', '-e', 'console.log(JSON.stringify(await listProfiles()));'],
+    timeout,
+  );
   const result = egoProfilesSchema.safeParse(raw);
   if (!result.success) throw new Error('Could not read the available Ego Lite profiles.');
   return result.data.profiles;
 }
 
-async function getChromeProfiles(cli: string): Promise<BrowserProfile[]> {
+async function launchEgo(installation: Installation) {
+  const launch = await command('/usr/bin/open', [
+    '-g',
+    '-a',
+    installation.app,
+    '--args',
+    '--skip-onboarding',
+    '--no-startup-window',
+  ]);
+  if (!launch.ok) throw new Error('Could not start Ego Lite.');
+  // Launch Services can return before the browser's CLI service accepts connections.
+  const deadline = Date.now() + CLI_TIMEOUT;
+  while (true) {
+    try {
+      return await getEgoProfiles(installation.cli, Math.max(1, deadline - Date.now()));
+    } catch (error) {
+      if (Date.now() + 250 >= deadline) throw error;
+      await delay(250);
+    }
+  }
+}
+
+async function defaultChromeProfile(cli: string) {
   const raw = await egoCli(cli, ['import', 'list']);
   const result = chromeProfilesSchema.safeParse(raw);
   if (!result.success) throw new Error('Could not read the available Chrome profiles.');
-  return result.data.browser_sources
+  const profiles = result.data.browser_sources
     .filter((source) => source.browser_source === 'chrome')
-    .flatMap(({ profiles }) =>
-      profiles.map(({ dir_name, display_name }) => ({
-        id: dir_name,
-        name: display_name,
-      })),
-    );
+    .flatMap((source) => source.profiles);
+  if (!profiles.length) return;
+  const profile =
+    profiles.find((item) => item.is_default) ??
+    profiles.find((item) => item.dir_name === 'Default') ??
+    (profiles.length === 1 ? profiles[0] : undefined);
+  if (!profile) throw new Error('Chrome did not identify a default profile for Ego Lite.');
+  return profile.dir_name;
 }
 
 export async function runEgoBrowserSetup(
@@ -404,89 +424,92 @@ export async function runEgoBrowserSetup(
   if (!isAbsolute(dataRoot)) throw new Error('The Ateam data directory must be an absolute path.');
   const parsed = setupActionSchema.safeParse(rawAction);
   if (!parsed.success) throw new Error('Invalid Ego Lite setup request.');
-  const action = parsed.data;
-  const canPrepare = supportsEgoBrowser();
-  if (!canPrepare && action.type !== 'status') {
+  const { type } = parsed.data;
+  if (!supportsEgoBrowser()) {
+    if (type === 'status') {
+      return { supported: false, installed: false, enabled: false, defaultBrowser: 'chrome' };
+    }
     throw new Error('Ateam supports preparing Ego Lite on macOS.');
   }
-  if (action.type === 'select' && action.profileId === null) {
-    // Recovery must work even when the old selection cannot be parsed or the App was removed.
-    await writeSelection(await preferencePath(dataRoot), { profileId: null });
-  }
-  const [installed, selection] = await Promise.all([
-    findInstallation(dataRoot),
-    readLocalBrowserPreference(dataRoot).then(
-      (preference) => ({ preference, invalid: false }),
-      () => ({ preference: null, invalid: true }),
-    ),
-  ]);
-  const profileId = selection.preference?.browser === 'ego' ? selection.preference.profileId : null;
-  const status: EgoBrowserSetupResult = {
-    supported: canPrepare,
-    installed: Boolean(installed),
-    enabled: profileId !== null,
-    defaultBrowser: selection.preference?.browser ?? 'ego',
-    profileId,
-    ...(selection.invalid ? { selectionInvalid: true } : {}),
-  };
-  if (action.type === 'status' || (action.type === 'select' && action.profileId === null))
-    return status;
-  if (action.type === 'prepare') {
-    return whilePreparing(dataRoot, async () => {
-      const installation = installed ?? (await installEgoApp(dataRoot));
-      await verifyInstallation(installation);
-      if (!(await command('/usr/bin/open', ['-a', installation.app])).ok) {
-        throw new Error('Could not open Ego Lite.');
-      }
-      return { ...status, installed: true };
-    });
-  }
-  if (!installed) throw new Error('Prepare Ego Lite before choosing or importing a profile.');
-  await verifyInstallation(installed);
-  if (action.type === 'profiles')
-    return { ...status, profiles: await getEgoProfiles(installed.cli) };
-  if (action.type === 'chrome-profiles')
-    return { ...status, chromeProfiles: await getChromeProfiles(installed.cli) };
-  if (action.type === 'select') {
-    const profiles = await getEgoProfiles(installed.cli);
-    if (!profiles.some(({ id }) => id === action.profileId))
-      throw new Error('That Ego Lite profile is unavailable.');
-    await writeSelection(await preferencePath(dataRoot), { profileId: action.profileId });
+  const destination = await preferencePath(dataRoot);
+  if (type === 'status') {
+    const [installation, state] = await Promise.all([
+      findInstallation(dataRoot),
+      resolveSelection(dataRoot, destination).then(
+        (selection) => ({ selection, invalid: false }),
+        () => ({ selection: undefined, invalid: true }),
+      ),
+    ]);
     return {
-      supported: canPrepare,
-      installed: true,
-      enabled: true,
-      defaultBrowser: 'ego',
-      profileId: action.profileId,
-      profiles,
+      supported: true,
+      installed: Boolean(installation),
+      enabled: Boolean(state.selection?.profileId),
+      defaultBrowser: state.selection?.profileId === null ? 'chrome' : 'ego',
+      ...(state.invalid && { selectionInvalid: true }),
     };
   }
-  if (action.type !== 'import') return status;
-  return whilePreparing(dataRoot, async () => {
-    const chromeProfiles = await getChromeProfiles(installed.cli);
-    if (!chromeProfiles.some(({ id }) => id === action.profileId)) {
-      throw new Error('That Chrome profile is unavailable.');
+  return whilePreparing(destination, async () => {
+    const [installed, saved] = await Promise.all([
+      findInstallation(dataRoot).catch((error) => {
+        if (type === 'use-chrome') return undefined;
+        throw error;
+      }),
+      resolveSelection(dataRoot, destination).catch((error) => {
+        if (type === 'use-chrome' || error instanceof InvalidEgoSelection) return undefined;
+        throw error;
+      }),
+    ]);
+    const remembered =
+      pendingImports.get(destination) ?? saved?.profileId ?? saved?.lastEgoProfileId;
+    if (type === 'use-chrome') {
+      await writeSelection(destination, {
+        profileId: null,
+        ...(remembered && { lastEgoProfileId: remembered }),
+      });
+      pendingImports.delete(destination);
+      return {
+        supported: true,
+        installed: Boolean(installed),
+        enabled: false,
+        defaultBrowser: 'chrome',
+      };
     }
+
+    const installation = installed ?? (await installEgoApp(dataRoot));
+    await verifyInstallation(installation);
+    const profiles = await launchEgo(installation);
+    const profileId =
+      remembered && profiles.some((profile) => profile.id === remembered)
+        ? remembered
+        : await importOrUseDefault(installation.cli, profiles);
+    // A retry after a local write failure can bind the committed import without copying it again.
+    pendingImports.set(destination, profileId);
+    await writeSelection(destination, { profileId });
+    pendingImports.delete(destination);
+    return { supported: true, installed: true, enabled: true, defaultBrowser: 'ego' };
+  });
+}
+
+async function importOrUseDefault(
+  cli: string,
+  egoProfiles: z.infer<typeof egoProfilesSchema>['profiles'],
+): Promise<string> {
+  const chromeProfile = await defaultChromeProfile(cli);
+  if (chromeProfile) {
     const raw = await egoCli(
-      installed.cli,
-      ['import', '--browser', 'chrome', '--profile', action.profileId, '--no-default'],
+      cli,
+      ['import', '--browser', 'chrome', '--profile', chromeProfile, '--no-default'],
       IMPORT_TIMEOUT,
     );
     const result = importResultSchema.safeParse(raw);
     if (!result.success || result.data.new_profile_dirs.length !== 1) {
-      throw new Error('Ego Lite did not confirm that the selected Chrome profile was imported.');
+      throw new Error('Ego Lite could not copy the default Chrome profile.');
     }
-    const importedProfileId = result.data.new_profile_dirs[0];
-    const imported = { ...status, chromeProfiles, importedProfileId };
-    try {
-      return { ...imported, profiles: await getEgoProfiles(installed.cli) };
-    } catch {
-      // The vendor has already written the new profile. Keep the successful receipt
-      // so the caller refreshes the list instead of importing the same data again.
-      return {
-        ...imported,
-        message: 'Chrome profile imported. Refresh the Ego Lite profiles to continue.',
-      };
-    }
-  });
+    return result.data.new_profile_dirs[0]!;
+  }
+  const profile =
+    egoProfiles.find((item) => item.isDefault) ??
+    (egoProfiles.length === 1 ? egoProfiles[0] : undefined);
+  if (!profile) throw new Error('Ego Lite did not provide a default profile.');
+  return profile.id;
 }

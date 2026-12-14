@@ -435,7 +435,7 @@ export class EgoBrowserBridge {
             name === 'ego_finish' ? null : await readLocalBrowserPreference(this.dataRoot);
           const selectedProfileId = preference?.browser === 'ego' ? preference.profileId : null;
           if (selectedProfileId === null && name !== 'ego_finish')
-            throw new Error('Choose an Ego Lite profile in Ateam Browser Use settings first.');
+            throw new Error('Enable Ego Lite in Ateam Browser Use settings first.');
           if (!existing && name !== 'ego_open') throw new Error('Open an Ego Lite page first.');
           if (existing && existing.profileId !== selectedProfileId && name !== 'ego_finish') {
             throw new Error(
@@ -479,11 +479,10 @@ export class EgoBrowserBridge {
           const cli = await findEgoBrowserCli(this.dataRoot);
           if (!cli)
             throw new Error(
-              'Ego Lite is unavailable. Prepare the browser in Ateam Browser Use settings.',
+              'Ego Lite is unavailable. Enable it again in Ateam Browser Use settings.',
             );
           const profileId = existing?.profileId ?? selectedProfileId;
-          if (!profileId)
-            throw new Error('Choose an Ego Lite profile in Ateam Browser Use settings first.');
+          if (!profileId) throw new Error('Enable Ego Lite in Ateam Browser Use settings first.');
           const state = existing ?? {
             name: `Ateam ${randomUUID()}`,
             profileId,
