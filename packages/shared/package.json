@@ -19,8 +19,7 @@
     "./cli-command-manifest": "./src/cli-command-manifest.ts",
     "./reference-markdown": "./src/reference-markdown.ts",
     "./driver": "./src/driver/index.ts",
-    "./app-data-layout": "./src/app-data-layout.ts",
-    "./legacy-brand": "./src/legacy-brand.ts"
+    "./app-data-layout": "./src/app-data-layout.ts"
   },
   "scripts": {
     "fmt": "oxfmt .",

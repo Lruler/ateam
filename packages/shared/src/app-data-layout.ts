@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { existsSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,11 +7,6 @@ import {
   INSTALLATION_ID_FILENAME,
   SERVER_CONFIG_FILENAME,
 } from './config.js';
-import {
-  LEGACY_APP_ROOT_DIRS,
-  LEGACY_APP_ROOT_ENV_VARS,
-  LEGACY_DATABASE_FILENAME,
-} from './legacy-brand.js';
 
 /**
  * #task:1597/#task:1598 — the ONE app-data path authority
@@ -28,17 +22,11 @@ export const COMPUTER_BINDING_FILENAME = 'computer-binding.json';
 
 export const ATEAM_DATA_DIR_ENV = 'ATEAM_DATA_DIR';
 
-/** A blank value is unset. Older launchers set the legacy variables. */
+/** A blank value is unset. */
 export function appRootEnvOverride(
   env: Record<string, string | undefined> = process.env,
 ): string | null {
-  const current = env[ATEAM_DATA_DIR_ENV]?.trim();
-  if (current) return current;
-  for (const name of LEGACY_APP_ROOT_ENV_VARS) {
-    const legacy = env[name]?.trim();
-    if (legacy) return legacy;
-  }
-  return null;
+  return env[ATEAM_DATA_DIR_ENV]?.trim() || null;
 }
 
 /** Select the data root shared by Desktop, the CLI and the daemon. */
@@ -49,37 +37,7 @@ export function defaultAppRoot(
   const override = appRootEnvOverride(env);
   if (override !== null) return override;
 
-  const homeDir = home();
-  const root = join(homeDir, '.ateam');
-  if (existsSync(root)) return root;
-  for (const legacy of LEGACY_APP_ROOT_DIRS) {
-    const legacyRoot = join(homeDir, legacy);
-    if (existsSync(legacyRoot)) return legacyRoot;
-  }
-  return root;
-}
-
-/**
- * Move a data root created under a former product name to `~/.ateam`, taking the
- * embedded database with it. Returns the new root, or null when the root is
- * already current, already moved, or was never a default root. The caller must
- * hold the desktop single-instance lock so no other process has the root open.
- */
-export function migrateLegacyAppRoot(
-  current: string,
-  home: () => string = homedir,
-): string | null {
-  const target = join(home(), '.ateam');
-  const isLegacy = LEGACY_APP_ROOT_DIRS.some((dir) => current === join(home(), dir));
-  if (!isLegacy || existsSync(target) || !existsSync(current)) return null;
-  renameSync(current, target);
-  const embedded = join(target, 'embedded-server');
-  for (const suffix of ['', '-wal', '-shm']) {
-    const from = join(embedded, `${LEGACY_DATABASE_FILENAME}${suffix}`);
-    const to = join(embedded, `ateam.db${suffix}`);
-    if (existsSync(from) && !existsSync(to)) renameSync(from, to);
-  }
-  return target;
+  return join(home(), '.ateam');
 }
 
 /**
@@ -311,17 +269,9 @@ export function resolveServerDataPaths(dataRoot: string): EmbeddedServerPaths & 
   };
 }
 
-/**
- * The database file a data root already owns. A root migrated by the desktop
- * carries `ateam.db`; an un-migrated root still carries the legacy filename,
- * and opening a fresh empty database there would silently drop the user's
- * workspace. New roots get the current name.
- */
+/** The database file a data root owns. */
 export function resolveDatabasePath(dir: string): string {
-  const current = join(dir, 'ateam.db');
-  if (existsSync(current)) return current;
-  const legacy = join(dir, LEGACY_DATABASE_FILENAME);
-  return existsSync(legacy) ? legacy : current;
+  return join(dir, 'ateam.db');
 }
 
 export function resolveDesktopAppPaths(appRoot: string): DesktopAppPaths {

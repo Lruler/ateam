@@ -21,4 +21,4 @@ A fresh profile has no teammates or project history. Create a project and open i
 - For a change to agent visibility, test a viewer who cannot open the underlying conversation. Preserve that restriction in counts, lists and links.
 - Describe the behavior and verification in the pull request. Include before/after screenshots for visible changes, and identify any checks you could not run.
 
-The repository retains the upstream copyright and [Apache-2.0 license](LICENSE). Include the license and attribution for any third-party material you contribute.
+The repository is released under the [Apache-2.0 license](LICENSE). Include the license and attribution for any third-party material you contribute.

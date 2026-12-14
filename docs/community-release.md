@@ -1,6 +1,6 @@
 # 社区发行
 
-Ateam 的社区仓库发布桌面、服务端、Host、CLI、可选飞书连接器和官网。源码发行应保留 `LICENSE`、`NOTICE` 及适用的独立素材说明。见 [COMMUNITY.md](../COMMUNITY.md)。
+Ateam 的社区仓库发布桌面、服务端、Host、CLI、可选飞书连接器和官网。源码发行应保留 `LICENSE` 及适用的独立素材说明。见 [COMMUNITY.md](../COMMUNITY.md)。
 
 ## 本机验证
 

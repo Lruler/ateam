@@ -8,7 +8,6 @@ import {
   loadOrCreateServerConfig,
   ateamDir,
   writeServerConfig,
-  migrateLegacyElectronProfile,
 } from "../shell/config.js";
 
 const fixtureParent = process.env.ATEAM_DATA_DIR;
@@ -79,26 +78,23 @@ describe("desktop config storage", () => {
 
 describe("Desktop root and Electron redirect policy", () => {
   afterEach(() => vi.unstubAllEnvs());
-  it.each([undefined, "", "   ", "/x/y", " /x/y "])(
-    "handles ATEAM_DATA_DIR=%s",
-    (value) => {
-      vi.stubEnv("ATEAM_DATA_DIR", value);
-      vi.stubEnv("SILVERHAND_DIR", undefined);
-      const configured = value !== undefined && value.trim() !== "";
-      const defaultRoot = defaultAppRoot({});
-      expect(ateamDir()).toBe(configured ? "/x/y" : defaultRoot);
-      const defaultNested = resolveDesktopAppPaths(defaultRoot).desktop.electronUserData;
-      expect(electronUserDataPath(fixtureParent, "Ateam")).toBe(
-        configured
-          ? join("/x/y", "desktop", "electron-user-data")
-          : (existsSync(defaultNested) ? defaultNested : join(fixtureParent, "Ateam")),
-      );
-    },
-  );
+  it.each([undefined, "", "   ", "/x/y", " /x/y "])("handles ATEAM_DATA_DIR=%s", (value) => {
+    vi.stubEnv("ATEAM_DATA_DIR", value);
+    const configured = value !== undefined && value.trim() !== "";
+    const defaultRoot = defaultAppRoot({});
+    expect(ateamDir()).toBe(configured ? "/x/y" : defaultRoot);
+    const defaultNested = resolveDesktopAppPaths(defaultRoot).desktop.electronUserData;
+    expect(electronUserDataPath(fixtureParent, "Ateam")).toBe(
+      configured
+        ? join("/x/y", "desktop", "electron-user-data")
+        : existsSync(defaultNested)
+          ? defaultNested
+          : join(fixtureParent, "Ateam"),
+    );
+  });
 
   it("reuses the same Electron profile with the default data root or an equivalent override", () => {
     vi.stubEnv("ATEAM_DATA_DIR", undefined);
-    vi.stubEnv("SILVERHAND_DIR", undefined);
     const appData = mkdtempSync(join(fixtureParent, "app-data-"));
     try {
       mkdirSync(join(appData, "Ateam"));
@@ -109,53 +105,6 @@ describe("Desktop root and Electron redirect policy", () => {
       );
       vi.stubEnv("ATEAM_DATA_DIR", `${defaultAppRoot({})}/.`);
       expect(electronUserDataPath(appData, "Ateam")).toBe(join(appData, "Ateam"));
-    } finally {
-      rmSync(appData, { recursive: true, force: true });
-    }
-  });
-
-  it("falls back to a profile named under a former product name until it is migrated", () => {
-    vi.stubEnv("ATEAM_DATA_DIR", undefined);
-    vi.stubEnv("SILVERHAND_DIR", undefined);
-    const appData = mkdtempSync(join(fixtureParent, "app-data-"));
-    try {
-      mkdirSync(join(appData, "Done"));
-      mkdirSync(join(appData, "Maestro-remote-server"));
-      expect(electronUserDataPath(appData, "Ateam")).toBe(join(appData, "Done"));
-      expect(electronUserDataPath(appData, "Ateam-remote-server")).toBe(
-        join(appData, "Maestro-remote-server"),
-      );
-      mkdirSync(join(appData, "Ateam"));
-      expect(electronUserDataPath(appData, "Ateam")).toBe(join(appData, "Ateam"));
-    } finally {
-      rmSync(appData, { recursive: true, force: true });
-    }
-  });
-});
-
-describe("legacy Electron profile migration", () => {
-  it("moves a profile named under a former product name exactly once", () => {
-    const appData = mkdtempSync(join(tmpdir(), "ateam-profile-"));
-    try {
-      mkdirSync(join(appData, "Done"));
-      expect(migrateLegacyElectronProfile(appData, "Ateam")).toBe(true);
-      expect(existsSync(join(appData, "Ateam"))).toBe(true);
-      expect(existsSync(join(appData, "Done"))).toBe(false);
-      expect(migrateLegacyElectronProfile(appData, "Ateam")).toBe(false);
-    } finally {
-      rmSync(appData, { recursive: true, force: true });
-    }
-  });
-
-  it("leaves an existing Ateam profile and a missing legacy profile in place", () => {
-    const appData = mkdtempSync(join(tmpdir(), "ateam-profile-"));
-    try {
-      mkdirSync(join(appData, "Ateam"));
-      mkdirSync(join(appData, "Maestro"));
-      expect(migrateLegacyElectronProfile(appData, "Ateam")).toBe(false);
-      expect(existsSync(join(appData, "Maestro"))).toBe(true);
-
-      expect(migrateLegacyElectronProfile(appData, "Ateam-remote-server")).toBe(false);
     } finally {
       rmSync(appData, { recursive: true, force: true });
     }

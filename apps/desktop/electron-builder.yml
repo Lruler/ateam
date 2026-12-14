@@ -6,7 +6,7 @@
 
 appId: internal.ateam.desktop
 productName: Ateam
-copyright: See Contents/Resources/NOTICE and LICENSE.
+copyright: See Contents/Resources/LICENSE.
 
 directories:
   # Where electron-builder looks for icons / entitlements / dmg
@@ -66,8 +66,6 @@ extraResources:
     to: third-party/LICENSES.chromium.html
   - from: ../../LICENSE
     to: LICENSE
-  - from: ../../NOTICE
-    to: NOTICE
   - from: ../../COMMUNITY.md
     to: COMMUNITY.md
   - from: ../../website/assets/portraits/credits.json

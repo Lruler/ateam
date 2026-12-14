@@ -50,7 +50,7 @@ async function senderIcon(sender: MessageAuthorDto): Promise<BannerNotice["icon"
   return picture ? { image: picture } : { glyph: iconMarkup(UserIcon), ground: true };
 }
 
-const AUTOLINK = /<((?:ateam|silverhand|maestro):\/\/[^\s<>]+)>/g;
+const AUTOLINK = /<(ateam:\/\/[^\s<>]+)>/g;
 
 /** The excerpt is the source body's raw bytes; references and locators read as
  *  the names a chip would show, everything else stays as written. */

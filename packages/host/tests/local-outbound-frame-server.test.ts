@@ -254,8 +254,6 @@ function agentMaterializeCommand(id: string): OutboundServerToDaemonCommandFrame
 describe('deriveLocalOutboundFrameSocketPath', () => {
   it('derives ~/.ateam/run/daemon-outbound.sock for a fresh data root', () => {
     vi.stubEnv('ATEAM_DATA_DIR', undefined);
-    vi.stubEnv('SILVERHAND_DIR', undefined);
-    vi.stubEnv('DONE_DATA_DIR', undefined);
     expect(deriveLocalOutboundFrameSocketPath('/home/x')).toBe(
       '/home/x/.ateam/run/daemon-outbound.sock',
     );

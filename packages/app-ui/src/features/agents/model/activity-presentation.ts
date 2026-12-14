@@ -122,9 +122,7 @@ function commandEnd(inner: string, start: number): number {
  * `sleep 5 && ateam task claim 9` (prefix) nor `ateam task create &&
  * echo --task-number 5` (suffix) can leak a number/flag into it.
  */
-function findAteamCommand(
-  inner: string,
-): { noun: string; verb?: string; args: string } | null {
+function findAteamCommand(inner: string): { noun: string; verb?: string; args: string } | null {
   let quote: string | null = null;
   let atCmdPos = true;
   for (let i = 0; i < inner.length; i++) {
@@ -145,7 +143,7 @@ function findAteamCommand(
     }
     if (atCmdPos) {
       const slice = inner.slice(i);
-      const m = /^(?:ateam|silverhand|maestro)\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i.exec(slice);
+      const m = /^ateam\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i.exec(slice);
       if (m) {
         const argsStart = m[0].length;
         return {

@@ -37,18 +37,9 @@ impl MessageReference {
 
 /// The destination form a reference takes in a body: `ateam://agent/Alice`.
 const REFERENCE_PREFIX: &str = "ateam://";
-/// Schemes earlier releases wrote into stored bodies. Read so an old message still
-/// addresses its author's intended recipient; every new body uses the current one.
-const LEGACY_REFERENCE_PREFIXES: [&str; 2] = ["silverhand://", "maestro://"];
 
 fn strip_reference_prefix(destination: &str) -> Option<&str> {
-    destination
-        .strip_prefix(REFERENCE_PREFIX)
-        .or_else(|| {
-            LEGACY_REFERENCE_PREFIXES
-                .iter()
-                .find_map(|prefix| destination.strip_prefix(prefix))
-        })
+    destination.strip_prefix(REFERENCE_PREFIX)
 }
 
 /// Reads one link destination. Nothing else is a reference: not a different

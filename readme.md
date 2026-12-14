@@ -47,4 +47,4 @@ See the [testing guide](docs/testing.md), [contributing guide](CONTRIBUTING.md) 
 
 ## License
 
-Ateam retains [upstream Silverhand attribution](NOTICE) and the [Apache-2.0 license](LICENSE) for code. Artwork and trademarks keep their respective rights. [Community scope and artwork record](COMMUNITY.md)
+Ateam is released under the [Apache-2.0 license](LICENSE). Artwork and trademarks keep their respective rights. [Community scope and artwork record](COMMUNITY.md)

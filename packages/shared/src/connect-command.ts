@@ -1,5 +1,3 @@
-import { LEGACY_BUNDLED_DAEMON_RECIPES, LEGACY_DAEMON_NPM_SPEC } from './legacy-brand.js';
-
 // Single source of truth for the `ateam-daemon connect` command shape.
 //
 // The connect command is assembled at the EDGE (the desktop that knows which
@@ -35,15 +33,9 @@ export const CONNECT_ARG_STDERR = '--stderr';
 export const CONNECT_SUBCOMMAND = 'connect';
 export const STOP_SUBCOMMAND = 'stop';
 
-/** Whether the spec resolves to the daemon bundled with this release. Older
- *  servers still return their pre-rename recipe, which names the same bundle. */
+/** Whether the spec resolves to the daemon bundled with this release. */
 export function usesBundledDaemon(spec: string): boolean {
-  return (
-    spec === 'file:./ateam-daemon.tgz' ||
-    spec === '@ateam-ai/daemon@latest' ||
-    LEGACY_BUNDLED_DAEMON_RECIPES.some((recipe) => recipe === spec) ||
-    spec === LEGACY_DAEMON_NPM_SPEC
-  );
+  return spec === 'file:./ateam-daemon.tgz' || spec === '@ateam-ai/daemon@latest';
 }
 
 export interface ConnectCommandParams {

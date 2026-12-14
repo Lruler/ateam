@@ -1,4 +1,4 @@
-import { existsSync, promises as fs, realpathSync, renameSync } from "node:fs";
+import { existsSync, promises as fs, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -38,34 +38,7 @@ export function electronUserDataPath(
 
   const current = join(appData, appName);
   if (existsSync(current)) return current;
-  // Profiles created before the rename keep working until the desktop migrates them.
-  const legacyNames =
-    appName === "Ateam" ? ["Done", "Maestro"] : ["Done-remote-server", "Maestro-remote-server"];
-  for (const legacy of legacyNames) {
-    const path = join(appData, legacy);
-    if (existsSync(path)) return path;
-  }
   return existsSync(nested) ? nested : current;
-}
-
-/** Move an Electron profile named under a former product name to the Ateam name.
- *  Returns true when the directory moved, which means the running process is now
- *  holding a path that no longer exists and must relaunch. */
-export function migrateLegacyElectronProfile(
-  appData: string,
-  appName: "Ateam" | "Ateam-remote-server",
-): boolean {
-  const target = join(appData, appName);
-  if (existsSync(target)) return false;
-  const legacyNames =
-    appName === "Ateam" ? ["Done", "Maestro"] : ["Done-remote-server", "Maestro-remote-server"];
-  for (const legacy of legacyNames) {
-    const path = join(appData, legacy);
-    if (!existsSync(path)) continue;
-    renameSync(path, target);
-    return true;
-  }
-  return false;
 }
 
 export async function loadOrCreateServerConfig(): Promise<ServerConfig> {

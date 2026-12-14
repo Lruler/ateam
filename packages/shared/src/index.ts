@@ -37,7 +37,6 @@ export * from './opencode-config.js';
 export * from './platform-prompt.js';
 export * from './proxy-env.js';
 export * from './reference.js';
-export * from './legacy-brand.js';
 export * from './runtime-catalog.js';
 export * from './runtime-delivery-presentation.js';
 export * from './seq.js';

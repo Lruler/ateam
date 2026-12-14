@@ -3,7 +3,6 @@ import {
   ENTITY_NAME_MAX_LENGTH,
   ParticipantNameSchema,
 } from './api/name.js';
-import { LEGACY_REFERENCE_PREFIXES } from './legacy-brand.js';
 
 /**
  * #task:2000 — the canonical way a message body names a participant.
@@ -80,7 +79,7 @@ export interface Reference {
  * remove: a chip that is drawn, an author who believes they addressed someone,
  * and no delivery, no error, no signal anywhere.
  */
-const REFERENCE_SCHEME = [REFERENCE_PREFIX, ...LEGACY_REFERENCE_PREFIXES].join('|');
+const REFERENCE_SCHEME = REFERENCE_PREFIX;
 
 const REFERENCE_RE = new RegExp(
   `^(?:${REFERENCE_SCHEME})(${REFERENCE_KINDS.join('|')})/(${ADDRESSABLE_HANDLE_PATTERN})$`,
@@ -138,7 +137,5 @@ export function formatReferenceToken(ref: Reference): string {
  * bug, so it must not be possible to tighten one without failing a test.
  */
 export function mayContainReference(text: string): boolean {
-  return [REFERENCE_PREFIX, ...LEGACY_REFERENCE_PREFIXES].some((prefix) =>
-    text.includes(prefix),
-  );
+  return text.includes(REFERENCE_PREFIX);
 }

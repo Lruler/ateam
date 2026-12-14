@@ -7,7 +7,6 @@ import {
 } from './conversation-title.js';
 import { addressableId, type AddressableId } from './delivery-target.js';
 import { REFERENCE_PREFIX, mayContainReference } from './reference.js';
-import { REFERENCE_PREFIXES } from './legacy-brand.js';
 import {
   formatWorkspaceUriSegment,
   parseWorkspaceUriSegment,
@@ -172,9 +171,8 @@ export type Locator =
  * here by widening the escape set.
  */
 export function parseLocator(href: string): Locator | null {
-  const prefix = REFERENCE_PREFIXES.find((candidate) => href.startsWith(candidate));
-  if (prefix === undefined) return null;
-  const path = href.slice(prefix.length);
+  if (!href.startsWith(REFERENCE_PREFIX)) return null;
+  const path = href.slice(REFERENCE_PREFIX.length);
   // Raw `/` is the ONE structural character: every segment escapes its own slashes
   // (`%2F`), so splitting before decoding is exact rather than best-effort.
   const segments = path.split('/');
@@ -251,7 +249,10 @@ function parseDirectPairLocator(rest: readonly string[]): Locator | null {
  * across the renderer and the service, including non-ASCII names.
  */
 export function parseLocatorEndpoints(x: string, y: string): LocatorEndpoints | null {
-  if (!AddressableHandleSchema.safeParse(x).success || !AddressableHandleSchema.safeParse(y).success)
+  if (
+    !AddressableHandleSchema.safeParse(x).success ||
+    !AddressableHandleSchema.safeParse(y).success
+  )
     return null;
   if (x === y) return null;
   const ordered = compareEndpointText(x, y) <= 0 ? [x, y] : [y, x];

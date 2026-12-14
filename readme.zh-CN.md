@@ -59,4 +59,4 @@ pnpm package       # 构建 DMG 和 ZIP
 
 ## 许可证
 
-Ateam 基于 [Silverhand](https://github.com/stickmy/silverhand)，代码沿用 [Apache-2.0](LICENSE)，保留 [上游署名](NOTICE)。第三方组件、图片和商标沿用各自的权利与许可。详情见[社区发行范围与素材权利](COMMUNITY.md)。
+Ateam 按 [Apache-2.0](LICENSE) 许可证发布。第三方组件、图片和商标沿用各自的权利与许可。详情见[社区发行范围与素材权利](COMMUNITY.md)。

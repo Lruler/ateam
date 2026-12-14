@@ -41,7 +41,7 @@ export function encodePreviewElement(reference: PreviewElementReference): string
   // Element text is page data. Escape internal mention syntax before putting it
   // in the message body, while keeping it reversible for the reference chip.
   const json = JSON.stringify(reference)
-    .replace(/(?:ateam|silverhand|maestro):\/\//gi, (scheme) => scheme.replaceAll("/", "\\u002f"))
+    .replace(/ateam:\/\//gi, (scheme) => scheme.replaceAll("/", "\\u002f"))
     .replaceAll("@", "\\u0040");
   return fencePrefix(previewElementFence) + json + suffix;
 }

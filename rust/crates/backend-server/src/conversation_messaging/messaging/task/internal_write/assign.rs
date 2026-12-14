@@ -95,9 +95,7 @@ fn parse_assignee(raw: &str) -> Option<AssignTarget> {
         .strip_prefix('<')
         .and_then(|rest| rest.strip_suffix('>'))
         .unwrap_or(raw);
-    let reference = ["ateam://", "silverhand://", "maestro://"]
-        .iter()
-        .find_map(|prefix| raw.strip_prefix(prefix));
+    let reference = raw.strip_prefix("ateam://");
     if let Some(rest) = reference {
         let (kind, handle) = rest.split_once('/')?;
         let kind = match kind {

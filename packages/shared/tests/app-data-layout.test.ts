@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -13,38 +13,20 @@ import {
   resolveComputerDataPaths,
   resolveDesktopAppPaths,
   resolveServerDataPaths,
-  migrateLegacyAppRoot,
 } from '../src/app-data-layout.js';
 
 const R = '/tmp/approot';
 
 describe('app data root selection', () => {
-  it('uses ATEAM_DATA_DIR for every app root, ahead of the legacy variables', () => {
+  it('uses ATEAM_DATA_DIR for every app root', () => {
     expect(defaultAppRoot({ ATEAM_DATA_DIR: ' /new/root ' }, () => '/home/u')).toBe('/new/root');
-    expect(
-      defaultAppRoot({ ATEAM_DATA_DIR: '/new/root', DONE_DATA_DIR: '/old/root' }, () => '/home/u'),
-    ).toBe('/new/root');
-    expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ', DONE_DATA_DIR: '/old/root' })).toBe('/old/root');
-    expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ', SILVERHAND_DIR: '/older/root' })).toBe(
-      '/older/root',
-    );
+    expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ' }, () => '/home/u')).toBe('/home/u/.ateam');
   });
 
-  it('accepts the older directory overrides', () => {
-    expect(defaultAppRoot({ DONE_DATA_DIR: ' /x/y ' }, () => '/home/u')).toBe('/x/y');
-    expect(defaultAppRoot({ SILVERHAND_DIR: ' /x/z ' }, () => '/home/u')).toBe('/x/z');
-  });
-
-  it('uses .ateam for a fresh profile and opens a pre-rename profile in place', () => {
+  it('uses .ateam for a fresh profile', () => {
     const home = mkdtempSync(join(tmpdir(), 'ateam-data-root-'));
     try {
-      const current = join(home, '.ateam');
-      const legacy = join(home, '.done');
-      expect(defaultAppRoot({}, () => home)).toBe(current);
-      mkdirSync(legacy);
-      expect(defaultAppRoot({ ATEAM_DATA_DIR: '  ', DONE_DATA_DIR: '' }, () => home)).toBe(legacy);
-      mkdirSync(current);
-      expect(defaultAppRoot({}, () => home)).toBe(current);
+      expect(defaultAppRoot({}, () => home)).toBe(join(home, '.ateam'));
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -163,63 +145,5 @@ describe('resolveServerDataPaths / resolveBackendDataPaths', () => {
       blobsRootDir: '/d/blobs',
       embeddedBootstrapPath: '/d/embedded-bootstrap',
     });
-  });
-});
-
-describe('legacy data root migration', () => {
-  it('leaves a current root, a missing root, and a non-default root alone', () => {
-    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
-    try {
-      const current = join(home, '.ateam');
-      mkdirSync(current);
-      expect(migrateLegacyAppRoot(current, () => home)).toBeNull();
-
-      const legacy = join(home, '.done');
-      expect(migrateLegacyAppRoot(legacy, () => home)).toBeNull();
-
-      const custom = join(home, 'custom-root');
-      mkdirSync(custom);
-      expect(migrateLegacyAppRoot(custom, () => home)).toBeNull();
-      expect(existsSync(custom)).toBe(true);
-    } finally {
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-
-  it('moves a legacy root and renames the embedded database with its wal and shm', () => {
-    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
-    try {
-      const legacy = join(home, '.done');
-      const embedded = join(legacy, 'embedded-server');
-      mkdirSync(embedded, { recursive: true });
-      for (const suffix of ['', '-wal', '-shm']) {
-        writeFileSync(join(embedded, `silverhand.db${suffix}`), 'x');
-      }
-      mkdirSync(join(legacy, 'desktop'));
-
-      expect(migrateLegacyAppRoot(legacy, () => home)).toBe(join(home, '.ateam'));
-      expect(existsSync(legacy)).toBe(false);
-      for (const suffix of ['', '-wal', '-shm']) {
-        expect(existsSync(join(home, '.ateam', 'embedded-server', `ateam.db${suffix}`))).toBe(true);
-        expect(existsSync(join(home, '.ateam', 'embedded-server', `silverhand.db${suffix}`))).toBe(
-          false,
-        );
-      }
-      expect(existsSync(join(home, '.ateam', 'desktop'))).toBe(true);
-    } finally {
-      rmSync(home, { recursive: true, force: true });
-    }
-  });
-
-  it('moves the oldest legacy root too', () => {
-    const home = mkdtempSync(join(tmpdir(), 'ateam-migrate-'));
-    try {
-      const legacy = join(home, '.maestro');
-      mkdirSync(legacy);
-      expect(migrateLegacyAppRoot(legacy, () => home)).toBe(join(home, '.ateam'));
-      expect(existsSync(join(home, '.ateam'))).toBe(true);
-    } finally {
-      rmSync(home, { recursive: true, force: true });
-    }
   });
 });
