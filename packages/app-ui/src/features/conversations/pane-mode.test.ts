@@ -496,7 +496,7 @@ describe("the pane gates its roster reads on the capability (the wiring half)", 
     expect(viewSource).toContain("rosterQueryTarget(");
     expect(viewSource).toContain("useChannelAgents(rosterTarget)");
     expect(viewSource).toContain("rosterTarget !== null ? (");
-    expect(viewSource).toContain("<MemberStrip channelId={rosterTarget}");
+    expect(viewSource).toMatch(/<MemberStrip\s+channelId=\{rosterTarget\}/);
     expect(memberStripSource).toContain("useConversationMembers(channelId)");
     expect(directorySource).toContain(
       'const dataTarget = status === "ready" ? rosterTarget : null',
