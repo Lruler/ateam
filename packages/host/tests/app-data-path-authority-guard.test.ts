@@ -94,7 +94,7 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
   {
     file: 'packages/host/src/browser-use/config.ts',
     token: 'homedir()',
-    line: "source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');",
+    line: "const home = source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');",
     reason:
       'Browser Use owns this third-party tool state; it contains no Ateam application records',
     count: 1,
