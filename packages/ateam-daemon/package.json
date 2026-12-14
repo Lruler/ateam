@@ -15,7 +15,6 @@
     "dist/chrome-extension",
     "dist/agent-capabilities",
     "LICENSE",
-    "NOTICE",
     "THIRD-PARTY-NOTICES.txt"
   ],
   "scripts": {

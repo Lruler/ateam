@@ -584,7 +584,6 @@ fi
 cmp "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSE" "$PACKAGED_APP_PATH/Contents/Resources/third-party/electron-LICENSE.txt"
 cmp "$ROOT_DIR/apps/desktop/node_modules/electron/dist/LICENSES.chromium.html" "$PACKAGED_APP_PATH/Contents/Resources/third-party/LICENSES.chromium.html"
 cmp "$ROOT_DIR/LICENSE" "$PACKAGED_APP_PATH/Contents/Resources/LICENSE"
-cmp "$ROOT_DIR/NOTICE" "$PACKAGED_APP_PATH/Contents/Resources/NOTICE"
 cmp "$ROOT_DIR/COMMUNITY.md" "$PACKAGED_APP_PATH/Contents/Resources/COMMUNITY.md"
 cmp "$ROOT_DIR/website/assets/portraits/credits.json" "$PACKAGED_APP_PATH/Contents/Resources/portrait-credits.json"
 for part in main preload renderer; do

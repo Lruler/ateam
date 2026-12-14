@@ -9,7 +9,7 @@ export function resolveRendererEntry(input: {
   devServerUrl: string | undefined;
   packaged?: boolean;
   loopbackOnly?: boolean;
-  /** The main bundle's `__dirname`; the renderer sits next to it. */
+  /** The main output directory; the renderer sits next to it. */
   mainDirname: string;
 }): RendererEntry {
   const dev = input.devServerUrl?.trim();

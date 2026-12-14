@@ -222,11 +222,14 @@ let switchingServer = false;
 let userSessionToken: string | null = null;
 let userSessionUser: UserDto | null = null;
 
+// electron-vite may split the main bundle into `out/main/chunks/*.js`, so
+// `__dirname` is not a stable anchor for sibling output directories.
+const MAIN_OUTPUT_DIR = join(app.getAppPath(), "out/main");
 const rendererEntry = resolveRendererEntry({
   devServerUrl: process.env["ELECTRON_RENDERER_URL"],
   packaged: app.isPackaged,
   loopbackOnly: DESKTOP_LOCAL_ONLY,
-  mainDirname: __dirname,
+  mainDirname: MAIN_OUTPUT_DIR,
 });
 
 const guardedIpc = createGuardedIpcRegistrar({
@@ -2095,7 +2098,7 @@ function createWindow(): void {
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : undefined,
     trafficLightPosition: process.platform === "darwin" ? { x: 12, y: 11 } : undefined,
     webPreferences: {
-      preload: join(__dirname, "../preload/index.js"),
+      preload: join(MAIN_OUTPUT_DIR, "../preload/index.js"),
       sandbox: false,
       contextIsolation: true,
       zoomFactor: 1,
@@ -2688,7 +2691,7 @@ app
   .then(async () => {
     if (!app.hasSingleInstanceLock()) return;
     if (!app.isPackaged && !HEADLESS) {
-      app.dock?.setIcon(join(__dirname, "../../build/icon.png"));
+      app.dock?.setIcon(join(app.getAppPath(), "build/icon.png"));
     }
     await bootstrap();
     if (HEADLESS) {

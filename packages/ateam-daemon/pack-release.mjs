@@ -52,7 +52,7 @@ export function packRelease({
   runtime,
 } = {}) {
   mkdirSync(out, { recursive: true });
-  for (const name of ['LICENSE', 'NOTICE']) copyFileSync(join(repository, name), join(root, name));
+  copyFileSync(join(repository, 'LICENSE'), join(root, 'LICENSE'));
 
   // Stage the canonical release assets. Desktop and the standalone daemon
   // use the same copy, regardless of the build machine's installed tools or profile.
