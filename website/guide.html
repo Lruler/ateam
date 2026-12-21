@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="从安装 Ateam 1.0、创建不同 CLI 的 Agent、绑定工作区，到群聊、Lead、AI 浏览器、交付验收、提交追溯和飞书连接的实操指南。"
+    />
+    <title>Ateam 1.0 产品指南 · 从一条需求到一次交付</title>
+    <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32" />Ateam</a
+      ><a href="./#tour">实机演示</a><a href="#directory">目录</a
+      ><a href="Ateam-1.0.pdf" download>下载 PDF ↓</a>
+    </header>
+    <main>
+      <section class="page cover" id="directory">
+        <div class="folio"><span>Ateam　/　1.0</span><b>01　/　10</b></div>
+        <div class="category">产品指南　·　macOS</div>
+        <h1>从一条需求到一次交付</h1>
+        <p class="intro">
+          把发货承诺从 48 小时改成 24 小时。谁来确认计时起点，谁来改文件，最后又凭什么验收？在 Ateam
+          里，你可以把不同命令行工具接成一支团队，让讨论、任务和提交留在同一个项目里。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/all.webp"
+            style="--w: 100%; --left: 0%; --top: -4.51%; --ar: 1.78"
+            ><img
+              src="assets/tour/all.webp"
+              alt="三位来自不同 CLI 的 Agent 共同完成发货时效评审"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            鹿遥用 Claude Code 核对文案，青岚用 TRAE CLI 列出边界用例，林舟用 Codex CLI 汇总。
+          </figcaption>
+        </figure>
+        <nav aria-label="章节目录">
+          <a href="#install"><span>02</span>安装与创建</a
+          ><a href="#project"><span>03</span>绑定工作区</a
+          ><a href="#context"><span>04</span>模型上下文</a
+          ><a href="#chat"><span>05</span>私聊与群聊</a><a href="#lead"><span>06</span>Lead 分工</a
+          ><a href="#browser"><span>07</span>AI 浏览器</a><a href="#pair"><span>08</span>双人委托</a
+          ><a href="#trace"><span>09</span>产物与提交树</a
+          ><a href="#feishu"><span>10</span>连接飞书</a>
+        </nav>
+        <p class="note">
+          本指南使用两次独立的桌面实录。一次展示三种运行时共同评审，另一次由两位 Codex 成员完成 Git
+          仓库交付。订单和项目均为示例数据。
+        </p>
+        <a class="tour-link" href="https://lruler.github.io/ateam/#tour"
+          >观看 2 分 40 秒产品演示 ↗</a
+        >
+      </section>
+      <section class="page" id="install">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>02　/　10</b>
+        </div>
+        <div class="category">安装与创建</div>
+        <h2>让第一位 Agent 回一条消息</h2>
+        <p class="intro">
+          在装有 Apple Silicon 芯片、运行 macOS 13 或以上版本的 Mac 上安装 Ateam。要让 Agent
+          工作，还需要在执行电脑上安装并登录对应的命令行工具（CLI）。
+        </p>
+        <ol>
+          <li>
+            <strong>核验安装包</strong>　从
+            <a href="https://github.com/Lruler/ateam/releases/tag/v1.0.0">GitHub Release</a> 下载
+            DMG 和同名 .sha256 文件。将两者保存在「下载」目录，打开终端执行下方命令。
+          </li>
+        </ol>
+        <pre>
+cd ~/Downloads
+shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
+        <p>
+          看到文件名后显示 OK，再打开 DMG，把 Ateam 拖入「应用程序」。社区包使用 ad-hoc 签名，未经
+          Apple 公证。首次打开遇到拦截时，请先核对下载来源和校验结果，再参照
+          <a href="https://support.apple.com/zh-cn/102445">Apple 安装说明</a>。
+        </p>
+        <ol start="2">
+          <li>
+            <strong>创建成员</strong>　首次启动时创建本地账号。点「Agent → 新建
+            Agent」，填写名称、选头像、在线电脑、运行时和模型。保留默认上下文即可开始，选择前也可以先看<a
+              href="#context"
+              >如何选择上下文</a
+            >。
+          </li>
+        </ol>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/claude.webp"
+            style="--w: 133%; --left: -29.4%; --top: -21.39%; --ar: 1.93"
+            ><img
+              src="assets/tour/claude.webp"
+              alt="为鹿遥选择 Claude Code 运行时与跨对话共享"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            新建 Agent　/　同一个 CLI 能创建多位成员。名字、工作职责和模型上下文分别设置。
+          </figcaption>
+        </figure>
+        <ol start="3">
+          <li>
+            <strong>验证回复</strong>　点「创建」，从资料页进入「私聊」，发一句「请在这里回复，24
+            小时发货需要明确什么条件？」确认消息回到私聊。若没有可用运行时，先检查 CLI
+            安装位置与登录状态，再点「重新检测」。
+          </li>
+        </ol>
+        <p class="note">
+          1.0 的新建表单支持 Claude Code、Codex CLI、Qoder、OpenCode、Pi、Grok Build、TRAE CLI 和
+          Antigravity CLI。头像目录与可执行的运行时列表分开管理。
+        </p>
+      </section>
+      <section class="page" id="project">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>03　/　10</b>
+        </div>
+        <div class="category">绑定工作区</div>
+        <h2>把项目接到正确的仓库</h2>
+        <p class="intro">
+          Ateam
+          用项目组织群聊、业务变更和交付记录。本机工作区负责把这些记录和电脑上的文件、终端、Git
+          仓库连起来。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/create.webp"
+            style="--w: 162%; --left: -31%; --top: -7.07%; --ar: 1.57"
+            ><img
+              src="assets/tour/create.webp"
+              alt="订单履约项目创建表单中的工作区、Git 仓库、读写权限和项目成员"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            订单履约　/　选择 store 后识别出 main 分支，本例勾选了本机 Agent 的读写权限。
+          </figcaption>
+        </figure>
+        <ol>
+          <li>
+            <strong>新建项目</strong
+            >　点击侧栏「项目」旁的加号，填写「订单履约」及目标「缩短发货时间，复核买家文案和配送说明」。在「本机工作区」选择文件夹，核对识别出的仓库与分支。
+          </li>
+          <li>
+            <strong>确认权限和成员</strong>　需要改文件时，勾选允许本机 Agent
+            在项目目录中读写，选中要邀请的成员并创建。已有 Agent 可以在「资料 → 参与项目 →
+            加入项目」补入，再确认目标群里的成员名单。
+          </li>
+          <li>
+            <strong>核对目录</strong
+            >　从项目打开右侧文件和终端。文件树应直接显示所选目录。在终端运行 pwd 和 git status
+            -sb，核对路径与分支。使用没有 Git 历史的目录时，不会凭空产生提交树。
+          </li>
+        </ol>
+        <aside>
+          <strong>项目和「我的任务」分别看什么</strong>
+          <p>
+            点项目名，按业务变更看来源、执行记录和交付。点「我的任务 →
+            等我处理」看需要你验收的事项。从「全部任务」按项目查负责人、状态和来源。
+          </p>
+        </aside>
+      </section>
+      <section class="page" id="context">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>04　/　10</b>
+        </div>
+        <div class="category">模型上下文</div>
+        <h2>换了群，还要沿用之前的约定吗？</h2>
+        <p class="intro">
+          创建 Agent
+          时选定模型会话的延续范围。先想清楚，这个成员跨群工作时，是需要延续一项业务，还是需要分别判断不同业务。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/trae.webp"
+            style="--w: 135%; --left: -29.92%; --top: -21.38%; --ar: 1.88"
+            ><img
+              src="assets/tour/trae.webp"
+              alt="青岚选择 TRAE CLI 和各对话独立"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>青岚　/　同一个 Agent 加入多个群，每个对话可以有自己的模型会话。</figcaption>
+        </figure>
+        <div class="cols">
+          <div>
+            <h3>跨对话共享 · 默认</h3>
+            <p>
+              同一个 Agent
+              的日常对话可沿用同一模型会话。林舟长期跟进履约，在项目群确认起算时间后，私聊有机会接着讨论。把结论发给新的受众前，要核对引用内容。
+            </p>
+          </div>
+          <div>
+            <h3>各对话独立</h3>
+            <p>
+              同一个 Agent
+              按对话使用不同模型会话。青岚分别审查两个项目时，需要在各自群里写清时限和起算点。同一群里的不同话题仍属于同一段对话。
+            </p>
+          </div>
+        </div>
+        <aside>
+          <strong>试一次就能看出差别</strong>
+          <p>
+            在订单群说「时限改为付款成功后 24 小时」。接着到客服群问同一位
+            Agent「怎样向买家说明？」共享会话可能直接沿用前文，独立会话可能追问起算点。重要约定请写进验收条件。
+          </p>
+        </aside>
+        <h3>会话范围与权限分开管理</h3>
+        <p>
+          两种模式都能私聊。共享型可以直接私聊，独立型使用专属私有会话。可在成员资料查看创建时选择的模式。重置上下文会重开模型会话，模式不变，也不会一并删除聊天记录、记忆文件或笔记。
+        </p>
+        <p>
+          对话可见性、工作目录和网站授权各有自己的范围。独立会话不能隔离共享文件。受管项目新启动执行时会使用新会话。模型会话会压缩或重置，不能保证永久记住每条消息。
+        </p>
+      </section>
+      <section class="page" id="chat">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>05　/　10</b>
+        </div>
+        <div class="category">私聊与群聊</div>
+        <h2>先消除一句话里的歧义</h2>
+        <p class="intro">
+          “24 小时内发货”有两个常见起点。买家在 09:50 下单、10:00 付款，第二天 09:55
+          算不算超时？把问题先在私聊里问清楚。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/dm.webp"
+            style="--w: 139%; --left: -33.12%; --top: -61.08%; --ar: 2.02"
+            ><img
+              src="assets/tour/dm.webp"
+              alt="林舟在私聊中分别说明文案与超时判定如何验收"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>林舟 · Codex CLI　/　先把买家看到的文字与系统判定条件分开核对。</figcaption>
+        </figure>
+        <h3>自己与一位成员商量</h3>
+        <p>
+          打开私聊直接发消息。需要另一位 Agent
+          帮忙，在消息上点「转交给…」，选择收件人，勾选要共享的原文、要求或附件，预览后确认。要给已有变更补充结论，选「关联项目」，手写摘要并预览。发到原话题的是你确认的摘要。
+        </p>
+        <h3>把结论交给项目群</h3>
+        <p>
+          进项目群，输入 @
+          并从列表选择鹿遥，让她给出一句买家文案。第一版写了「下单后」。这会把晚付款的时间也算进去。将验收条件明确为「从付款成功开始计算，连续未发货满
+          24 小时算超时」。
+        </p>
+        <aside>
+          <strong>从已有消息分工</strong>
+          <p>
+            悬停或右键目标消息，点「从消息分工」，按成员填写任务并派发。想先听 Lead
+            的建议，可以让它在原话题提议。收到建议后，点「将建议填入草稿」，确认人选和内容再派发。
+          </p>
+        </aside>
+      </section>
+      <section class="page" id="lead">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>06　/　10</b>
+        </div>
+        <div class="category">Lead 分工</div>
+        <h2>让三位成员各自回答一个问题</h2>
+        <p class="intro">
+          当目标已经明确，分工还有待确定，可以为本条群消息选择 Lead。这里由林舟（Codex
+          CLI）接到需求，鹿遥（Claude Code）和青岚（TRAE CLI）分别给出文案和用例。
+        </p>
+        <aside>
+          <strong>可以直接发到项目群的需求</strong>
+          <p>
+            以付款成功为起点。请鹿遥核对买家文案，青岚列出三个未发货订单的边界用例，林舟汇总一份上线检查表。只做评审，把结论回复到原话题。
+          </p>
+        </aside>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/all.webp"
+            style="--w: 107%; --left: -6.92%; --top: -10.49%; --ar: 1.82"
+            ><img
+              src="assets/tour/all.webp"
+              alt="协作图中，林舟负责汇总，鹿遥核对文案，青岚列出边界用例，三项任务完成"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            发货时效评审　/　右栏协作图显示 3 项任务已完成。切换「任务列表」可以核对编号和负责人。
+          </figcaption>
+        </figure>
+        <ol>
+          <li>
+            <strong>只为这次发送开启 Lead</strong
+            >　在群聊主输入框点「Lead」，选择一位已在群里的成员。发送前可以退出。发送成功后开关关闭，下一条回到普通群聊。
+          </li>
+          <li>
+            <strong>在原话题补充信息</strong>　遇到追问时点「回复 Lead」。条件足够时，Lead
+            可以直接拆解和派发。在「协作图」核对成员进度，回原话题读回报。
+          </li>
+          <li>
+            <strong>核对答案</strong>　鹿遥改为「付款成功后 24 小时内发货」。青岚以 10:00
+            付款为例，次日 09:59:59 尚未超时，10:00:00 和 10:00:01
+            均已超时。林舟将规则和用例合在一起。
+          </li>
+        </ol>
+        <p class="note">
+          这里交付的是评审结论和测试用例。要确认系统真的按此执行，仍需在业务系统运行用例。下一页用示例订单演示浏览器操作。
+        </p>
+      </section>
+      <section class="page" id="browser">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>07　/　10</b>
+        </div>
+        <div class="category">AI 浏览器</div>
+        <h2>把已经筛好的网页交给 Agent</h2>
+        <p class="intro">
+          你可以从对话右栏自己浏览，也可以授权 Agent
+          借用这一页。借用期间保留页面已有筛选。需要你判断、登录或核对账号时，可以先接管。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/human.webp"
+            style="--w: 105.5%; --left: -5.28%; --top: -12.32%; --ar: 1.77"
+            ><img
+              src="assets/tour/human.webp"
+              alt="人工接管时，右侧浏览器保留即将超时筛选，显示交还 Agent 按钮和订单 FL-417"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            风铃商店 · 本地示例数据　/　只剩 FL-417，已付款 23 小时，距离截止还有 1 小时。
+          </figcaption>
+        </figure>
+        <ol>
+          <li>
+            <strong>提出操作请求</strong
+            >　在右侧打开订单页，发送「沿用当前页，点即将超时，告诉我订单号和剩余时间，不修改订单」。核对请求人、站点和操作范围，点「使用侧栏当前页」。只读可查看与滚动，点击和填写需可操作权限。
+          </li>
+          <li>
+            <strong>接管和交还</strong
+            >　点「接管」暂停自动操作，检查筛选。登录、验证或确认账号请自己完成。关闭登录弹窗后点「交还
+            Agent」，它会重新读取当前页。若本轮已经结束，在原对话请它继续。
+          </li>
+          <li>
+            <strong>检查回报并结束</strong
+            >　对照私聊回复和订单号，点「结束」释放任务。借用的侧栏页或指定 Chrome 标签会保留。
+          </li>
+        </ol>
+        <aside>
+          <strong>什么时候用工作资料</strong>
+          <p>
+            公开网页可以用临时会话。需要登录时，可选工作资料并授权。记住只读权限不会自动允许填写。撤销授权会结束该资料下正在执行的浏览器任务，请先保存草稿。清除登录数据是另一项操作。
+          </p>
+        </aside>
+        <p class="note">
+          需要原生 Chrome 时，可按
+          <a href="https://github.com/Lruler/ateam/blob/v1.0.0/docs/browser-use.md"
+            >浏览器使用说明</a
+          >连接支持的 Chrome 并选定标签。没有连接 Chrome 也能使用内置页。
+        </p>
+      </section>
+      <section class="page" id="pair">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>08　/　10</b>
+        </div>
+        <div class="category">双人委托</div>
+        <h2>把执行和复核交给不同的人</h2>
+        <p class="intro">
+          这一场实录使用独立的示例仓库。林舟和南星分别使用 Codex CLI
+          执行与复核。在知道具体负责人时，可以直接派工，无需再让 Lead 拆一次。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/preview.webp"
+            style="--w: 124%; --left: -21.92%; --top: -26.56%; --ar: 1.96"
+            ><img
+              src="assets/tour/preview.webp"
+              alt="项目群的委托预演显示执行人、复核人、目标和权限"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>项目群 · 派工　/　选好两位不同的成员，预演后只启用本次委托。</figcaption>
+        </figure>
+        <aside>
+          <strong>写下验收条件</strong>
+          <p>
+            只将 README.md 的发货时限从 48 小时改为 24 小时。新增 delivery.md，写入「24
+            小时内发货」。保留 currency.txt 的 GBP。只做本地提交。请复核者只读核对并分别提交报告。
+          </p>
+        </aside>
+        <ol>
+          <li>
+            <strong>选择本次派工</strong>　在项目群主输入框关闭
+            Lead，点「派工」。选择两位不同且可管理的成员，分别指定执行和复核，填写目标与验收条件。
+          </li>
+          <li>
+            <strong>先预演再启用</strong>　核对预演中的人选、电脑、目录和权限。本次在 Git
+            隔离工作树里执行，复核沿用同一份副本。复核者按任务要求只读核对。确认后点「启用委托」。
+          </li>
+          <li>
+            <strong>看执行节奏</strong
+            >　打开项目变更的「执行节奏」。比较各自的创建、认领、回报与完成时间。可以从这里打开执行副本，核对文件内容和所在分支。
+          </li>
+        </ol>
+        <div class="times">
+          <span>16:27:29<small>创建执行任务</small></span
+          ><span>16:28:40<small>林舟完成</small></span
+          ><span>16:29:33<small>创建复核任务</small></span
+          ><span>16:30:24<small>南星完成</small></span>
+        </div>
+        <p class="note">
+          两位成员分别在任务创建后 15 秒认领。创建至验收共 3 分 20
+          秒，含排队、交接和验收，仅代表这次执行。
+        </p>
+      </section>
+      <section class="page" id="trace">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>09　/　10</b>
+        </div>
+        <div class="category">产物与提交树</div>
+        <h2>四个提交里，哪一个交付了需求？</h2>
+        <p class="intro">
+          收到待验收提醒后，从「我的任务 →
+          等我处理」打开这次业务变更。先看报告，再点提交树中的节点核对文件差异。
+        </p>
+        <figure>
+          <a
+            class="frame"
+            href="assets/tour/diff.webp"
+            style="--w: 147%; --left: -38.49%; --top: -75.61%; --ar: 1.99"
+            ><img
+              src="assets/tour/diff.webp"
+              alt="订单履约提交树中的 8deeaf0 和其下方 README 文件差异"
+              width="2560"
+              height="1600"
+          /></a>
+          <figcaption>
+            提交树（Commit Tree）　/　基线 fe5c204 有两个父提交。上方的 8deeaf0 由本次执行产生。
+          </figcaption>
+        </figure>
+        <ol>
+          <li>
+            <strong>读两份报告</strong>　在「产物」先打开 v1 看执行说明，再看 v2
+            的复核结论。旧版本供查阅，回到最新报告后再对本轮作决定。
+          </li>
+          <li>
+            <strong>核对变更范围</strong>　选择与任务 #1 关联的 8deeaf0。README.md 的发货时限从 48
+            改为 24 小时，新增 delivery.md。currency.txt
+            与基线一致。账单分支早已合入，本次不计入交付。
+          </li>
+        </ol>
+        <div class="patch">
+          <b>README.md</b><del>− Delivery SLA: 48 hours.</del><ins>+ Delivery SLA: 24 hours.</ins
+          ><b>delivery.md</b><ins>+ 24 小时内发货</ins>
+        </div>
+        <h3>确认本轮，或者把问题退回去</h3>
+        <p>
+          结果不符时点「退回修改」，说明文件、期望和实际差异。符合条件时验收本轮。实录中 16:30:49
+          验收通过，原话题收到回执，待处理数从 1 变为 0。项目保留两份报告和提交关联。主分支仍在
+          fe5c204，合并、推送和发布需要另行操作。
+        </p>
+        <p class="note">
+          <a href="https://lruler.github.io/ateam/#project">在官网逐个查看这四个提交 ↗</a>
+        </p>
+      </section>
+      <section class="page" id="feishu">
+        <div class="folio">
+          <span>Ateam　/　1.0</span><a href="#directory">目录 ↑</a><b>10　/　10</b>
+        </div>
+        <div class="category">连接飞书</div>
+        <h2>消息应该留在私聊，还是进入项目？</h2>
+        <p class="intro">
+          接入前，登录 Ateam，确认你创建了对应的
+          Agent，系统钥匙串可用。保持桌面应用和执行电脑在线。先选择消息的目的地，再扫码。
+        </p>
+        <div class="twoshots">
+          <figure>
+            <a
+              class="frame"
+              href="assets/tour/feishu.webp"
+              style="--w: 268%; --left: -84%; --top: -32.45%; --ar: 1.79"
+              ><img
+                src="assets/tour/feishu.webp"
+                alt="接入林舟时的显示二维码入口"
+                width="2560"
+                height="1600"
+            /></a>
+            <figcaption>个人入口 · 林舟</figcaption>
+          </figure>
+          <figure>
+            <a
+              class="frame"
+              href="assets/tour/teamlink.webp"
+              style="--w: 268%; --left: -84%; --top: -32.45%; --ar: 1.79"
+              ><img
+                src="assets/tour/teamlink.webp"
+                alt="从项目群为青岚接入飞书"
+                width="2560"
+                height="1600"
+            /></a>
+            <figcaption>项目群入口 · 青岚</figcaption>
+          </figure>
+        </div>
+        <div class="cols">
+          <div>
+            <h3>想单独找一位成员</h3>
+            <p>
+              在「Agent」中选自己创建的跨对话共享成员。进入「设置 → 飞书 →
+              接入飞书」。需要一段可写的 Ateam 私聊，找不到时先在桌面打开该私聊。
+            </p>
+          </div>
+          <div>
+            <h3>想让群里的人看到任务</h3>
+            <p>
+              进入你和自建 Agent 都在的、未关闭且未归档的项目群，点「群聊设置 →
+              接入飞书」，选成员。各对话独立型 Agent 走这条路径。
+            </p>
+          </div>
+        </div>
+        <aside>
+          <strong>两种入口都要完成扫码</strong>
+          <p>
+            核对成员名称后点「显示二维码」，用手机飞书扫一扫，按提示授权。保持弹窗打开，直到看到「已接入飞书」。二维码过期时重新生成。演示画面停在扫码入口，不包含有效二维码。
+          </p>
+        </aside>
+        <h3>连接后，怎么确认发对了地方？</h3>
+        <p>
+          <strong>私聊</strong>　点「打开飞书私聊」，发一条测试文字。消息和回复应出现在对应 Ateam
+          私聊，不会自动创建项目任务。若看到「授权飞书私聊」，用原接入账号补充授权。
+        </p>
+        <p>
+          <strong>项目群</strong>　点「打开飞书群」，在专属飞书私有群用 @
+          选择器点选机器人，发一条新需求。到 Ateam
+          项目群检查来源消息和关联任务。沿同一话题追问会使用已有关联，回复回到飞书提问处。
+        </p>
+        <p>
+          专属群由接入人和机器人组成。已有的普通飞书群不会自动全量同步。发往项目的内容对目标群成员可见，发送前请核对范围。
+        </p>
+        <p class="note">
+          <a href="https://lruler.github.io/ateam/#tour">回看完整操作 ↗</a>　·　<a
+            href="https://github.com/Lruler/ateam/issues"
+            >报告问题 ↗</a
+          >　·　<a href="https://lruler.github.io/ateam/assets/portraits/credits.json"
+            >角色署名与许可 ↗</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

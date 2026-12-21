@@ -1,51 +1,35 @@
 'use strict';
 
-async function readConfig(path) {
-  const response = await fetch(path);
-  return response.ok ? response.json() : null;
-}
-
-async function linkDownload() {
-  const release = await readConfig('./release.json');
-  if (
-    release?.repository !== 'Lruler/ateam' ||
-    !/^\d+\.\d+\.\d+(?:[-+][\w.-]+)*$/.test(release.version)
-  )
-    return;
-
-  const tag = 'v' + release.version;
-  const url =
-    'https://github.com/Lruler/ateam/releases/download/' +
-    tag +
-    '/Ateam-' +
-    release.version +
-    '-arm64.dmg';
-  if (release.mac?.url !== url) return;
-  document.querySelector('[data-download]').href = url;
-  document.querySelector('[data-download-version]').textContent =
-    'Ateam v' + release.version + ' · Apple Silicon Mac';
-}
-
-function animateSections() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window))
-    return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        target.classList.add('is-visible');
-        observer.unobserve(target);
-      }
-    },
-    { threshold: 0.25 },
-  );
-
-  for (const item of document.querySelectorAll('[data-reveal]')) observer.observe(item);
-}
-
-animateSections();
-void linkDownload().catch(() => {});
+(() => {
+  const menu = document.querySelector('#menu');
+  const nav = document.querySelector('#nav');
+  function open(state) {
+    nav.classList.toggle('open', state);
+    menu.setAttribute('aria-expanded', String(state));
+  }
+  menu.onclick = () => open(!nav.classList.contains('open'));
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target)) open(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
+    open(false);
+    menu.focus();
+  });
+  const stars = document.querySelector('.stars');
+  const fragment = document.createDocumentFragment();
+  for (let i = 1; i <= 138; i++) {
+    const star = document.createElement('i');
+    const big = i % 10 === 0;
+    if (big) star.className = 'big';
+    star.style.left = ((i * 38.1966) % 100) + '%';
+    star.style.top = ((i * i * 1.619) % 83) + '%';
+    star.style.setProperty('--n', (big ? 8 + (i % 11) : 1 + (i % 3) * 0.6) + 'px');
+    star.style.setProperty('--d', -((i * 0.717) % 9) + 's');
+    fragment.append(star);
+  }
+  stars.append(fragment);
+})();
 
 (() => {
   const motion = window.matchMedia(

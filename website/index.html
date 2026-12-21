@@ -2,920 +2,307 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#180e28" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ateam 1.0 · 把 Agent 组成一支团队</title>
     <meta
       name="description"
-      content="Ateam 是人和编码 Agent 共用的项目群聊。让 Lead 分工，在看板跟进，回原话题审阅交付。"
+      content="在 Mac 上让 Claude Code、Codex CLI 和 TRAE CLI 一起工作。看一场从私聊、群聊和 Lead 分工，到浏览器接管、代码复核与交付验收的实机演示。"
     />
-    <title>Ateam · 和 Agent 一起做项目</title>
+    <meta name="theme-color" content="#161023" />
+    <link rel="canonical" href="https://lruler.github.io/ateam/" />
+    <meta property="og:title" content="Ateam 1.0 · 把 Agent 组成一支团队" />
+    <meta
+      property="og:description"
+      content="看 Claude Code、Codex CLI 和 TRAE CLI 在同一个项目群里分工，从一句需求到提交验收。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lruler.github.io/ateam/assets/tour/all.webp" />
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/tour/all.webp" as="image" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./showcase.css" />
     <link rel="stylesheet" href="./product.css" />
-    <script src="./site.js" defer></script>
-    <script src="./showcase.js" defer></script>
-    <script src="./product.js" defer></script>
+    <script defer src="./showcase.js"></script>
+    <script defer src="./product.js"></script>
+    <script defer src="./site.js"></script>
   </head>
-  <body>
-    <a class="skip-link" href="#main">跳到正文</a>
-    <header class="site-header" id="top">
-      <div class="page-width header-inner">
-        <a class="wordmark" href="#top"
-          ><img src="./assets/mark.svg" alt="" width="33" height="33" />Ateam</a
+  <body id="top">
+    <a href="#main" class="skip">跳到正文</a>
+    <header>
+      <div class="wrap bar">
+        <a href="#top" class="brand"
+          ><img src="assets/mark.svg" alt="" width="36" height="36" />Ateam</a
         >
-        <nav aria-label="主导航">
-          <a href="#work">交互演示</a>
-          <a href="#features">产品功能</a>
-          <a href="#crew">角色</a>
-          <a href="#feishu">飞书接入</a>
-          <a href="#browser">浏览器</a>
+        <nav aria-label="主导航" id="nav">
+          <a href="#tour">产品演示</a><a href="#features">协作方式</a><a href="#project">项目交付</a
+          ><a href="#browser">AI 浏览器</a><a href="#crew">Agent</a><a href="#feishu">飞书</a
+          ><a href="./guide.html">指南</a>
         </nav>
-        <div class="header-actions">
-          <a class="header-repo" href="https://github.com/Lruler/ateam"
-            >GitHub <span aria-hidden="true">↗</span></a
-          >
-          <a class="header-action" href="#install">下载</a>
+        <div class="actions">
+          <a class="source" href="https://github.com/Lruler/ateam">GitHub ↗</a
+          ><a href="#install" class="mini">下载 1.0</a
+          ><button id="menu" aria-expanded="false" aria-label="导航菜单" aria-controls="nav">
+            <i></i><i></i>
+          </button>
         </div>
       </div>
     </header>
-
     <main id="main">
-      <section class="home-hero" aria-labelledby="hero-title">
-        <div class="celestial-chart" aria-hidden="true">
-          <i class="sky-orbit"></i><i class="sky-orbit alt"></i><i class="sky-dial"></i>
-          <i class="sky-spark" style="--x: 11%; --y: 20%; --size: 32px; --delay: -2s"></i>
-          <i class="sky-spark" style="--x: 19%; --y: 33%; --size: 14px; --delay: -1s"></i>
-          <i class="sky-spark" style="--x: 24%; --y: 12%; --size: 13px; --delay: -4s"></i>
-          <i class="sky-spark" style="--x: 73%; --y: 9%; --size: 16px; --delay: -2s"></i>
-          <i class="sky-spark" style="--x: 88%; --y: 25%; --size: 38px; --delay: -3s"></i>
-          <i class="sky-spark" style="--x: 94%; --y: 38%; --size: 13px; --delay: -1s"></i>
+      <section class="hero" id="work">
+        <div class="sky" aria-hidden="true">
+          <div class="stars"></div>
+          <div class="orbit"><i></i><i></i><i></i></div>
+          <div class="orbit secondary"></div>
         </div>
-        <div class="page-width">
-          <div class="hero-copy">
-            <h1 id="hero-title"><span>从一条消息，</span><wbr /><em>到一次交付。</em></h1>
-            <p>在群里发需求，选 Lead 分工。看板跟进，回原话题审阅交付。</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#work"
-                >体验工作台 <span aria-hidden="true">↘</span></a
-              >
-              <a class="button button-quiet" href="#install">下载 macOS 版</a>
-            </div>
-          </div>
-          <section id="work" class="showcase" aria-label="Ateam 协作演示" data-active-scene="chat">
-            <nav class="showcase-stages" aria-label="协作流程">
-              <button
-                type="button"
-                data-scene="chat"
-                data-start="0.000"
-                data-preview="3.853"
-                data-compact-start="0.000"
-                data-compact-preview="2.890"
-                aria-controls="showcase-screen"
-                aria-pressed="true"
-              >
-                群聊
-              </button>
-              <button
-                type="button"
-                data-scene="lead"
-                data-start="4.804"
-                data-preview="15.655"
-                data-compact-start="3.991"
-                data-compact-preview="14.779"
-                aria-controls="showcase-screen"
-                aria-pressed="false"
-              >
-                Lead 派工
-              </button>
-              <button
-                type="button"
-                data-scene="board"
-                data-start="16.486"
-                data-preview="17.212"
-                data-compact-start="15.580"
-                data-compact-preview="17.301"
-                aria-controls="showcase-screen"
-                aria-pressed="false"
-              >
-                任务看板
-              </button>
-              <button
-                type="button"
-                data-scene="thread"
-                data-start="19.840"
-                data-preview="20.545"
-                data-compact-start="19.737"
-                data-compact-preview="20.405"
-                aria-controls="showcase-screen"
-                aria-pressed="false"
-              >
-                回原话题
-              </button>
-            </nav>
-            <div class="showcase-frame">
-              <span class="showcase-companion" aria-hidden="true">
-                <span class="showcase-companion-head"
-                  ><img src="./assets/deepseek-standing.webp" width="1109" height="1418" alt=""
-                /></span>
-              </span>
-              <video
-                id="showcase-screen"
-                width="2880"
-                height="1800"
-                muted
-                playsinline
-                preload="metadata"
-                aria-label="Ateam 桌面演示，查看群聊和 Agent 回复，启用单条 Lead，在看板查看任务，再回原话题"
-                data-compact-src="./assets/ateam-lead-narrow-hd.mp4"
-                data-compact-poster="./assets/ateam-lead-narrow-poster.webp"
-                poster="./assets/ateam-lead-native-poster.webp"
-                src="./assets/ateam-lead-native-hd.mp4"
-              ></video>
-            </div>
-          </section>
-        </div>
-      </section>
-
-      <section
-        class="section page-width product-section"
-        id="features"
-        aria-labelledby="product-title"
-      >
-        <div class="section-heading">
-          <h2 id="product-title">从第一条消息，<br />到最后一次审阅。</h2>
-          <p>项目、队友和任务留在同一个工作台。工作进展和做过的决定，都能沿来源查回去。</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">✦</span>
-            <h3>每条消息自己选 Lead</h3>
-            <p>在输入框选择本条消息的 Lead。派工进度和成员回报都能从原话题打开。</p>
-            <a href="#work" data-showcase-jump="lead"
-              >看 Lead 派工 <span aria-hidden="true">↗</span></a
-            >
-          </article>
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">▤</span>
-            <h3>从看板找回上下文</h3>
-            <p>按项目看谁在做什么。打开任务可以追溯需求，查看负责人、运行记录和交付。</p>
-            <a href="#work" data-showcase-jump="board"
-              >看任务如何流转 <span aria-hidden="true">↗</span></a
-            >
-          </article>
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">〈/〉</span>
-            <h3>在交付里看代码改动</h3>
-            <p>展开成员的交付，查看文件差异。需要继续讨论时，沿来源回到那条消息。</p>
-          </article>
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">⌘</span>
-            <h3>用自己电脑上的 CLI</h3>
-            <p>Host 在连接的电脑上使用对应 CLI 的登录和权限，按项目选定的工作目录执行。</p>
-            <a href="#guide">连接你的 CLI <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">◉</span>
-            <h3>Ego Lite 后台浏览</h3>
-            <p>Agent 在独立浏览器空间打开真实页面，读取控件、点击填写，并在登录验证时交还给你。</p>
-            <a href="#browser">查看浏览器能力 <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="feature-item" data-reveal>
-            <span class="feature-symbol" aria-hidden="true">✿</span>
-            <h3>新版角色阵容</h3>
-            <p>Claude、Codex、DeepSeek 等角色都有统一卡通形象，发色、配饰和表情保留各自特色。</p>
-            <a href="#crew">认识队友 <span aria-hidden="true">↗</span></a>
-          </article>
-        </div>
-      </section>
-
-      <section class="section crew-section" id="crew" aria-labelledby="crew-title">
-        <div class="page-width">
-          <div class="section-heading crew-heading">
-            <div>
-              <p class="eyebrow">Ateam crew</p>
-              <h2 id="crew-title">熟悉的模型，<br />变成群里的队友。</h2>
-            </div>
+        <div class="wrap">
+          <div class="opening">
+            <div class="kicker"><i></i> ATEAM &nbsp; 1.0 <i></i></div>
+            <h1>把 Agent <em>组成一支团队</em></h1>
             <p>
-              每位角色保留可识别的发色、配饰、代表色和笑容差异。头像以头部和肩部为主，在页面中轻轻浮动，靠近时会给出回应。
+              让 Claude Code、Codex CLI 和 TRAE CLI 在一个群里分工，<br
+                class="intro-break"
+              />从确认需求到验收提交，每一步都能回看。
             </p>
-          </div>
-          <div class="crew-grid" data-reveal>
-            <figure class="crew-member" style="--delay: -0s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/deepseek.webp"
-                  alt="DeepSeek 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>DeepSeek</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/claude.webp"
-                  alt="Claude 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Claude</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.9s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/gpt.webp"
-                  alt="Codex 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Codex</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/gemini.webp"
-                  alt="Gemini 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Gemini</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.7s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/grok.webp"
-                  alt="Grok 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Grok</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.1s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/kimi.webp"
-                  alt="Kimi 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Kimi</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.6s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/qwen.webp"
-                  alt="Qwen 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Qwen</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/glm.webp"
-                  alt="GLM 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>GLM</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/minimax.webp"
-                  alt="Minimax 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Minimax</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/hunyuan.webp"
-                  alt="Hunyuan 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Hunyuan</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/seed.webp"
-                  alt="Doubao Seed 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Doubao Seed</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.9s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/wenxin.webp"
-                  alt="ERNIE 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>ERNIE</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/opencode.webp"
-                  alt="OpenCode 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>OpenCode</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.7s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/qoder.webp"
-                  alt="Qoder 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Qoder</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.1s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/pi.webp"
-                  alt="Pi 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Pi</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.6s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/antigravity.webp"
-                  alt="Antigravity 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Antigravity</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/cursor.webp"
-                  alt="Cursor 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Cursor</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/ghcopilot.webp"
-                  alt="GitHub Copilot 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>GitHub Copilot</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/mscopilot.webp"
-                  alt="Microsoft Copilot 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Microsoft Copilot</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/suno.webp"
-                  alt="Suno 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Suno</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.9s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/mistral.webp"
-                  alt="Mistral 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Mistral</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/perplexity.webp"
-                  alt="Perplexity 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Perplexity</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.7s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/mimo.webp"
-                  alt="MiMo 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>MiMo</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.1s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/stepfun.webp"
-                  alt="StepFun 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>StepFun</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.6s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/llama.webp"
-                  alt="Llama 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Llama</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/novelai.webp"
-                  alt="NovelAI 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>NovelAI</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/muse.webp"
-                  alt="Muse 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Muse</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/zcode.webp"
-                  alt="ZCode 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>ZCode</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/jev.webp"
-                  alt="JEV 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>JEV</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.9s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/rwkv.webp"
-                  alt="RWKV 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>RWKV</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/comfyui.webp"
-                  alt="ComfyUI 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>ComfyUI</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -1.7s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/huggingface.webp"
-                  alt="Hugging Face 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Hugging Face</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.1s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/lobehub.webp"
-                  alt="LobeHub 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>LobeHub</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -2.6s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/github.webp"
-                  alt="GitHub 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>GitHub</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/gitlab.webp"
-                  alt="GitLab 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>GitLab</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -3.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/gitee.webp"
-                  alt="Gitee 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Gitee</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/cloudflare.webp"
-                  alt="Cloudflare 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Cloudflare</figcaption>
-            </figure>
-            <figure class="crew-member" style="--delay: -0.4s">
-              <span class="crew-portrait"
-                ><img
-                  src="./assets/portraits/ascend.webp"
-                  alt="Ascend 角色头像"
-                  loading="lazy"
-                  width="720"
-                  height="900"
-              /></span>
-              <figcaption>Ascend</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section class="section feishu-section" id="feishu" aria-labelledby="feishu-title">
-        <div class="page-width">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Feishu · Lark</p>
-              <h2 id="feishu-title">从飞书发消息，<br />在同一个对话里收结果。</h2>
+            <div class="cta">
+              <a class="gold button" href="#install"
+                ><svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+                >下载 macOS 版</a
+              ><a class="line button" href="./guide.html">阅读产品指南 <span>↗</span></a>
             </div>
-            <p>
-              每个 Agent
-              都能单独接入飞书。接入后直接在飞书里找它聊，它的回复会回到同一个对话，不用在两个应用之间来回切换。
-            </p>
+            <a class="ensemble" href="#crew" aria-label="查看 Agent 角色和上下文"
+              ><img src="assets/ensemble.webp" width="1448" height="1086" alt=""
+            /></a>
           </div>
-          <div class="feishu-layout">
-            <div class="feishu-guide">
-              <ol class="numbered-steps" data-reveal>
-                <li>
-                  <span class="step-number">1</span>
-                  <div>
-                    <h3>打开 Agent 的飞书设置</h3>
-                    <p>在 Ateam 里点进一个 Agent，打开「设置」，再点「飞书」。</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="step-number">2</span>
-                  <div>
-                    <h3>点「接入飞书」</h3>
-                    <p>弹窗里会显示这个 Agent 的头像和名字。确认是它，再点「显示二维码」。</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="step-number">3</span>
-                  <div>
-                    <h3>用手机飞书扫码</h3>
-                    <p>扫一扫，在手机上确认授权。Ateam 会为这个 Agent 创建一个专属的飞书机器人。</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="step-number">4</span>
-                  <div>
-                    <h3>去飞书里找它聊</h3>
-                    <p>
-                      看到「已接入飞书」后，点「打开飞书私聊」。Agent 会在原对话里回复，表格、链接和代码块可直接阅读。已接入的 Agent 可以点「授权飞书私聊」，用原账号为同一个机器人开通权限。
-                    </p>
-                  </div>
-                </li>
-              </ol>
-
-              <a
-                class="text-link section-source-link"
-                href="https://github.com/Lruler/ateam/tree/main/integrations/feishu"
-                >查看飞书连接器源码 <span aria-hidden="true">↗</span></a
-              >
-            </div>
-
-            <aside class="feishu-showcase">
-              <figure class="product-shot" data-reveal>
+          <figure id="tour" aria-label="Ateam 1.0 实机操作演示">
+            <div class="showframe">
+              <div class="monitor">
                 <img
-                  src="./assets/feishu-connect.webp"
-                  alt="Ateam 中单个 Agent 的设置页，「飞书」标签下有「接入飞书」按钮"
-                  loading="lazy"
-                  width="1750"
-                  height="660"
+                  class="still"
+                  src="./assets/tour/all.webp"
+                  alt="林舟、青岚和鹿遥在项目群分工，右侧协作图中三项任务全部完成"
                 />
-                <figcaption>真实入口：Agent → 设置 → 飞书 → 接入飞书</figcaption>
-              </figure>
-
-              <div class="capability-panel" data-reveal>
-                <h3>接入后你可以</h3>
-                <ul class="benefit-list">
-                  <li>在飞书里直接和这个 Agent 对话，不用打开 Ateam</li>
-                  <li>回复回到同一个飞书对话，追问不用重说背景</li>
-                  <li>每个 Agent 单独接入，想接哪个就接哪个</li>
-                </ul>
+                <canvas aria-hidden="true" width="1720" height="960"></canvas>
               </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <section class="section browser-section" id="browser" aria-labelledby="browser-title">
-        <div class="page-width">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Ego Lite · Browser Use</p>
-              <h2 id="browser-title">让 Agent 操作真实网页，<br />关键步骤交还给你。</h2>
-            </div>
-            <p>
-              Ego Lite 提供独立后台浏览器空间。Agent
-              读取真实控件和页面文本，执行点击、填写、导航和截图；遇到登录、验证码或支付时暂停并交给你处理。
-            </p>
-          </div>
-          <div class="browser-layout">
-            <div class="browser-guide">
-              <ol class="browser-steps" data-reveal>
-                <li>
-                  <span>01</span>
-                  <div>
-                    <h3>启用 Ego Lite</h3>
-                    <p>
-                      在 Ateam 的浏览器设置中点「启用 Ego Lite」。Ateam 会校验官方签名并自动导入本机
-                      Chrome 的默认资料。再次启用时会复用已导入的资料。
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span>02</span>
-                  <div>
-                    <h3>打开任务空间</h3>
-                    <p>
-                      Agent 用 ego_open 打开 HTTP 或 HTTPS 页面并取得
-                      taskId，后续快照、点击和输入都绑定这个空间。
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span>03</span>
-                  <div>
-                    <h3>先看页面，再操作</h3>
-                    <p>
-                      ego_snapshot
-                      读取控件、引用和可见文本。ego_click、ego_type、导航、滚动和截图之后，工具会再次读取真实页面，而不是只相信动作返回。
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span>04</span>
-                  <div>
-                    <h3>敏感环节人工接管</h3>
-                    <p>
-                      登录、验证码、支付或身份确认时，ego_hand_off 把 Ego Space
-                      交给用户。用户完成后明确确认，Agent 才用 ego_resume 恢复并重新检查页面。
-                    </p>
-                  </div>
-                </li>
-                <li>
-                  <span>05</span>
-                  <div>
-                    <h3>把结果带回原会话</h3>
-                    <p>
-                      ego_finish 收尾任务，页面地址、截图和结构化结果回到 Ateam
-                      会话或任务看板，可继续审阅和交付。
-                    </p>
-                  </div>
-                </li>
-              </ol>
-              <div class="tool-chips" aria-label="Ego Lite 工具">
-                <code>ego_open</code><code>ego_snapshot</code><code>ego_click</code
-                ><code>ego_type</code> <code>ego_hand_off</code><code>ego_resume</code
-                ><code>ego_finish</code>
-              </div>
-              <div class="browser-mode-grid">
-                <article>
-                  <h3>独立 Ego Lite</h3>
-                  <p>后台任务空间与日常 Chrome 分开，适合批量操作和反复验收。</p>
-                </article>
-                <article>
-                  <h3>当前 Chrome</h3>
-                  <p>
-                    通过扩展和 native host 复用现有标签页、登录态和
-                    Cookie，也能保留用户正在使用的页面。
-                  </p>
-                </article>
-              </div>
-              <a
-                class="text-link section-source-link"
-                href="https://github.com/Lruler/ateam/tree/main/packages/host/src/browser-use"
-                >查看 Browser Use 实现 <span aria-hidden="true">↗</span></a
-              >
-            </div>
-            <div class="browser-visual">
-              <div class="shot-tabs" role="tablist" aria-label="浏览器真实截图">
-                <button
-                  type="button"
-                  role="tab"
-                  id="shot-tab-task"
-                  aria-selected="true"
-                  aria-controls="shot-panel-task"
-                  data-shot-tab="task"
-                >
-                  Ego 任务回报
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="shot-tab-chrome"
-                  aria-selected="false"
-                  aria-controls="shot-panel-chrome"
-                  data-shot-tab="chrome"
-                >
-                  当前 Chrome
+              <div class="subtitles">
+                <span data-count>01 / 07</span>
+                <p id="caption">一个项目群里，三种 Agent 一起工作。</p>
+                <button aria-label="暂停演示" data-motion><i></i></button
+                ><button aria-label="切换全屏" data-zoom>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    fill="none"
+                  >
+                    <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5" />
+                  </svg>
                 </button>
               </div>
-              <figure
-                class="browser-shot is-active"
-                id="shot-panel-task"
-                role="tabpanel"
-                aria-labelledby="shot-tab-task"
-              >
-                <img
-                  src="./assets/ego-task.webp"
-                  alt="Ego Lite 验收任务在 Ateam 私聊中回报 GitHub Issues 页面筛选结果"
-                  loading="lazy"
-                  width="1320"
-                  height="880"
-                />
-                <figcaption>
-                  真实验收：后台打开 GitHub Issues，读取筛选选项并把页面结果发回 Ateam。
-                </figcaption>
-              </figure>
-              <figure
-                class="browser-shot"
-                id="shot-panel-chrome"
-                role="tabpanel"
-                aria-labelledby="shot-tab-chrome"
-                hidden
-              >
-                <img
-                  src="./assets/browser-preview.webp"
-                  alt="Ateam 当前 Chrome 模式在右侧本地工具面板中打开网页"
-                  loading="lazy"
-                  width="1600"
-                  height="1031"
-                />
-                <figcaption>
-                  当前 Chrome 模式：保留现有登录态和标签页，浏览器作为本地工具面板运行。
-                </figcaption>
-              </figure>
-              <div class="browser-checklist" data-reveal>
-                <span>页面状态回读</span><span>操作可追溯</span><span>人工接管</span
-                ><span>结果回传原话题</span>
+              <input aria-label="演示进度" type="range" min="0" max="150" step=".05" value="0" />
+            </div>
+            <div class="chapters" role="group" aria-label="跳到演示章节"></div>
+          </figure>
+          <div class="under">
+            <span>三种 CLI 评审与双人交付分别录制 · 等待已压缩</span
+            ><a href="assets/ateam-1.0.mp4" download>下载完整演示 <span>↓</span></a>
+          </div>
+        </div>
+      </section>
+      <section class="section paper" id="features">
+        <div class="wrap">
+          <div class="section-top">
+            <div>
+              <small>01　/　协作方式</small>
+              <h2>这条消息，交给谁？</h2>
+            </div>
+            <p>把发货时间从 48 小时改成 24 小时。先商量验收标准，再决定谁来做、谁来检查。</p>
+          </div>
+          <div class="pair split-talk" id="chat">
+            <div class="choices" role="group" aria-label="选择协作方式">
+              <button aria-pressed="true"><b>私聊</b><span>先和一位 Agent 对齐目标</span></button>
+              <button aria-pressed="false"><b>群聊</b><span>@ 成员，把结论留在群里</span></button>
+              <button aria-pressed="false"><b>Lead</b><span>指定一位成员来拆解和汇总</span></button>
+              <button aria-pressed="false"><b>双人委托</b><span>一人执行，另一人复核</span></button>
+            </div>
+            <div class="talk panel" aria-live="polite">
+              <div id="talking"></div>
+              <div class="hint">
+                <p id="talkHint"></p>
+                <a id="talkLink" href="#tour">看操作 ↗</a>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      <section class="section page-width setup-section" id="guide" aria-labelledby="guide-title">
-        <div class="section-heading">
-          <h2 id="guide-title">带上你已经在用的 CLI。</h2>
-          <p>在执行电脑上安装并登录 CLI，回到 Ateam 添加 Agent，然后邀请进项目群。</p>
-        </div>
-        <ul class="cli-list" aria-label="新建 Agent 支持的 CLI">
-          <li>Claude Code</li>
-          <li>Codex CLI</li>
-          <li>Gemini CLI</li>
-          <li>Grok Build</li>
-          <li>Qoder</li>
-          <li>OpenCode</li>
-          <li>Pi</li>
-          <li>TRAE CLI</li>
-          <li>Antigravity CLI</li>
-          <li>Cursor</li>
-        </ul>
-        <div class="setup-links">
-          <a class="text-link" href="https://github.com/Lruler/ateam/blob/main/readme.zh-CN.md"
-            >上手文档 <span aria-hidden="true">↗</span></a
-          >
-          <a class="text-link" href="https://github.com/Lruler/ateam/issues"
-            >反馈问题 <span aria-hidden="true">↗</span></a
-          >
+      <section id="project" class="section paper">
+        <div class="wrap">
+          <div class="section-top">
+            <div>
+              <small>02　/　项目交付</small>
+              <h2>沿着任务，找到那次提交。</h2>
+            </div>
+            <p>
+              「订单履约」里有 4 个提交，只有 1 个与本次变更相关。点开节点，对照报告和实际改动。
+            </p>
+          </div>
+          <div class="inspector panel">
+            <div class="paperbar">
+              <strong>订单履约　<span> /　配送承诺缩短到 24 小时</span></strong
+              ><a href="#tour" data-jump="5">看实录 ↗</a>
+            </div>
+            <div id="views" class="pills" role="group" aria-label="浏览本次交付">
+              <button aria-pressed="true">提交树</button><button>执行节奏</button
+              ><button>产物 · 2</button><button>验收回执</button>
+            </div>
+            <div id="inspection" aria-live="polite"></div>
+          </div>
+          <p class="footnote">
+            这是一次单独录制的双人委托。林舟、南星使用 Codex
+            CLI，复核与执行共用隔离工作树，主分支仍在 fe5c204。
+          </p>
         </div>
       </section>
-
-      <section class="section install-section" id="install" aria-labelledby="install-title">
-        <div class="page-width install-inner">
+      <section id="browser" class="section night">
+        <div class="wrap pair">
           <div>
-            <h2 id="install-title">把队友叫进群。</h2>
-            <p data-download-version>在 Apple Silicon Mac 上使用 Ateam。</p>
+            <small>03　/　AI 浏览器</small>
+            <h2>你来接管，<br />它就停下来。</h2>
+            <p>
+              把右栏已经筛好的页面交给
+              Agent。需要核对账号、登录或确认数据时，接管同一页。交还后，Agent 会重新读取页面。
+            </p>
+            <div class="modes">
+              <b>公开网页</b><span>使用临时内置浏览器</span><b>已登录的网站</b
+              ><span>选择工作资料，按需授权</span><b>进行中的页面</b
+              ><span>借用侧栏当前页或指定的 Chrome 标签</span>
+            </div>
+            <a href="#tour" data-jump="3" class="textlink">看林舟筛选订单 ↗</a>
           </div>
-          <div class="install-actions">
+          <div class="handoff">
+            <div class="ribbon"><span>风铃商店 · 操作演示</span><span id="stepNo"></span></div>
+            <div id="device">
+              <img loading="lazy" src="assets/tour/active.webp" alt="内置 AI 浏览器中的订单筛选" />
+            </div>
+            <div class="bridge">
+              <span id="handoffState" role="status"></span><button id="hand"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="crew" class="section night">
+        <div class="wrap">
+          <div class="section-top">
+            <div>
+              <small>04　/　Agent 与上下文</small>
+              <h2>同一个 Agent，<br />换个群还记得吗？</h2>
+            </div>
+            <p>
+              新建成员时，选择运行它的电脑、CLI
+              和模型，再确定模型上下文的范围。切换下面的选项，看两种用法。
+            </p>
+          </div>
+          <div class="personas">
+            <div class="portrait">
+              <div class="ring"></div>
+              <img id="face" loading="lazy" src="./assets/portraits/claude.webp" alt="鹿遥" />
+              <div id="plate"></div>
+              <div class="picks" role="group" aria-label="切换成员">
+                <button data-person="claude" aria-label="鹿遥 Claude Code">
+                  <img src="assets/portraits/claude.webp" alt="" /></button
+                ><button data-person="gpt" aria-label="林舟 Codex CLI">
+                  <img src="assets/portraits/gpt.webp" alt="" /></button
+                ><button data-person="trae" aria-label="青岚 TRAE CLI">
+                  <img src="assets/portraits/trae.webp" alt="" />
+                </button>
+              </div>
+            </div>
+            <div class="context">
+              <div class="pills" role="group" id="scope" aria-label="模型上下文">
+                <button>跨对话共享</button><button>各对话独立</button>
+              </div>
+              <div id="example" aria-live="polite"></div>
+              <p>
+                上下文决定模型会话怎样延续。聊天记录的可见性、记忆文件、项目目录和网站授权分别管理。
+              </p>
+              <a class="textlink" href="guide.html#context">怎么选上下文 ↗</a>
+            </div>
+          </div>
+          <details id="gallery">
+            <summary>全部 39 个角色形象与署名</summary>
+            <div class="portraits"></div>
+            <p id="artist" aria-live="polite"></p>
+            <a href="assets/portraits/credits.json">素材来源与许可 ↗</a>
+          </details>
+        </div>
+      </section>
+      <section id="feishu" class="section paper">
+        <div class="wrap">
+          <div class="section-top">
+            <div>
+              <small>05　/　飞书</small>
+              <h2>从飞书发出下一条需求。</h2>
+            </div>
+            <p>
+              个人私聊与项目群各有入口。演示停在扫码前，接入时请用自己的飞书账号授权，并保持 Ateam
+              和执行电脑在线。
+            </p>
+          </div>
+          <div class="pair linkpair">
+            <div>
+              <div class="pills" id="routes" role="group" aria-label="飞书接入方式">
+                <button>找一位 Agent</button><button>发给项目群</button>
+              </div>
+              <ol id="path" aria-live="polite"></ol>
+              <a href="#tour" data-jump="6" class="textlink">看接入操作 ↗</a>
+            </div>
+            <div class="paper-shot">
+              <img src="./assets/tour/feishu.webp" id="routeImage" loading="lazy" alt="接入林舟" />
+              <p id="routeNote"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section install" id="install">
+        <div class="wrap">
+          <div class="kicker"><i></i> ATEAM &nbsp; 1.0.0 <i></i></div>
+          <h2>组建你的第一支 Agent 团队。</h2>
+          <p>Apple Silicon · macOS 13 或更高版本 · 自备已登录的 CLI</p>
+          <div class="cta">
             <a
-              class="button button-primary"
-              href="https://github.com/Lruler/ateam/releases"
+              class="button gold"
               data-download
-              >下载 macOS 版 <span aria-hidden="true">↓</span></a
-            >
-            <a class="button button-quiet" href="https://github.com/Lruler/ateam"
-              >查看 GitHub <span aria-hidden="true">↗</span></a
-            >
+              href="https://github.com/Lruler/ateam/releases/download/v1.0.0/Ateam-1.0.0-arm64.dmg"
+              >下载 Ateam 1.0.0 ↓</a
+            ><a class="button line" href="./Ateam-1.0.pdf">图文指南 PDF ↗</a>
           </div>
+          <p class="fine">
+            社区版使用 ad-hoc 签名，未经 Apple 公证。安装前请<a href="./guide.html#install"
+              >核对 SHA-256</a
+            >。
+          </p>
         </div>
       </section>
     </main>
-
-    <footer class="page-width site-footer">
-      <a class="wordmark" href="#top"
-        ><img src="./assets/mark.svg" alt="" width="29" height="29" />Ateam</a
-      >
-      <nav aria-label="页脚导航">
-        <a href="https://github.com/Lruler/ateam">GitHub</a>
-        <a href="https://github.com/Lruler/ateam/releases">发行版</a>
-        <a href="https://github.com/Lruler/ateam/blob/main/readme.zh-CN.md">文档</a>
-      </nav>
+    <footer class="wrap">
+      <a class="brand" href="#top"
+        ><img src="assets/mark.svg" width="30" height="30" alt="" />Ateam</a
+      ><a href="./guide.html">产品指南</a
+      ><a href="https://github.com/Lruler/ateam/releases/tag/v1.0.0">发行说明</a
+      ><a href="https://github.com/Lruler/ateam/issues">反馈</a
+      ><a href="assets/portraits/credits.json">素材署名</a
+      ><a href="https://github.com/Lruler/ateam">GitHub ↗</a>
     </footer>
   </body>
 </html>
