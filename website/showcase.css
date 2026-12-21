@@ -17,10 +17,12 @@
   overflow: hidden;
 }
 .monitor {
+  display: block;
+  cursor: zoom-in;
   border-radius: 14px;
   aspect-ratio: 1.68;
   position: relative;
-  background: #f7f7f9;
+  background: radial-gradient(ellipse at 54% 47%, #60496f 0%, #2e203f 62%, #1c132c 100%);
   overflow: hidden;
   isolation: isolate;
 }
@@ -30,13 +32,16 @@
   height: 100%;
   position: absolute;
   inset: 0;
-  object-fit: cover;
+  object-fit: contain;
 }
 .monitor canvas {
   opacity: 0;
 }
 .monitor canvas.ready {
   opacity: 1;
+}
+.monitor:has(canvas.ready) .still {
+  visibility: hidden;
 }
 .subtitles {
   display: flex;
@@ -213,16 +218,13 @@ body:has(.wide) .hero {
 }
 @media (max-width: 600px) {
   .monitor {
-    aspect-ratio: 1.05;
-  }
-  .still {
-    object-position: 87% center;
+    aspect-ratio: 0.8;
   }
   .subtitles span {
     display: none;
   }
   .subtitles {
-    min-height: 72px;
+    min-height: 88px;
     padding: 6px;
   }
   .subtitles button {
@@ -252,7 +254,7 @@ body:has(.wide) .hero {
     font-size: 11px;
   }
   #tour:is(:fullscreen, .wide) .showframe {
-    width: min(100%, calc(100dvh - 205px));
+    width: min(100%, calc((100dvh - 216px) * 0.8));
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -261,6 +263,9 @@ body:has(.wide) .hero {
   }
   #tour:is(:fullscreen, .wide) .showframe {
     width: min(100%, calc((100dvh - 61px) *1.68));
+  }
+  #tour:is(:fullscreen, .wide) .monitor {
+    aspect-ratio: 1.68;
   }
   #tour:is(:fullscreen, .wide) .subtitles {
     min-height: 0;

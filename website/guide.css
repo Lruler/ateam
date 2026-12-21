@@ -171,16 +171,19 @@ figure {
   overflow: hidden;
   border: 1px solid #ddd6e5;
   border-radius: 12px;
-  aspect-ratio: var(--ar);
+  /* Keep the frame on the same complete UI region as the film, including in print. */
+  aspect-ratio: var(--w) / var(--h);
+  max-width: calc(var(--max-height, 570px) * var(--w) / var(--h));
+  margin-inline: auto;
   cursor: zoom-in;
 }
 .frame img {
   display: block;
   position: absolute;
-  width: var(--w);
+  width: calc(100% * var(--source, 1280) / var(--w));
   height: auto;
-  left: var(--left);
-  top: var(--top);
+  left: calc(-100% * var(--x) / var(--w));
+  top: calc(-100% * var(--y) / var(--h));
 }
 figcaption,
 .note {
@@ -503,6 +506,10 @@ nav span {
     padding: 10px 0;
   }
   .frame {
+    --max-height: 390px;
     pointer-events: none;
+  }
+  :is(#context, #pair, #trace) .frame {
+    --max-height: 336px;
   }
 }

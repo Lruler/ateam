@@ -20,9 +20,9 @@
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/tour/all.webp" as="image" />
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./showcase.css" />
+    <link rel="stylesheet" href="./showcase.css?v=2" />
     <link rel="stylesheet" href="./product.css" />
-    <script defer src="./showcase.js"></script>
+    <script defer src="./showcase.js?v=2"></script>
     <script defer src="./product.js"></script>
     <script defer src="./site.js"></script>
   </head>
@@ -85,14 +85,22 @@
           </div>
           <figure id="tour" aria-label="Ateam 1.0 实机操作演示">
             <div class="showframe">
-              <div class="monitor">
+              <a
+                class="monitor"
+                href="./assets/tour/all.webp"
+                data-capture
+                target="_blank"
+                rel="noopener"
+                title="暂停并查看当前原图"
+                aria-label="暂停并在新标签页中查看当前原图"
+              >
                 <img
                   class="still"
                   src="./assets/tour/all.webp"
                   alt="林舟、青岚和鹿遥在项目群分工，右侧协作图中三项任务全部完成"
                 />
                 <canvas aria-hidden="true" width="1720" height="960"></canvas>
-              </div>
+              </a>
               <div class="subtitles">
                 <span data-count>01 / 07</span>
                 <p id="caption">一个项目群里，三种 Agent 一起工作。</p>
@@ -116,7 +124,9 @@
           </figure>
           <div class="under">
             <span>三种 CLI 评审与双人交付分别录制 · 等待已压缩</span
-            ><a href="assets/ateam-1.0.mp4" download>下载完整演示 <span>↓</span></a>
+            ><a href="./assets/tour/all.webp" data-capture target="_blank" rel="noopener"
+              >查看当前原图 ↗</a
+            ><a href="assets/ateam-1.0.mp4?v=2" download>下载完整演示 <span>↓</span></a>
           </div>
         </div>
       </section>
@@ -285,7 +295,7 @@
               data-download
               href="https://github.com/Lruler/ateam/releases/download/v1.0.0/Ateam-1.0.0-arm64.dmg"
               >下载 Ateam 1.0.0 ↓</a
-            ><a class="button line" href="./Ateam-1.0.pdf">图文指南 PDF ↗</a>
+            ><a class="button line" href="./Ateam-1.0.pdf?v=2">图文指南 PDF ↗</a>
           </div>
           <p class="fine">
             社区版使用 ad-hoc 签名，未经 Apple 公证。安装前请<a href="./guide.html#install"

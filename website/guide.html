@@ -9,13 +9,13 @@
     />
     <title>Ateam 1.0 产品指南 · 从一条需求到一次交付</title>
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
-    <link rel="stylesheet" href="./guide.css" />
+    <link rel="stylesheet" href="./guide.css?v=2" />
   </head>
   <body>
     <header>
       <a href="./" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32" />Ateam</a
       ><a href="./#tour">实机演示</a><a href="#directory">目录</a
-      ><a href="Ateam-1.0.pdf" download>下载 PDF ↓</a>
+      ><a href="Ateam-1.0.pdf?v=2" download>下载 PDF ↓</a>
     </header>
     <main>
       <section class="page cover" id="directory">
@@ -27,10 +27,7 @@
           里，你可以把不同命令行工具接成一支团队，让讨论、任务和提交留在同一个项目里。
         </p>
         <figure>
-          <a
-            class="frame"
-            href="assets/tour/all.webp"
-            style="--w: 100%; --left: 0%; --top: -4.51%; --ar: 1.78"
+          <a class="frame" href="assets/tour/all.webp" style="--x: 0; --y: 0; --w: 1280; --h: 800"
             ><img
               src="assets/tour/all.webp"
               alt="三位来自不同 CLI 的 Agent 共同完成发货时效评审"
@@ -54,9 +51,7 @@
           本指南使用两次独立的桌面实录。一次展示三种运行时共同评审，另一次由两位 Codex 成员完成 Git
           仓库交付。订单和项目均为示例数据。
         </p>
-        <a class="tour-link" href="https://lruler.github.io/ateam/#tour"
-          >观看 2 分 40 秒产品演示 ↗</a
-        >
+        <a class="tour-link" href="https://lruler.github.io/ateam/#tour">观看七章产品演示 ↗</a>
       </section>
       <section class="page" id="install">
         <div class="folio">
@@ -96,7 +91,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/claude.webp"
-            style="--w: 133%; --left: -29.4%; --top: -21.39%; --ar: 1.93"
+            style="--x: 400; --y: 58; --w: 724; --h: 570"
             ><img
               src="assets/tour/claude.webp"
               alt="为鹿遥选择 Claude Code 运行时与跨对话共享"
@@ -134,12 +129,12 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/create.webp"
-            style="--w: 162%; --left: -31%; --top: -7.07%; --ar: 1.57"
+            style="--source: 1440; --x: 472; --y: 53; --w: 495; --h: 570"
             ><img
               src="assets/tour/create.webp"
               alt="订单履约项目创建表单中的工作区、Git 仓库、读写权限和项目成员"
-              width="2560"
-              height="1600"
+              width="2880"
+              height="1860"
           /></a>
           <figcaption>
             订单履约　/　选择 store 后识别出 main 分支，本例勾选了本机 Agent 的读写权限。
@@ -183,7 +178,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/trae.webp"
-            style="--w: 135%; --left: -29.92%; --top: -21.38%; --ar: 1.88"
+            style="--x: 400; --y: 58; --w: 724; --h: 570"
             ><img
               src="assets/tour/trae.webp"
               alt="青岚选择 TRAE CLI 和各对话独立"
@@ -234,10 +229,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           算不算超时？把问题先在私聊里问清楚。
         </p>
         <figure>
-          <a
-            class="frame"
-            href="assets/tour/dm.webp"
-            style="--w: 139%; --left: -33.12%; --top: -61.08%; --ar: 2.02"
+          <a class="frame" href="assets/tour/dm.webp" style="--x: 358; --y: 351; --w: 807; --h: 311"
             ><img
               src="assets/tour/dm.webp"
               alt="林舟在私聊中分别说明文案与超时判定如何验收"
@@ -282,10 +274,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           </p>
         </aside>
         <figure>
-          <a
-            class="frame"
-            href="assets/tour/all.webp"
-            style="--w: 107%; --left: -6.92%; --top: -10.49%; --ar: 1.82"
+          <a class="frame" href="assets/tour/all.webp" style="--x: 0; --y: 0; --w: 1280; --h: 800"
             ><img
               src="assets/tour/all.webp"
               alt="协作图中，林舟负责汇总，鹿遥核对文案，青岚列出边界用例，三项任务完成"
@@ -329,7 +318,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/human.webp"
-            style="--w: 105.5%; --left: -5.28%; --top: -12.32%; --ar: 1.77"
+            style="--x: 741; --y: 80; --w: 539; --h: 589"
             ><img
               src="assets/tour/human.webp"
               alt="人工接管时，右侧浏览器保留即将超时筛选，显示交还 Agent 按钮和订单 FL-417"
@@ -382,12 +371,12 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/preview.webp"
-            style="--w: 124%; --left: -21.92%; --top: -26.56%; --ar: 1.96"
+            style="--source: 1440; --x: 372; --y: 119; --w: 923; --h: 542"
             ><img
               src="assets/tour/preview.webp"
               alt="项目群的委托预演显示执行人、复核人、目标和权限"
-              width="2560"
-              height="1600"
+              width="2880"
+              height="1860"
           /></a>
           <figcaption>项目群 · 派工　/　选好两位不同的成员，预演后只启用本次委托。</figcaption>
         </figure>
@@ -437,12 +426,12 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
           <a
             class="frame"
             href="assets/tour/diff.webp"
-            style="--w: 147%; --left: -38.49%; --top: -75.61%; --ar: 1.99"
+            style="--source: 1440; --x: 565; --y: 428; --w: 860; --h: 472"
             ><img
               src="assets/tour/diff.webp"
               alt="订单履约提交树中的 8deeaf0 和其下方 README 文件差异"
-              width="2560"
-              height="1600"
+              width="2880"
+              height="1860"
           /></a>
           <figcaption>
             提交树（Commit Tree）　/　基线 fe5c204 有两个父提交。上方的 8deeaf0 由本次执行产生。
@@ -488,7 +477,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
             <a
               class="frame"
               href="assets/tour/feishu.webp"
-              style="--w: 268%; --left: -84%; --top: -32.45%; --ar: 1.79"
+              style="--x: 449; --y: 121; --w: 382; --h: 189"
               ><img
                 src="assets/tour/feishu.webp"
                 alt="接入林舟时的显示二维码入口"
@@ -501,7 +490,7 @@ shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256</pre>
             <a
               class="frame"
               href="assets/tour/teamlink.webp"
-              style="--w: 268%; --left: -84%; --top: -32.45%; --ar: 1.79"
+              style="--x: 449; --y: 121; --w: 382; --h: 189"
               ><img
                 src="assets/tour/teamlink.webp"
                 alt="从项目群为青岚接入飞书"
