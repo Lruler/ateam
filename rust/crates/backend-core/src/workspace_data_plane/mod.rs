@@ -20,7 +20,7 @@ mod fs;
 mod scope;
 
 pub use fs::{
-    CapabilityMcpState, CapabilityPackage, CapabilityPackageId, CapabilityPackageStatus,
+    AbilityCatalog, AgentAbility, CapabilityMcpState, CapabilityPackage, CapabilityPackageId, CapabilityPackageStatus,
     WorkspaceDataPlane, WorkspaceFilePreview, WorkspaceFilePreviewUnavailable, WorkspaceFileRead,
     WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceMtime, WorkspaceNodeKind, WorkspaceTree,
     WorkspaceTreeNode,

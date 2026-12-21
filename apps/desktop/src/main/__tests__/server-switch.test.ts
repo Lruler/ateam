@@ -42,8 +42,12 @@ function harness() {
     .join("\n");
   const events: string[] = [];
   const context = vm.createContext({
+    resetProjectWorkspaces: () => {},
+    ProjectWorkspaceStore: { activate: () => {}, deactivate: () => {} },
+    projectScope: () => JSON.stringify(["embedded", "viewer"]),
     URL,
     DESKTOP_LOCAL_ONLY: false,
+    browser: { reset: vi.fn() },
     feishuConnections: { stop: vi.fn(), attach: vi.fn() },
     Headers,
     apiPaths,
@@ -139,6 +143,7 @@ describe("remote server session isolation", () => {
       "retarget-ws",
       "cookie:null",
     ]);
+    expect(context.browser.reset).toHaveBeenCalled();
     expect(context.feishuConnections.stop).toHaveBeenCalled();
     expect(context.userSessionToken).toBeNull();
     expect(context.backend.url).toBe("https://second.example");

@@ -23,6 +23,8 @@ import {
   PROTOCOL_VERSIONS,
 } from '@ateam/shared';
 import {
+  AgentAbilityCatalogParamsSchema,
+  AgentAbilityCatalogResultSchema,
   AgentCapabilitiesApplyParamsSchema,
   AgentCapabilitiesErrorCodeSchema,
   AgentCapabilitiesGetParamsSchema,
@@ -434,6 +436,11 @@ export const outboundServerCommandSchemas = {
     error: AgentWorkspaceFsWireErrorSchema.extend({
       code: z.union([ResponseErrorSchema.shape.code, AgentProfileFileWriteErrorCodeSchema]),
     }),
+  },
+  agent_ability_catalog: {
+    params: AgentAbilityCatalogParamsSchema,
+    result: AgentAbilityCatalogResultSchema,
+    error: AgentWorkspaceFsWireErrorSchema,
   },
   agent_capabilities_get: {
     params: AgentCapabilitiesGetParamsSchema,

@@ -84,6 +84,8 @@ export interface MessageItemProps {
   preferDocumentPreview?: boolean;
   onStartThread?: (msg: CachedMessage, jumpToMessageId?: string) => void;
   onReply?: (message: MessageDto) => void;
+  privateChat?: boolean;
+  onHandoff?: (message: MessageDto) => void;
   onOpenQuote?: (messageId: string) => void;
   /** When this message has an open thread anchored to it, the count of
    *  non-system replies in that thread. Drives the button label
@@ -310,6 +312,8 @@ function ActorMessageItem({
   preferDocumentPreview,
   onStartThread,
   onReply,
+  privateChat,
+  onHandoff,
   onOpenQuote,
   threadReplyCount,
   threadReplySummary,
@@ -486,6 +490,10 @@ function ActorMessageItem({
   // invisible, but the own-message bubble it now sits in is not — it would be
   // a padded blob above the attachments (#task:1838).
   const quote = readMessageQuote(message.metadata);
+  const handoff =
+    committed && canParticipate && !selectionMode && onHandoff
+      ? () => onHandoff(message)
+      : undefined;
   const delegate =
     committed && canParticipate && !selectionMode && openDelegation
       ? () => openDelegation(message)
@@ -501,6 +509,7 @@ function ActorMessageItem({
       </span>
     ) : content.trim() ? (
       <Markdown
+        plainAtNames={privateChat}
         content={content}
         conversationId={conversationId}
         agentsByName={agentsByName}
@@ -782,6 +791,7 @@ function ActorMessageItem({
               ? (emoji) => toggleReaction.mutate({ target: reactionTarget, emoji, remove: false })
               : undefined
           }
+          onHandoff={handoff}
           onDelegate={leadAgentId ? undefined : delegate}
           onReply={reply}
           onStartThread={
@@ -810,6 +820,7 @@ function ActorMessageItem({
           ? (emoji) => toggleReaction.mutate({ target: reactionTarget, emoji, remove: false })
           : undefined
       }
+      onHandoff={handoff}
       onDelegate={leadAgentId ? undefined : delegate}
       onReply={reply}
       onReplyInThread={

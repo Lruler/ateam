@@ -44,6 +44,8 @@ import {
   type AgentWorkspaceFileReadParams,
   type AgentProfileFileWriteParams,
   type AgentCapabilitiesApplyParams,
+  type AgentAbilityCatalogParams,
+  type AgentAbilityCatalogResult,
   type AgentCapabilitiesGetParams,
   type AgentCapabilitiesResult,
   type AgentWorkspaceFileReadResult,
@@ -212,6 +214,9 @@ export interface DispatcherOptions {
     params: AgentWorkspaceFileReadParams,
   ) => AgentWorkspaceFileReadResult | Promise<AgentWorkspaceFileReadResult>;
   agentProfileFileWriteHandler?: (params: AgentProfileFileWriteParams) => Promise<{ ok: true }>;
+  agentAbilityCatalogHandler?: (
+    params: AgentAbilityCatalogParams,
+  ) => Promise<AgentAbilityCatalogResult>;
   agentCapabilitiesGetHandler?: (
     params: AgentCapabilitiesGetParams,
   ) => Promise<AgentCapabilitiesResult>;
@@ -304,6 +309,7 @@ export class IntentDispatcher {
       ) => AgentWorkspaceTreeResult | Promise<AgentWorkspaceTreeResult>)
     | undefined;
   private readonly agentProfileFileWriteHandler: DispatcherOptions['agentProfileFileWriteHandler'];
+  private readonly agentAbilityCatalogHandler: DispatcherOptions['agentAbilityCatalogHandler'];
   private readonly agentCapabilitiesGetHandler: DispatcherOptions['agentCapabilitiesGetHandler'];
   private readonly agentCapabilitiesApplyHandler: DispatcherOptions['agentCapabilitiesApplyHandler'];
   private readonly agentWorkspaceFileReadHandler:
@@ -375,6 +381,7 @@ export class IntentDispatcher {
     this.agentWorkspaceTreeHandler = opts.agentWorkspaceTreeHandler;
     this.agentWorkspaceFileReadHandler = opts.agentWorkspaceFileReadHandler;
     this.agentProfileFileWriteHandler = opts.agentProfileFileWriteHandler;
+    this.agentAbilityCatalogHandler = opts.agentAbilityCatalogHandler;
     this.agentCapabilitiesGetHandler = opts.agentCapabilitiesGetHandler;
     this.agentCapabilitiesApplyHandler = opts.agentCapabilitiesApplyHandler;
     this.agentL2SeedHandler = opts.agentL2SeedHandler;
@@ -851,6 +858,10 @@ export class IntentDispatcher {
         if (!this.agentProfileFileWriteHandler)
           throw new Error('agent profile file writer unavailable');
         return this.agentProfileFileWriteHandler(params as AgentProfileFileWriteParams);
+      case 'agent_ability_catalog':
+        if (!this.agentAbilityCatalogHandler)
+          throw new Error('missing Agent ability catalog handler');
+        return this.agentAbilityCatalogHandler(params as AgentAbilityCatalogParams);
       case 'agent_capabilities_get':
         if (!this.agentCapabilitiesGetHandler)
           throw new Error('agent capability reader unavailable');

@@ -22,6 +22,8 @@ import type {
 } from "@ateam/shared";
 import { ChannelMessageItem } from "@/features/messages/components/channel-message-item";
 import { useMessageRenderContext } from "@/features/messages/hooks/use-message-render-context";
+import { composerAudience, type ComposerDirectory } from "@/features/conversations/pane-mode";
+import { PrivateHandoff, type HandoffState } from "@/features/direct-pairs/private-handoff";
 import { ComposerTarget } from "@/features/messages/mention-to-composer";
 import { useAuthorAvatarObjectUrls } from "@/features/messages/hooks/author-avatar-hooks";
 import { SystemMessage } from "@/features/messages/components/system-message";
@@ -59,6 +61,7 @@ import { t, localeTag } from "@/lib/i18n";
 // ── Message list ────────────────────────────────────────────────────────
 
 export function MessageList({
+  directory,
   channelId,
   workspaceId,
   messages,
@@ -105,6 +108,7 @@ export function MessageList({
   emptyState,
   onAtBottomChange,
 }: {
+  directory: ComposerDirectory;
   channelId: string;
   /** The conversation's workspace, or `null` for a workspace-less one (a
    *  `direct_pair`, #task:2035) — forwarded to the render context, whose
@@ -625,6 +629,25 @@ export function MessageList({
     setFlashedMessageId(messageId);
   });
 
+  const audience = composerAudience(directory);
+  const interactive = canReact && canParticipate && surfaceActive;
+  const privateChat = audience.kind === "private";
+  const [transfer, setTransfer] = useState<{
+    stream: string;
+    user: string;
+    state: HandoffState;
+  } | null>(null);
+  const viewerId = viewer?.id;
+  const handoff =
+    transfer?.stream === streamKey && transfer.user === viewerId ? transfer.state : null;
+  const startHandoff = useCallback(
+    (source: MessageDto) => {
+      if (viewerId && source.conversation_id === channelId)
+        setTransfer({ stream: streamKey, user: viewerId, state: { source } });
+    },
+    [streamKey, viewerId, channelId],
+  );
+  const canHandoff = privateChat && interactive && !!viewerId && !handoff?.source;
   const renderItem = useCallback(
     (item: StreamItem) => {
       if (item.kind === "cluster") {
@@ -661,6 +684,8 @@ export function MessageList({
       return (
         <ChannelMessageItem
           message={m}
+          privateChat={privateChat}
+          onHandoff={canHandoff ? startHandoff : undefined}
           leadReplyContent={
             leadingMessage && isCommittedMessage(leadingMessage) && isCommittedMessage(m)
               ? legacyLeadReplyText(leadingMessage, m)
@@ -707,6 +732,9 @@ export function MessageList({
     [
       channelId,
       canReact,
+      privateChat,
+      canHandoff,
+      startHandoff,
       agentsById,
       agentsByName,
       humansByName,
@@ -773,7 +801,7 @@ export function MessageList({
   );
 
   return (
-    <ComposerTarget.Provider value={canReact && canParticipate ? streamKey : null}>
+    <ComposerTarget.Provider value={interactive && audience.kind === "group" ? streamKey : null}>
       <div className="relative min-h-0 min-w-0 flex-1 flex flex-col">
         <MessageActionChrome
           surface={actions}
@@ -894,6 +922,22 @@ export function MessageList({
             </button>
           ) : null}
         </div>
+        {privateChat && interactive && handoff && (
+          <PrivateHandoff
+            key={streamKey}
+            state={handoff}
+            setState={(state) =>
+              setTransfer((current) =>
+                current && current.state === handoff
+                  ? state
+                    ? { ...current, state }
+                    : null
+                  : current,
+              )
+            }
+            peerId={audience.agentId}
+          />
+        )}
       </div>
     </ComposerTarget.Provider>
   );

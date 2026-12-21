@@ -1,4 +1,7 @@
-import { StudioAddressBar } from "./studio-tools";
+import { useAgents } from "@/features/agents/hooks/hooks";
+import type { BrowserTask } from "@ateam/shared";
+import { BrowserTaskPanel } from "./browser-task-panel";
+import { BrowserSidebar } from "./browser-sidebar";
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PaneShell } from "@/components/layout/pane-shell";
@@ -23,6 +26,7 @@ import {
 } from "./local-preview-context";
 import { LocalPreviewInspector, type InspectorChatTarget } from "./local-preview-inspector";
 import { previewFilename, previewSourceLocation } from "./preview-file-content";
+import { WorkspaceTarget } from "./workspace-target";
 import { PreviewFileError, WorkbenchFiles, workbenchIconButton } from "./workbench-files";
 
 export const workbenchViews = [
@@ -55,10 +59,12 @@ export function LocalPreviewDock() {
 
 export function LocalPreviewPanel({
   chatTarget,
+  browserTasks,
   embedded = false,
   visible = true,
 }: {
   chatTarget: InspectorChatTarget | null;
+  browserTasks?: BrowserTask[];
   embedded?: boolean;
   visible?: boolean;
 }) {
@@ -79,12 +85,18 @@ export function LocalPreviewPanel({
   const panels = (
     <>
       <section {...tabPanelProps("web")}>
-        <WorkbenchWeb
+        <BrowserWorkspace
+          tasks={browserTasks}
           preview={preview}
           visible={visible && tab === "web"}
           chatTarget={chatTarget}
         />
       </section>
+      {tab && tab !== "web" && preview.workspace && (
+        <div className="mx-3 mt-2 flex min-w-0 items-center gap-2 empty:hidden">
+          <WorkspaceTarget preview={preview} />
+        </div>
+      )}
       <section {...tabPanelProps("files")}>
         <WorkbenchFiles preview={preview} />
       </section>
@@ -173,6 +185,104 @@ export function LocalPreviewPanel({
   );
 }
 
+function BrowserWorkspace({
+  tasks,
+  ...props
+}: {
+  tasks?: BrowserTask[];
+  preview: LocalPreview;
+  visible: boolean;
+  chatTarget: InspectorChatTarget | null;
+}) {
+  const [selected, setSelected] = useState<string>();
+  const agents = useAgents({ enabled: !!tasks?.length });
+  const requester = (task: BrowserTask) => {
+    const agent = agents.data?.find((a) => a.id === task.requesterId);
+    return agent?.display_name || agent?.name || t("messages.unknownAgent");
+  };
+  const local = props.preview.request?.id;
+  const loan = tasks?.find((task) => task.backend === "embedded" && task.borrowed && task.work);
+  const spaces = useRef<HTMLDivElement>(null);
+  const previousLoan = useRef<string>();
+  const current =
+    selected === "local"
+      ? undefined
+      : (tasks?.find((task) => task.taskId === selected) ??
+        tasks?.find((task) => task.owner === "user") ??
+        tasks?.[0]);
+  const currentId = current?.taskId;
+  useLayoutEffect(() => {
+    const returned = previousLoan.current && previousLoan.current === selected && !loan && tasks;
+    previousLoan.current = loan?.taskId;
+    if (returned) setSelected("local");
+    else if (currentId) setSelected(currentId);
+    if (props.visible)
+      spaces.current
+        ?.querySelector('[aria-pressed="true"]')
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [currentId, loan?.taskId, props.visible, selected, !!tasks]);
+  useLayoutEffect(() => {
+    if (local !== undefined) setSelected("local");
+  }, [local]);
+  const show = !!current && props.visible;
+  return (
+    <>
+      {tasks && tasks.length > 0 && (
+        <div
+          ref={spaces}
+          className="browser-spaces"
+          role="group"
+          aria-label={t("agents.browserChooseTask")}
+        >
+          <button
+            className="focus-outline"
+            type="button"
+            aria-pressed={!current}
+            onClick={() => setSelected(loan && !local ? loan.taskId : "local")}
+          >
+            <GlobeIcon aria-hidden className="size-3.5" />
+            {t(local !== undefined ? "agents.browserLocal" : "agents.browserPersonal")}
+          </button>
+          {tasks.map((task, index) => {
+            const site = (task.origin || task.sidebar?.origin || "").replace(/^https?:\/\//, "");
+            const name = requester(task);
+            const title = [name, site, task.owner === "user" ? t("agents.browserNeedsYou") : ""]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <button
+                type="button"
+                className="focus-outline"
+                key={task.taskId}
+                aria-pressed={task.taskId === currentId}
+                title={title}
+                aria-label={title}
+                data-human={task.owner === "user"}
+                onClick={() => setSelected(task.taskId)}
+              >
+                <span aria-hidden className="browser-space-dot" />
+                <span className="truncate">
+                  {tasks.length > 1 ? index + 1 + " · " : ""}
+                  {name}
+                </span>
+                {task.owner === "user" && currentId !== task.taskId && (
+                  <small>{t("agents.browserNeedsYou")}</small>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {show && (
+        <BrowserTaskPanel key={current.taskId} task={current} requester={requester(current)} />
+      )}
+      <div className={current ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
+        <WorkbenchWeb {...props} visible={props.visible && !current} />
+      </div>
+    </>
+  );
+}
+
 function WorkbenchWeb({
   preview,
   visible,
@@ -243,15 +353,8 @@ function WorkbenchWeb({
     };
   }, [capability, id, ready, visible]);
 
-  if (!request)
-    return (
-      <>
-        <StudioAddressBar key="new" initial="" preview={preview} />
-        <p className="m-auto px-4 text-center text-sm text-text-muted">
-          {t("messages.studioLocalOnly")}
-        </p>
-      </>
-    );
+  const sidebar = <BrowserSidebar visible={visible} preview={preview} />;
+  if (!request) return <>{sidebar}</>;
   const source = request.source;
   const url = source.kind === "url" ? new URL(source.url) : null;
   const label = source.kind === "url" ? url?.host : previewFilename(source);
@@ -272,7 +375,7 @@ function WorkbenchWeb({
   );
   return (
     <>
-      <StudioAddressBar key={request.id} initial={url?.href ?? ""} preview={preview} />
+      {sidebar}
       <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-3">
         <span className="min-w-0 flex-1 truncate text-xs text-text-secondary" title={location}>
           {label}

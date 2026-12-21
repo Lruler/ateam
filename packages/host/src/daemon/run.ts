@@ -43,6 +43,7 @@ import { OutboundDaemonClient, type OutboundCommandDispatcher } from './outbound
 import type { OwnerCleanup } from './outbound-frame-mapping.js';
 import { LocalOutboundFrameServer } from './local-outbound-frame-server.js';
 import { AgentMaterializeError, materializeAgent } from './agent-materialize/index.js';
+import { discoverAgentAbilities } from './agent-abilities.js';
 import { applyAgentCapabilities, getAgentCapabilities } from './agent-capabilities/index.js';
 import { AgentCapabilitiesError } from './agent-capabilities/resources.js';
 import {
@@ -709,6 +710,12 @@ export async function runDaemon(opts: RunDaemonOptions): Promise<RunningDaemon> 
     // the wire.
     agentProfileFileWriteHandler: (params) =>
       writeAgentProfileFile(params, {
+        agentHomeRootDir: agentsRootFor(
+          (m) => new AgentWorkspaceFsError('registry_unavailable', m),
+        ),
+      }),
+    agentAbilityCatalogHandler: (params) =>
+      discoverAgentAbilities(params, {
         agentHomeRootDir: agentsRootFor(
           (m) => new AgentWorkspaceFsError('registry_unavailable', m),
         ),

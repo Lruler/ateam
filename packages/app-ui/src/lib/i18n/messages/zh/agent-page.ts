@@ -2,6 +2,13 @@ import type { agentPage as en } from "../en/agent-page";
 import type { Translation } from "../../translate";
 
 export const agentPage: Translation<typeof en> = {
+  noMatches: "没有匹配的成员",
+  findMember: "搜索成员、简介或运行环境",
+  runtimeOptions: "其他运行环境",
+  changeAvatar: "选择头像",
+  technicalIdentity: "账号与标识",
+  createIdentity: "给新成员取个名字",
+  createSettings: "模型与上下文",
   agentAvatar: "头像",
   uploadAgentAvatar: "上传头像",
   changeAgentAvatar: "更换头像",

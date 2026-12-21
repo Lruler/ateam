@@ -34,6 +34,7 @@ const RUN_STATE = {
 describe('outbound protocol — command catalogue', () => {
   it('includes the published command catalogue', () => {
     expect([...OUTBOUND_SERVER_COMMAND_KINDS].sort()).toEqual([
+      'agent_ability_catalog',
       'agent_capabilities_apply',
       'agent_capabilities_get',
       'agent_files_purge',

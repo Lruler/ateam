@@ -128,3 +128,16 @@ describe("prepareSendMessageBody — attachment capacity fail-fast", () => {
     expect(body.attachment_ids).toHaveLength(20);
   });
 });
+
+it("keeps the requested agent and abilities addressable when a long draft becomes a file", async () => {
+  const content = "z".repeat(MAX_MESSAGE_CONTENT_BYTES + 1);
+  const preface = "<ateam://agent/alice> Please use Skill `design`.";
+  const result = await prepareSendMessageBody({
+    channelId: "ch-1",
+    input: { content, attachmentPreface: preface },
+    uploadText: async () => fakeAttachment(content.length),
+  });
+  expect(result.content).toContain(preface);
+  expect(result.content).toContain("message-body-x.txt");
+  expect(result.attachment_ids).toEqual(["att-conv"]);
+});

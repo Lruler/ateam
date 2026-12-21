@@ -4,13 +4,17 @@
 
 Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论、派工和审阅围绕同一个项目展开，任务保留来源消息，交付保留文件改动和运行记录。
 
+[1.0.0 发行说明](docs/releases/1.0.0.md) · [实机演示](https://lruler.github.io/ateam/#tour) · [图文指南](https://lruler.github.io/ateam/guide.html)
+
+把 Claude Code、Codex CLI 和 TRAE CLI 加进同一个项目群。可以为单条消息指定 Lead，也可以让两位成员分别执行和复核。需要查网页时，在内置浏览器里随时接管和交还。验收时，对照报告、提交树与文件差异，再回到原话题查看回执。
+
 ## 安装
 
-桌面社区版面向 Apple Silicon Mac。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `0.5.2` 为例。
+桌面社区版面向 Apple Silicon Mac，要求 macOS 13 或更高版本。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `1.0.0` 为例。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.5.2-arm64.dmg.sha256
+shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256
 ```
 
 社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)

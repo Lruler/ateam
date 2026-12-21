@@ -349,6 +349,7 @@ echo "[package] desktop release $CANONICAL_VERSION @ ${ATEAM_BUILD_COMMIT:0:12} 
 
 node scripts/generate-rust-migrations.mjs --check
 pnpm --filter @ateam/shared --filter @ateam/cli --filter @ateam/host build
+node scripts/stage-agent-browser.mjs
 case "${ATEAM_DISTRIBUTION:-community}" in
   community) pnpm --filter ateam-daemon pack:community ;;
   internal) echo "Only community resources are included in this source." >&2; exit 2 ;;
@@ -625,7 +626,10 @@ elif [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
 fi
 
 if [[ "${ATEAM_DISTRIBUTION:-community}" == community ]]; then
-  release_payload=(app.asar ateam-daemon/daemon.mjs ateam-cli/cli.mjs)
+  browser_binary="$PACKAGED_APP_PATH/Contents/Resources/ateam-cli/agent-browser/agent-browser"
+  test -x "$browser_binary"
+  "$browser_binary" --version | grep -Fx 'agent-browser 0.45.1'
+  release_payload=(app.asar ateam-daemon/daemon.mjs ateam-cli/cli.mjs ateam-cli/agent-browser/agent-browser ateam-cli/agent-browser/LICENSE)
   if [[ "$REMOTE_ONLY" != 1 ]]; then release_payload+=(ateam-backend/ateam-backend); fi
   for member in "${release_payload[@]}"; do
     payload_file="$PACKAGED_APP_PATH/Contents/Resources/$member"

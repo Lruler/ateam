@@ -1,4 +1,11 @@
 export const agentPage = {
+  noMatches: "No matching agents",
+  findMember: "Search names, bios or runtimes",
+  runtimeOptions: "More runtimes",
+  changeAvatar: "Choose portrait",
+  technicalIdentity: "Account details",
+  createIdentity: "Name this teammate",
+  createSettings: "Model and context",
   agentAvatar: "Agent avatar",
   uploadAgentAvatar: "Upload avatar",
   changeAgentAvatar: "Change avatar",

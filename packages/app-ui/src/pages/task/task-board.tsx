@@ -1,6 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import type { DirectPairListItem } from "@ateam/shared";
 import "./task-workspace.css";
+
+import { copy } from "@/features/workspaces/delivery-model";
+import "@/features/workspaces/deliveries.css";
 import { FileIcon, PlusIcon, TaskIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { useCompactLayout } from "@/navigation/layout";
@@ -34,12 +37,16 @@ export interface TaskBoardProps {
   onFiltersChange: (filters: TaskFilters) => void;
   onOpenTask: (taskId: string) => void;
   selectedTaskId?: string | null;
+  onCommission?: (projectId: string, channel: string) => void;
+  onOpenInbox?: (projectId: string) => void;
   onOpenDelivery?: (projectId: string) => void;
 }
 
 export const TaskBoard = memo(function TaskBoard({
   onOpenTask,
   selectedTaskId,
+  onOpenInbox,
+  onCommission,
   onOpenDelivery,
   filters,
   baselineFilters = {
@@ -51,6 +58,7 @@ export const TaskBoard = memo(function TaskBoard({
   onFiltersChange: setFilters,
 }: TaskBoardProps): JSX.Element {
   useLocale();
+
   const [createOpen, setCreateOpen] = useState(false);
   const [preferredView, setPreferredView] = useState<TaskBoardView | null>(null);
   const updateStatus = useUpdateTaskStatus();
@@ -189,16 +197,18 @@ export const TaskBoard = memo(function TaskBoard({
           allChannelsLabel={t("taskPage.all")}
           people={people}
           trailing={
-            project && onOpenDelivery ? (
-              <button
-                type="button"
-                data-task-project-delivery
-                onClick={() => onOpenDelivery(project.id)}
-                className="focus-outline flex min-h-8 shrink-0 items-center gap-1.5 rounded-(--control-radius) px-2 text-xs text-text-secondary hover:bg-bg-hover hover:text-text-primary"
-              >
-                <FileIcon className="size-3.5" aria-hidden />
-                {t("taskPage.deliveryRecords")}
-              </button>
+            !directPair && onOpenInbox ? (
+              <div className="dl-actions">
+                <button onClick={() => onOpenInbox(filters.workspaceId ?? "")}>
+                  {t("teamWork.inbox")}
+                </button>
+                {project && onOpenDelivery && (
+                  <button data-task-project-delivery onClick={() => onOpenDelivery(project.id)}>
+                    <FileIcon className="size-3.5" />
+                    {copy("项目变更", "Project changes")}
+                  </button>
+                )}
+              </div>
             ) : null
           }
         />
@@ -224,6 +234,7 @@ export const TaskBoard = memo(function TaskBoard({
           open={createOpen}
           onOpenChange={setCreateOpen}
           target={createTarget}
+          onCommission={onCommission}
           onSubmit={submitCreate}
         />
       )}

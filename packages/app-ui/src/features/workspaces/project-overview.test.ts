@@ -223,15 +223,21 @@ describe("project overview channel directory", () => {
     expect(html).not.toContain("<progress");
     expect(html).not.toContain("<textarea");
   });
-  it("opens project management without a second team board or Git review", () => {
+  it("opens the change workspace by default and keeps project settings in reach", () => {
     const html = renderProject(true);
+    expect(html).toContain('data-deliveries="true"');
+    expect(html).toContain(t("projects.projectInfo"));
+    expect(html).not.toContain(t("projects.emptyBrief"));
+  });
+  it("opens project management without a second team board or Git review", () => {
+    const html = renderProject(true, false, "/projects/project?view=info");
     expect(html).toContain(t("projects.emptyBrief"));
     expect(html).toContain(t("projects.openTasks"));
     expect(html).not.toContain("project-team-roster");
     expect(html).not.toContain(t("projects.gitCompare"));
   });
   it("shows legacy integrations as ordinary links without exposing their stored kinds", () => {
-    const html = renderProject(false, false, "/projects/project", [
+    const html = renderProject(false, false, "/projects/project?view=info", [
       { kind: "meego", title: "Release notes", url: "https://example.test/planning" },
       { kind: "pipeline", title: "", url: "https://build.example.test/" },
     ]);
@@ -246,7 +252,7 @@ describe("project overview channel directory", () => {
     const html = renderProject(
       true,
       false,
-      "/projects/project",
+      "/projects/project?view=info",
       urls.map((url) => ({
         kind: "other",
         title: "",

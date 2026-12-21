@@ -115,7 +115,7 @@ pub use status::{
 };
 pub use write::{
     AgentClaimOutcome, AgentStatusWriteOutcome, AssignOutcome, AssignTarget, AssigneeNotice,
-    ExistingSourceTask, HumanStatusWriteOutcome, HumanTaskStatusWrite, TaskAssigner,
+    ExistingSourceTask, HumanStatusWriteOutcome, HumanTaskStatusWrite, ReviewNotice, TaskAssigner,
     TaskClaimWrite, TaskCommittedEventMessage, TaskCreateAdmissionFailure,
     TaskCreateAdmissionReads, TaskCreateBatch, TaskCreateConversationState, TaskCreateOutcome,
     TaskCreatePlan, TaskCreateSourceRef, TaskCreateWrite, TaskCreatedWitness, TaskCreator,

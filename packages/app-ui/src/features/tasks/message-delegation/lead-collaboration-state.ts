@@ -11,7 +11,14 @@ export const leadPhaseLabels = {
   failed: "conversationShell.leadCollaborationFailed",
 } as const satisfies Record<LeadStatus, string>;
 
-export const leadTaskGroups = ["queued", "active", "done", "attention", "closed"] as const;
+export const leadTaskGroups = [
+  "queued",
+  "active",
+  "review",
+  "done",
+  "attention",
+  "closed",
+] as const;
 export type LeadTaskGroup = (typeof leadTaskGroups)[number];
 
 export function ownsOriginalDelivery(row: Assignment): boolean {
@@ -20,8 +27,10 @@ export function ownsOriginalDelivery(row: Assignment): boolean {
 
 export function leadTaskGroup(row: Assignment): LeadTaskGroup {
   if (row.status === "done" || row.status === "closed") return row.status;
-  if (ownsOriginalDelivery(row) && row.delivery === "failed") return "attention";
-  if (row.status === "in_progress" || row.status === "in_review") return "active";
+  if (row.status === "todo" && ownsOriginalDelivery(row) && row.delivery === "failed")
+    return "attention";
+  if (row.status === "in_review") return "review";
+  if (row.status === "in_progress") return "active";
   return "queued";
 }
 

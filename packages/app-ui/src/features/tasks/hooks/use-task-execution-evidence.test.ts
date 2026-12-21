@@ -1,6 +1,6 @@
 import type { ProjectWork, TaskDetailDto } from "@ateam/shared";
 import { expect, it } from "vitest";
-import { projectTaskExecutionEvidence } from "./use-task-execution-evidence";
+import { canReferenceChange, projectTaskExecutionEvidence } from "./use-task-execution-evidence";
 
 const task: Pick<TaskDetailDto, "id" | "place" | "assignee"> = {
   id: "current",
@@ -111,4 +111,36 @@ it("omits a shared turn when it concerns two tasks or the visible evidence windo
   expect(
     projectTaskExecutionEvidence(task, { ...work, has_more_changes: undefined }).changes,
   ).toEqual([]);
+});
+it("includes only commits explicitly linked to the current task, never a neighbouring DM", () => {
+  const commit = {
+    id: "a",
+    agent_id: "author",
+    agent_name: "Author",
+    channel_id: "private",
+    channel_title: "DM",
+    at: 1,
+    repository: null,
+    title: "fix",
+    source_kind: "direct_pair" as const,
+  };
+  const result = projectTaskExecutionEvidence(task, {
+    runs: [],
+    assignments: [],
+    changes: [],
+    commits: [
+      { ...commit, task: current },
+      { ...commit, id: "b", task: other },
+      { ...commit, id: "c" },
+    ],
+  });
+  expect(result.commits.map((x) => x.id)).toEqual(["a"]);
+});
+
+it("never quotes a previous assignee's private path to a different agent", () => {
+  expect(canReferenceChange({ ...change, source_kind: "direct_pair" }, "assignee")).toBe(false);
+  expect(canReferenceChange({ ...change, source_kind: "direct_pair" }, "author")).toBe(true);
+  expect(canReferenceChange({ ...change, source_kind: "workspace" }, "assignee")).toBe(true);
+  expect(canReferenceChange(change, "assignee")).toBe(false);
+  expect(canReferenceChange(change, undefined)).toBe(false);
 });

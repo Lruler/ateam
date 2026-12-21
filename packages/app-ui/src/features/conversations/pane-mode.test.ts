@@ -10,6 +10,7 @@ import {
   projectConversationPaneMode,
   rosterQueryTarget,
   inheritedPaneCapabilities,
+  composerAudience,
   composerDirectory,
   inheritedComposerDirectory,
   DEFAULT_PANE_CAPABILITIES,
@@ -325,6 +326,25 @@ describe("composerDirectory — the three-arm authority, exhaustive over the mod
     hasChannelNamespace: true,
   };
 
+  it("offers group addressing only in groups, including fixed project channels", () => {
+    const project = { id: "w-1", owner_agent_id: null };
+    const audience = (fixedWorkspace: ComposerWorkspaceCoordinate["fixedWorkspace"]) =>
+      composerAudience(
+        composerDirectory(MODE_SAMPLES.workspace_channel, { ...COORD, fixedWorkspace }),
+      );
+    expect(audience(null).kind).toBe("pending");
+    expect(audience({ id: "other", owner_agent_id: "alice" }).kind).toBe("pending");
+    expect(audience({ ...project, owner_agent_id: "alice" })).toEqual({
+      kind: "private",
+      agentId: "alice",
+    });
+    expect(audience(project).kind).toBe("group");
+    expect(audience(undefined).kind).toBe("group");
+    expect(composerAudience(composerDirectory(MODE_SAMPLES.direct_message, COORD)).kind).toBe(
+      "private",
+    );
+  });
+
   it("projects every mode kind into a named arm — nothing folds", () => {
     // The `hasRoster:false` collision is the whole reason for three arms: the two
     // modes that share it must NOT share a directory arm.
@@ -377,7 +397,7 @@ describe("composerDirectory — the three-arm authority, exhaustive over the mod
   });
 
   it("carries an active agent counterpart into the viewer arm; null for human / deleted", () => {
-    // The counterpart's mentionable identity rides the arm even when the viewer
+    // The counterpart's tool target identity rides the arm even when the viewer
     // does not own it. A human counterpart and a deleted agent (kind+id only, no
     // name/runtime) both project to null.
     const agentCounterpart = {

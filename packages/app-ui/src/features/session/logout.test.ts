@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  patchComposerAbilities,
+  readComposerDraft,
+} from "@/features/messages/composer-draft-cache";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { clearLoggedOutSession, type ViewerState } from "./hooks";
 import { getCurrentUserId, setCurrentUserId } from "./current-user";
@@ -102,4 +106,16 @@ describe("logout with mounted auth observers (no renderer reload)", () => {
     expect(state.qc.getQueryData(["messages", "private"])).toBeUndefined();
     state.unsubscribe();
   });
+});
+
+it("drops private ability names before the next identity mounts", async () => {
+  const state = observe(async () => signedOut);
+  patchComposerAbilities("same-room", {
+    agentId: "old-agent",
+    runtime: "codex",
+    items: [{ kind: "mcp", source: "runtime", name: "private-tools" }],
+  });
+  await clearLoggedOutSession(state.qc);
+  expect(readComposerDraft("same-room")).toBeNull();
+  state.unsubscribe();
 });

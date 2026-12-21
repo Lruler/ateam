@@ -6,16 +6,27 @@ import { api, ApiError } from "@/lib/api";
 type ProjectRun = ProjectWork["runs"][number];
 type ProjectChange = ProjectWork["changes"][number];
 
+// A task can retain private evidence after reassignment. Only a known
+// workspace change may be quoted to an agent other than its author.
+export function canReferenceChange(
+  change: Pick<ProjectChange, "source_kind" | "agent_id">,
+  recipient: string | undefined,
+) {
+  return !!recipient && (change.source_kind === "workspace" || change.agent_id === recipient);
+}
+
 export type TaskEvidenceAssociation = "task_link" | "shared_turn";
 export type TaskEvidenceChange = ProjectChange & { association: TaskEvidenceAssociation };
 export type TaskEvidenceRun = ProjectRun & { agentName: string };
 
+export type TaskEvidenceCommit = NonNullable<ProjectWork["commits"]>[number];
 interface TaskEvidence {
+  commits: TaskEvidenceCommit[];
   runs: TaskEvidenceRun[];
   changes: TaskEvidenceChange[];
 }
 
-const EMPTY_EVIDENCE: TaskEvidence = { runs: [], changes: [] };
+const EMPTY_EVIDENCE: TaskEvidence = { runs: [], changes: [], commits: [] };
 
 function turnCoordinate(record: {
   turn_id?: string;
@@ -74,6 +85,7 @@ export function projectTaskExecutionEvidence(
   });
   return {
     runs,
+    commits: (work.commits ?? []).filter((commit) => commit.task?.id === task.id),
     changes: work.changes.flatMap((record) => {
       const link = association(record);
       return link ? [{ ...record, association: link }] : [];

@@ -7,7 +7,7 @@ export function createDesktopPlatform(
   restartUi: () => void,
 ): ClientPlatform {
   return {
-    egoBrowserSetup: bridge.egoBrowserSetup,
+    browser: bridge.browser,
     feishuOnboarding: bridge.feishuOnboarding,
     client: {
       getAuthState: () => bridge.getAuthState(),

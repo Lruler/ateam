@@ -13,6 +13,7 @@ import { useWorkspaceMemberLists } from "@/features/workspaces/hooks";
 import { CreateWorkspaceDialog } from "@/features/workspaces/create-workspace-dialog";
 import { ActivityIcon, ArrowUpRightIcon, CodeIcon, MembersIcon, PlusIcon } from "@/icons";
 import { api } from "@/lib/api";
+import { getCurrentUserId } from "@/features/session/current-user";
 import { t } from "@/lib/i18n";
 import { usePageLive } from "@/navigation/page-stack";
 import { scopedStudioUrl, studioTaskUrl } from "@/navigation/project-studio";
@@ -22,8 +23,38 @@ import { AgentTasks } from "./agent-tasks";
 import { ExecutionBoard, MemberDirectory, RunRecord } from "./execution-board";
 import { activeProjects, teamRoster } from "./team-work-model";
 import { DeliveryReview } from "./delivery-review";
+import { useDirectPairs, findAgentDirectPair } from "@/features/direct-pairs/hooks";
+import { ReviewInbox } from "./review-inbox";
+import { ActionQueue } from "./bot-queue";
+import { AutomationDesk } from "./automation-desk";
 import "./team-work.css";
+import "./delivery-center.css";
 
+const views = {
+  inbox: "teamWork.inbox",
+  work: "teamWork.execution",
+  changes: "taskPage.deliveryRecords",
+  rules: "teamWork.rules",
+} as const;
+function MemberMessage({ agent }: { agent: { id: string; session_scope?: string } }) {
+  const pairs = useDirectPairs();
+  const nav = useNav();
+  const pair = findAgentDirectPair(pairs, agent.id);
+  if (pair?.read_only || (!pair && agent.session_scope !== "agent")) return null;
+  return (
+    <button
+      type="button"
+      className="tw-profile-link focus-outline"
+      onClick={() =>
+        pair
+          ? nav.toDirect(pair.conversation_id)
+          : nav.toDirectDraft({ kind: "agent", id: agent.id })
+      }
+    >
+      {t("agents.sendDirectMessage")}
+    </button>
+  );
+}
 function DirectoryStatus({ id }: { id: string }) {
   const availability = useAgentAvailability(id);
   return (
@@ -90,13 +121,25 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
   const source = projectId && !work.isError ? work.data : undefined;
   const rows = useMemo(() => teamRoster(agents, source), [agents, source]);
   const avatars = useAgentAvatarObjectUrls(agents);
-  const changesView = params.get("view") === "changes";
+  const view = params.get("view");
+  const active = view === "inbox" || view === "rules" || view === "changes" ? view : "work";
+  const changesView = active === "changes";
   const requestedAgent = params.get("member");
   const selected = requestedAgent ? rows.find((r) => r.agent.id === requestedAgent) : undefined;
   const selectedId = selected?.agent.id;
   const choose = (scope: string | null, agent?: string, stage?: "in_review") => {
     const next = new URLSearchParams(search);
     next.set("project", scope ?? "");
+    for (const key of [
+      "view",
+      "source",
+      "channel",
+      "example",
+      "executor",
+      "taskReview",
+      "fromTask",
+    ])
+      next.delete(key);
     if (stage) next.set("stage", stage);
     else next.delete("stage");
     if (agent) next.set("member", agent);
@@ -119,26 +162,28 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
   };
   return (
     <div className="team-work" data-scroll-root>
-      <div className="tw-inner">
-        <header className="tw-document-head">
-          <h1>{t(changesView ? "taskPage.deliveryRecords" : "teamWork.execution")}</h1>
-          <div className="tw-context">
-            {project && (
-              <span className="min-w-0 truncate" dir="auto">
-                {project.name}
-              </span>
-            )}
-            {!missingScope && (
-              <button
-                type="button"
-                className="tw-doc-action focus-outline"
-                onClick={() => nav.go(scopedStudioUrl("tasks", projectId ?? requested))}
-              >
-                {t(changesView ? "taskPage.backToTasks" : "teamWork.taskBoard")}
-              </button>
-            )}
-          </div>
-        </header>
+      <div className="tw-inner" data-studio={projectId ? active : undefined}>
+        {((!projectId && active !== "inbox") || active === "work" || active === "changes") && (
+          <header className="tw-document-head">
+            <h1>{t(views[active])}</h1>
+            <div className="tw-context">
+              {project && (
+                <span className="min-w-0 truncate" dir="auto">
+                  {project.name}
+                </span>
+              )}
+              {!missingScope && (
+                <button
+                  type="button"
+                  className="tw-doc-action focus-outline"
+                  onClick={() => nav.go(scopedStudioUrl("tasks", projectId ?? requested))}
+                >
+                  {t(changesView ? "taskPage.backToTasks" : "teamWork.taskBoard")}
+                </button>
+              )}
+            </div>
+          </header>
+        )}
         {missingScope ? (
           <div className="tw-blank" role="alert">
             <p>{t("teamWork.missingProject")}</p>
@@ -157,6 +202,32 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
           <div className="tw-blank" role="status">
             {t("common.loading")}
           </div>
+        ) : active === "inbox" ? (
+          <div className="bt-inbox" data-global={!projectId}>
+            <ActionQueue
+              project={projectId}
+              projects={choices.map((p) => p.id)}
+              agents={agents}
+              jump={onJump}
+            />
+            {projectId && (
+              <ReviewInbox
+                initial={params.get("taskReview")}
+                agents={agents}
+                project={projectId}
+                key={projectId}
+                onJump={onJump}
+              />
+            )}
+          </div>
+        ) : projectId && active === "rules" ? (
+          <AutomationDesk
+            jump={onJump}
+            key={JSON.stringify([projectId, search])}
+            project={projectId}
+            params={params}
+            agents={agents}
+          />
         ) : projectId && changesView ? (
           <DeliveryReview
             key={projectId}
@@ -283,6 +354,26 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
                     </small>
                   </div>
                 </div>
+                <MemberMessage agent={selected.agent} />
+                {projectId && selected.agent.created_by_user_id === getCurrentUserId() && (
+                  <button
+                    type="button"
+                    className="tw-profile-link focus-outline"
+                    onClick={() =>
+                      nav.go(
+                        routes.work() +
+                          "?" +
+                          new URLSearchParams({
+                            project: projectId,
+                            view: "rules",
+                            executor: selected.agent.id,
+                          }),
+                      )
+                    }
+                  >
+                    {t("teamWork.rules")}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="tw-profile-link focus-outline"

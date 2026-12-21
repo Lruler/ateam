@@ -27,7 +27,7 @@ import type {
   AppUpdateState,
   LocalPreviewCapability,
   LocalWorkbenchCapability,
-  EgoBrowserSetupCapability,
+  BrowserCapability,
 } from "@ateam/client";
 import type { DesktopBuildConfig } from "../build-flags.js";
 
@@ -35,7 +35,7 @@ export interface DesktopBackendInfo extends ConnectionInfo, LocalHostInfo {}
 
 export interface DesktopBridge {
   feishuOnboarding: import("@ateam/client").FeishuOnboardingCapability;
-  egoBrowserSetup: EgoBrowserSetupCapability;
+  browser: BrowserCapability;
   projectGit: import("@ateam/client").ProjectGitCapability;
   localPreview: LocalPreviewCapability;
   localWorkbench: LocalWorkbenchCapability;

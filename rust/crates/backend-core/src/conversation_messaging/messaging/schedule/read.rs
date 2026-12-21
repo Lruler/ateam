@@ -160,6 +160,7 @@ impl ScheduleListLimit {
 /// agent, bound after the authority gate.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ScheduleListQuery {
+    pub issues_only: bool,
     pub owner_agent_id: AgentId,
     pub statuses: Option<Vec<ScheduleStatus>>,
     pub limit: ScheduleListLimit,

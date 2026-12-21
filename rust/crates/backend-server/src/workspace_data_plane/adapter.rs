@@ -14,7 +14,9 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use ateam_backend_core::{
     foundation::identity::{AgentId, HostId, WorkspaceId},
+    identity_access::agents::runtime::RuntimeKind,
     workspace_data_plane::{
+        AbilityCatalog,
         CapabilityPackage, CapabilityPackageId, WorkspaceDataPlane, WorkspaceFileRead,
         WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceTree,
     },
@@ -101,6 +103,37 @@ impl ProductionWorkspaceDataPlane {
 }
 
 impl WorkspaceDataPlane for ProductionWorkspaceDataPlane {
+    async fn ability_catalog(
+        &self,
+        agent: &AgentId,
+        host: &HostId,
+        runtime: RuntimeKind,
+        workspace: Option<&WorkspaceId>,
+    ) -> Result<AbilityCatalog, WorkspaceFsFault> {
+        let mut params = codec::encode_tree(agent, workspace);
+        params["runtime"] = json!(runtime.as_str());
+        let result = dispatch_captured(
+            &self.data_plane,
+            self.capture(host)?,
+            command::agent_ability_catalog(params, admits_workspace_fs_refusal),
+            self.timeout,
+        ).await?;
+        let invalid = || fault(WorkspaceFsFaultCode::DaemonInternalError);
+        let catalog: AbilityCatalog = serde_json::from_value(result).map_err(|_| invalid())?;
+        if catalog.runtime != runtime.as_str() || catalog.items.len() > 2048 ||
+            catalog.items.iter().any(|item| {
+                !matches!(item.kind.as_str(), "skill" | "mcp")
+                    || !matches!(item.source.as_str(), "profile" | "runtime" | "shared" | "project" | "plugin")
+                    || item.name.is_empty() || item.name.chars().count() > 160
+                    || item.name.chars().any(|c| c.is_control() || c.is_whitespace()
+                        || (c.is_ascii_punctuation() && !"-_.:".contains(c)))
+            })
+        {
+            return Err(invalid());
+        }
+        Ok(catalog)
+    }
+
     async fn capability_packages(
         &self,
         agent: &AgentId,

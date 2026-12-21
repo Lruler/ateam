@@ -1,3 +1,4 @@
+import { isPrivilegedAgent } from "@/features/agents/model/agent-read";
 import { useAgent } from "@/features/agents/hooks/hooks";
 import { useUsers } from "@/features/users/hooks";
 import type { DirectMessageTarget } from "./target";
@@ -8,7 +9,12 @@ export function useDraftCounterpart(target: DirectMessageTarget | null) {
   const users = useUsers({ enabled: target?.kind === "human" });
   const human =
     target?.kind === "human" ? users.data?.find((user) => user.id === target.id) : undefined;
+  const profile =
+    agent.isSuccess && target?.kind === "agent" && agent.data.agent.id === target.id
+      ? agent.data.agent
+      : null;
   return {
+    profile: profile && isPrivilegedAgent(profile) ? profile : null,
     isLoading: target?.kind === "agent" ? agent.isLoading : users.isLoading,
     counterpart:
       target?.kind === "agent" && agent.data

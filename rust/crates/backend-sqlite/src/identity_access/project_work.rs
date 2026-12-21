@@ -36,7 +36,29 @@ mod task_events;
 mod team;
 mod turn;
 
+mod delivery_history;
+
 impl ProjectWorkStore for SqliteProjects {
+    async fn accept_lead_delivery(
+        &self,
+        viewer: &UserId,
+        project: &WorkspaceId,
+        request: deliveries::AcceptLeadDelivery,
+        now: i64,
+    ) -> Result<(), ProjectError> {
+        delivery_history::accept(self, viewer, project, request, now).await
+    }
+
+    async fn deliveries(
+        &self,
+        viewer: &UserId,
+        project: &WorkspaceId,
+        query: deliveries::DeliveryQuery,
+        now: i64,
+    ) -> Result<deliveries::ProjectDeliveries, ProjectError> {
+        delivery_history::read(self, viewer, project, query, now).await
+    }
+
     async fn work(
         &self,
         viewer: &UserId,

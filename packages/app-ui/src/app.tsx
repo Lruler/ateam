@@ -2,6 +2,7 @@ import { MobileHeaderProvider, MobileHeaderScope } from "@/components/layout/mob
 import { useAppOptions } from "./app-options";
 import { NavigationLaunch } from "@/navigation/launch";
 import { NavigationProvider, useNavigationDriver } from "@/navigation/provider";
+import { scopedStudioUrl as studioLink } from "@/navigation/project-studio";
 import { useLocation } from "react-router-dom";
 import { PageBarHost } from "@/navigation/page-bar";
 import { PageStack } from "@/navigation/page-stack";
@@ -26,6 +27,9 @@ import { AgentShell } from "@/pages/agent/agent-shell";
 import { ComputerShell } from "@/pages/computer/computer-shell";
 import { Toaster } from "sonner";
 import { useProjectStudio } from "@/features/app-shell/use-project-studio";
+import { DEFAULT_TASK_FILTERS } from "@/features/tasks/model/task-filters";
+import { useBoardCounts } from "@/features/tasks/hooks/use-board";
+
 import { WorkNavigation } from "@/components/layout/work-navigation";
 import { NavRail } from "@/components/layout/nav-rail";
 import { SectionLayer } from "@/components/layout/section-layer";
@@ -68,6 +72,7 @@ import {
   LocalPreviewProvider,
   useLocalPreview,
 } from "@/features/local-preview/local-preview-context";
+import { useWorkbenchProjectScope } from "@/features/local-preview/workbench-project-scope";
 import { LocalPreviewDock } from "@/features/local-preview/local-preview-panel";
 import { WorkbenchSidebarButton } from "@/features/local-preview/studio-tools";
 
@@ -335,6 +340,7 @@ function RegisteredAppShell({
   );
   const route = conversation.chat.route;
   const studio = useProjectStudio();
+  useWorkbenchProjectScope(route.workspaceId, studio.projects);
   const contextualChrome = explorer && !nativeTitlebar;
   const { counterpart: draftCounterpart } = useDraftCounterpart(
     contextualChrome ? route.directDraftTarget : null,
@@ -348,6 +354,7 @@ function RegisteredAppShell({
     !(route.channelId || route.taskDetailId || route.threadRootId || route.sideConversationId);
   const previewScope = JSON.stringify([
     route.section,
+    localPreview?.projectId,
     route.chatView,
     route.workspaceId,
     route.channelId,
@@ -453,7 +460,7 @@ function RegisteredAppShell({
                     : null
                 }
                 onOpenAgents={() => nav.toUtilitySection("members")}
-                onOpenTasks={nav.toTasks}
+                onOpenTasks={() => nav.go(studioLink("inbox", ""))}
                 agentDirectoryActive={appSection === "members" && !route.memberScope}
                 search={<TitlebarSearch nav={searchNav} iconOnly />}
                 conversations={(navigationActions) => (
@@ -473,7 +480,12 @@ function RegisteredAppShell({
               }
               className="flex min-w-0 flex-1 flex-col"
             >
-              {showWorkNavigation && <WorkNavigation studio={studio} />}
+              {showWorkNavigation && (
+                <WorkNavigation
+                  studio={studio}
+                  reviewCount={studio.project && <ReviewCount project={studio.project} />}
+                />
+              )}
               <div className="flex min-h-0 min-w-0 flex-1" style={{ gap: "var(--pane-gap)" }}>
                 <PageStack>
                   <>
@@ -613,4 +625,8 @@ function RegisteredAppShell({
       </MobileHeaderProvider>
     </SidebarLayoutProvider>
   );
+}
+function ReviewCount({ project }: { project: string }) {
+  const counts = useBoardCounts({ ...DEFAULT_TASK_FILTERS, workspaceId: project });
+  return counts.known && counts.value.in_review > 0 ? <b>{counts.value.in_review}</b> : null;
 }

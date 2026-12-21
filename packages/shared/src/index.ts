@@ -44,6 +44,7 @@ export * from './server-connection-profile.js';
 export * from './server-url.js';
 export * from './local-preview-url.js';
 export * from './agent-preview.js';
+export * from './browser-task.js';
 export * from './preview-file.js';
 export * from './system-messages.js';
 export * from './tls-policy.js';

@@ -61,8 +61,19 @@ export function useProjectStudio() {
   const chats = project && channels.data ? joinedProjectChats(project, channels.data) : [];
   const review =
     route.section === "work" && new URLSearchParams(loc.search).get("view") === "changes";
+  const view = new URLSearchParams(loc.search).get("view");
+  const projectView: "inbox" | "rules" | undefined =
+    route.section === "work" && ((!!project && view === "rules") || view === "inbox")
+      ? view
+      : undefined;
   function open(action: StudioAction, scope = memberChannelId ? (project ?? "") : project) {
-    if (action === "work" || action === "changes" || action === "tasks") {
+    if (
+      action === "inbox" ||
+      action === "rules" ||
+      action === "work" ||
+      action === "changes" ||
+      action === "tasks"
+    ) {
       nav.navigate({ kind: "section", tab: "tasks", root: scopedStudioUrl(action, scope) });
     } else if (action === "chat" && scope) {
       const joined =
@@ -101,10 +112,11 @@ export function useProjectStudio() {
     pending: directory.isPending || (!!memberChannelId && memberChannel.isPending),
     failed: directory.isError,
     review,
+    projectView,
     open,
     changeProject: (id: string) => {
       remember(id);
-      open(switchedStudioAction(route.section, review, id), id);
+      open(id && projectView ? projectView : switchedStudioAction(route.section, review, id), id);
     },
   };
 }

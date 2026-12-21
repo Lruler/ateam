@@ -119,7 +119,7 @@ export class CodexDriver implements Driver {
   }
 
   bindIO(io: DriverIO): void {
-    ensureGitRepoForCodex(io.spawnCtx.workspacePath);
+    if (!io.spawnCtx.externalWorkspace) ensureGitRepoForCodex(io.spawnCtx.workspacePath);
 
     this.io = io;
     // A persisted cliSessionId is only the resume target. The new

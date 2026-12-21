@@ -21,7 +21,10 @@ export function RunSpinner({ className, label }: RunSpinnerProps) {
   return (
     <SpinnerIcon
       {...a11y}
-      className={cn("shrink-0 animate-spin motion-reduce:animate-none", className)}
+      className={cn(
+        "shrink-0 animate-spin [animation-duration:1.8s] motion-reduce:animate-none",
+        className,
+      )}
     />
   );
 }

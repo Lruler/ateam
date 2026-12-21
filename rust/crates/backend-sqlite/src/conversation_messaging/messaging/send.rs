@@ -348,6 +348,23 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
             .execute(&mut *self.tx)
             .await
             .map_err(driver)?;
+            if let (Some(key), SendActor::User(user)) = (command.client_message_id(), command.actor()) {
+                // A retry of a review notice may only reach its original assignee
+                // while the same return decision is still current.
+                let stored:Option<(String,String,String)>=sqlx::query_as("SELECT task_id,agent_id,body FROM review_notices WHERE id=? AND user_id=?")
+                    .bind(key.as_str()).bind(user.as_str()).fetch_optional(&mut *self.tx).await.map_err(driver)?;
+                if let Some((task_id,recipient,body))=stored {
+                    if task_id!=task.as_str()||recipient!=agent.as_str()||body.is_empty()||body!=command.content().as_str(){
+                        return Err(SendMessageError::TaskContextUnavailable);
+                    }
+                    let ack=sqlx::query("DELETE FROM review_notices AS n WHERE n.id=? AND EXISTS(
+                       SELECT 1 FROM tasks t JOIN messages origin ON origin.id=n.event_id
+                       WHERE t.id=n.task_id AND t.status='in_progress' AND t.assignee_agent_id=n.agent_id
+                       AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id=t.conversation_id AND m.seq>origin.seq AND m.from_kind='system' AND json_extract(m.metadata,'$.task_id')=t.id))")
+                        .bind(key.as_str()).execute(&mut *self.tx).await.map_err(driver)?;
+                    if ack.rows_affected()!=1 {return Err(SendMessageError::TaskContextUnavailable);}
+                }
+            }
             message.task_context_id = Some(task.clone());
         }
         if let Some(task) = command.task_report() {
@@ -363,6 +380,25 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
             if updated.rows_affected() != 1 {
                 return Err(SendMessageError::TaskReportConflict);
             }
+            if !message.attachments.is_empty() {
+                // Record the submitted revisions before the writer is released.
+                // Keep this beside the normal message snapshot; only the
+                // authorized history reader needs these version coordinates.
+                sqlx::query(
+                    "UPDATE messages SET metadata=json_set(metadata, '$.delivery_attachments', (
+                        SELECT json_group_array(json_set(j.value,'$.revision',a.content_revision))
+                        FROM json_each(messages.metadata,'$.attachments') j
+                        JOIN attachments a ON a.id=json_extract(j.value,'$.id')
+                           AND a.channel_id=messages.conversation_id
+                           AND (a.source_conversation_id IS NULL OR a.source_conversation_id=a.channel_id)
+                    )) WHERE id=?",
+                )
+                .bind(message.id.as_str())
+                .execute(&mut *self.tx)
+                .await
+                .map_err(driver)?;
+            }
+            super::schedule::automation::bot::on_report(&mut self.tx,task.as_str(),command.content().as_str(),created_at_ms).await?;
         }
         if let Some(id) = command.client_message_id() {
             sqlx::query(
@@ -378,14 +414,18 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         self.bump_stream_head(&facts.id, message.thread_root_id.as_ref(), seq)
             .await?;
 
+        let sealed_report=if let Some(task)=command.task_report(){
+            sqlx::query_scalar::<_,i64>("SELECT 1 FROM bot_attempts WHERE task_id=?").bind(task.as_str()).fetch_optional(&mut *self.tx).await.map_err(driver)?.is_some()
+        }else{false};
         let thread = match &message.thread_root_id {
             None => None,
             Some(root) => {
                 // A cluster's durable consequences belong to this transaction: a
                 // follower recorded without its catch-up would leave an agent
                 // following a conversation whose beginning it cannot see.
-                self.apply_cluster_follow_effects(&facts.id, root, &command, seq, created_at_ms)
-                    .await?;
+                if !sealed_report {
+                    self.apply_cluster_follow_effects(&facts.id, root, &command, seq, created_at_ms).await?;
+                }
                 // The list entry is projected HERE, inside the same transaction that
                 // wrote this reply, so the value carried on the fact (and borrowed by
                 // publication and the ACK) is the committed one — not something a
@@ -407,9 +447,11 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         };
         // Planned last, so the enumeration sees every row this unit wrote — a
         // follower this very reply created is part of who it is for.
-        let post_commit = self
-            .plan_post_commit(command.source_conversation(), &facts.id, &command, &message, alignment_lead.as_ref())
-            .await?;
+        let post_commit = if sealed_report {
+            PostCommitPlan::committed(None,DeliveryPlan::ReplyCluster(ReplyAudience::committed(vec![])),std::mem::take(&mut self.opened_direct_pairs))
+        } else {
+            self.plan_post_commit(command.source_conversation(), &facts.id, &command, &message, alignment_lead.as_ref()).await?
+        };
 
         // The current message's durable delivery witness rides THIS transaction. The
         // recipients are read back from the plan the aftermath will consume — never
@@ -1129,7 +1171,9 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
 
         // A copy is named after where it came from, and a direct line has no
         // workspace to be named after.
-        let (workspace_id, source_title) = self.conversation_place(source).await?;
+        let Some((workspace_id, source_title)) = self.mention_place(source).await? else {
+            return Ok(Vec::new());
+        };
         let Some(workspace_id) = workspace_id else {
             return Ok(addressed
                 .into_iter()
@@ -1320,8 +1364,7 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
             return Ok(None);
         }
 
-        let (workspace_id, title) = self.conversation_place(conversation).await?;
-        let Some(workspace_id) = workspace_id else {
+        let Some((Some(workspace_id), title)) = self.mention_place(conversation).await? else {
             return Ok(None);
         };
         Ok(Some(MentionIntent::committed(
@@ -1339,15 +1382,18 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         )))
     }
 
-    async fn conversation_place(
+    async fn mention_place(
         &mut self,
         conversation: &ConversationId,
-    ) -> Result<(Option<WorkspaceId>, String), SendMessageError> {
-        let row = sqlx::query(SELECT_CONVERSATION_PLACE)
+    ) -> Result<Option<(Option<WorkspaceId>, String)>, SendMessageError> {
+        let Some(row) = sqlx::query(SELECT_MENTION_PLACE)
             .bind(conversation.as_str())
-            .fetch_one(&mut *self.tx)
+            .fetch_optional(&mut *self.tx)
             .await
-            .map_err(driver)?;
+            .map_err(driver)?
+        else {
+            return Ok(None);
+        };
         let workspace_id: Option<String> = row.try_get("workspace_id").map_err(driver)?;
         let workspace_id = workspace_id
             .map(WorkspaceId::parse)
@@ -1357,7 +1403,7 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
                     field: "conversations.workspace_id",
                 })
             })?;
-        Ok((workspace_id, row.try_get("title").map_err(driver)?))
+        Ok(Some((workspace_id, row.try_get("title").map_err(driver)?)))
     }
 
     async fn workspace_name(

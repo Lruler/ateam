@@ -310,63 +310,12 @@ export function filterChannels(
  *  rather than scroll. */
 export const CHANNEL_PICKER_CAP = 8;
 
-/**
- * The viewer arm's `@` candidate set: the DM's counterpart agent — offered even
- * when the viewer does not own it — merged with the viewer's canonical-owned
- * agents, deduped by id with the counterpart first. A null counterpart (human /
- * deleted / unresolved) yields the owned list unchanged. Agents-only. The one merge
- * both the picker and the send-time resolver read (#task:2147). */
-export function mergeViewerMentionAgents(
-  counterpartAgent: MentionAgent | null,
-  ownedAgents: MentionAgent[],
-): MentionAgent[] {
-  if (!counterpartAgent) return ownedAgents;
-  return [counterpartAgent, ...ownedAgents.filter((a) => a.id !== counterpartAgent.id)];
-}
-
-/**
- * The viewer arm's `@` picker sections over the pre-merged set: split by agent id,
- * the counterpart row (`counterpartId`) files under "In this channel", the rest
- * under "Other channels". A null counterpart leaves the in-section empty and
- * `PickerMenu` renders one flat list (#task:2147).
- */
-export function selectViewerMentionCandidates(
-  agents: MentionAgent[],
-  counterpartId: string | null,
-  query: string,
-): PickerResult {
-  const q = query.normalize("NFC").toLowerCase();
-  const matched = q
-    ? agents.filter(
-        (a) =>
-          a.name.toLowerCase().includes(q) ||
-          (a.display_name ?? "").normalize("NFC").toLowerCase().includes(q),
-      )
-    : agents;
-  const inAgents: PickerItem[] = matched
-    .filter((a) => a.id === counterpartId)
-    .map((agent) => ({ kind: "agent", agent, inConversation: true }));
-  const outAgents: PickerItem[] = matched
-    .filter((a) => a.id !== counterpartId)
-    .map((agent) => ({ kind: "agent", agent, inConversation: false }));
-  const VIEWER_MENTION_CAP = 10;
-  // The counterpart (at most one) always shows; the rest fill up to the cap.
-  const items = [...inAgents, ...outAgents.slice(0, VIEWER_MENTION_CAP)];
-  return {
-    items,
-    hiddenCount: inAgents.length + outAgents.length - items.length,
-  };
-}
-
-/**
- * The viewer arm's send-time shorthand resolver: every agent in the merged set (the
- * same one the picker offered) resolves as `agent`; a handle outside it is left as
- * authored. No human arm — a `direct_pair` names no humans (#task:2147).
- */
-export function buildViewerShorthandResolver(agents: MentionAgent[]): ComposerMentionResolver {
-  const handles = new Set(agents.map((agent) => agent.name));
-  return (handle, pickedKind) => (pickedKind !== "human" && handles.has(handle) ? "agent" : null);
-}
+/** Private chat keeps @ as typed, including in drafts saved before the change. */
+export const privateMentions: ComposerMentionSource = {
+  sourceKnown: true,
+  select: () => EMPTY_PICKER,
+  resolveShorthand: () => null,
+};
 
 /** The per-workspace query slice {@link filterViewerChannels} reads — just the
  *  fields the fail-closed classification needs, so the seam is testable without a

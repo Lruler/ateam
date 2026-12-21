@@ -205,25 +205,23 @@ export interface ContextMenuCapability {
   show(menu: ContextMenu): Promise<ContextMenuChoice | null>;
 }
 
-export type EgoBrowserSetupAction = { type: "status" | "enable" | "use-chrome" };
-
-export interface EgoBrowserSetupResult {
-  supported: boolean;
-  installed: boolean;
-  defaultBrowser: "ego" | "chrome";
-  enabled: boolean;
-  selectionInvalid?: boolean;
+export interface BrowserCapability {
+  browse(command: import("@ateam/shared").SidebarBrowserCommand): Promise<void>;
+  onBrowse(callback: (state: import("@ateam/shared").SidebarBrowserState) => void): () => void;
+  setup(
+    action: import("@ateam/shared").BrowserSetupAction,
+  ): Promise<import("@ateam/shared").BrowserSetup>;
+  panel(
+    command: import("@ateam/shared").BrowserPanelCommand,
+  ): Promise<import("@ateam/shared").BrowserPanelResult>;
+  onChange(callback: (conversationId: string) => void): () => void;
 }
-
-export type EgoBrowserSetupCapability = (
-  action: EgoBrowserSetupAction,
-) => Promise<EgoBrowserSetupResult>;
 
 /** Installed once by an application entry point, before mounting the UI. */
 export interface ClientPlatform {
   client: ClientAdapter;
   feishuOnboarding?: import("./feishu-onboarding.js").FeishuOnboardingCapability;
-  egoBrowserSetup?: EgoBrowserSetupCapability;
+  browser?: BrowserCapability;
   files: FileCapability;
   localPreview?: LocalPreviewCapability;
   localWorkbench?: import("./local-workbench.js").LocalWorkbenchCapability;

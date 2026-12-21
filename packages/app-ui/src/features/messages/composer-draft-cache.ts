@@ -12,6 +12,7 @@ import {
   setAttachmentBlobUrl,
 } from "../attachments/attachment-blob-cache";
 import { t } from "@/lib/i18n";
+import type { AbilityDraft } from "./model/composer-abilities";
 import type { DraftMention } from "./model/composer-mentions";
 
 export const MAX_DRAFTS = 10;
@@ -65,6 +66,7 @@ export function pendingAttachmentsBlockSend(
 export type ComposerDraftSnapshot = {
   /** Shared in-memory attempt identity; cloning the draft must preserve confirmation. */
   sendAttempt?: LogicalSend;
+  abilities?: AbilityDraft;
   conversationId: string;
   text: string;
   caret: number;
@@ -209,6 +211,18 @@ export function dropSentAttachmentsFromDraft(
   }
   for (const item of removed) {
     emit(conversationId, { type: "attachment-remove", attachmentKey: item.key });
+  }
+}
+
+export function patchComposerAbilities(key: string, abilities: AbilityDraft | undefined) {
+  const entry = ensureEntry(key);
+  delete entry.sendAttempt;
+  entry.abilities = abilities;
+  entry.updatedAt = Date.now();
+  if (isEmptySnapshot(entry)) cleanupEntry(key);
+  else {
+    drafts.set(key, entry);
+    evictIfNeeded();
   }
 }
 
@@ -580,7 +594,12 @@ function evictIfNeeded(): void {
 }
 
 function isEmptySnapshot(snapshot: ComposerDraftSnapshot): boolean {
-  return snapshot.text.trim().length === 0 && snapshot.pending.length === 0 && !snapshot.quote;
+  return (
+    snapshot.text.trim().length === 0 &&
+    snapshot.pending.length === 0 &&
+    !snapshot.quote &&
+    !snapshot.abilities
+  );
 }
 
 function hasAttachment(conversationId: string, attachmentKey: string): boolean {

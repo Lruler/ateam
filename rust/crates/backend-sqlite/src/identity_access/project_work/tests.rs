@@ -339,6 +339,8 @@ async fn manual_dm_links_are_per_evidence_idempotent_and_private() {
         .link_dm_evidence(&viewer, &q, &q_task, select(&right.id), 100)
         .await
         .unwrap();
+    let retained:Vec<(String,String,String)>=sqlx::query_as("SELECT user_id,kind,title FROM task_delivery_records WHERE task_id='t'").fetch_all(store.pool.writer()).await.unwrap();
+    assert_eq!(retained,vec![("viewer".into(),"file".into(),"left.rs".into())]);
     let left_rows = project_work_for(&store, "viewer", "p").await.changes;
     assert_eq!(left_rows.len(), 1);
     assert_eq!(left_rows[0].path, "left.rs");
@@ -1436,3 +1438,5 @@ async fn first_agent_assignment_is_not_a_claim_or_handoff() {
     assert_eq!(assignment.actor_kind, Some("agent"));
     assert!(assignment.handoff.is_none());
 }
+
+mod deliveries;

@@ -14,6 +14,7 @@
  * Consumers reach the handle only through `Supervisor` methods.
  */
 import type { ChildProcess } from 'node:child_process';
+import type { ProjectTurn } from '../../project-workspace.js';
 import type { AgentRunState } from '@ateam/shared';
 import type { Driver } from '../../drivers/index.js';
 import type { RuntimeDelivery, RuntimeScope, RuntimeStartParams } from '../../protocol.js';
@@ -219,6 +220,9 @@ export interface PullWaiter {
 }
 
 export interface RuntimeHandle {
+  project?: ProjectTurn;
+  projectWatch?: NodeJS.Timeout;
+  replacingIdleProcess?: boolean;
   /** Stable session identity. Never reconstructed from the current target. */
   readonly runtimeScope: RuntimeScope;
   /** Stable runtime cwd selected by the same scope authority. */

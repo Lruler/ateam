@@ -14,6 +14,10 @@
 
 use std::sync::Arc;
 
+use ateam_backend_core::conversation_messaging::messaging::schedule::{
+    ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
+};
+use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 use axum::{
     Json, Router,
     extract::{Path, State},
@@ -23,10 +27,6 @@ use axum::{
 };
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use ateam_backend_core::conversation_messaging::messaging::schedule::{
-    ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
-};
-use ateam_backend_core::host_runtime::runtime_credential::RuntimePrincipal;
 
 use crate::foundation::wire_admission::{ValidatedJson, ValidatedJsonRejection};
 use crate::foundation::wire_patch::RequiredPatchField;
@@ -119,6 +119,7 @@ where
     };
 
     let query = ScheduleListQuery {
+        issues_only: false,
         owner_agent_id: owner,
         statuses: input.filter.expand(),
         limit: input.limit,
@@ -164,16 +165,16 @@ struct InvalidInputBody {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::body::{Body, to_bytes};
-    use axum::extract::Extension;
-    use axum::http::Request;
-    use serde_json::Value;
     use ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleView;
     use ateam_backend_core::foundation::identity::{AgentId, DaemonInstanceId};
     use ateam_backend_core::foundation::persistence::PersistenceFailure;
     use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal, RuntimeScope,
     };
+    use axum::body::{Body, to_bytes};
+    use axum::extract::Extension;
+    use axum::http::Request;
+    use serde_json::Value;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;

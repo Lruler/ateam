@@ -1,5 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, realpath, rename, writeFile, rm, stat, lstat } from "node:fs/promises";
+import {
+  readdir,
+  mkdir,
+  readFile,
+  realpath,
+  rename,
+  writeFile,
+  rm,
+  stat,
+  lstat,
+} from "node:fs/promises";
 import path from "node:path";
 import { ProjectRepositorySchema, type ProjectRepository } from "@ateam/shared";
 import type {
@@ -11,6 +21,7 @@ import type {
 } from "@ateam/client";
 import { git, gitBytes, utf8 } from "./project-git-command";
 import { readBranches, changeBranch } from "./project-git-branches";
+import { readHistory, readCommitDiff } from "./project-history";
 const oid = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 async function fingerprints(root: string) {
@@ -103,7 +114,167 @@ async function changedFiles(root: string): Promise<GitWorktreeFile[]> {
   return files.sort((a, b) => order[a.area] - order[b.area] || a.path.localeCompare(b.path));
 }
 
+// Read-only inspection is also used before a new project has an ID.
+export async function inspectChosenRepository(
+  chosenPath: string,
+  existing?: ProjectRepository,
+  known: ProjectRepository[] = [],
+) {
+  let root: string;
+  try {
+    root = await realpath((await git(chosenPath, ["rev-parse", "--show-toplevel"])).trimEnd());
+  } catch {
+    throw new Error("git_not_repo");
+  }
+  if ((await realpath(chosenPath)) !== root) throw new Error("git_choose_root");
+  const remote = repositoryUrl(
+    (await git(root, ["config", "--get", "remote.origin.url"]).catch(() => "")).trim(),
+  );
+  const rootCommit = remote
+    ? null
+    : (
+        await git(root, ["rev-list", "--max-parents=0", "--max-count=1", "HEAD"]).catch(() => "")
+      ).trim();
+  if (!remote && !oid.test(rootCommit || "")) throw new Error("git_empty");
+  existing ??= known.find((item) =>
+    remote ? item.url === remote : item.root_commit === rootCommit,
+  );
+  const repo = existing
+    ? ProjectRepositorySchema.parse(existing)
+    : { id: randomUUID(), name: path.basename(root), url: remote, root_commit: rootCommit };
+  if (
+    existing &&
+    (repo.url ? repo.url !== remote : !repo.root_commit || repo.root_commit !== rootCommit)
+  )
+    throw new Error("git_wrong_repo");
+  return { root, repo: ProjectRepositorySchema.parse(repo) };
+}
+export async function inspectCheckout(root: string) {
+  const [branch, changed] = await Promise.all([
+    git(root, ["symbolic-ref", "--quiet", "--short", "HEAD"])
+      .then((v) => v.trimEnd())
+      .catch(() => null),
+    changedFiles(root)
+      .then((files) => new Set(files.map((file) => file.path)).size)
+      .catch(() => null),
+  ]);
+  return { branch, changedFiles: changed };
+}
+
 export class ProjectGit {
+  private associations(scope: string, project: string, id: string, change: string) {
+    if (typeof change !== "string" || !change || change.length > 256)
+      throw Error("git_invalid_change");
+    return (
+      this.file(scope, project, id) +
+      "." +
+      createHash("sha256").update(change).digest("hex") +
+      ".links"
+    );
+  }
+  async associate(
+    scope: string,
+    project: string,
+    id: string,
+    change: string,
+    sha: string,
+    attach: boolean,
+  ) {
+    const root = await this.local(scope, project, id);
+    if (!root || typeof sha !== "string" || !oid.test(sha) || typeof attach !== "boolean")
+      throw Error("git_invalid_revision");
+    const folder = this.associations(scope, project, id, change);
+    if (!attach) return rm(path.join(folder, sha), { force: true });
+    if ((await git(root, ["cat-file", "-t", sha])).trim() !== "commit")
+      throw Error("git_invalid_revision");
+    await mkdir(folder, { recursive: true, mode: 0o700 });
+    await writeFile(path.join(folder, sha), "", { mode: 0o600, flag: "a" });
+  }
+  async trace(
+    scope: string,
+    project: string,
+    id: string,
+    change: string,
+    reported: string[],
+    executions: {
+      repositoryId: string | null;
+      taskId: string | null;
+      branch: string | null;
+      base: string | null;
+    }[],
+  ) {
+    const root = await this.local(scope, project, id);
+    if (
+      !root ||
+      !Array.isArray(reported) ||
+      reported.length > 64 ||
+      reported.some((s) => typeof s !== "string" || !oid.test(s))
+    )
+      throw Error("git_invalid_revision");
+    const manual: string[] = await readdir(this.associations(scope, project, id, change)).catch(
+      (e: NodeJS.ErrnoException) => {
+        if (e.code === "ENOENT") return [];
+        throw e;
+      },
+    );
+    const selected = [...new Set([...manual.filter((v) => oid.test(v)), ...reported])].slice(
+      0,
+      128,
+    );
+    const result: import("@ateam/client").CommitProof[] = [];
+    // Only explicit report hashes or manual links are looked up. An arbitrary
+    // 40-character string may designate a blob, not a commit.
+    for (const sha of selected) {
+      const type = await git(root, ["cat-file", "-t", sha]).catch(() => "");
+      if (type.trim() !== "commit") continue;
+      const refs = (
+        await git(root, [
+          "for-each-ref",
+          "--count=128",
+          "--contains=" + sha,
+          "--format=%(refname)",
+          "refs/heads",
+          "refs/remotes",
+          "refs/tags",
+        ])
+      )
+        .trim()
+        .split("\n")
+        .filter(Boolean);
+      const verified = executions.filter(
+        (e) =>
+          e.taskId &&
+          e.repositoryId === id &&
+          e.base &&
+          e.base !== sha &&
+          e.branch?.startsWith("ateam/") &&
+          refs.includes("refs/heads/" + e.branch),
+      );
+      const tasks: string[] = [];
+      for (const base of new Set(verified.map((e) => e.base!))) {
+        if (
+          oid.test(base) &&
+          (await git(root, ["merge-base", "--is-ancestor", base, sha]).then(
+            () => true,
+            () => false,
+          ))
+        )
+          tasks.push(...verified.filter((e) => e.base === base).map((e) => e.taskId!));
+      }
+      result.push({ id: sha, refs, manual: manual.includes(sha), executions: [...new Set(tasks)] });
+    }
+    return result;
+  }
+  async history(scope: string, project: string, id: string, offset: number, focus?: string) {
+    const root = await this.local(scope, project, id);
+    if (!root) throw Error("git_unlinked");
+    return readHistory(root, offset, focus);
+  }
+  async commitDiff(scope: string, project: string, id: string, oid: string, parent: string | null) {
+    const root = await this.local(scope, project, id);
+    if (!root) throw Error("git_unlinked");
+    return readCommitDiff(root, oid, parent);
+  }
   private readonly switching = new Set<string>();
   constructor(private readonly directory: string) {}
   private file(scope: string, project: string, id: string) {
@@ -155,33 +326,7 @@ export class ProjectGit {
     existing?: ProjectRepository,
     known: ProjectRepository[] = [],
   ): Promise<ProjectRepository> {
-    let root: string;
-    try {
-      root = await realpath((await git(chosenPath, ["rev-parse", "--show-toplevel"])).trimEnd());
-    } catch {
-      throw new Error("git_not_repo");
-    }
-    if ((await realpath(chosenPath)) !== root) throw new Error("git_choose_root");
-    const remote = repositoryUrl(
-      (await git(root, ["config", "--get", "remote.origin.url"]).catch(() => "")).trim(),
-    );
-    const rootCommit = remote
-      ? null
-      : (
-          await git(root, ["rev-list", "--max-parents=0", "--max-count=1", "HEAD"]).catch(() => "")
-        ).trim();
-    if (!remote && !oid.test(rootCommit || "")) throw new Error("git_empty");
-    existing ??= known.find((item) =>
-      remote ? item.url === remote : item.root_commit === rootCommit,
-    );
-    const repo = existing
-      ? ProjectRepositorySchema.parse(existing)
-      : { id: randomUUID(), name: path.basename(root), url: remote, root_commit: rootCommit };
-    if (
-      existing &&
-      (repo.url ? repo.url !== remote : !repo.root_commit || repo.root_commit !== rootCommit)
-    )
-      throw new Error("git_wrong_repo");
+    const { root, repo } = await inspectChosenRepository(chosenPath, existing, known);
     const file = this.file(scope, project, repo.id),
       tmp = file + "." + randomUUID();
     await mkdir(this.directory, { recursive: true, mode: 0o700 });

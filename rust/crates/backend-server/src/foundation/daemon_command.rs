@@ -20,6 +20,7 @@ pub(super) fn rejects_every_capability_refusal(_code: &str) -> bool {
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub(crate) enum IssuedDaemonCommandKind {
     AgentCapabilitiesApply,
+    AgentAbilityCatalog,
     AgentCapabilitiesGet,
     AgentFilesPurge,
     AgentMaterialize,
@@ -44,8 +45,9 @@ pub(crate) enum IssuedDaemonCommandKind {
 }
 
 impl IssuedDaemonCommandKind {
-    pub(crate) const ALL: [Self; 22] = [
+    pub(crate) const ALL: [Self; 23] = [
         Self::AgentCapabilitiesApply,
+        Self::AgentAbilityCatalog,
         Self::AgentCapabilitiesGet,
         Self::AgentFilesPurge,
         Self::AgentMaterialize,
@@ -72,6 +74,7 @@ impl IssuedDaemonCommandKind {
     pub(crate) const fn as_wire(self) -> &'static str {
         match self {
             Self::AgentCapabilitiesApply => "agent_capabilities_apply",
+            Self::AgentAbilityCatalog => "agent_ability_catalog",
             Self::AgentCapabilitiesGet => "agent_capabilities_get",
             Self::AgentFilesPurge => "agent_files_purge",
             Self::AgentMaterialize => "agent_materialize",
@@ -180,6 +183,7 @@ macro_rules! capability_command {
 }
 
 capability_command!(agent_capabilities_apply, AgentCapabilitiesApply);
+capability_command!(agent_ability_catalog, AgentAbilityCatalog);
 capability_command!(agent_capabilities_get, AgentCapabilitiesGet);
 capability_command!(agent_files_purge, AgentFilesPurge);
 capability_command!(agent_materialize, AgentMaterialize);
@@ -216,6 +220,7 @@ mod tests {
         assert_eq!(words.len(), IssuedDaemonCommandKind::ALL.len());
         for (kind, wire) in [
             (IssuedDaemonCommandKind::AgentCapabilitiesApply, "agent_capabilities_apply"),
+            (IssuedDaemonCommandKind::AgentAbilityCatalog, "agent_ability_catalog"),
             (IssuedDaemonCommandKind::AgentCapabilitiesGet, "agent_capabilities_get"),
             (
                 IssuedDaemonCommandKind::AgentFilesPurge,

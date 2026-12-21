@@ -1,0 +1,869 @@
+.af-desk,
+.af-empty {
+  font-size: 14px;
+  color: var(--text-primary);
+  max-width: 1110px;
+  margin: 0 auto;
+  padding: clamp(24px, 4.4cqw, 56px) clamp(18px, 5cqw, 72px) 50px;
+}
+.af-compose {
+  max-width: 835px;
+  margin: 0 auto;
+}
+.af-desk :where(button) {
+  cursor: pointer;
+}
+.af-desk button:disabled {
+  cursor: default;
+}
+.af-desk svg:not(.af-thread),
+.af-choices svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.af-desk button,
+.af-heading,
+.af-section-head,
+.af-library-tools,
+.af-library-tools > div,
+.af-rule,
+.af-avatars,
+.af-route-copy,
+.af-timing span,
+.af-brief-title,
+.af-controls,
+.af-writing > div,
+.af-confirm,
+.af-confirm [role="status"],
+.af-success,
+.af-more > div,
+.af-more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.af-heading,
+.af-section-head,
+.af-library-tools,
+.af-confirm {
+  justify-content: space-between;
+}
+.af-heading {
+  position: relative;
+  min-height: 40px;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.af-heading h1,
+.af-empty h1,
+.af-title-input {
+  font-size: clamp(21px, 2.6cqw, 28px);
+  font-weight: 660;
+  letter-spacing: -0.035em;
+  line-height: 1.45;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.af-heading h1 button {
+  font: inherit;
+  text-align: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.af-heading h1 button svg {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+.af-heading h1 button:hover svg {
+  color: var(--accent);
+  opacity: 1;
+}
+.af-heading .af-back {
+  border-radius: 8px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  padding: 8px;
+}
+.af-heading .af-back:hover {
+  background: var(--rv-wash);
+  color: var(--rv-ink);
+}
+.af-heading .af-back svg {
+  width: 18px;
+  height: 18px;
+}
+.af-compose .af-heading {
+  justify-content: start;
+}
+.af-origin {
+  font-size: 12px;
+  color: var(--rv-dim);
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.af-title-input {
+  flex: 1;
+  background: transparent;
+  border-bottom: 1px solid var(--rv-ink);
+}
+.af-heading .af-primary {
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--rv-dark);
+  gap: 5px;
+  font-weight: 540;
+  margin-inline-start: auto;
+}
+.af-success {
+  font-size: 12px;
+  color: var(--rv-good);
+}
+.af-note,
+.af-empty p {
+  padding: 36px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.af-link {
+  color: var(--accent);
+  font-size: 13px;
+}
+.af-link:hover {
+  text-decoration: underline;
+}
+.af-desk [role="alert"],
+.af-rule p {
+  font-size: 13px;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+.af-library {
+  position: relative;
+  isolation: isolate;
+}
+.af-section-head {
+  margin-bottom: 14px;
+}
+.af-section-head h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.af-recipes {
+  margin: 0 0 38px;
+}
+.af-recipes > div + div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.af-recipes .af-recipe {
+  --tone: var(--rv-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    146deg,
+    color-mix(in srgb, var(--tone) 10%, var(--bg-base)),
+    var(--bg-base) 74%
+  );
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border-subtle));
+  text-align: left;
+  padding: 22px 20px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.af-recipe[data-recipe="digest"] {
+  --tone: #168d87;
+}
+.af-recipe[data-recipe="check"] {
+  --tone: #c07a2e;
+}
+.af-recipe::before,
+.af-recipe::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 78%);
+  border-radius: 100%;
+  width: 140%;
+  height: 68%;
+  top: -38%;
+  left: -16%;
+  transform: rotate(-16deg);
+}
+.af-recipe::after {
+  top: -46%;
+  transform: rotate(-21deg);
+}
+.af-recipe .af-glyph {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 20px;
+  color: var(--tone);
+  background: var(--bg-base);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--tone), transparent 86%);
+}
+.af-recipe .af-glyph i {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  font-style: normal;
+}
+.af-desk .af-glyph svg {
+  width: 21px;
+  height: 21px;
+}
+.af-recipe strong {
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.af-recipe strong svg {
+  color: var(--tone);
+}
+.af-recipe > span:last-child {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.af-recipe:hover {
+  border-color: var(--tone);
+}
+.af-library-tools {
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.af-library-tools > div {
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.af-library-tools button {
+  color: var(--text-secondary);
+  font-size: 13px;
+  min-height: 42px;
+  border-bottom: 2px solid transparent;
+  gap: 6px;
+}
+.af-library-tools button:hover,
+.af-library-tools button[aria-pressed="true"] {
+  color: var(--rv-ink);
+}
+.af-library-tools button[aria-pressed="true"] {
+  border-color: currentColor;
+  font-weight: 600;
+}
+.af-library-tools b {
+  background: var(--rv-wash);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.af-owner-filter {
+  max-width: min(100%, 240px);
+}
+.af-owner-filter span,
+.af-rule-main strong,
+.af-route-copy b,
+.af-role strong {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+.af-rule {
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(110px, 1fr) minmax(134px, 19%) 86px 24px;
+  gap: 4px 12px;
+  padding: 20px 3px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+}
+.af-avatars {
+  position: relative;
+  display: flex;
+  gap: 0;
+  width: 63px;
+}
+.af-avatars > span:first-child:has(svg) {
+  background: var(--rv-wash);
+  color: var(--rv-ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.af-avatars > * + * {
+  margin-left: -7px;
+  box-shadow: 0 0 0 2px var(--bg-base);
+}
+.af-rule-main {
+  min-width: 0;
+}
+.af-rule-main strong {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+}
+.af-rule-main strong small {
+  margin-left: 7px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 480;
+}
+.af-route-copy {
+  gap: 5px;
+  margin-top: 7px;
+  color: var(--rv-dim);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.af-route-copy b {
+  font-weight: 420;
+  max-width: 160px;
+}
+.af-rule .af-route-copy svg {
+  width: 12px;
+  height: 12px;
+}
+.af-timing {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.af-timing span {
+  font-weight: 550;
+  color: var(--rv-good);
+  gap: 6px;
+}
+.af-timing i {
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+}
+.af-rule[data-state="paused"] .af-timing span {
+  color: #af7623;
+}
+.af-rule[data-state="ended"] .af-timing span {
+  color: var(--text-muted);
+}
+.af-rule .af-timing [data-problem="true"] {
+  color: var(--error);
+}
+.af-timing small {
+  display: block;
+  font-size: 12px;
+  color: var(--rv-dim);
+  margin-top: 5px;
+}
+.af-toggle-slot {
+  justify-self: end;
+}
+.af-toggle {
+  color: var(--text-secondary);
+  font-size: 12px;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+.af-toggle:hover,
+.af-more summary:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.af-stop {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.af-pause {
+  height: 11px;
+  width: 9px;
+  border-inline: 3px solid currentColor;
+}
+.af-more {
+  display: contents;
+}
+.af-more summary {
+  grid-column: 5;
+  grid-row: 1;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  border-radius: 5px;
+  height: 26px;
+}
+.af-more summary::-webkit-details-marker {
+  display: none;
+}
+.af-more[open] summary svg {
+  transform: rotate(180deg);
+}
+.af-more > div,
+.af-rule p {
+  grid-column: 2/-1;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12px;
+  gap: 8px 20px;
+}
+.af-more > div {
+  color: var(--text-secondary);
+}
+.af-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  padding: 33px 0 30px;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at 48% 50%,
+      color-mix(in srgb, var(--rv-ink) 12%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(
+      128deg,
+      color-mix(in srgb, var(--accent) 5%, var(--bg-base)),
+      var(--bg-base) 61%,
+      color-mix(in srgb, #da91d4 7%, var(--bg-base))
+    );
+  border: 1px solid var(--rv-hair);
+  margin: 0 0 25px;
+}
+.af-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--rv-ink) 26%, transparent) 0.8px,
+      transparent 1px
+    )
+    center/16px 16px;
+  mask-image: linear-gradient(transparent, black 27%, black 78%, transparent);
+}
+.af-thread {
+  width: 66.667%;
+  height: 100px;
+  left: 16.667%;
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 50px);
+  fill: none;
+  color: var(--rv-ink);
+  stroke: currentColor;
+}
+.af-stitch {
+  opacity: 0.33;
+  stroke-dasharray: 3 5;
+}
+.af-line {
+  opacity: 0.35;
+}
+.af-wave {
+  stroke: #b87fcf;
+  opacity: 0.6;
+}
+.af-trace {
+  stroke-width: 2;
+  stroke-dasharray: 8 92;
+  stroke-dashoffset: -44;
+  opacity: 0.72;
+}
+.af-desk .af-sigil {
+  font-style: normal;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 100%;
+  border: 1px solid var(--rv-hair);
+  color: var(--rv-ink);
+  background: var(--bg-base);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--rv-ink) 20%, transparent);
+}
+.af-first {
+  left: 33.33%;
+}
+.af-second {
+  left: 66.66%;
+}
+.af-node {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.af-node > span {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.af-map .af-role {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  row-gap: 18px;
+  column-gap: 4px;
+  line-height: 20px;
+  min-width: 0;
+}
+.af-role strong {
+  font-weight: 610;
+  max-width: calc(100% - 28px);
+}
+.af-emblem {
+  flex: none;
+  width: 100%;
+  height: 76px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  color: var(--rv-ink);
+}
+.af-emblem::before,
+.af-emblem::after {
+  content: "";
+  width: 76px;
+  height: 76px;
+  grid-area: 1/1;
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--bg-base);
+  border: 1px solid var(--rv-hair);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--rv-ink) 14%, transparent);
+}
+.af-emblem::after {
+  width: 88px;
+  height: 88px;
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--rv-ink) 32%, transparent);
+  box-shadow: none;
+}
+.af-emblem img {
+  border-radius: 15px;
+}
+.af-map .af-emblem > svg {
+  width: 30px;
+  height: 30px;
+}
+.af-desk .af-chevron {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+}
+button.af-role:is(:hover, [aria-expanded="true"]) {
+  color: var(--rv-ink);
+}
+button.af-role:is(:hover, [aria-expanded="true"]) .af-emblem::before {
+  border-color: var(--rv-ink);
+}
+.af-brief {
+  padding: 18px 0 14px;
+}
+.af-brief-title {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.af-brief .af-text {
+  width: 100%;
+  text-align: start;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px 0 4px;
+}
+.af-text svg {
+  color: var(--text-muted);
+}
+.af-text:hover svg {
+  color: var(--rv-ink);
+}
+.af-writing {
+  margin-top: 10px;
+}
+.af-writing textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 86px;
+  padding: 10px 14px;
+  border: 1px solid var(--rv-hair);
+  border-radius: 10px;
+  outline-color: var(--rv-ink);
+  background: var(--bg-base);
+  line-height: 1.7;
+}
+.af-writing > div {
+  justify-content: end;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+.af-controls {
+  flex-wrap: wrap;
+  padding: 8px 0 26px;
+  gap: 10px;
+}
+.af-token {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: var(--bg-hover);
+}
+.af-token:hover {
+  background: var(--rv-wash);
+  color: var(--rv-ink);
+}
+.af-controls small {
+  color: var(--rv-dim);
+  font-size: 12px;
+}
+.af-confirm {
+  padding-top: 20px;
+  margin-bottom: 10px;
+  border-top: 1px solid var(--border-subtle);
+  gap: 14px;
+  scroll-margin-bottom: 30px;
+}
+.af-confirm > span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.af-confirm [role="status"] {
+  color: var(--rv-good);
+}
+.af-confirm [role="status"] span {
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+}
+.af-confirm .af-launch {
+  flex: none;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 14px;
+  min-height: 38px;
+  padding-inline: 22px;
+}
+.af-choices {
+  max-height: min(320px, 60vh);
+  overflow: auto;
+  max-width: min(320px, 88vw);
+}
+.af-compose[data-checked="true"] .af-sigil {
+  background: var(--rv-dark);
+  color: #fff;
+}
+@container (max-width:730px) {
+  .af-rule {
+    grid-template-columns: auto minmax(0, 1fr) auto 24px;
+    gap: 6px;
+  }
+  .af-more summary {
+    grid-column: 4;
+  }
+  .af-toggle-slot {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .af-timing {
+    grid-row: 2;
+    grid-column: 2/-1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .af-timing small {
+    margin: 0;
+  }
+  .af-recipes > div + div {
+    gap: 10px;
+  }
+  .af-recipes .af-recipe {
+    padding: 14px;
+  }
+  .af-map {
+    padding: 24px 0;
+  }
+}
+@container (max-width:540px) {
+  .af-library-tools {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 4px;
+  }
+  .af-library-tools > div {
+    gap: 12px;
+  }
+  .af-recipes > div + div {
+    grid-template-columns: 1fr;
+  }
+  .af-recipes .af-recipe {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 13px;
+  }
+  .af-recipe .af-glyph {
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .af-recipe::before,
+  .af-recipe::after {
+    display: none;
+  }
+  .af-avatars {
+    display: none;
+  }
+  .af-rule {
+    grid-template-columns: 0 minmax(0, 1fr) auto 24px;
+  }
+  .af-rule-main {
+    grid-column: 2;
+  }
+  .af-brief {
+    padding-top: 0;
+  }
+  .af-emblem {
+    height: 58px;
+    scale: 0.76;
+  }
+  .af-desk .af-sigil {
+    height: 23px;
+    width: 19px;
+    font-size: 10px;
+  }
+  .af-node {
+    gap: 9px;
+  }
+  .af-map .af-role {
+    font-size: 12px;
+    row-gap: 11px;
+  }
+  .af-node > span {
+    font-size: 11px;
+  }
+  .af-heading .af-origin svg {
+    display: none;
+  }
+  .af-success {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .af-recipe,
+  .af-emblem::before,
+  .af-primary,
+  .af-launch,
+  .af-recipe strong svg {
+    transition:
+      transform 0.23s ease-out,
+      box-shadow 0.23s ease-out,
+      border-color 0.18s;
+  }
+  .af-recipe:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px color-mix(in srgb, var(--tone) 9%, transparent);
+  }
+  .af-recipe:hover strong svg {
+    transform: translateX(3px);
+  }
+  .af-role:hover .af-emblem::after {
+    animation: af-orbit 24s linear infinite;
+  }
+  .af-brief,
+  .af-rule,
+  .af-map,
+  .af-recipes {
+    animation: af-reveal 0.26s ease-out;
+  }
+  .af-map .af-trace {
+    animation: af-stream 5s cubic-bezier(0.46, 0.02, 0.44, 1) infinite;
+  }
+  .af-compose[data-checked="true"] .af-sigil {
+    animation: af-light 0.65s ease-out;
+  }
+  @keyframes af-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes af-reveal {
+    from {
+      opacity: 0.15;
+      translate: 0 4px;
+    }
+  }
+  @keyframes af-stream {
+    from {
+      stroke-dashoffset: 8;
+    }
+    to {
+      stroke-dashoffset: -92;
+    }
+  }
+  @keyframes af-light {
+    50% {
+      box-shadow:
+        0 0 0 10px var(--rv-wash),
+        0 0 24px #ab9ef8;
+    }
+  }
+}
+.af-desk button.af-sigil:hover,
+.af-desk button.af-origin:hover {
+  color: var(--accent);
+  background: var(--rv-wash);
+}
+.af-desk button.af-sigil {
+  z-index: 1;
+  padding: 0;
+}
+.af-heading button.af-origin {
+  gap: 4px;
+  border-radius: 6px;
+  padding: 3px 5px;
+}

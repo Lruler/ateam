@@ -11,6 +11,7 @@
 //! The durable claim/settle unit of work and the near-wake timer driver are
 //! separate modules; product create/list/cancel never depend on the timer.
 
+pub mod automation;
 pub mod cancel;
 pub mod create;
 pub mod orchestrator;

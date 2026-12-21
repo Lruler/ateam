@@ -22,6 +22,8 @@
   "AddWorkspaceMemberInputSchema",
   "AddWorkspaceTaggedAgentMemberInputSchema",
   "AddressableHandleSchema",
+  "AgentAbilityCatalogSchema",
+  "AgentAbilitySchema",
   "AgentActivityEventSchema",
   "AgentActivitySnippetKindSchema",
   "AgentAddConversationMemberInputSchema",

@@ -17,8 +17,99 @@ function tool(
 
 export const BROWSER_BACKEND_TOOL = tool(
   'browser_backend',
-  'Read the default browser for a new task on this Agent computer. Call before ordinary browsing. If setup_required is true, enable Ego Lite in Ateam Agent settings on the Agent’s Mac. Use ego_* when Ego Lite is enabled and browser_* when the result is chrome. A request to operate a current Chrome tab always uses browser_*.',
+  'Report automatic desktop routing or standalone Chrome compatibility mode.',
 );
+const task = { taskId: str };
+const bool = { type: 'boolean' };
+const version = { type: 'integer', minimum: 0 };
+export const TASK_TOOLS: Tool[] = [
+  tool(
+    'browser_start',
+    'Open one site. Use signed_in for personal or work data, current_page for a draft or existing Ateam sidebar page or Chrome tab chosen by the user, public for anonymous reading. Supply a URL except for current_page. The panel waits briefly for consent. If owner=user, call browser_resume on this task to wait for handback.',
+    {
+      url: str,
+      access: { ...str, enum: ['public', 'signed_in', 'current_page', 'unknown'] },
+      intent: { ...str, enum: ['read', 'interact'] },
+      isolated: bool,
+      expectedAccount: str,
+    },
+    ['access', 'intent'],
+  ),
+  tool(
+    'browser_snapshot',
+    'Read the current page. Use interactive for controls only, selector for a region and delta for changes. For async results set waitForText (up to 5s) to receive a fresh snapshot with matched. Never repeat a write on timeout.',
+    {
+      ...task,
+      interactive: bool,
+      selector: str,
+      delta: bool,
+      waitForText: { ...str, minLength: 1, maxLength: 180 },
+    },
+    ['taskId'],
+  ),
+  tool(
+    'browser_screenshot',
+    'Capture the current authorized task viewport. Returns a JPEG for visual checks. Never capture authentication or human handoff.',
+    task,
+    ['taskId'],
+  ),
+  tool(
+    'browser_activity',
+    'Last 30 same-origin fetch/XHR results on this page, in order. Status and timing only. Zero may mean unavailable.',
+    task,
+    ['taskId'],
+  ),
+  tool(
+    'browser_tab',
+    'Switch to a numbered tab in this built-in task. Index starts at 0. Use tabs and activeTab from a fresh snapshot.',
+    {
+      ...task,
+      index: { type: 'integer', minimum: 0, maximum: 7 },
+      controlEpoch: version,
+      pageVersion: version,
+    },
+    ['taskId', 'index', 'controlEpoch', 'pageVersion'],
+  ),
+  tool(
+    'browser_read',
+    'Read visible text from up to five known CSS regions in order. Stops on a missing region. Never returns input values.',
+    { ...task, regions: { type: 'array', items: str, minItems: 1, maxItems: 5 } },
+    ['taskId', 'regions'],
+  ),
+  tool(
+    'browser_act',
+    'Use a fresh ref, pageVersion and controlEpoch. Use one operationId per logical action, never replay an unknown result. expectText must be new visible evidence. Never enter secrets.',
+    {
+      ...task,
+      pageVersion: version,
+      controlEpoch: version,
+      operationId: str,
+      action: { ...str, enum: ['click', 'fill', 'scroll_up', 'scroll_down'] },
+      ref: str,
+      text: str,
+      expectText: str,
+    },
+    ['taskId', 'pageVersion', 'controlEpoch', 'operationId', 'action'],
+  ),
+  tool(
+    'browser_handoff',
+    'Pause automation for the user to take control in the browser panel.',
+    task,
+    ['taskId'],
+  ),
+  tool(
+    'browser_resume',
+    'Wait up to 30s for the user to return control, then read a fresh snapshot on the original task. Cannot override human control.',
+    task,
+    ['taskId'],
+  ),
+  tool(
+    'browser_finish',
+    'Release the task. Existing Chrome tabs stay open. Finish only after checking the result.',
+    { ...task, keepPage: bool },
+    ['taskId'],
+  ),
+];
 
 /** Deliberately omit raw browser-level CDP, daemon control and arbitrary target_id bypasses. */
 export const BROWSER_TOOLS: Tool[] = [
@@ -150,7 +241,13 @@ export function validateBrowserCall(
   for (const [key, value] of Object.entries(args)) {
     const p = props[key];
     if (!p) throw new Error(`Unknown ${name} argument: ${key}`);
-    if (p.type === 'integer' ? !Number.isInteger(value) : typeof value !== p.type)
+    if (
+      p.type === 'integer'
+        ? !Number.isInteger(value)
+        : p.type === 'array'
+          ? !Array.isArray(value)
+          : typeof value !== p.type
+    )
       throw new Error(`Invalid ${name} argument: ${key}`);
     if (
       typeof value === 'number' &&

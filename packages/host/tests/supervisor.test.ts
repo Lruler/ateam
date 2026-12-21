@@ -20,6 +20,8 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { ProjectWorkspaceStore } from '../src/project-workspace.js';
 import { setTimeout as wait } from 'node:timers/promises';
 import { execPath } from 'node:process';
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
@@ -1481,6 +1483,18 @@ describe('Supervisor 3b — deliver WRITE arm writes payload to stdin', () => {
         conversationId: 'Conversation0002',
         preview,
         action,
+      });
+      const browserAction = {
+        kind: 'browser',
+        command: { op: 'start', access: 'public', intent: 'read', url: 'https://example.org' },
+      } as const;
+      await supervisor.agentPreview({ token: token!, preview, action: browserAction });
+      expect(handleAgentPreview).toHaveBeenLastCalledWith({
+        action: browserAction,
+        preview,
+        conversationId: 'Conversation0002',
+        agentId: expect.any(String),
+        runtimeId: expect.any(String),
       });
     } finally {
       runtime.dispose();
@@ -9722,4 +9736,118 @@ describe('Supervisor — runtime version binding on the spawn path (#task:1909)'
       });
     }
   });
+});
+
+it('holds the project writer until an early turn_end and pending stdin write both settle, and shares only relative file metadata', async () => {
+  const app = realpathSync(mkdtempSync(join(tmpdir(), 'ateam-project-gate-')));
+  const folder = join(app, 'project');
+  mkdirSync(folder);
+  const scope = JSON.stringify(['embedded', 'user']);
+  const server = 'http://127.0.0.1:8765';
+  ProjectWorkspaceStore.activate(app, scope, 'computer', server);
+  const store = new ProjectWorkspaceStore(app, scope, 'computer');
+  await store.bind('ws1', {
+    root: folder,
+    activeRepositoryId: null,
+    repositories: [],
+    agentAccess: true,
+  });
+  const children: ControlledRuntime[] = [];
+  const spy = makeEmitSpy();
+  const path = join(folder, 'src', 'test.ts');
+  const driver = makeFakeDriver();
+  driver.parseLine = () => [
+    {
+      kind: 'tool_call',
+      toolCallId: 'file',
+      name: 'file_change',
+      input: { path, diff: 'private patch' },
+      tool: { type: 'edit', change: 'update', path },
+    },
+    {
+      kind: 'tool_call_input',
+      toolCallId: 'file',
+      input: { cwd: folder, patch: 'private patch' },
+      tool: { type: 'edit', path, edits: [{ old: 'private before', new: 'private after' }] },
+    },
+    {
+      kind: 'tool_call',
+      name: 'Write',
+      input: { path: app, content: 'private content' },
+      tool: { type: 'write', path: join(app, 'secret'), content: 'private' },
+    },
+    {
+      kind: 'tool_call',
+      name: 'Run command in ' + path,
+      input: { command: 'private command' },
+      toolCallId: path,
+      tool: { type: 'command', command: 'cat ' + path },
+    },
+    { kind: 'turn_end' },
+  ];
+  const supervisor = new Supervisor({
+    appDataRoot: app,
+    emit: spy.emit,
+    logger: silentLogger(),
+    driverFor: () => driver,
+    resolveRuntime: async (_, binary) => ({ binary, version: null }),
+    spawnFn: () => {
+      const child = new ControlledRuntime();
+      children.push(child);
+      return child as unknown as ChildProcess;
+    },
+    runtimeStartResolveDeps: testRuntimeStartResolveDeps({
+      agentHomeRootDir: join(app, 'agents'),
+      computerId: 'computer',
+    }),
+    controlPlaneServerUrl: () => server,
+  });
+  const deliver = (agentId: string, id: number) =>
+    supervisor.deliver(
+      {
+        runtime_generation: 1,
+        conversation_id: 'c1',
+        agent_id: agentId,
+        kind: 'message',
+        text: 'run',
+        target: { conversation_id: 'c1', workspace: { id: 'ws1', name: 'Project' } },
+        delivery_ids: [id],
+        deliveries: [
+          {
+            delivery_id: id,
+            seq: id,
+            presentation: testDeliveryPresentation('run'),
+            project_execution: {
+              workspace_id: 'ws1',
+              user_id: 'user',
+              repository_ids: [],
+              task_id: 'task' + id,
+              run_id: null,
+              stage: null,
+            },
+          },
+        ],
+        spawn_options: testStartOptions({ agentId }),
+      },
+      { owner: 'owner' },
+    );
+  try {
+    expect((await deliver('a1', 1)).disposition).toBe('spawning');
+    const child = children[0]!;
+    expect(child.writes).toHaveLength(1);
+    child.stdout.emit('data', 'frame\n');
+    expect(await deliver('a2', 2)).toEqual({ disposition: 'refused', reason: 'project_busy' });
+    child.writes[0]!.finish();
+    await waitForDeliveryConsumed(spy.events, 1);
+    expect((await deliver('a2', 2)).disposition).toBe('spawning');
+    const payload = JSON.stringify(spy.events);
+    expect(payload).toContain('src/test.ts');
+    expect(payload).not.toContain(app);
+    expect(payload).not.toContain('private');
+    expect(payload).not.toContain('diff');
+  } finally {
+    for (const child of children) child.dispose();
+    await supervisor.stopAll({});
+    rmSync(app, { recursive: true, force: true });
+  }
 });

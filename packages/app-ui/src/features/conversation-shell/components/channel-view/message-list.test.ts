@@ -91,6 +91,7 @@ const rows = (start: number, count: number): CachedMessage[] =>
     reactions: null,
   }));
 const base = {
+  directory: { kind: "viewer" as const, counterpartAgent: null },
   channelId: "a",
   workspaceId: null,
   isLoading: false,

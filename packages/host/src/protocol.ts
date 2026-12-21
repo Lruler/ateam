@@ -64,6 +64,7 @@ import {
   AgentRunStateSchema,
   AgentSendStaleResolutionReasonSchema,
   AgentWorkspaceFileReadSchema,
+  AgentAbilityCatalogSchema,
   AgentWorkspaceTreeSchema,
   ConversationPlacementKindSchema,
   ConversationRosterPolicySchema,
@@ -151,6 +152,7 @@ export const KNOWN_CAPABILITIES_V1 = [
   'transport.unix_socket',
   'fs.local',
   'agent.profile.files.v1',
+  'agent.abilities.v1',
   'agent.workspace.file.preview.v1',
   'proxy.env_inherit',
   'agent.freshness_authority',
@@ -164,6 +166,7 @@ export const KNOWN_CAPABILITIES_V1 = [
   // older servers decode the result with unknown fields refused.
   'host_status.machine.v1',
   'task.activity.v1',
+  'project.execution.v1',
   // Both explicit starts and inbox wake-ups accept private per-agent spawn variables.
   'runtime.agent_env.v1',
 ] as const;
@@ -1046,6 +1049,19 @@ export const RuntimeDeliverySchema = z
     delivery_id: z.number().int(),
     seq: z.number().int().nonnegative(),
     task_request: z.literal(true).optional(),
+    /** Claim-time authorization and assignment coordinates. Never a local path. */
+    project_execution: z
+      .object({
+        user_id: z.string().min(1),
+        workspace_id: z.string().min(1),
+        // Legacy senders cannot confer access to a local checkout.
+        repository_ids: z.array(z.string().min(1).max(256)).max(16).optional(),
+        task_id: z.string().min(1).nullable(),
+        run_id: z.string().min(1).nullable(),
+        stage: z.enum(['work', 'verify']).nullable(),
+      })
+      .strict()
+      .optional(),
     /** Presentation fragment for canonical novel-remainder reconstruction. */
     presentation: z
       .object({
@@ -1253,6 +1269,12 @@ export type RuntimeDeliverParams = z.infer<typeof RuntimeDeliverParamsSchema>;
  * never takes volatile custody there. Canonical §11.
  */
 export const RuntimeDeliverRefusedResultSchema = z.discriminatedUnion('reason', [
+  z
+    .object({
+      disposition: z.literal('refused'),
+      reason: z.literal('project_busy'),
+    })
+    .strict(),
   z
     .object({
       disposition: z.literal('refused'),
@@ -1726,6 +1748,20 @@ export type HostProxyConfigSetResult = HostProxyConfigGetResult;
 
 export const AgentCapabilityPackageIdSchema = z.enum(['frontend', 'backend', 'qa']);
 export type AgentCapabilityPackageId = z.infer<typeof AgentCapabilityPackageIdSchema>;
+
+export const AgentAbilityCatalogParamsSchema = z
+  .object({
+    agent_id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+    workspace_id: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,64}$/)
+      .optional(),
+    runtime: RuntimeKindSchema,
+  })
+  .strict();
+export type AgentAbilityCatalogParams = z.infer<typeof AgentAbilityCatalogParamsSchema>;
+export const AgentAbilityCatalogResultSchema = AgentAbilityCatalogSchema;
+export type AgentAbilityCatalogResult = z.infer<typeof AgentAbilityCatalogResultSchema>;
 
 export const AgentCapabilitiesGetParamsSchema = z
   .object({
@@ -2643,6 +2679,11 @@ export const intentSchemas = {
     error: AgentWorkspaceFsIpcErrorSchema.extend({
       code: z.union([ResponseErrorCodeSchema, AgentProfileFileWriteErrorCodeSchema]),
     }),
+  },
+  agent_ability_catalog: {
+    params: AgentAbilityCatalogParamsSchema,
+    result: AgentAbilityCatalogResultSchema,
+    error: AgentWorkspaceFsIpcErrorSchema,
   },
   agent_capabilities_get: {
     params: AgentCapabilitiesGetParamsSchema,

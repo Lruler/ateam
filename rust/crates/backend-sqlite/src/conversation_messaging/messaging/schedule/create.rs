@@ -21,12 +21,12 @@
 
 use std::{path::Path, time::Duration};
 
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use ateam_backend_core::conversation_messaging::messaging::schedule::{
     Clock, CronNextOccurrence, SCHEDULE_MAX_ACTIVE_PER_AGENT, ScheduleCreateOutcome,
     ScheduleCreateRequest, ScheduleCreateStore, ScheduleSpec,
 };
 use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use sqlx::Row;
 
 use super::super::SELECT_AGENT_PARTICIPATES;
@@ -105,8 +105,8 @@ fn new_schedule_id() -> Result<String, PersistenceFailure> {
 /// authority, never fused with the fire-path store or the list/cancel readers.
 #[derive(Clone)]
 pub struct SqliteScheduleCreate<K = SystemClock> {
-    pool: crate::foundation::database::SqliteDatabase,
-    clock: K,
+    pub(super) pool: crate::foundation::database::SqliteDatabase,
+    pub(super) clock: K,
 }
 
 impl SqliteScheduleCreate<SystemClock> {
@@ -160,118 +160,131 @@ impl<K: Clock + Send + Sync> ScheduleCreateStore for SqliteScheduleCreate<K> {
         // between the count and the insert.
         let mut tx = self.pool.begin_with(CREATE_BEGIN).await.map_err(driver)?;
 
-        let owner = request.owner_agent_id.clone();
-        let target_id = request.target_conversation_id.clone();
-
-        // Product-visible stateful gate order, all under the same writer.
-        let agent_exists: Option<i64> = sqlx::query_scalar("SELECT 1 FROM agents WHERE id = ?")
-            .bind(owner.as_str())
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(driver)?;
-        if agent_exists.is_none() {
-            tx.rollback().await.map_err(driver)?;
-            return Ok(ScheduleCreateOutcome::AgentNotFound);
+        let result = create_on(&mut tx, request, cron, &self.clock, false).await?;
+        if matches!(result, ScheduleCreateOutcome::Created(_)) {
+            tx.commit().await.map_err(driver)?
+        } else {
+            tx.rollback().await.map_err(driver)?
         }
-
-        let target = sqlx::query(SELECT_TARGET_CONVERSATION)
-            .bind(target_id.as_str())
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(driver)?;
-        let Some(target) = target else {
-            tx.rollback().await.map_err(driver)?;
-            return Ok(ScheduleCreateOutcome::TargetNotFound);
-        };
-        let target_closed_at: Option<i64> = target.try_get("closed_at").map_err(driver)?;
-        if target_closed_at.is_some() {
-            tx.rollback().await.map_err(driver)?;
-            return Ok(ScheduleCreateOutcome::TargetClosed);
-        }
-        let target_title: Option<String> = target.try_get("title").map_err(driver)?;
-        let target_roster_policy: Option<String> =
-            target.try_get("roster_policy").map_err(driver)?;
-
-        let participates: Option<i64> = sqlx::query_scalar(SELECT_AGENT_PARTICIPATES)
-            .bind(target_id.as_str())
-            .bind(owner.as_str())
-            .bind(owner.as_str())
-            .bind(owner.as_str())
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(driver)?;
-        if participates.is_none() {
-            tx.rollback().await.map_err(driver)?;
-            return Ok(ScheduleCreateOutcome::ActorNotParticipant);
-        }
-
-        let workspace_id: Option<String> = target.try_get("workspace_id").map_err(driver)?;
-        if let Some(workspace_id) = workspace_id {
-            let granted = crate::foundation::capability::agent_has_workspace_capability(
-                &mut *tx,
-                &workspace_id,
-                owner.as_str(),
-                "manage_schedules",
-            )
-            .await
-            .map_err(driver)?;
-            if !granted {
-                tx.rollback().await.map_err(driver)?;
-                return Ok(ScheduleCreateOutcome::CapabilityDenied);
-            }
-        }
-
-        let active: i64 = sqlx::query(COUNT_ACTIVE)
-            .bind(owner.as_str())
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(driver)?
-            .try_get("c")
-            .map_err(driver)?;
-
-        if active >= SCHEDULE_MAX_ACTIVE_PER_AGENT {
-            // Nothing written; discard the empty transaction. The loser of a
-            // concurrent race lands here having ACQUIRED the writer and OBSERVED
-            // the full count — the business outcome, not a lock error.
-            tx.rollback().await.map_err(driver)?;
-            return Ok(ScheduleCreateOutcome::CapExceeded { active });
-        }
-
-        let now = self.clock.now();
-        let plan = match request.plan(now, cron) {
-            Ok(plan) => plan,
-            Err(refusal) => {
-                tx.rollback().await.map_err(driver)?;
-                return Ok(ScheduleCreateOutcome::Invalid(refusal));
-            }
-        };
-
-        let id = new_schedule_id()?;
-        let spec = spec_json(&plan.spec);
-
-        let inserted = sqlx::query(INSERT_SCHEDULE)
-            .bind(&id)
-            .bind(plan.owner_agent_id.as_str())
-            .bind(plan.target_conversation_id.as_str())
-            .bind(plan.title.as_str())
-            .bind(plan.message.as_str())
-            .bind(&spec)
-            .bind(plan.next_fire_at)
-            .bind(plan.caps.max_occurrences())
-            .bind(plan.caps.until_at())
-            .bind(now)
-            .bind(now)
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(driver)?;
-
-        let view = project_schedule_view(
-            &inserted,
-            target_title.as_deref(),
-            target_roster_policy.as_deref(),
-        )?;
-
-        tx.commit().await.map_err(driver)?;
-        Ok(ScheduleCreateOutcome::Created(Box::new(view)))
+        Ok(result)
     }
+}
+
+/// Scheduled and event-driven wakes share the same membership, capacity, time and capability gates.
+pub(super) async fn create_on(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    request: ScheduleCreateRequest,
+    cron: &(impl CronNextOccurrence + Sync),
+    clock: &(impl Clock + Sync),
+    managed: bool,
+) -> Result<ScheduleCreateOutcome, PersistenceFailure> {
+    let owner = request.owner_agent_id.clone();
+    let target_id = request.target_conversation_id.clone();
+
+    // Product-visible stateful gate order, all under the same writer.
+    let agent_exists: Option<i64> = sqlx::query_scalar("SELECT 1 FROM agents WHERE id = ?")
+        .bind(owner.as_str())
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(driver)?;
+    if agent_exists.is_none() {
+        return Ok(ScheduleCreateOutcome::AgentNotFound);
+    }
+
+    let target = sqlx::query(SELECT_TARGET_CONVERSATION)
+        .bind(target_id.as_str())
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(driver)?;
+    let Some(target) = target else {
+        return Ok(ScheduleCreateOutcome::TargetNotFound);
+    };
+    let target_closed_at: Option<i64> = target.try_get("closed_at").map_err(driver)?;
+    if target_closed_at.is_some() {
+        return Ok(ScheduleCreateOutcome::TargetClosed);
+    }
+    let target_title: Option<String> = target.try_get("title").map_err(driver)?;
+    let target_roster_policy: Option<String> = target.try_get("roster_policy").map_err(driver)?;
+
+    let participates: Option<i64> = sqlx::query_scalar(SELECT_AGENT_PARTICIPATES)
+        .bind(target_id.as_str())
+        .bind(owner.as_str())
+        .bind(owner.as_str())
+        .bind(owner.as_str())
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(driver)?;
+    if participates.is_none() {
+        return Ok(ScheduleCreateOutcome::ActorNotParticipant);
+    }
+
+    let workspace_id: Option<String> = target.try_get("workspace_id").map_err(driver)?;
+    if let Some(workspace_id) = workspace_id {
+        let granted = crate::foundation::capability::agent_has_workspace_capability(
+            &mut **tx,
+            &workspace_id,
+            owner.as_str(),
+            "manage_schedules",
+        )
+        .await
+        .map_err(driver)?;
+        if !granted {
+            return Ok(ScheduleCreateOutcome::CapabilityDenied);
+        }
+    }
+
+    let active: i64 = sqlx::query(COUNT_ACTIVE)
+        .bind(owner.as_str())
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(driver)?
+        .try_get("c")
+        .map_err(driver)?;
+
+    if active >= SCHEDULE_MAX_ACTIVE_PER_AGENT {
+        // Nothing written; discard the empty transaction. The loser of a
+        // concurrent race lands here having ACQUIRED the writer and OBSERVED
+        // the full count — the business outcome, not a lock error.
+
+        return Ok(ScheduleCreateOutcome::CapExceeded { active });
+    }
+
+    let now = clock.now();
+    let plan = match request.plan(now, cron) {
+        Ok(plan) => plan,
+        Err(refusal) => {
+            return Ok(ScheduleCreateOutcome::Invalid(refusal));
+        }
+    };
+
+    let id = if managed {
+        format!("rule.{}", new_schedule_id()?)
+    } else {
+        new_schedule_id()?
+    };
+    let spec = spec_json(&plan.spec);
+
+    let inserted = sqlx::query(INSERT_SCHEDULE)
+        .bind(&id)
+        .bind(plan.owner_agent_id.as_str())
+        .bind(plan.target_conversation_id.as_str())
+        .bind(plan.title.as_str())
+        .bind(plan.message.as_str())
+        .bind(&spec)
+        .bind(plan.next_fire_at)
+        .bind(plan.caps.max_occurrences())
+        .bind(plan.caps.until_at())
+        .bind(now)
+        .bind(now)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(driver)?;
+
+    let view = project_schedule_view(
+        &inserted,
+        target_title.as_deref(),
+        target_roster_policy.as_deref(),
+    )?;
+
+    Ok(ScheduleCreateOutcome::Created(Box::new(view)))
 }

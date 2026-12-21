@@ -304,18 +304,29 @@ function ToolFileBrowser({
           <h2>
             {t("teamWork.recordList")} <b>{filtered.length}</b>
           </h2>
-          <select
-            aria-label={t("teamWork.filterEvidence")}
-            value={kind}
-            onChange={(e) => {
-              setExcerpt(null);
-              changeSelection(null, e.target.value);
-            }}
-          >
-            <option value="all">{t("teamWork.allRecords")}</option>
-            <option value="file">{t("teamWork.files")}</option>
-            <option value="commit">{t("teamWork.commits")}</option>
-          </select>
+        </div>
+        <div className="tw-evidence-kinds" role="group" aria-label={t("teamWork.filterEvidence")}>
+          {(["all", "file", "commit"] as const).map((value) => (
+            <button
+              className="focus-outline"
+              type="button"
+              key={value}
+              aria-pressed={kind === value}
+              onClick={() => {
+                if (value === kind) return;
+                setExcerpt(null);
+                changeSelection(null, value);
+              }}
+            >
+              {t(
+                value === "all"
+                  ? "teamWork.allRecords"
+                  : value === "file"
+                    ? "teamWork.files"
+                    : "teamWork.commits",
+              )}
+            </button>
+          ))}
         </div>
         <label className="tw-file-search">
           <SearchIcon aria-hidden />

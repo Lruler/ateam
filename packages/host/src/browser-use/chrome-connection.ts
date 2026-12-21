@@ -1,13 +1,12 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { lstat, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { lstat, readFile, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
 export const CHROME_HOST = 'internal.ateam.browser';
 export const CHROME_EXTENSION_ORIGIN = 'chrome-extension://bnpjokjlnejgbcbboekickakdphippaa/';
 export const CHROME_RECONNECT =
-  'Ateam Chrome extension is disconnected. Click Ateam in the Chrome toolbar to reconnect. ' +
-  'If the desktop app moved, run `ateam browser chrome-setup` and load the extension from the printed folder.';
+  'The legacy Chrome connection is unavailable. Use Connect Chrome in Ateam Desktop or remove the old pairing with ateam browser chrome-remove.';
 
 export interface ChromeConnection {
   port: number;
@@ -84,43 +83,6 @@ export async function resolveChromeConnection(): Promise<ChromeConnection | unde
     },
   );
   if (configured) throw new Error(CHROME_RECONNECT);
-}
-
-function shellQuote(value: string): string {
-  return "'" + value.replaceAll("'", "'\\''") + "'";
-}
-
-export async function installChromeHost(entry: string, manifestPath: string): Promise<void> {
-  const path = join(dirname(manifestPath), CHROME_HOST + '-host');
-  await mkdir(dirname(manifestPath), { recursive: true, mode: 0o700 });
-  const argv = [process.execPath, entry, 'browser', 'chrome-host'];
-  await writeChromeFile(
-    path,
-    `#!/bin/sh\nexport ELECTRON_RUN_AS_NODE=1\nexec ${argv.map(shellQuote).join(' ')} "$@"\n`,
-    0o700,
-  );
-  await writeChromeFile(
-    manifestPath,
-    JSON.stringify({
-      name: CHROME_HOST,
-      description: 'Ateam Browser Use',
-      type: 'stdio',
-      path,
-      allowed_origins: [CHROME_EXTENSION_ORIGIN],
-    }),
-    0o600,
-  );
-  await writeChromeFile(chromeModePath(), manifestPath + '\n', 0o600);
-}
-
-async function writeChromeFile(path: string, value: string, mode: number): Promise<void> {
-  const temporary = `${path}.${randomUUID()}`;
-  try {
-    await writeFile(temporary, value, { mode, flag: 'wx' });
-    await rename(temporary, path);
-  } finally {
-    await unlink(temporary).catch(() => {});
-  }
 }
 
 async function unlinkIfExists(path: string): Promise<void> {

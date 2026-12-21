@@ -42,6 +42,7 @@ use ateam_backend_core::{
         agent_authority::{AgentAuthority, can_view_agent_files},
         agent_view::{VisibleStages, can_view_agent},
     },
+    identity_access::agents::runtime::RuntimeKind,
     workspace_data_plane::{
         AgentWorkspaceScopeRead, AgentWorkspaceScopeRefusal, AgentWorkspaceScopeResolution,
         CapabilityPackageId, WorkspaceDataPlane, WorkspaceFilePreview, WorkspaceFileRead,
@@ -74,6 +75,7 @@ where
     D: WorkspaceDataPlane + Clone + Send + Sync + 'static,
 {
     Router::new()
+        .route("/api/agents/{id}/abilities", get(abilities::<R, S, D>))
         .route(AGENT_WORKSPACE_TREE_PATH, get(tree::<R, S, D>))
         .route(
             AGENT_WORKSPACE_FILE_PATH,
@@ -110,6 +112,8 @@ fn first_query_value(raw: Option<&str>, key: &str) -> Option<String> {
 /// agent, the host that owns its files, and the resolved scope (`None` is the broad
 /// home view).
 struct Authorized {
+    runtime: RuntimeKind,
+    conversation_scoped: bool,
     agent: AgentId,
     host: HostId,
     workspace: Option<WorkspaceId>,
@@ -130,6 +134,29 @@ struct ProfileFileEdit {
 #[serde(deny_unknown_fields)]
 struct CapabilityPackageSelection {
     package_id: CapabilityPackageId,
+}
+
+async fn abilities<R, S, D>(
+    Path(id): Path<String>,
+    RawQuery(raw): RawQuery,
+    viewer: Option<Extension<UserId>>,
+    State(state): State<WorkspaceState<R, S, D>>,
+) -> Response
+where
+    R: AgentDetailReadModel,
+    S: AgentWorkspaceScopeRead,
+    D: WorkspaceDataPlane,
+{
+    let facts = match authorize(&state.agent_reads, &state.scope_reads, viewer, id, raw.as_deref()).await {
+        Ok(facts) => facts,
+        Err(error) => return *error,
+    };
+    // Agent-scoped runtimes start in the same home even in project channels.
+    let workspace = facts.workspace.as_ref().filter(|_| facts.conversation_scoped);
+    match state.data_plane.ability_catalog(&facts.agent, &facts.host, facts.runtime, workspace).await {
+        Ok(catalog) => Json(catalog).into_response(),
+        Err(fault) => fault_response(fault),
+    }
 }
 
 async fn get_capability_packages<R, S, D>(
@@ -516,6 +543,8 @@ where
     };
 
     Ok(Authorized {
+        runtime: detail.projection().runtime,
+        conversation_scoped: detail.projection().session_scope == "conversation",
         agent,
         host,
         workspace,
@@ -685,7 +714,7 @@ mod tests {
         identity_access::agent_lifecycle::MaterializationStatus,
         identity_access::agents::runtime::RuntimeKind,
         workspace_data_plane::{
-            AgentWorkspaceScopeFacts, AgentWorkspaceScopeRead, CapabilityPackageId, WorkspaceDataPlane,
+            AbilityCatalog, AgentWorkspaceScopeFacts, AgentWorkspaceScopeRead, CapabilityPackageId, WorkspaceDataPlane,
             WorkspaceFileRead, WorkspaceFsFault, WorkspaceFsFaultCode, WorkspaceNodeKind,
             WorkspaceTree, WorkspaceTreeNode,
         },
@@ -879,6 +908,22 @@ mod tests {
     }
 
     impl WorkspaceDataPlane for FakeDataPlane {
+        async fn ability_catalog(
+            &self,
+            agent: &AgentId,
+            host: &HostId,
+            runtime: RuntimeKind,
+            workspace: Option<&WorkspaceId>,
+        ) -> Result<AbilityCatalog, WorkspaceFsFault> {
+            self.record(Dispatched {
+                agent: agent.as_str().into(),
+                host: host.as_str().into(),
+                workspace: workspace.map(|id| id.as_str().into()),
+                path: None,
+            });
+            Ok(AbilityCatalog { runtime: runtime.as_str().into(), items: vec![], incomplete: false })
+        }
+
         async fn capability_packages(
             &self,
             agent: &AgentId,
@@ -1030,6 +1075,31 @@ mod tests {
                 .unwrap(),
             truncated: false,
             preview: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn catalog_uses_the_owned_agent_runtime_and_ignores_user_supplied_paths() {
+        for (viewer, expected) in [(OWNER, StatusCode::OK), ("co-member", StatusCode::FORBIDDEN)] {
+            let data = FakeDataPlane::ok(Answer::Tree(sample_tree()));
+            let seen = data.seen.clone();
+            let request = Request::get("/api/agents/a1/abilities?runtime=codex&path=/tmp")
+                .extension(user(viewer)).body(Body::empty()).unwrap();
+            let response = router(
+                FakeDetail { outcome: present(facts("a1", OWNER, HOST)) },
+                FakeScope::authorizing(),
+                data,
+            ).oneshot(request).await.unwrap();
+            assert_eq!(response.status(), expected);
+            if expected == StatusCode::OK {
+                let bytes = to_bytes(response.into_body(), 1024).await.unwrap();
+                assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap()["runtime"], "claude");
+                let seen = seen.lock().unwrap();
+                assert_eq!(seen[0].host, HOST);
+                assert!(seen[0].path.is_none());
+            } else {
+                assert!(seen.lock().unwrap().is_empty());
+            }
         }
     }
 

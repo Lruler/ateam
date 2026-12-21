@@ -36,6 +36,7 @@ type Assignment = MessageDelegationResult["assignments"][number];
 const groupLabels = {
   queued: "conversationShell.taskDue",
   active: "conversationShell.leadTasksActive",
+  review: "conversationShell.taskReview",
   done: "conversationShell.leadTasksDone",
   attention: "conversationShell.leadTasksAttention",
   closed: "tasks.closed",

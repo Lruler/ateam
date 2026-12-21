@@ -104,7 +104,7 @@ export function useAgentInteractions({
     commands.push({
       id: "message",
       label: t("agents.sendDirectMessage"),
-      title: t("agents.messageAgent", { name: agent.name }),
+      title: t("agents.messageAgent", { name: agent.display_name || agent.name }),
       Icon: MessageIcon,
       run: () => {
         if (direct && !direct.read_only) nav.toDirect(direct.conversation_id);

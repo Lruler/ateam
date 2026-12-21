@@ -1,3 +1,4 @@
+import { BrowserCommandSchema, BrowserResultSchema } from './browser-task.js';
 import { z } from 'zod';
 
 export const AGENT_PREVIEW_TOKEN_ENV = 'ATEAM_AGENT_PREVIEW_TOKEN';
@@ -8,6 +9,7 @@ export const AGENT_PREVIEW_IMAGE_LIMIT = 700_000;
 const reference = z.string().uuid();
 const targetId = z.string().max(48);
 const action = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('browser'), command: BrowserCommandSchema }).strict(),
   z.object({ kind: z.literal('snapshot') }).strict(),
   z.object({ kind: z.literal('click'), target: targetId.min(1) }).strict(),
   z.object({ kind: z.literal('screenshot') }).strict(),
@@ -22,12 +24,15 @@ export type AgentPreviewCall = z.infer<typeof AgentPreviewCallSchema>;
 // The daemon supplies the conversation from the live runtime's delivery context.
 export const AgentPreviewRequestSchema = invocation
   .extend({
+    agentId: z.string().min(1).max(160).optional(),
+    runtimeId: z.string().min(1).max(1024).optional(),
     conversationId: z.string().min(1).max(160),
   })
   .strict();
 export type AgentPreviewRequest = z.infer<typeof AgentPreviewRequestSchema>;
 
 export const AgentPreviewResultSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('browser'), result: BrowserResultSchema }).strict(),
   z
     .object({
       kind: z.literal('snapshot'),

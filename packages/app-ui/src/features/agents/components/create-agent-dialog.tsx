@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { RefreshIcon, UploadIcon } from "@/icons";
+import { ArrowLeftIcon, RefreshIcon, UploadIcon } from "@/icons";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import type {
@@ -16,13 +16,7 @@ import {
   runtimeDefaultModel,
   validateAvatarFile,
 } from "@ateam/shared";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ModelSelect } from "@/features/agents/components/model-select";
 import { AvatarMakerDialog } from "@/features/avatar-maker/components/avatar-maker-dialog";
 import { avatarDesignField } from "@/features/avatar-maker/model/avatar-design-wire";
@@ -64,6 +58,7 @@ import {
   runtimeSectionHint,
 } from "../model/runtime-detection-ui";
 import { t } from "@/lib/i18n";
+import "./agent-setup.css";
 
 // The picker lists only offerable runtimes (`selectable`) — shiki: 没支持的
 // 直接不展示 (no roadmap/"coming soon" rows in a focused create task). Which
@@ -87,6 +82,7 @@ function chipClass(isSelected: boolean, isDisabled = false): string {
 }
 
 interface CreateAgentDialogProps {
+  inline?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (id: string) => void;
@@ -197,6 +193,7 @@ interface AgentAvatarDraft {
 }
 
 export function CreateAgentDialog({
+  inline = false,
   open,
   onOpenChange,
   onCreated,
@@ -346,10 +343,7 @@ export function CreateAgentDialog({
         ? (availableHosts[0]?.id ?? null)
         : null;
 
-  // Preselect the sole available host when the picker opens; clear on close.
-  // If a previously-chosen host drops offline while the dialog is open, fall
-  // back to the default rather than keeping a now-unpickable selection. `prev`
-  // otherwise preserves an explicit user choice.
+  // Choose once. A later probe must never move the draft to a different computer.
   useEffect(() => {
     if (!open) {
       setSelectedHostId(null);
@@ -357,9 +351,8 @@ export function CreateAgentDialog({
       setRuntimeGate(EMPTY_RUNTIME_GATE);
       return;
     }
-    const availableIds = new Set(availableHosts.map((host) => host.id));
-    setSelectedHostId((prev) => (prev && availableIds.has(prev) ? prev : defaultHostId));
-  }, [open, defaultHostId, availableHosts]);
+    setSelectedHostId((prev) => prev ?? defaultHostId);
+  }, [open, defaultHostId]);
 
   // The picker is the single source of the chosen host; when no placeable
   // computer exists `selectedHostId` stays null and the backend resolves.
@@ -392,6 +385,8 @@ export function CreateAgentDialog({
   const createBlocked =
     hostsQuery.isLoading ||
     (placeableHosts.length > 0 && !allSettled) ||
+    (selectedHostId !== null && !selectedHostAvailable) ||
+    runtimeGate.selectedAbsent ||
     runtimeGate.allAbsent ||
     modelIncomplete ||
     nameBlocking;
@@ -478,7 +473,7 @@ export function CreateAgentDialog({
       nameCheck.markTouched();
       return;
     }
-    if (placeableHosts.length > 0) {
+    if (selectedHostId || placeableHosts.length > 0) {
       if (!allSettled) {
         // Probes still landing — the Create button is disabled meanwhile, but
         // guard here too so a stale click can't fall through to a misleading
@@ -495,10 +490,7 @@ export function CreateAgentDialog({
         return;
       }
     }
-    // Fail-fast on a genuinely-absent runtime (fresh probe of an available
-    // host only — never on a probe gap). <RuntimePicker/>'s auto-fallback
-    // normally moves selection off an absent runtime; this guards the
-    // all-absent case and any race before that effect runs.
+    // Keep a manually chosen runtime until the user selects a replacement.
     if (runtimeGate.selectedAbsent) {
       setError(t("agentPage.thatRuntimeIsNot"));
       return;
@@ -521,249 +513,297 @@ export function CreateAgentDialog({
     }
   };
 
+  const fields = (
+    <form onSubmit={handleSubmit} className="agent-intake" data-inline={inline}>
+      <div className="intake-persona">
+        <button
+          type="button"
+          className="intake-portrait focus-outline"
+          aria-label={t("agentPage.changeAvatar")}
+          disabled={!!saving || checkingAvatar}
+          onClick={() =>
+            AVATAR_PORTRAIT_IDS.length ? setAvatarMakerOpen(true) : avatarInput.current?.click()
+          }
+        >
+          <AgentAvatar
+            runtime={runtime}
+            size={inline ? AVATAR_PX.profile : AVATAR_PX["3xl"]}
+            avatarObjectUrl={avatarUrl}
+            alt={t("agentPage.agentAvatar")}
+          />
+        </button>
+        <div className="intake-person">
+          {!createdAgentId && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ag-name" required className="sr-only">
+                {t("agentPage.name")}
+              </Label>
+              <div className="relative">
+                <Input
+                  id="ag-name"
+                  disabled={!!saving}
+                  placeholder={t("agentPage.createIdentity")}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(null);
+                  }}
+                  onBlur={() => {
+                    setNameTouched(true);
+                    nameCheck.markTouched();
+                  }}
+                  aria-invalid={Boolean(visibleNameError) || nameCheck.blocking || undefined}
+                  aria-describedby={visibleNameError ? "ag-name-error" : undefined}
+                  autoFocus
+                  className="pr-8"
+                />
+                <NameCheckingIcon check={nameCheck} />
+              </div>
+              {visibleNameError ? (
+                <div id="ag-name-error" role="alert" className="text-xs text-error">
+                  {visibleNameError}
+                </div>
+              ) : (
+                <NameAvailabilityHint check={nameCheck} />
+              )}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <input
+                ref={avatarInput}
+                type="file"
+                className="sr-only"
+                aria-hidden
+                tabIndex={-1}
+                accept={AVATAR_ALLOWED_CONTENT_TYPES.join(",")}
+                disabled={!!saving || checkingAvatar}
+                data-agent-create-avatar-input
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void selectAvatar(file);
+                }}
+              />
+              <button
+                type="button"
+                disabled={!!saving || checkingAvatar}
+                onClick={() => avatarInput.current?.click()}
+                className="focus-outline inline-flex items-center gap-1.5 rounded text-xs font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
+              >
+                <UploadIcon className="size-3.5" aria-hidden />
+                {t(avatar ? "agentPage.changeAgentAvatar" : "agentPage.uploadAgentAvatar")}
+              </button>
+              {AVATAR_PORTRAIT_IDS.length > 0 && (
+                <button
+                  type="button"
+                  disabled={!!saving || checkingAvatar}
+                  onClick={() => setAvatarMakerOpen(true)}
+                  className="focus-outline rounded text-xs font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
+                >
+                  {t("avatarMaker.chooseAvatar")}
+                </button>
+              )}
+              {avatar && !createdAgentId && (
+                <button
+                  type="button"
+                  disabled={!!saving || checkingAvatar}
+                  onClick={() => {
+                    setAvatar(null);
+                    setAvatarError(null);
+                  }}
+                  className="focus-outline rounded text-xs text-text-muted hover:text-text-primary disabled:opacity-50"
+                >
+                  {t("agentPage.useDefaultAgentAvatar")}
+                </button>
+              )}
+            </div>
+            {avatarError && (
+              <p role="alert" className="mt-1.5 text-xs text-error">
+                {avatarError}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+      {!createdAgentId && (
+        <fieldset disabled={!!saving} className="intake-choices">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ag-host" required className="font-semibold">
+              {t("agentPage.computer")}
+            </Label>
+            <ComputerPicker
+              id="ag-host"
+              hosts={placeableHosts}
+              availabilityById={availabilityById}
+              value={selectedHostId}
+              onChange={(id) => {
+                setSelectedHostId(id);
+                setError(null);
+              }}
+              ariaLabel={t("agentPage.computer")}
+            />
+            {allSettled && selectedHostId && !selectedHostAvailable && (
+              <span role="status" className="text-xs text-error">
+                {t("agentPage.pleaseChooseAnOnline")}
+              </span>
+            )}
+          </div>
+
+          <RuntimePicker
+            hostId={selectedHostId}
+            hostAvailable={selectedHostAvailable}
+            value={runtime}
+            onSelect={selectRuntime}
+            onGateChange={setRuntimeGate}
+          />
+
+          <section className="intake-settings" aria-label={t("agentPage.createSettings")}>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ag-model" className="font-semibold">
+                {t("agentPage.model")}
+              </Label>
+              <ModelSelect
+                key={runtime}
+                id="ag-model"
+                ariaLabel={t("agentPage.model")}
+                value={model}
+                onChange={(value) => {
+                  setError(null);
+                  setModel(value);
+                }}
+                suggestions={modelCatalog.suggestions}
+                modelNames={modelCatalog.modelNames}
+                className="h-8"
+              />
+              {modelIncomplete ? (
+                <span role="status" className="text-xs text-error">
+                  {t("agents.modelRequired")}
+                </span>
+              ) : (
+                <RuntimeModelStatus runtime={runtime} catalog={modelCatalog} />
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span id="ag-scope" className="text-xs font-semibold text-text-secondary">
+                {t("agentPage.sessionModel")}
+              </span>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="ag-scope">
+                <button
+                  type="button"
+                  className={chipClass(sessionScope === "agent")}
+                  aria-pressed={sessionScope === "agent"}
+                  onClick={() => {
+                    setSessionScope("agent");
+                    setError(null);
+                  }}
+                >
+                  {t("agentPage.acrossConversations")}
+                </button>
+                <button
+                  type="button"
+                  className={chipClass(sessionScope === "conversation")}
+                  aria-pressed={sessionScope === "conversation"}
+                  onClick={() => {
+                    setSessionScope("conversation");
+                    setError(null);
+                  }}
+                >
+                  {t("agentPage.perConversation")}
+                </button>
+              </div>
+            </div>
+          </section>
+          {projectEnrollment ? (
+            <label className="flex items-center gap-2 text-sm text-text-primary">
+              <input
+                type="checkbox"
+                checked={joinProject}
+                disabled={!!saving}
+                onChange={(event) => setJoinProject(event.currentTarget.checked)}
+                className="size-4 accent-accent"
+              />
+              {t("agentPage.joinCurrentProject")}
+            </label>
+          ) : null}
+
+          {/* Submit-only failure line: rendered conditionally so it reserves no
+                  space at rest, and every field edit clears it (setError(null) in
+                  the handlers above) so a stale error never lingers past the change
+                  that fixes it. */}
+          {error ? <div className="text-xs text-error">{error}</div> : null}
+        </fieldset>
+      )}
+
+      {createdAgentId && !saving && (
+        <p role="status" className="text-xs text-text-secondary">
+          {t("agentPage.agentCreatedAvatarRetry")}
+        </p>
+      )}
+
+      <div className="intake-actions">
+        <Button
+          type="button"
+          variant="cancel"
+          disabled={!!saving || (!!createdAgentId && checkingAvatar)}
+          onClick={() => (createdAgentId ? void finishAvatar(null) : dismiss(false))}
+        >
+          {t(createdAgentId ? "agentPage.useDefaultAgentAvatar" : "common.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={!!saving || checkingAvatar || (createdAgentId ? !avatar : createBlocked)}
+        >
+          {t(submitLabel)}
+        </Button>
+      </div>
+    </form>
+  );
+  const portraitMaker = (
+    <AvatarMakerDialog
+      open={open && avatarMakerOpen}
+      onOpenChange={setAvatarMakerOpen}
+      initialConfig={avatar?.portrait ?? defaultPortraitAvatar(runtime)}
+      runtime={runtime}
+      onSave={async ({ config, png }) => {
+        setAvatar({ file: png, url: URL.createObjectURL(png), portrait: config });
+        setAvatarError(null);
+      }}
+    />
+  );
+  if (inline)
+    return (
+      <section className="agent-intake-page" data-create-agent-page>
+        <header>
+          <button
+            type="button"
+            className="focus-outline"
+            disabled={!!saving}
+            onClick={() => dismiss(false)}
+            aria-label={t("agentPage.agents")}
+          >
+            <ArrowLeftIcon aria-hidden />
+          </button>
+          <h1>{t("agentPage.newAgent2")}</h1>
+        </header>
+        {fields}
+        {portraitMaker}
+      </section>
+    );
   return (
     <Dialog open={open} onOpenChange={dismiss}>
       <DialogContent
         data-create-agent-dialog
         aria-describedby={undefined}
-        className="max-h-[78vh] overflow-y-auto"
+        className="max-h-[86vh] overflow-y-auto"
       >
         <DialogHeader>
           <DialogTitle>{t("agentPage.newAgent2")}</DialogTitle>
         </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div className="flex items-center gap-3 rounded-(--control-radius) bg-bg-primary px-3 py-2.5">
-            <AgentAvatar
-              runtime={runtime}
-              size={AVATAR_PX["3xl"]}
-              avatarObjectUrl={avatarUrl}
-              alt={t("agentPage.agentAvatar")}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <input
-                  ref={avatarInput}
-                  type="file"
-                  className="sr-only"
-                  aria-hidden
-                  tabIndex={-1}
-                  accept={AVATAR_ALLOWED_CONTENT_TYPES.join(",")}
-                  disabled={!!saving || checkingAvatar}
-                  data-agent-create-avatar-input
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    event.currentTarget.value = "";
-                    if (file) void selectAvatar(file);
-                  }}
-                />
-                <button
-                  type="button"
-                  disabled={!!saving || checkingAvatar}
-                  onClick={() => avatarInput.current?.click()}
-                  className="focus-outline inline-flex items-center gap-1.5 rounded text-xs font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
-                >
-                  <UploadIcon className="size-3.5" aria-hidden />
-                  {t(avatar ? "agentPage.changeAgentAvatar" : "agentPage.uploadAgentAvatar")}
-                </button>
-                {AVATAR_PORTRAIT_IDS.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={!!saving || checkingAvatar}
-                    onClick={() => setAvatarMakerOpen(true)}
-                    className="focus-outline rounded text-xs font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
-                  >
-                    {t("avatarMaker.chooseAvatar")}
-                  </button>
-                )}
-                {avatar && !createdAgentId && (
-                  <button
-                    type="button"
-                    disabled={!!saving || checkingAvatar}
-                    onClick={() => {
-                      setAvatar(null);
-                      setAvatarError(null);
-                    }}
-                    className="focus-outline rounded text-xs text-text-muted hover:text-text-primary disabled:opacity-50"
-                  >
-                    {t("agentPage.useDefaultAgentAvatar")}
-                  </button>
-                )}
-              </div>
-              {avatarError && (
-                <p role="alert" className="mt-1.5 text-xs text-error">
-                  {avatarError}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {!createdAgentId && (
-            <fieldset disabled={!!saving} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="ag-host" required className="font-semibold">
-                  {t("agentPage.computer")}
-                </Label>
-                <ComputerPicker
-                  id="ag-host"
-                  hosts={placeableHosts}
-                  availabilityById={availabilityById}
-                  value={selectedHostId}
-                  onChange={(id) => {
-                    setSelectedHostId(id);
-                    setError(null);
-                  }}
-                  ariaLabel={t("agentPage.computer")}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="ag-name" required className="font-semibold">
-                  {t("agentPage.name")}
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="ag-name"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      setError(null);
-                    }}
-                    onBlur={() => {
-                      setNameTouched(true);
-                      nameCheck.markTouched();
-                    }}
-                    aria-invalid={Boolean(visibleNameError) || nameCheck.blocking || undefined}
-                    aria-describedby={visibleNameError ? "ag-name-error" : undefined}
-                    autoFocus
-                    className="pr-8"
-                  />
-                  <NameCheckingIcon check={nameCheck} />
-                </div>
-                {visibleNameError ? (
-                  <div id="ag-name-error" role="alert" className="text-xs text-error">
-                    {visibleNameError}
-                  </div>
-                ) : (
-                  <NameAvailabilityHint check={nameCheck} />
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label className="font-semibold">{t("agentPage.sessionModel")}</Label>
-                <div
-                  className="flex flex-wrap gap-1.5"
-                  role="group"
-                  aria-label={t("agentPage.sessionModel")}
-                >
-                  <button
-                    type="button"
-                    className={chipClass(sessionScope === "agent")}
-                    aria-pressed={sessionScope === "agent"}
-                    onClick={() => {
-                      setSessionScope("agent");
-                      setError(null);
-                    }}
-                  >
-                    {t("agentPage.acrossConversations")}
-                  </button>
-                  <button
-                    type="button"
-                    className={chipClass(sessionScope === "conversation")}
-                    aria-pressed={sessionScope === "conversation"}
-                    onClick={() => {
-                      setSessionScope("conversation");
-                      setError(null);
-                    }}
-                  >
-                    {t("agentPage.perConversation")}
-                  </button>
-                </div>
-              </div>
-
-              <RuntimePicker
-                hostId={selectedHostId}
-                hostAvailable={selectedHostAvailable}
-                value={runtime}
-                onSelect={selectRuntime}
-                onGateChange={setRuntimeGate}
-              />
-
-              <div className="flex flex-col gap-1.5">
-                {/* The caption stays non-interactive; the Select has its own accessible name. */}
-                <Label className="font-semibold">{t("agentPage.model")}</Label>
-                <ModelSelect
-                  key={runtime}
-                  id="ag-model"
-                  ariaLabel={t("agentPage.model")}
-                  value={model}
-                  onChange={(value) => {
-                    setError(null);
-                    setModel(value);
-                  }}
-                  suggestions={modelCatalog.suggestions}
-                  modelNames={modelCatalog.modelNames}
-                  className="h-8"
-                />
-                <RuntimeModelStatus runtime={runtime} catalog={modelCatalog} />
-              </div>
-
-              {projectEnrollment ? (
-                <label className="flex items-center gap-2 text-sm text-text-primary">
-                  <input
-                    type="checkbox"
-                    checked={joinProject}
-                    disabled={!!saving}
-                    onChange={(event) => setJoinProject(event.currentTarget.checked)}
-                    className="size-4 accent-accent"
-                  />
-                  {t("agentPage.joinCurrentProject")}
-                </label>
-              ) : null}
-
-              {/* Submit-only failure line: rendered conditionally so it reserves no
-                  space at rest, and every field edit clears it (setError(null) in
-                  the handlers above) so a stale error never lingers past the change
-                  that fixes it. */}
-              {error ? <div className="text-xs text-error">{error}</div> : null}
-            </fieldset>
-          )}
-
-          {createdAgentId && !saving && (
-            <p role="status" className="text-xs text-text-secondary">
-              {t("agentPage.agentCreatedAvatarRetry")}
-            </p>
-          )}
-
-          <DialogFooter className="mt-2">
-            <Button
-              type="button"
-              variant="cancel"
-              disabled={!!saving || (!!createdAgentId && checkingAvatar)}
-              onClick={() => (createdAgentId ? void finishAvatar(null) : dismiss(false))}
-            >
-              {t(createdAgentId ? "agentPage.useDefaultAgentAvatar" : "common.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!!saving || checkingAvatar || (createdAgentId ? !avatar : createBlocked)}
-            >
-              {t(submitLabel)}
-            </Button>
-          </DialogFooter>
-        </form>
+        {fields}
       </DialogContent>
-      <AvatarMakerDialog
-        open={open && avatarMakerOpen}
-        onOpenChange={setAvatarMakerOpen}
-        initialConfig={avatar?.portrait ?? defaultPortraitAvatar(runtime)}
-        runtime={runtime}
-        onSave={async ({ config, png }) => {
-          setAvatar({ file: png, url: URL.createObjectURL(png), portrait: config });
-          setAvatarError(null);
-        }}
-      />
+      {portraitMaker}
     </Dialog>
   );
 }
@@ -826,7 +866,13 @@ function RuntimePicker({
     detectionActive &&
     SELECTABLE_RUNTIMES.every((entry) => runtimeStateByKind.get(entry.kind) === "absent");
   const selectedAbsent = detectionActive && runtimeStateByKind.get(value) === "absent";
-  const runtimeHint = sectionHint ?? (allAbsent ? t("agentPage.noSupportedRuntimeDetected") : null);
+  const runtimeHint =
+    sectionHint ??
+    (allAbsent
+      ? t("agentPage.noSupportedRuntimeDetected")
+      : selectedAbsent
+        ? t("agents.chooseRuntime")
+        : null);
 
   // Report the gating facts up. Deps are the two primitives, so this fires only
   // when they actually flip — the isReprobing spinner toggling or a Recheck
@@ -835,21 +881,42 @@ function RuntimePicker({
     onGateChange({ allAbsent, selectedAbsent });
   }, [allAbsent, selectedAbsent, onGateChange]);
 
-  // If the picked runtime is absent on this computer, move to the first
-  // installed one so the form stays creatable (mirrors the host-picker's
-  // offline fallback). If none are installed, leave it — Create is gated and
-  // the section shows the empty state.
-  useEffect(() => {
-    if (!detectionActive) return;
-    if (runtimeStateByKind.get(value) !== "absent") return;
-    const firstInstalled = SELECTABLE_RUNTIMES.find(
-      (entry) => runtimeStateByKind.get(entry.kind) !== "absent",
-    );
-    if (firstInstalled) onSelect(firstInstalled.kind);
-  }, [detectionActive, runtimeStateByKind, value, onSelect]);
-
   const checking = runtimeCatalog.isLoading || runtimeCatalog.isReprobing;
 
+  function chip(entry: (typeof SELECTABLE_RUNTIMES)[number]) {
+    const absent = runtimeChipDisabled(mode, runtimeStateByKind.get(entry.kind));
+    const isSelected = !absent && value === entry.kind;
+    const state = detectionActive ? runtimeStateByKind.get(entry.kind) : undefined;
+    const title =
+      state === "absent"
+        ? t("agentPage.notDetectedOnThis")
+        : state === "present_unverified"
+          ? t("agentPage.installedVersionUnverified")
+          : state === "unknown"
+            ? t("agentPage.couldntVerifyYouCan")
+            : undefined;
+    return (
+      <button
+        key={entry.kind}
+        type="button"
+        disabled={absent}
+        title={title}
+        onClick={() => {
+          if (!absent && !isSelected) onSelect(entry.kind);
+        }}
+        className={chipClass(isSelected, absent)}
+        aria-pressed={isSelected}
+      >
+        {entry.cliLabel}
+        {absent ? (
+          <span className="ml-1.5 text-text-muted">{t("agentPage.notInstalled")}</span>
+        ) : null}
+      </button>
+    );
+  }
+  const hidden = (entry: (typeof SELECTABLE_RUNTIMES)[number]) =>
+    !allAbsent && runtimeChipDisabled(mode, runtimeStateByKind.get(entry.kind));
+  const unavailable = SELECTABLE_RUNTIMES.filter(hidden);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
@@ -881,38 +948,16 @@ function RuntimePicker({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {SELECTABLE_RUNTIMES.map((entry) => {
-          const absent = runtimeChipDisabled(mode, runtimeStateByKind.get(entry.kind));
-          const isSelected = !absent && value === entry.kind;
-          const state = detectionActive ? runtimeStateByKind.get(entry.kind) : undefined;
-          const title =
-            state === "absent"
-              ? t("agentPage.notDetectedOnThis")
-              : state === "present_unverified"
-                ? t("agentPage.installedVersionUnverified")
-                : state === "unknown"
-                  ? t("agentPage.couldntVerifyYouCan")
-                  : undefined;
-          return (
-            <button
-              key={entry.kind}
-              type="button"
-              disabled={absent}
-              title={title}
-              onClick={() => {
-                if (!absent && !isSelected) onSelect(entry.kind);
-              }}
-              className={chipClass(isSelected, absent)}
-              aria-pressed={isSelected}
-            >
-              {entry.cliLabel}
-              {absent ? (
-                <span className="ml-1.5 text-text-muted">{t("agentPage.notInstalled")}</span>
-              ) : null}
-            </button>
-          );
-        })}
+        {SELECTABLE_RUNTIMES.filter((entry) => !hidden(entry)).map(chip)}
       </div>
+      {!!unavailable.length && (
+        <details className="intake-unavailable">
+          <summary>
+            {t("agentPage.runtimeOptions")} · {unavailable.length}
+          </summary>
+          <div className="flex flex-wrap gap-2">{unavailable.map(chip)}</div>
+        </details>
+      )}
       {runtimeHint ? <div className="text-xs text-text-muted">{runtimeHint}</div> : null}
     </div>
   );

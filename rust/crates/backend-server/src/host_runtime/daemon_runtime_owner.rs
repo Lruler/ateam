@@ -378,6 +378,7 @@ impl Error for EventIdentityError {}
 
 #[derive(Clone)]
 pub(crate) struct DaemonRuntimeOwner<C, D> {
+    project_retries: Arc<std::sync::Mutex<HashSet<String>>>,
     credentials: RuntimeCredentialAuthority<C>,
     data: D,
     events: RuntimeEventSettlement<D>,
@@ -500,6 +501,7 @@ where
     ) -> Self {
         Self {
             credentials,
+            project_retries: Default::default(),
             events: RuntimeEventSettlement::new(
                 data.clone(),
                 Arc::new(conversation_projection),
@@ -630,6 +632,7 @@ where
         custody: AttachedHostDataPlane,
     ) -> Result<(), DaemonDeliveryError> {
         let daemon_instance = custody.daemon_instance().clone();
+        let connection_id = custody.connection_id().to_owned();
         let transport = DeliveryTransport::new(
             custody,
             target.clone(),
@@ -652,6 +655,12 @@ where
                 Ok(())
             }
             Err(error) => {
+                if matches!(
+                    &error,
+                    RuntimeStartFailure::ProvenNotDispatched(DeliveryTransportError::ProjectBusy)
+                ) {
+                    self.retry_project_delivery(target.host_id.clone(), connection_id);
+                }
                 if let RuntimeStartFailure::ProvenNotDispatched(
                     DeliveryTransportError::RuntimeUnavailable(unavailable),
                 ) = &error
@@ -739,6 +748,30 @@ where
                 return Ok(());
             }
         }
+    }
+
+    // Directory contention can span independent agents. One delayed retry
+    // per connection reuses the normal inbox lease and access checks, even
+    // when the writer has no more messages to trigger its own drain.
+    fn retry_project_delivery(&self, host_id: String, connection_id: String) {
+        if !self
+            .project_retries
+            .lock()
+            .expect("project retries")
+            .insert(connection_id.clone())
+        {
+            return;
+        }
+        let owner = self.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            owner
+                .project_retries
+                .lock()
+                .expect("project retries")
+                .remove(&connection_id);
+            owner.schedule_pending_recovery(&host_id, &connection_id);
+        });
     }
 
     fn schedule_pending_recovery(&self, host_id: &str, connection_id: &str) {

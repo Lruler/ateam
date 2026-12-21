@@ -4,6 +4,7 @@ import { PageLiveBoundary } from "@/navigation/page-stack";
 import { SplitPane } from "@/components/layout/split-pane";
 import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
 import { ConversationViewSkeleton } from "@/features/conversation-shell/components/conversation-view-skeleton";
+import { useBrowserTasks } from "@/features/local-preview/browser-task-panel";
 import { LocalPreviewPanel, workbenchViews } from "@/features/local-preview/local-preview-panel";
 import {
   useLocalPreview,
@@ -57,6 +58,11 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   const previewActivation = tools ? preview?.activation : undefined;
   const [active, setActive] = useState<TabId | null>(previewTab ?? currentRoute);
   const [collapsed, setCollapsed] = useState(false);
+  const browserTasks = useBrowserTasks(
+    tools?.chatTarget?.id,
+    preview,
+    !currentRoute && !active && !collapsed,
+  );
   const [collaboration, setCollaboration] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [focusedTab, setFocusedTab] = useState<TabId | null>(null);
@@ -368,6 +374,11 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
                 >
                   <Icon aria-hidden className="size-3.5" />
                   {t(label)}
+                  {key === "web" && !!browserTasks?.length && (
+                    <span className="rounded-md bg-accent-soft px-1 text-xs text-accent">
+                      {browserTasks.length}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -437,6 +448,7 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
           <LocalPreviewPanel
             embedded
             visible={showRight && activeTool}
+            browserTasks={browserTasks}
             chatTarget={tools.chatTarget}
           />
         )}

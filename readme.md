@@ -4,13 +4,17 @@
 
 Ateam is a workspace where people and coding agents share context in group conversations. The desktop opens in a project group conversation. The project tree and group conversation share one window. Tasks are grouped by project, and the Agent directory is shared across projects. Select a changed file to read its recorded diff, or open the local files, terminal and browser from the title bar. Each entry retains the visibility rules and history of its original conversation or project.
 
+[Ateam 1.0.0](docs/releases/1.0.0.md) · [Watch the product tour](https://lruler.github.io/ateam/#tour) · [Illustrated guide in Chinese](https://lruler.github.io/ateam/guide.html)
+
+Try a group with Claude Code, Codex CLI and TRAE CLI. Choose a Lead for one message or send work to an executor and a reviewer. Check the reports, Git history and file diffs before accepting delivery. The built-in browser lets you take over a shared page and return it to an agent.
+
 ## Install on macOS
 
-Download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding [GitHub release](https://github.com/Lruler/ateam/releases). Verify the checksum before opening the disk image. In the mount window, drag Ateam to Applications. Read the release notes for signing and notarization status. Use the checksum filename from your download in the command below.
+On macOS 13 or later, download the Apple Silicon `.dmg` and its `.sha256` file from the corresponding [GitHub release](https://github.com/Lruler/ateam/releases). Verify the checksum before opening the disk image. In the mount window, drag Ateam to Applications. Read the release notes for signing and notarization status. Use the checksum filename from your download in the command below.
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-0.5.2-arm64.dmg.sha256
+shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256
 ```
 
 The community installer is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch, check that the DMG came from the release above and that its SHA-256 matches. Then follow Apple's instructions to use **System Settings → Privacy & Security → Open Anyway** for Ateam. [Apple installation guidance](https://support.apple.com/en-us/102445)

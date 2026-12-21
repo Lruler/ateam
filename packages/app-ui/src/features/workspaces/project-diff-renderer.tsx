@@ -17,10 +17,12 @@ export default function ProjectDiffRenderer({
   source,
   split,
   onSelectLine,
+  selectedLine,
 }: {
   source: DiffSource;
   split: boolean;
   onSelectLine?: (line: DiffLine) => void;
+  selectedLine?: Pick<DiffLine, "number" | "side">;
 }) {
   const files = useMemo(() => {
     let patch: string;
@@ -64,6 +66,11 @@ export default function ProjectDiffRenderer({
               type="button"
               className="focus-outline"
               data-review-line
+              aria-current={
+                selectedLine?.side === side && selectedLine.number === number
+                  ? "location"
+                  : undefined
+              }
               aria-label={label}
               title={label}
               onClick={() => onSelectLine({ number, side, text: change.content })}

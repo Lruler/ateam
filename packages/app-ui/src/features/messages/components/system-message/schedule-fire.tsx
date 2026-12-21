@@ -1,8 +1,23 @@
+import { deliveryUrl } from "@/features/workspaces/delivery-model";
+import { useNav } from "@/router";
 import { AlarmIcon } from "@/icons";
 import { readScheduleFireMetadata } from "@ateam/shared";
 import { useRelativeTime } from "@/features/messages/hooks/use-relative-time";
 import type { RendererProps } from "./shared";
 import { localeTag, t, tRich } from "@/lib/i18n";
+
+function CommissionLink({ workspace, run }: { workspace: string; run: string }) {
+  const nav = useNav();
+  return (
+    <button
+      type="button"
+      className="focus-outline text-accent"
+      onClick={() => nav.go(deliveryUrl(workspace, { run_id: run }))}
+    >
+      {t("teamWork.botReviewing")} ↗
+    </button>
+  );
+}
 
 export function ScheduleFireRow({ message }: RendererProps): JSX.Element {
   const meta = readScheduleFireMetadata(message.metadata);
@@ -35,6 +50,7 @@ export function ScheduleFireRow({ message }: RendererProps): JSX.Element {
         >
           {time}
         </time>
+        {meta?.commission && <CommissionLink {...meta.commission} />}
       </div>
       {meta && meta.missed_count > 0 ? (
         <div className="mt-0.5 text-(length:--text-meta) text-warning">

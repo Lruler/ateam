@@ -15,8 +15,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { useAgents } from "@/features/agents/hooks/hooks";
+import { taskHistoryKey } from "../model/task-detail";
 import { messagesKey } from "@/features/channels/message-cache-core";
 import { directPairsKey, findAgentDirectPair, useDirectPairs } from "@/features/direct-pairs/hooks";
 import {
@@ -35,6 +36,7 @@ import { routes, useNav } from "@/router";
 type Target = {
   taskId: string;
   taskLabel: string;
+  canMessage: boolean;
   agentId: string;
   agentName: string;
   workspaceId: string;
@@ -46,14 +48,20 @@ type TaskPrivateActionProps = {
   disabled: boolean;
 };
 
-function useTaskPrivateWorkTarget(detail: TaskDetailDto): Target | null {
+export function useTaskPrivateWorkTarget(detail: TaskDetailDto): Target | null {
   const workspaceId = detail.place.kind === "workspace" ? detail.place.workspace_id : null;
   const agent = detail.assignee?.type === "agent" ? detail.assignee : null;
   const workspace = useWorkspaces({ enabled: Boolean(workspaceId && agent) }).data?.find(
     (item) => item.id === workspaceId,
   );
+  const pairs = useDirectPairs();
+  const directory = useAgents({ enabled: Boolean(workspaceId && agent) });
   if (!workspaceId || !agent || !workspace || workspace.owner_agent_id !== null) return null;
+  const pair = findAgentDirectPair(pairs, agent.id);
+  const actor = directory.data?.find((item) => item.id === agent.id);
   return {
+    // A conversation-scoped runtime may only continue an existing writable pair.
+    canMessage: pair ? !pair.read_only : actor?.session_scope === "agent",
     taskId: detail.id,
     taskLabel: `#${detail.task_number} ${detail.title}`,
     agentId: agent.id,
@@ -65,9 +73,9 @@ function useTaskPrivateWorkTarget(detail: TaskDetailDto): Target | null {
 
 export function TaskPrivateMessageAction({ detail, disabled }: TaskPrivateActionProps) {
   const target = useTaskPrivateWorkTarget(detail);
-  if (!target) return null;
+  if (!target?.canMessage) return null;
   return (
-    <TaskMessageDialog
+    <TaskMessageForm
       key={JSON.stringify([target.taskId, target.agentId])}
       target={target}
       disabled={disabled}
@@ -93,13 +101,15 @@ export function TaskPrivateWork({ detail, disabled }: TaskPrivateActionProps) {
   const key = JSON.stringify([target.taskId, target.agentId]);
   return (
     <div className="flex flex-wrap gap-2">
-      <TaskMessageDialog key={`message:${key}`} target={target} disabled={disabled} />
+      {target.canMessage && (
+        <TaskMessageForm key={`message:${key}`} target={target} disabled={disabled} />
+      )}
       <TaskEvidenceDialog key={`evidence:${key}`} target={target} disabled={disabled} />
     </div>
   );
 }
 
-function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boolean }) {
+function TaskMessageForm({ target, disabled }: { target: Target; disabled: boolean }) {
   const draftKey = JSON.stringify([
     "task-message",
     getCurrentUserId(),
@@ -161,14 +171,15 @@ function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boo
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !send.isPending && setOpen(next)}>
-      <DialogTrigger asChild>
+    <div className={open ? "w-full" : "min-w-0 max-w-full"}>
+      {!open ? (
         <Button
           type="button"
           variant="ghost"
           size="sm"
           className="h-8 min-w-0 max-w-full gap-1.5 px-2"
           disabled={disabled}
+          onClick={() => setOpen(true)}
           data-task-private-message
         >
           <DirectMessageIcon className="size-3.5 shrink-0" aria-hidden />
@@ -176,19 +187,26 @@ function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boo
             {t("tasks.messageTaskAssignee", { agent: target.agentName })}
           </span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-lg">
-        <DialogHeader className="pr-8">
-          <DialogTitle>{t("tasks.messageAgentForTask")}</DialogTitle>
-          <DialogDescription>
+      ) : (
+        <form
+          onSubmit={(event) => void submit(event)}
+          className="flex flex-col gap-2 w-full py-2"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!send.isPending) setOpen(false);
+            }
+          }}
+        >
+          <p className="text-xs text-text-muted">
             {t("tasks.taskMessageContext", { task: target.taskLabel, agent: target.agentName })}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
+          </p>
           <label className="sr-only" htmlFor={inputId}>
             {t("tasks.taskMessage")}
           </label>
           <textarea
+            autoFocus
             id={inputId}
             className="min-h-28 w-full resize-y rounded-(--control-radius) border border-border-subtle bg-bg-primary px-3 py-2 text-sm focus-outline"
             value={draft}
@@ -211,7 +229,7 @@ function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boo
               )}
             </p>
           )}
-          <DialogFooter>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -223,10 +241,10 @@ function TaskMessageDialog({ target, disabled }: { target: Target; disabled: boo
             <Button type="submit" disabled={send.isPending || !draft.trim()}>
               {t("messages.send")}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      )}
+    </div>
   );
 }
 
@@ -316,6 +334,7 @@ function TaskEvidencePicker({
         }),
       }),
     onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: taskHistoryKey(target.taskId) });
       void qc.invalidateQueries({ queryKey: ["workspaces", target.workspaceId, "team-activity"] });
       onClose();
     },

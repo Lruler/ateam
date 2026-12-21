@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { capabilityAgents } from "../model/composer-abilities";
 import { isGeneratedAgentHandle } from "../model/composer-mentions";
 import type { AgentDto } from "@ateam/shared";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
@@ -11,7 +12,7 @@ import {
   useWorkspaces,
   type WorkspaceHumanMember,
 } from "@/features/workspaces/hooks";
-import type { ComposerDirectory, MentionAgent } from "@/features/conversations/pane-mode";
+import { composerAudience, type ComposerDirectory } from "@/features/conversations/pane-mode";
 import { useConversationMembers } from "@/features/conversations/use-conversation-members";
 import {
   isBackendUnreachable,
@@ -23,12 +24,10 @@ import {
   EMPTY_PICKER,
   buildMentionHumans,
   buildShorthandResolver,
-  buildViewerShorthandResolver,
+  privateMentions,
   channelSourceStatusOf,
   filterChannels,
-  mergeViewerMentionAgents,
   selectMentionCandidates,
-  selectViewerMentionCandidates,
   viewerChannelPickerResult,
   type ComposerChannelSource,
   type ComposerMentionResolver,
@@ -41,6 +40,7 @@ const EMPTY_AGENTS: AgentDto[] = [];
 const EMPTY_HUMANS: WorkspaceHumanMember[] = [];
 
 export interface ComposerDirectorySources {
+  abilityAgents: readonly AgentDto[];
   legacyAgentLabels: ReadonlyMap<string, string>;
   /** Read by the picker, the send-time shorthand rewrite and its settle gate,
    *  so a candidate the picker offers is exactly one the send path resolves. */
@@ -63,6 +63,7 @@ export function useComposerDirectory(
   directory: ComposerDirectory,
   conversationId: string,
 ): ComposerDirectorySources {
+  const privateChat = composerAudience(directory).kind === "private";
   const isWorkspaceArm = directory.kind === "workspace";
   const isViewerArm = directory.kind === "viewer";
   const counterpartAgent = directory.kind === "viewer" ? directory.counterpartAgent : null;
@@ -81,8 +82,7 @@ export function useComposerDirectory(
     armHasChannelNamespace,
   );
 
-  // A DM offers the counterpart agent, even one the viewer does not own, with
-  // the viewer's owned agents. The backend narrows ownership.
+  // Only the current agent's tools are eligible in a direct chat.
   const ownedAgentsQuery = useAgents({ scope: "owned", enabled: isViewerArm });
   const ownedAgents = ownedAgentsQuery.data ?? EMPTY_AGENTS;
   const workspacesQuery = useWorkspaces({ enabled: isViewerArm });
@@ -101,20 +101,16 @@ export function useComposerDirectory(
     !isUpdateRequired(viewerQuery.data)
       ? viewerQuery.data.id
       : null;
-  const viewerMentionAgents = useMemo<MentionAgent[]>(
-    () => (isViewerArm ? mergeViewerMentionAgents(counterpartAgent, ownedAgents) : EMPTY_AGENTS),
-    [isViewerArm, counterpartAgent, ownedAgents],
-  );
   const legacyAgentLabels = useMemo(() => {
     const names = new Map<string, string>();
-    const scopedAgents = isViewerArm ? viewerMentionAgents : isWorkspaceArm ? agents : EMPTY_AGENTS;
+    const scopedAgents = isWorkspaceArm && !privateChat ? agents : EMPTY_AGENTS;
     for (const agent of scopedAgents) {
       const label = agent.display_name?.trim();
       if (label && label !== agent.name && isGeneratedAgentHandle(agent.name))
         names.set(agent.name, label);
     }
     return names;
-  }, [agents, isViewerArm, isWorkspaceArm, viewerMentionAgents]);
+  }, [agents, isWorkspaceArm, privateChat]);
   // Cross-workspace channel candidates name their own workspace.
   const workspaceNameById = useMemo(() => {
     const names = new Map<string, string>();
@@ -143,15 +139,17 @@ export function useComposerDirectory(
     () => buildMentionHumans(workspaceHumans, viewerId),
     [workspaceHumans, viewerId],
   );
-  const agentAvatarUrls = useAgentAvatarObjectUrls(isViewerArm ? viewerMentionAgents : agents);
+  const avatarAgents = useMemo(
+    () => (isViewerArm ? (counterpartAgent ? [counterpartAgent] : []) : agents),
+    [isViewerArm, counterpartAgent, agents],
+  );
+  const agentAvatarUrls = useAgentAvatarObjectUrls(avatarAgents);
   const humanAvatarUrls = useUserAvatarObjectUrls(mentionHumans);
 
-  // `sourceKnown`: withheld is undetermined, so a typed `@handle` stays pending;
-  // a workspace roster that has answered once is authoritative; a settled-empty
-  // owned-agents list is still known.
   const mentionSource = useMemo<ComposerMentionSource>(() => {
     switch (directory.kind) {
       case "workspace":
+        if (privateChat) return privateMentions;
         return {
           sourceKnown: memberLists.data !== undefined,
           select: (query) =>
@@ -166,12 +164,7 @@ export function useComposerDirectory(
           resolveShorthand: buildShorthandResolver(agents, workspaceHumans),
         };
       case "viewer":
-        return {
-          sourceKnown: ownedAgentsQuery.isSuccess,
-          select: (query) =>
-            selectViewerMentionCandidates(viewerMentionAgents, counterpartAgent?.id ?? null, query),
-          resolveShorthand: buildViewerShorthandResolver(viewerMentionAgents),
-        };
+        return privateMentions;
       case "withheld":
         return {
           sourceKnown: false,
@@ -188,9 +181,7 @@ export function useComposerDirectory(
     viewerId,
     agents,
     workspaceHumans,
-    viewerMentionAgents,
-    counterpartAgent,
-    ownedAgentsQuery.isSuccess,
+    privateChat,
   ]);
   const channelSource = useMemo<ComposerChannelSource>(() => {
     switch (directory.kind) {
@@ -228,23 +219,35 @@ export function useComposerDirectory(
   ]);
 
   async function refetchMentionResolver(): Promise<ComposerMentionResolver | null> {
+    if (privateChat) return privateMentions.resolveShorthand;
     if (directory.kind === "workspace") {
       const roster = (await memberLists.refetch()).data;
       return roster ? buildShorthandResolver(roster.agents, roster.humans) : null;
     }
-    if (directory.kind === "viewer") {
-      const owned = (await ownedAgentsQuery.refetch()).data;
-      if (!owned) {
-        return null;
-      }
-      return buildViewerShorthandResolver(
-        mergeViewerMentionAgents(directory.counterpartAgent, owned),
-      );
-    }
     return null;
   }
 
+  const abilityAgents = useMemo(() => {
+    if (isViewerArm && ownedAgentsQuery.isSuccess && counterpartAgent)
+      return capabilityAgents(ownedAgents, viewerId, new Set([counterpartAgent.id]));
+    if (isWorkspaceArm && memberLists.isSuccess && rosterResolved && !conversationMembers.readError)
+      return capabilityAgents(agents, viewerId, agentMemberIds);
+    return [];
+  }, [
+    viewerId,
+    isViewerArm,
+    ownedAgentsQuery.isSuccess,
+    counterpartAgent,
+    ownedAgents,
+    isWorkspaceArm,
+    memberLists.isSuccess,
+    rosterResolved,
+    conversationMembers.readError,
+    agents,
+    agentMemberIds,
+  ]);
   return {
+    abilityAgents,
     legacyAgentLabels,
     mentionSource,
     channelSource,

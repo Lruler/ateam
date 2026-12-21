@@ -71,7 +71,24 @@ function setPreviewPinchZoom(enabled: boolean): void {
 }
 
 const api: DesktopBridge = {
-  egoBrowserSetup: (action) => ipcRenderer.invoke("ego-browser:setup", action),
+  browser: {
+    browse: (command) => ipcRenderer.invoke("browser:sidebar", command),
+    onBrowse: (callback) => {
+      const listener = (_: IpcRendererEvent, state: import("@ateam/shared").SidebarBrowserState) =>
+        callback(state);
+      ipcRenderer.on("browser:sidebar-state", listener);
+      return () => ipcRenderer.removeListener("browser:sidebar-state", listener);
+    },
+    setup: (action) => ipcRenderer.invoke("browser:setup", action),
+    panel: (command) => ipcRenderer.invoke("browser:panel", command),
+    onChange: (callback) => {
+      const listener = (_: IpcRendererEvent, id: string) => callback(id);
+      ipcRenderer.on("browser:changed", listener);
+      return () => {
+        ipcRenderer.removeListener("browser:changed", listener);
+      };
+    },
+  },
   feishuOnboarding: {
     start: (target) => ipcRenderer.invoke("feishu-onboarding:start", target),
     status: (target) => ipcRenderer.invoke("feishu-onboarding:status", target),
@@ -115,6 +132,14 @@ const api: DesktopBridge = {
   retryPartialApply: (): Promise<LocalHostPartialApplyRetryResult> =>
     ipcRenderer.invoke("partialApply:retry"),
   projectGit: {
+    trace: (p, id, change, reported) =>
+      ipcRenderer.invoke("project-git:trace", p, id, change, reported),
+    associate: (p, id, change, sha, attach) =>
+      ipcRenderer.invoke("project-git:associate", p, id, change, sha, attach),
+    history: (project, id, offset, focus) =>
+      ipcRenderer.invoke("project-git:history", project, id, offset, focus),
+    commitDiff: (project, id, oid, parent) =>
+      ipcRenderer.invoke("project-git:commit", project, id, oid, parent),
     forget: (project, id) => ipcRenderer.invoke("project-git:forget", project, id),
     choose: (project, existing) => ipcRenderer.invoke("project-git:choose", project, existing),
     worktree: (project, id) => ipcRenderer.invoke("project-git:worktree", project, id),
@@ -151,6 +176,25 @@ const api: DesktopBridge = {
     },
   },
   localWorkbench: {
+    chooseProjectFolder: (project) => ipcRenderer.invoke("workbench:chooseProjectFolder", project),
+    discardProjectFolder: (token) => ipcRenderer.send("workbench:discardProjectFolder", token),
+    adoptProjectFolder: (project, token, keys, allow) =>
+      ipcRenderer.invoke("workbench:adoptProjectFolder", project, token, keys, allow),
+    projectExecutions: (project, id) =>
+      ipcRenderer.invoke("workbench:projectExecutions", project, id),
+    projectFolderSummary: (project) =>
+      ipcRenderer.invoke("workbench:projectFolderSummary", project),
+    openProjectFolder: (project, target) =>
+      ipcRenderer.invoke("workbench:openProjectFolder", project, target),
+    allowProjectAgent: (project, id, allow) =>
+      ipcRenderer.invoke("workbench:allowProjectAgent", project, id, allow),
+    forgetProjectFolder: (project, id) =>
+      ipcRenderer.invoke("workbench:forgetProjectFolder", project, id),
+    onFolderReleased: (handler) => {
+      const listener = (_event: IpcRendererEvent, id: string) => handler(id);
+      ipcRenderer.on("workbench:folderReleased", listener);
+      return () => ipcRenderer.removeListener("workbench:folderReleased", listener);
+    },
     chooseFolder: () => ipcRenderer.invoke("workbench:chooseFolder"),
     releaseFolder: (id) => ipcRenderer.send("workbench:releaseFolder", id),
     listDirectory: (id, path) => ipcRenderer.invoke("workbench:listDirectory", id, path),

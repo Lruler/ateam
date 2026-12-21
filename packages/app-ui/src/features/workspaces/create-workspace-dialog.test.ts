@@ -26,3 +26,24 @@ describe("creating one workspace from either entry", () => {
     });
   });
 });
+
+it("submits just the selected repository identities and no machine paths or grant tokens", async () => {
+  const { selectedProjectRepositories } = await import("./local-workspace-picker");
+  const repo = { id: "r", name: "api", url: "https://example.org/team/api", root_commit: null };
+  const selection = selectedProjectRepositories(
+    {
+      token: "secret",
+      name: "local",
+      path: "/private/project",
+      truncated: false,
+      repositories: [
+        { key: "k1", name: "api", repository: repo, changedFiles: 3, branch: "feature" },
+        { key: "k2", name: "web", repository: { ...repo, id: "2" }, changedFiles: 0, branch: null },
+      ],
+    },
+    ["k1"],
+  );
+  const input = workspaceCreateInput("Delivery", picked, undefined, selection);
+  expect(input.project).toEqual({ goal: "", acceptance: "", links: [], repositories: [repo] });
+  expect(JSON.stringify(input)).not.toMatch(/secret|private|feature|k2/);
+});

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { agentSkillNameFromPath, isAgentSkillName, type AgentDto } from "@ateam/shared";
+import { getCurrentUserId } from "@/features/session/current-user";
 import { Button } from "@/components/ui/button";
 import { EditIcon } from "@/icons";
 import { cn } from "@/lib/cn";
@@ -31,8 +32,25 @@ export function AgentSettingsPane({
   workspaceId: string | null;
   initialSection: "runtime" | "mcp" | "files";
 }): JSX.Element {
-  const [active, setActive] = useState<Section>(initialSection);
-  const [opened, setOpened] = useState<ReadonlySet<Section>>(() => new Set([initialSection]));
+  const preference =
+    "ateam:layout.agent-settings:" + getCurrentUserId() + ":" + agent.id + ":" + mode;
+  const [active, setActive] = useState<Section>(() => {
+    try {
+      const last = localStorage.getItem(preference);
+      if (
+        last === "runtime" ||
+        last === "mcp" ||
+        last === "skills" ||
+        last === "files" ||
+        last === "prompt"
+      )
+        return last;
+    } catch {
+      /* private storage */
+    }
+    return initialSection;
+  });
+  const [opened, setOpened] = useState<ReadonlySet<Section>>(() => new Set([active]));
   const viewer = useViewerUser().data;
   const feishu = getPlatform().feishuOnboarding;
   const canUseFeishu = Boolean(
@@ -43,6 +61,11 @@ export function AgentSettingsPane({
     canEditAgentProfile(viewer, agent),
   );
   const selectSection = (next: Section) => {
+    try {
+      if (next !== "feishu") localStorage.setItem(preference, next);
+    } catch {
+      /* optional */
+    }
     setActive(next);
     setOpened((current) => (current.has(next) ? current : new Set([...current, next])));
   };

@@ -1,60 +1,18 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { access, realpath } from 'node:fs/promises';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { appRootEnvOverride } from '@ateam/shared/app-data-layout';
 import { BrowserUseBridge } from './bridge.js';
-import {
-  chromeNativeManifestPath,
-  installChromeHost,
-  removeChromeHost,
-} from './chrome-connection.js';
-import { EgoBrowserBridge, EGO_BROWSER_TOOLS } from './ego-bridge.js';
-import { readLocalBrowserPreference, supportsEgoBrowser } from './ego-setup.js';
-import { BROWSER_BACKEND_TOOL, BROWSER_TOOLS, PREVIEW_TOOLS } from './tools.js';
+import { chromeNativeManifestPath, removeChromeHost } from './chrome-connection.js';
+import { BROWSER_BACKEND_TOOL, BROWSER_TOOLS, PREVIEW_TOOLS, TASK_TOOLS } from './tools.js';
 import { callPreviewTool, previewConnection } from './preview-tools.js';
 
 export const BROWSER_HELP = `ateam browser — Browser Use on the Agent's computer
   ateam browser tools
   ateam browser call <tool> '<JSON arguments>'
   ateam browser mcp
-  ateam browser chrome-setup [--user-data-dir <absolute path>]
-  ateam browser chrome-remove [--user-data-dir <absolute path>]
-Call browser_backend to see the default browser on this computer.
-Use ego_* for background browsing when Ego Lite is configured in Ateam.
-Use browser_* for the current Chrome, with its own login state and tabs.
-In a local Ateam Agent session, preview_* tools use the right pane via an Inspector reference.
+Use browser_start for desktop tasks. Use preview_* for an Ateam Inspector reference.
+Without Desktop, browser_backend reports the local Chrome compatibility tools.
 `;
-
-async function configureChrome(args: string[]): Promise<number> {
-  if (args.length !== 1 && !(args.length === 3 && args[1] === '--user-data-dir')) {
-    throw new Error(BROWSER_HELP);
-  }
-  const manifest = chromeNativeManifestPath(args[2]);
-  if (args[0] === 'chrome-remove') {
-    await removeChromeHost(manifest);
-    process.stdout.write('Ateam native host removed. Disconnect or remove Ateam in Chrome.\n');
-    return 0;
-  }
-  const invocation = await realpath(process.argv[1]!);
-  const entry = invocation.endsWith('.ts')
-    ? resolve(dirname(invocation), '../dist/cli.js')
-    : invocation;
-  const extensionDir = join(dirname(entry), 'chrome-extension');
-  await access(join(extensionDir, 'manifest.json')).catch(() => {
-    throw new Error('Ateam Chrome extension files are missing. Build the Ateam CLI first.');
-  });
-  await installChromeHost(entry, manifest);
-  process.stdout.write(
-    'In chrome://extensions, enable Developer mode, then use Load unpacked with:\n' +
-      extensionDir +
-      '\n' +
-      'Click Ateam in the Chrome toolbar to connect.\n' +
-      'Turn off remote debugging in chrome://inspect/#remote-debugging to clear any old connection.\n',
-  );
-  return 0;
-}
 
 /** Local process commands: deliberately independent of backend credentials and HTTP routes. */
 export async function runBrowserCommand(args: string[]): Promise<number> {
@@ -62,20 +20,24 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
     process.stdout.write(BROWSER_HELP);
     return 0;
   }
-  const configuredRoot = supportsEgoBrowser() ? appRootEnvOverride() : null;
-  const egoDataRoot = configuredRoot && isAbsolute(configuredRoot) ? configuredRoot : undefined;
   if (args[0] === 'tools' && args.length === 1) {
-    process.stdout.write(JSON.stringify({ tools: availableTools(egoDataRoot) }) + '\n');
+    process.stdout.write(JSON.stringify({ tools: availableTools() }) + '\n');
     return 0;
   }
-  if (args[0] === 'chrome-setup' || args[0] === 'chrome-remove') return configureChrome(args);
+  // Allow existing installations to disconnect the legacy native host.
+  if (
+    args[0] === 'chrome-remove' &&
+    (args.length === 1 || (args.length === 3 && args[1] === '--user-data-dir'))
+  ) {
+    await removeChromeHost(chromeNativeManifestPath(args[2]));
+    return 0;
+  }
   if (args[0] === 'chrome-host' && args.length === 2) {
     const { runChromeHost } = await import('./chrome-host.js');
     return runChromeHost(args[1]);
   }
   if (args[0] !== 'mcp' && args[0] !== 'call') throw new Error(BROWSER_HELP);
   let bridge: BrowserUseBridge | undefined;
-  let egoBridge: EgoBrowserBridge | undefined;
   const call = async (
     name: string,
     input: Record<string, unknown>,
@@ -90,58 +52,16 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
           content: [{ type: 'text' as const, text: 'browser_backend takes no arguments.' }],
         };
       }
-      if (configuredRoot && !egoDataRoot) {
-        return {
-          isError: true,
-          content: [
-            {
-              type: 'text' as const,
-              text: 'Ateam Browser Use requires an absolute data directory on this Mac.',
-            },
-          ],
-        };
-      }
-      try {
-        const preference = egoDataRoot ? await readLocalBrowserPreference(egoDataRoot) : null;
-        const setupRequired = preference?.browser === 'ego' && preference.profileId === null;
-        return {
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify({
-                default_browser: preference?.browser ?? 'chrome',
-                ...(setupRequired && {
-                  setup_required: true,
-                  message:
-                    'On the Agent’s Mac, enable Ego Lite in Ateam Agent settings → MCP → Browser Use · Ego Lite.',
-                }),
-              }),
-            },
-          ],
-        };
-      } catch {
-        return {
-          isError: true,
-          content: [
-            {
-              type: 'text' as const,
-              text: 'The default browser setting could not be read. Enable Ego Lite again or switch to Chrome in Ateam Browser Use settings.',
-            },
-          ],
-        };
-      }
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: JSON.stringify({ default_browser: previewConnection() ? 'auto' : 'chrome' }),
+          },
+        ],
+      };
     }
-    if (name.startsWith('ego_')) {
-      if (!egoDataRoot) {
-        return {
-          isError: true,
-          content: [
-            { type: 'text' as const, text: 'Ego Lite is unavailable on this Agent computer.' },
-          ],
-        };
-      }
-      return (egoBridge ??= new EgoBrowserBridge(egoDataRoot)).call(name, input, signal);
-    }
+    if (previewConnection()) return callPreviewTool(name, input, cli, signal);
     return (bridge ??= new BrowserUseBridge()).call(name, input, signal);
   };
   if (args[0] === 'call') {
@@ -167,7 +87,7 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
     { capabilities: { tools: {} } },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: availableTools(egoDataRoot),
+    tools: availableTools(),
   }));
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) =>
     call(request.params.name, request.params.arguments ?? {}, false, extra.signal),
@@ -181,11 +101,9 @@ export async function runBrowserCommand(args: string[]): Promise<number> {
   return 0;
 }
 
-function availableTools(egoDataRoot?: string) {
+function availableTools() {
   return [
-    ...(previewConnection() ? PREVIEW_TOOLS : []),
     BROWSER_BACKEND_TOOL,
-    ...BROWSER_TOOLS,
-    ...(egoDataRoot ? EGO_BROWSER_TOOLS : []),
+    ...(previewConnection() ? [...TASK_TOOLS, ...PREVIEW_TOOLS] : BROWSER_TOOLS),
   ];
 }

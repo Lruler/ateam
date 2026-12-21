@@ -105,6 +105,7 @@ async fn list_reader(path: &std::path::Path) -> SqliteScheduleListRead {
 
 fn query(statuses: Option<Vec<ScheduleStatus>>, limit: ScheduleListLimit) -> ScheduleListQuery {
     ScheduleListQuery {
+        issues_only: false,
         owner_agent_id: owner_agent(),
         statuses,
         limit,

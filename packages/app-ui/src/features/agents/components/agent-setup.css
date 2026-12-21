@@ -1,0 +1,162 @@
+.agent-intake-page {
+  max-width: 765px;
+  margin-inline: auto;
+  padding: clamp(18px, 4cqw, 46px) clamp(16px, 5cqw, 62px) 34px;
+  color: var(--text-primary);
+}
+.agent-intake-page > header,
+.intake-persona,
+.intake-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.agent-intake-page > header {
+  margin-bottom: 24px;
+}
+.agent-intake-page h1 {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.agent-intake-page header button {
+  padding: 7px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+.agent-intake-page header button:hover {
+  background: var(--bg-hover);
+}
+.agent-intake-page header svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.agent-intake {
+  container-type: inline-size;
+  display: grid;
+  gap: 18px;
+}
+.intake-persona {
+  --hue: light-dark(#7356c4, #b69bfa);
+  position: relative;
+  gap: clamp(16px, 4cqw, 30px);
+  padding: clamp(12px, 4cqw, 24px);
+  background:
+    radial-gradient(
+      ellipse 80% 180% at 8% 70%,
+      color-mix(in srgb, var(--hue) 13%, transparent),
+      transparent
+    ),
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--hue) 13%, transparent) 0.75px,
+        transparent 0.85px
+      )
+      0 0/14px 14px;
+  border-radius: 18px;
+}
+.intake-portrait {
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  cursor: pointer;
+}
+.intake-portrait::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border: 1px dashed color-mix(in srgb, var(--hue) 45%, transparent);
+  border-radius: 50%;
+  transform: rotate(0);
+}
+.intake-portrait::after {
+  content: "✦";
+  position: absolute;
+  top: -10px;
+  right: 0;
+  color: var(--hue);
+  font-size: 18px;
+  line-height: 1;
+}
+.intake-person {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+.intake-person #ag-name {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding-inline-start: 0;
+  height: 40px;
+  font-size: clamp(18px, 3.6cqw, 23px);
+  font-weight: 600;
+  color: var(--text-primary);
+  caret-color: var(--hue);
+  border-bottom: 1px solid transparent;
+}
+.intake-person #ag-name:focus {
+  border-color: color-mix(in srgb, var(--hue) 72%, transparent);
+}
+.intake-person #ag-name::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 78%, transparent);
+  font-weight: 400;
+  font-size: clamp(16px, 3.2cqw, 20px);
+  opacity: 1;
+}
+.intake-choices,
+.intake-settings {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.intake-settings {
+  align-items: start;
+}
+@container (min-width: 600px) {
+  .intake-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+.intake-actions {
+  justify-content: flex-end;
+}
+.intake-actions button {
+  border-radius: 10px;
+  min-height: 36px;
+  padding-inline: 16px;
+}
+.intake-unavailable {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.intake-unavailable summary {
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intake-person #ag-name {
+    transition: border-color 0.18s;
+  }
+  .intake-portrait::before {
+    transition: transform 0.7s;
+  }
+  .intake-portrait:hover::before {
+    transform: rotate(30deg);
+  }
+  .intake-portrait::after {
+    animation: intake-star 0.52s ease both;
+  }
+  @keyframes intake-star {
+    from {
+      transform: scale(0.2) rotate(-60deg);
+      opacity: 0;
+    }
+  }
+}

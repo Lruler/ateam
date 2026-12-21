@@ -25,7 +25,11 @@ export function AgentShell({
           onOpenConversation={onOpenConversation}
         />
       ) : (
-        <AgentDirectory onSelectAgent={(id) => nav.toMembers(id)} />
+        <AgentDirectory
+          visible={visible}
+          onMessageAgent={onMessageAgent}
+          onSelectAgent={(id) => nav.toMembers(id)}
+        />
       )}
     </SectionLayer>
   );

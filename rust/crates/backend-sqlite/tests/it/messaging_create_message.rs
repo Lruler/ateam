@@ -2655,6 +2655,64 @@ fn skip_reasons(
         .collect()
 }
 
+#[tokio::test]
+async fn private_home_blocks_mention_copies_without_disabling_project_groups() {
+    let mut fixture = Fixture::new().await;
+    let store = fixture.store().await;
+    fixture
+        .execute(
+            "INSERT INTO workspaces(id,name,owner_agent_id,owner_user_id,created_at,updated_at)
+         VALUES('home','Home','agent-1','user-1',0,0)",
+        )
+        .await;
+    fixture
+        .execute(
+            "INSERT INTO workspace_users(workspace_id,user_id,joined_at)
+         VALUES('home','user-1',0)",
+        )
+        .await;
+    for (id, ws) in [("private-chat", "home"), ("fixed-project", WORKSPACE_ID)] {
+        sqlx::query(
+            "INSERT INTO conversations(id,workspace_id,placement_kind,roster_policy,
+                title,title_key,status,created_at,updated_at)
+             VALUES(?,?,'workspace','fixed','Chat','chat','open',0,0)",
+        )
+        .bind(id)
+        .bind(ws)
+        .execute(&mut fixture.db)
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES(?,'user-1',0)")
+            .bind(id).execute(&mut fixture.db).await.unwrap();
+        sqlx::query("INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES(?,'agent-1',0)")
+            .bind(id).execute(&mut fixture.db).await.unwrap();
+    }
+    let mention = |id: &str| prepared_with(mentioning_outsider(id), &grants_outsider());
+    store.send_message(mention("private-chat")).await.unwrap();
+    assert!(fixture.direct_pairs().await.is_empty());
+    assert!(fixture.queued_for(OUTSIDER_AGENT_ID).await.is_empty());
+    assert_eq!(
+        fixture
+            .count("SELECT count(*) FROM messages WHERE cc_source_message_id IS NOT NULL")
+            .await,
+        0
+    );
+    assert_eq!(
+        fixture
+            .count("SELECT count(*) FROM messages WHERE conversation_id='private-chat'")
+            .await,
+        1
+    );
+
+    // A fixed roster in an ordinary project is still a group.
+    let sent = store.send_message(mention("fixed-project")).await.unwrap();
+    assert_eq!(
+        skip_reasons(sent.committed()),
+        vec!["copied:outsider".to_owned()]
+    );
+    assert_eq!(fixture.queued_for(OUTSIDER_AGENT_ID).await.len(), 1);
+}
+
 /// Exercise the production authority, rather than the permissive Grants fixture.
 /// Scope is chosen at birth; both targets are visible through the same creator.
 #[tokio::test]

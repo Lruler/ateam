@@ -17,6 +17,7 @@ import { SidebarRow } from "@/components/layout/sidebar-shared";
 import { nameFormatMessage } from "@/features/identity/use-name-availability";
 import { AgentPermissionsPanel } from "./agent-permissions-panel";
 import { WorkspaceMembersPanel } from "./manage-members-popover";
+import { LocalWorkspaceSettings } from "./project-local-workspace";
 import { HumanRolesPanel } from "./human-roles-panel";
 import {
   useArchiveWorkspace,
@@ -410,6 +411,10 @@ function GeneralSection({
             onFocus={(e) => e.currentTarget.select()}
           />
         </div>
+      )}
+
+      {hasLifecycle && !isArchived && workspaceId && (
+        <LocalWorkspaceSettings projectId={workspaceId} />
       )}
 
       {hasLifecycle && canManageLifecycle ? (

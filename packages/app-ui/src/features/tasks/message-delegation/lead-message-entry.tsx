@@ -19,10 +19,13 @@ export function LeadMessageEntry({
   const storedPhase =
     snapshot && typeof snapshot === "object" && "status" in snapshot ? snapshot.status : undefined;
   const phase = data?.lead?.status ?? storedPhase;
+  const count = data?.assignments.filter((row) => row.status === "in_review").length ?? 0;
   const status =
-    typeof phase === "string" && Object.hasOwn(leadPhaseLabels, phase)
-      ? t(leadPhaseLabels[phase as keyof typeof leadPhaseLabels])
-      : undefined;
+    count > 0
+      ? t("conversationShell.taskReview") + " · " + count
+      : typeof phase === "string" && Object.hasOwn(leadPhaseLabels, phase)
+        ? t(leadPhaseLabels[phase as keyof typeof leadPhaseLabels])
+        : undefined;
   const action = t("conversationShell.leadRequestOpen");
 
   return (

@@ -36,6 +36,7 @@ use thiserror::Error;
 // The product read/cancel adapters are separate authorities that live beside the
 // fire-path store and reuse only its row-decode boundary (`decode_spec`,
 // `corrupt`, `driver`) — never its claim/settlement CAS.
+pub(crate) mod automation;
 pub mod cancel;
 pub mod create;
 mod cron;
@@ -69,7 +70,7 @@ const CLAIM_BEGIN: &str = "BEGIN IMMEDIATE";
 /// additionally refuses a row already claimed or terminal.
 const CLAIM_OCCURRENCE: &str = "UPDATE schedules \
      SET status = 'firing', updated_at = ? \
-     WHERE id = ? AND status = 'pending' AND fired_count = ? AND next_fire_at = ? \
+     WHERE id = ? AND status = 'pending' AND fired_count = ? AND next_fire_at = ? AND NOT EXISTS (SELECT 1 FROM delivery_triggers x JOIN delivery_rules r ON r.id=x.rule_id WHERE x.schedule_id=schedules.id AND r.paused=1) \
      RETURNING id, owner_agent_id, target_conversation_id, title, message, spec_json, \
      next_fire_at, fired_count, max_occurrences, until_at";
 
@@ -269,7 +270,7 @@ impl<K: Clock + Send + Sync> SqliteScheduleStore<K> {
     ) -> Result<Vec<DueCandidate>, PersistenceFailure> {
         let rows = sqlx::query(
             "SELECT id,fired_count,next_fire_at FROM schedules \
-             WHERE status='pending' AND next_fire_at<=? \
+             WHERE status='pending' AND next_fire_at<=? AND NOT EXISTS (SELECT 1 FROM delivery_triggers x JOIN delivery_rules r ON r.id=x.rule_id WHERE x.schedule_id=schedules.id AND r.paused=1) \
              ORDER BY next_fire_at ASC,id ASC LIMIT ?",
         )
         .bind(now)
@@ -296,7 +297,7 @@ impl<K: Clock + Send + Sync> SqliteScheduleStore<K> {
     /// periodic sweep remains the durable backstop and the claim CAS remains the
     /// occurrence authority.
     pub async fn next_pending_fire_at(&self) -> Result<Option<i64>, PersistenceFailure> {
-        sqlx::query_scalar("SELECT MIN(next_fire_at) FROM schedules WHERE status='pending'")
+        sqlx::query_scalar("SELECT MIN(next_fire_at) FROM schedules WHERE status='pending' AND NOT EXISTS (SELECT 1 FROM delivery_triggers x JOIN delivery_rules r ON r.id=x.rule_id WHERE x.schedule_id=schedules.id AND r.paused=1)")
             .fetch_one(&self.pool)
             .await
             .map_err(driver)

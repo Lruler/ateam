@@ -78,20 +78,6 @@ interface OccurrenceExemption {
  */
 const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
   {
-    file: 'packages/host/src/browser-use/ego-setup.ts',
-    token: 'homedir()',
-    line: 'homedir(),',
-    reason: 'macOS per-user browser authorization record under ~/Library; not an Ateam data root',
-    count: 1,
-  },
-  {
-    file: 'packages/host/src/browser-use/ego-setup.ts',
-    token: 'homedir()',
-    line: "join(homedir(), 'Applications', APP_NAME),",
-    reason: 'probing the user Applications folder for the Ego browser install',
-    count: 1,
-  },
-  {
     file: 'packages/host/src/browser-use/config.ts',
     token: 'homedir()',
     line: "const home = source.ATEAM_BROWSER_USE_HOME || join(homedir(), '.browser-harness', 'ateam');",
@@ -148,6 +134,13 @@ const OCCURRENCE_INVENTORY: OccurrenceExemption[] = [
     token: 'homedir()',
     line: "? join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'google-chrome')",
     reason: 'Chrome owns the OS-user native messaging manifest location on Linux',
+    count: 1,
+  },
+  {
+    file: 'packages/host/src/daemon/agent-abilities.ts',
+    token: 'homedir()',
+    line: 'const home = deps.home ?? homedir();',
+    reason: 'Reads the OS user’s CLI skill and MCP directories independently of the Ateam profile.',
     count: 1,
   },
   {

@@ -22,7 +22,7 @@ mod wire;
 mod wire_number;
 
 pub use aftermath::{
-    AftermathFailure, AftermathOutcome, PublishingTaskAftermath, TaskAftermathActor,
+    event_dto, AftermathFailure, AftermathOutcome, PublishingTaskAftermath, TaskAftermathActor,
     TaskAftermathTrigger, TaskCrossOperationAudit, TaskEffectExecute, TaskEffectPlan,
     TaskMutationAftermath, TaskSourcePlacementSnapshot,
 };

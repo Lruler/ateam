@@ -15,6 +15,27 @@ import { DisplayNameSchema } from './user.js';
 import { ParticipantNameSchema } from './name.js';
 import { reasoningEffortValidForRuntime, runtimeSupportsFastMode } from '../runtime-catalog.js';
 
+// Chat only receives tool identifiers. Never expose command arguments, credentials or paths.
+export const AgentAbilitySchema = z
+  .object({
+    kind: z.enum(['skill', 'mcp']),
+    source: z.enum(['profile', 'runtime', 'shared', 'project', 'plugin']),
+    name: z
+      .string()
+      .max(160)
+      .regex(/^[\p{L}\p{N}_-][\p{L}\p{N}\p{M}_:.\-]*$/u),
+  })
+  .strict();
+export type AgentAbility = z.infer<typeof AgentAbilitySchema>;
+export const AgentAbilityCatalogSchema = z
+  .object({
+    runtime: RuntimeKindSchema,
+    items: z.array(AgentAbilitySchema).max(2048),
+    incomplete: z.boolean(),
+  })
+  .strict();
+export type AgentAbilityCatalog = z.infer<typeof AgentAbilityCatalogSchema>;
+
 export const AgentDtoSchema = z.object({
   id: z.string(),
   name: z.string(),

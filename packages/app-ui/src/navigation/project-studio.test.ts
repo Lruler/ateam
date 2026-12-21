@@ -77,3 +77,8 @@ it("keeps project B across a bare work link, an opened task and its dismissed de
   expect(scopedStudioUrl("work", "")).toBe("/work?project=");
   expect(resolveStudioScope({ ...base, known, search: "?project=", remembered: "a" })).toBe("");
 });
+it("keeps automation and review scope inside a selected project", () => {
+  expect(scopedStudioUrl("rules", "A/B")).toBe("/work?project=A%2FB&view=rules");
+  expect(scopedStudioUrl("inbox", "A/B")).toBe("/work?project=A%2FB&view=inbox");
+  expect(scopedStudioUrl("rules", "")).toBe("/work?project=");
+});

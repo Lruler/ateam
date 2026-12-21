@@ -8,6 +8,13 @@
 //! existence oracle, so this face reads the raw query string and validates it by
 //! hand after the gate.
 
+use ateam_backend_core::{
+    conversation_messaging::messaging::schedule::{
+        ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
+    },
+    foundation::identity::UserId,
+    identity_access::agent_detail_read::AgentDetailReadModel,
+};
 use axum::{
     Json, Router,
     extract::{Extension, Path, RawQuery, State},
@@ -16,13 +23,6 @@ use axum::{
     routing::get,
 };
 use serde::Serialize;
-use ateam_backend_core::{
-    conversation_messaging::messaging::schedule::{
-        ScheduleListLimit, ScheduleListQuery, ScheduleListReadModel, ScheduleStatusFilter,
-    },
-    foundation::identity::UserId,
-    identity_access::agent_detail_read::AgentDetailReadModel,
-};
 
 use super::{gate_agent_edit, wire::ScheduleDto};
 
@@ -95,6 +95,7 @@ where
     };
 
     let query = ScheduleListQuery {
+        issues_only: query_param(raw, "issues").as_deref() == Some("1"),
         owner_agent_id: agent,
         statuses: filter.expand(),
         limit,
@@ -162,11 +163,6 @@ mod tests {
         },
     };
 
-    use axum::{
-        body::{Body, to_bytes},
-        http::{Request, StatusCode},
-    };
-    use serde_json::{Value, json};
     use ateam_backend_core::{
         conversation_messaging::messaging::schedule::{ScheduleSpec, ScheduleStatus, ScheduleView},
         foundation::identity::AgentId,
@@ -175,6 +171,11 @@ mod tests {
         identity_access::agent_lifecycle::MaterializationStatus,
         identity_access::agents::runtime::RuntimeKind,
     };
+    use axum::{
+        body::{Body, to_bytes},
+        http::{Request, StatusCode},
+    };
+    use serde_json::{Value, json};
     use tower::ServiceExt;
 
     use super::*;
@@ -223,8 +224,10 @@ mod tests {
 
     fn view(id: &str, status: ScheduleStatus) -> ScheduleView {
         ScheduleView {
-            id: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse(id)
-                .expect("schedule id"),
+            id: ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleId::parse(
+                id,
+            )
+            .expect("schedule id"),
             owner_agent_id: agent("a1"),
             target_conversation_id: "c1".to_owned(),
             target_label: "#ops".to_owned(),

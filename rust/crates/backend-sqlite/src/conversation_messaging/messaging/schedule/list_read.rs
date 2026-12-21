@@ -68,6 +68,12 @@ impl ScheduleListReadModel for SqliteScheduleListRead {
 
         let mut builder: QueryBuilder<Sqlite> = QueryBuilder::new(SELECT_WITH_TARGET);
         builder.push_bind(query.owner_agent_id.as_str().to_owned());
+        // Rule messages can contain scoped submission IDs. Only the rules
+        // endpoint can project them after checking current viewer membership.
+        builder.push(" AND s.id NOT GLOB 'rule.*'");
+        if query.issues_only {
+            builder.push(" AND (s.status='failed' OR (s.status<>'cancelled' AND s.consecutive_failure_count>0))");
+        }
         if let Some(statuses) = &query.statuses {
             builder.push(" AND s.status IN (");
             let mut separated = builder.separated(", ");
@@ -76,7 +82,11 @@ impl ScheduleListReadModel for SqliteScheduleListRead {
             }
             separated.push_unseparated(")");
         }
-        builder.push(" ORDER BY s.next_fire_at ASC, s.created_at ASC LIMIT ");
+        if query.issues_only {
+            builder.push(" ORDER BY COALESCE(s.last_failure_at,s.updated_at) DESC, s.id LIMIT ");
+        } else {
+            builder.push(" ORDER BY s.next_fire_at ASC, s.created_at ASC LIMIT ");
+        }
         builder.push_bind(query.limit.get());
 
         // The target join and owner filter are in this one statement's snapshot.

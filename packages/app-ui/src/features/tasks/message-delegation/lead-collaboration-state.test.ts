@@ -21,13 +21,15 @@ function assignment(status: Assignment["status"], delivery: Assignment["delivery
 it("distinguishes tasks received by an Agent from tasks actively being executed", () => {
   const waiting = assignment("todo", "consumed");
   expect(leadTaskGroup(waiting)).toBe("queued");
-  expect(leadTaskGroup(assignment("in_review", "consumed"))).toBe("active");
+  expect(leadTaskGroup(assignment("in_review", "consumed"))).toBe("review");
 });
 
 it("keeps an undelivered task in view without overriding a later terminal task state", () => {
   const failed = assignment("todo", "failed");
   const done = assignment("done", "failed");
   expect(leadTaskGroup(failed)).toBe("attention");
+  expect(leadTaskGroup(assignment("in_progress", "failed"))).toBe("active");
+  expect(leadTaskGroup(assignment("in_review", "failed"))).toBe("review");
   expect(leadTaskGroup(done)).toBe("done");
   expect(leadTaskGroup(assignment("closed", "consumed"))).toBe("closed");
 });

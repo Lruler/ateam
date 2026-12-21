@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   isGenericMimeHint,
   mimeFromFilename,
+  type AgentDto,
   type MessageDto,
   type MessageQuote,
 } from "@ateam/shared";
@@ -18,6 +19,7 @@ import {
   clearComposerSendAttempt,
   dropSentAttachmentsFromDraft,
   hasComposerDraftInFlightUpload,
+  patchComposerAbilities,
   patchComposerDraftQuote,
   patchComposerDraftText,
   composerScopeKey,
@@ -31,6 +33,7 @@ import {
   type CachedPendingAttachment,
   type ComposerDraftSnapshot,
 } from "@/features/messages/composer-draft-cache";
+import { encodeAbilities, rememberAbilities, type AbilityDraft } from "../model/composer-abilities";
 import type { ComposerMentionResolver, ComposerMentionSource } from "../model/composer-picker";
 import { ComposerMentionHistory } from "../model/composer-mention-history";
 import {
@@ -66,6 +69,8 @@ type SubmittingSnapshot = {
 };
 
 interface ComposerDraftOptions {
+  abilityAgents: readonly AgentDto[];
+  mentionAbilityOwner: boolean;
   conversationId: string;
   threadRootId?: string;
   disabled: boolean;
@@ -75,6 +80,8 @@ interface ComposerDraftOptions {
 }
 
 export interface ComposerDraft {
+  abilities?: AbilityDraft;
+  setAbilities: (next: AbilityDraft | undefined) => void;
   draftKey: string;
   draft: string;
   caret: number;
@@ -106,6 +113,8 @@ export interface ComposerDraft {
  * a retry reuses the same logical send so the server can deduplicate it.
  */
 export function useComposerDraft({
+  abilityAgents,
+  mentionAbilityOwner,
   conversationId,
   threadRootId,
   disabled,
@@ -115,7 +124,21 @@ export function useComposerDraft({
 }: ComposerDraftOptions): ComposerDraft {
   // Network calls still target `conversationId`; only the draft is keyed apart.
   const draftKey = composerScopeKey(conversationId, threadRootId);
+  const [draftOwner] = useState(getCurrentUserId);
   const [initialDraft] = useState(() => readComposerDraft(draftKey));
+  const [abilities, setAbilityState] = useState(initialDraft?.abilities);
+  const abilitiesRef = useRef(abilities);
+  function reflectAbilities(next: AbilityDraft | undefined) {
+    abilitiesRef.current = next;
+    setAbilityState(next);
+  }
+  function setAbilities(next: AbilityDraft | undefined) {
+    detachSubmittingDraftForEdit();
+    editGenerationRef.current++;
+    retrySendRef.current = undefined;
+    reflectAbilities(next);
+    patchComposerAbilities(draftKey, next);
+  }
   const [draft, setDraftState] = useState(initialDraft?.text ?? "");
   const [caret, setCaretState] = useState(initialDraft?.caret ?? 0);
   const [quote, setQuoteState] = useState(initialDraft?.quote);
@@ -192,6 +215,7 @@ export function useComposerDraft({
         return;
       }
       if (event.type === "clear") {
+        reflectAbilities(undefined);
         mentionHistory.clear();
         retrySendRef.current = undefined;
         draftRef.current = "";
@@ -218,6 +242,7 @@ export function useComposerDraft({
   // draft to keep: if it fails after unmount, the author still gets it back.
   useEffect(() => {
     return () => {
+      if (getCurrentUserId() !== draftOwner) return;
       const submitting = submittingSnapshotRef.current;
       const snapshot =
         submitting && editGenerationRef.current === submitting.editGeneration
@@ -225,6 +250,7 @@ export function useComposerDraft({
           : {
               conversationId: draftKey,
               sendAttempt: retrySendRef.current,
+              abilities: abilitiesRef.current,
               text: draftRef.current,
               caret: caretRef.current,
               mentions: mentionsRef.current,
@@ -237,7 +263,7 @@ export function useComposerDraft({
         updatedAt: Date.now(),
       });
     };
-  }, [draftKey]);
+  }, [draftKey, draftOwner]);
 
   function setPendingValue(
     next: PendingAttachment[] | ((current: PendingAttachment[]) => PendingAttachment[]),
@@ -319,6 +345,7 @@ export function useComposerDraft({
     );
     submittingSnapshotRef.current = null;
     patchComposerDraftText(draftKey, draftRef.current, caretRef.current, mentionsRef.current);
+    if (submitting.snapshot.abilities) patchComposerAbilities(draftKey, abilitiesRef.current);
     if (submitting.snapshot.quote) patchComposerDraftQuote(draftKey, quoteRef.current);
   }
 
@@ -349,6 +376,13 @@ export function useComposerDraft({
     if (pendingAttachmentsBlockSend(pending)) {
       return;
     }
+    const selected = abilitiesRef.current;
+    const recipient = abilityAgents.find((a) => a.id === selected?.agentId);
+    if (
+      selected &&
+      (!recipient || (lead && lead.agentId !== recipient.id) || leadQuestionMessageId)
+    )
+      return;
     const submittedPending = pending.filter((p) => p.state === "done" && p.attachment);
     mentionHistory.clear();
     const sentAttachmentIds = ready.map((item) => item.id);
@@ -368,6 +402,7 @@ export function useComposerDraft({
     // rewritten body.
     const submittedSnapshot: ComposerDraftSnapshot = {
       sendAttempt: logicalSend,
+      abilities: selected,
       conversationId: draftKey,
       text,
       caret: caretRef.current,
@@ -382,6 +417,7 @@ export function useComposerDraft({
       editGeneration,
       sentAttachmentIds,
     };
+    reflectAbilities(undefined);
     draftRef.current = "";
     mentionsRef.current = [];
     setQuoteValue(undefined);
@@ -416,6 +452,7 @@ export function useComposerDraft({
         toast.error(t("messages.attachmentUnavailable"));
       }
       if (mountedRef.current) {
+        reflectAbilities(submittedSnapshot.abilities);
         draftRef.current = submittedSnapshot.text;
         mentionsRef.current = submittedSnapshot.mentions ?? [];
         setQuoteValue(submittedSnapshot.quote);
@@ -437,13 +474,28 @@ export function useComposerDraft({
       writeComposerDraft(submittedSnapshot);
     };
     const dispatch = async (storedContent: string): Promise<MessageDto> => {
-      logicalSend.canonicalContent ??= storedContent;
+      logicalSend.canonicalContent ??= encodeAbilities(
+        storedContent,
+        selected,
+        recipient,
+        lead ? "lead" : mentionAbilityOwner ? "group" : "direct",
+      );
       const ack = await send.mutateAsync({
         content: logicalSend.canonicalContent,
+        attachmentPreface: selected
+          ? encodeAbilities(
+              "",
+              selected,
+              recipient,
+              lead ? "lead" : mentionAbilityOwner ? "group" : "direct",
+            )
+          : undefined,
         attachments: ready,
         quote: submittedSnapshot.quote,
         logicalSend,
       });
+      if (selected && logicalSend.userId && logicalSend.userId === getCurrentUserId())
+        rememberAbilities(selected, logicalSend.userId);
       if (ownsSubmittedDraft()) {
         clearComposerDraft(draftKey, { sentAttachmentIds });
         submittingSnapshotRef.current = null;
@@ -550,6 +602,8 @@ export function useComposerDraft({
   }
 
   return {
+    abilities,
+    setAbilities,
     draftKey,
     draft,
     caret,

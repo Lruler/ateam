@@ -1,21 +1,21 @@
 use crate::current_schema;
 use crate::log_capture;
 
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use futures_util::{SinkExt, StreamExt};
-use log_capture::LogBuffer;
-use sha2::{Digest, Sha256};
 use ateam_backend_core::foundation::identity::UserId;
 use ateam_backend_core::identity_access::auth::{
     HumanSessionAuthenticator, SessionClock, SessionTtl,
 };
 use ateam_backend_server::foundation::scope_event_transport::{
     AllowedOrigin, ConnectionLifecycle, DESKTOP_API_EPOCH_HEADER, EVENT_WEBSOCKET_PATH,
-    EVENT_WS_SESSION_COOKIE, EventWebSocketConfig, ScopeEventHub, router,
+    EVENT_WS_SESSION_COOKIE, EventWebSocketConfig, MINIMUM_CLIENT_API_EPOCH, ScopeEventHub, router,
 };
 use ateam_backend_sqlite::{
     foundation::scope_event::SqliteEventScopeAuthority, identity_access::auth::SqliteSessionStore,
 };
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use futures_util::{SinkExt, StreamExt};
+use log_capture::LogBuffer;
+use sha2::{Digest, Sha256};
 use sqlx::{Connection, SqliteConnection};
 use tokio_tungstenite::{
     connect_async,
@@ -137,12 +137,14 @@ async fn running(
 
 #[tokio::test]
 async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
+    let current = MINIMUM_CLIENT_API_EPOCH.to_string();
+    let previous = (MINIMUM_CLIENT_API_EPOCH - 1).to_string();
     for (name, token, origin, epoch, authorization, expected) in [
         (
             "valid",
             Some(VALID),
             Some(ORIGIN_VALUE),
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::SWITCHING_PROTOCOLS,
         ),
@@ -150,7 +152,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "unknown",
             Some("unknown"),
             Some(ORIGIN_VALUE),
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::UNAUTHORIZED,
         ),
@@ -158,7 +160,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "revoked",
             Some(REVOKED),
             Some(ORIGIN_VALUE),
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::UNAUTHORIZED,
         ),
@@ -166,7 +168,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "expired",
             Some(EXPIRED),
             Some(ORIGIN_VALUE),
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::UNAUTHORIZED,
         ),
@@ -174,7 +176,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "missing-origin",
             Some(VALID),
             None,
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::FORBIDDEN,
         ),
@@ -182,7 +184,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "foreign-origin",
             Some(VALID),
             Some("http://evil.test"),
-            Some("4"),
+            Some(current.as_str()),
             None,
             StatusCode::FORBIDDEN,
         ),
@@ -190,7 +192,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "authorization-only",
             None,
             Some(ORIGIN_VALUE),
-            Some("4"),
+            Some(current.as_str()),
             Some("Bearer valid-token"),
             StatusCode::UNAUTHORIZED,
         ),
@@ -198,7 +200,7 @@ async fn cookie_origin_session_and_epoch_are_all_required_in_order() {
             "previous-epoch",
             Some(VALID),
             Some(ORIGIN_VALUE),
-            Some("3"),
+            Some(previous.as_str()),
             None,
             StatusCode::UPGRADE_REQUIRED,
         ),
@@ -280,9 +282,15 @@ async fn auth_store_failure_is_one_safe_preupgrade_error() {
         .with_writer(logs.clone())
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
-    let error = connect(address, Some(VALID), Some(ORIGIN_VALUE), Some("4"), None)
-        .await
-        .unwrap_err();
+    let error = connect(
+        address,
+        Some(VALID),
+        Some(ORIGIN_VALUE),
+        Some(&MINIMUM_CLIENT_API_EPOCH.to_string()),
+        None,
+    )
+    .await
+    .unwrap_err();
     assert_eq!(http_status(error), StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(controller.active_connection_count(), 0);
 
@@ -470,9 +478,15 @@ async fn subscribe_viewer(
     address: std::net::SocketAddr,
     token: &str,
 ) -> tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>> {
-    let (mut socket, _) = connect(address, Some(token), Some(ORIGIN_VALUE), Some("4"), None)
-        .await
-        .unwrap();
+    let (mut socket, _) = connect(
+        address,
+        Some(token),
+        Some(ORIGIN_VALUE),
+        Some(&MINIMUM_CLIENT_API_EPOCH.to_string()),
+        None,
+    )
+    .await
+    .unwrap();
     assert_eq!(next_json(&mut socket).await["type"], "authenticated");
     socket
         .send(tokio_tungstenite::tungstenite::Message::Text(

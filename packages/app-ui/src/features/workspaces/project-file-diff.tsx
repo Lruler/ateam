@@ -156,18 +156,25 @@ export function ProjectDiffContent({
   fallback,
   split,
   onSelectLine,
+  selectedLine,
 }: {
   source?: DiffSource;
   fallback?: ReactNode;
   split: boolean;
   onSelectLine?: (line: DiffLine) => void;
+  selectedLine?: Pick<DiffLine, "number" | "side">;
 }) {
   if (!source) {
     return <div className="project-diff-empty">{fallback ?? t("projects.noRecordedPatch")}</div>;
   }
   return (
     <Suspense fallback={<p className="project-diff-empty">{t("common.loading")}</p>}>
-      <Renderer source={source} split={split} onSelectLine={onSelectLine} />
+      <Renderer
+        source={source}
+        split={split}
+        onSelectLine={onSelectLine}
+        selectedLine={selectedLine}
+      />
     </Suspense>
   );
 }

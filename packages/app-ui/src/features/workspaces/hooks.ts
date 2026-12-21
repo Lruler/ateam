@@ -21,6 +21,7 @@ import type {
 } from "@ateam/shared";
 import { apiPaths } from "@ateam/shared";
 import { api } from "@/lib/api";
+import { getPlatform } from "@/platform";
 import { favoritesKey } from "@/features/workspaces/favorites";
 import { attentionBadgesKey } from "@/features/attention/hooks";
 import {
@@ -348,6 +349,11 @@ export function useViewerWorkspacesSync(): void {
       const removedWorkspaceId = viewerRemovedWorkspaceId(frame);
       if (removedWorkspaceId) {
         handleViewerWorkspaceRemoved(qc, removedWorkspaceId);
+        // Trigger a main-process membership recheck even when all of this
+        // project's windows are parked. The authenticated response is authoritative.
+        void getPlatform()
+          .localWorkbench?.projectFolderSummary?.(removedWorkspaceId)
+          .catch(() => {});
       }
     });
     return () => {

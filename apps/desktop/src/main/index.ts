@@ -88,6 +88,7 @@ import {
   enableNodeSystemCa,
   HostClient,
   OUTBOUND_PROTOCOL_VERSION,
+  ProjectWorkspaceStore,
   spawnDaemonChild,
   type DaemonHandle,
 } from "@ateam/host";
@@ -165,7 +166,7 @@ import {
 import { probeServerInfo, type ProbeServerInfoResult } from "./client/server-connection-test.js";
 import { fetchServerInfoWithRetry } from "./client/fetch-server-info.js";
 import { registerEventWsDiagnosticIpcHandler } from "./ipc/event-ws-diagnostics.js";
-import { registerEgoBrowserSetupIpc } from "./ipc/ego-browser-setup.js";
+import { registerBrowser } from "./shell/browser.js";
 import { registerSelectionExportIpcHandlers } from "./ipc/selection-export.js";
 import { ContextualCloseCoordinator, type CloseTarget } from "./shell/contextual-close.js";
 import {
@@ -597,6 +598,10 @@ function persistUserSessionToken(token: string): void {
 }
 
 async function storeUserSession(token: string, user: UserDto): Promise<void> {
+  if (userSessionUser && userSessionUser.id !== user.id) {
+    resetProjectWorkspaces();
+    void browser.reset();
+  }
   userSessionToken = token;
   userSessionUser = user;
   persistUserSessionToken(token);
@@ -639,7 +644,9 @@ function reseatCachedUserSessionFromProxy(
 // Human-session expiry does not revoke the independent daemon binding.
 // Only an explicit user logout opts into removing the local binding file.
 async function clearUserSession(preserveHostBinding = true): Promise<void> {
+  resetProjectWorkspaces();
   clientSessionGeneration.invalidate();
+  void browser.reset();
   userSessionToken = null;
   userSessionUser = null;
   void feishuConnections.stop();
@@ -999,6 +1006,7 @@ async function claimLocalHostForUserSession(): Promise<void> {
         status: "revoked",
         hostId: existingConfig?.host_id ?? null,
       };
+      resetProjectWorkspaces();
       logger?.warn("local host claim failed: host revoked");
       return;
     }
@@ -1038,6 +1046,7 @@ async function claimLocalHostForUserSession(): Promise<void> {
       ...(profileVersion !== undefined ? { profile_version: profileVersion } : {}),
     });
     localHostClaim = { status: "claimed", hostId: localHostId };
+    ProjectWorkspaceStore.activate(paths.appRoot, projectScope(), localHostId, backendUrlSnapshot);
 
     // Fire-and-forget: the claim itself has succeeded; the outbound
     // attach is a parallel control-plane action. UI keeps showing
@@ -1258,6 +1267,12 @@ async function rotateHostToken(hostId: string): Promise<DesktopHostMutationResul
     hostToken: parsed.data.host_token,
   });
   localHostClaim = { status: "claimed", hostId: parsed.data.host_id };
+  ProjectWorkspaceStore.activate(
+    desktopAppPaths().appRoot,
+    projectScope(),
+    parsed.data.host_id,
+    serverUrl!,
+  );
   return {
     ok: true,
     host: parsed.data.host,
@@ -1280,6 +1295,7 @@ function reconcileRevokedLocalHost(
   });
   if (reconcile === "cleared") {
     localHostClaim = { status: "revoked", hostId };
+    resetProjectWorkspaces();
   }
 }
 
@@ -2117,7 +2133,10 @@ function createWindow(): void {
     win.webContents.on("did-finish-load", sendFullScreen);
   }
   win.on("closed", () => {
-    if (mainWindow === win) mainWindow = null;
+    if (mainWindow === win) {
+      mainWindow = null;
+      void browser.reset();
+    }
   });
 
   win.webContents.setWindowOpenHandler((details) => {
@@ -2318,7 +2337,6 @@ guardedIpc.on("shortcut:contextual-close-result", (event, reqId: unknown, outcom
 });
 
 registerEventWsDiagnosticIpcHandler({ getLogger: () => logger, ipc: guardedIpc });
-registerEgoBrowserSetupIpc(guardedIpc, dataRoot, () => !!userSessionUser && !!userSessionToken);
 
 guardedIpc.handle("backend:info", async () => {
   if (!backend) return null;
@@ -2636,53 +2654,84 @@ guardedIpc.handle("partialApply:retry", (): Promise<PartialApplyRetryResult> =>
 );
 
 registerSurfaceIpcHandlers(guardedIpc);
-const handleAgentPreview = registerLocalPreviewIpc(
+const browserBlockedOrigins = () => [
+  backend ? requireBackendUrl() : null,
+  rendererEntry.kind === "dev-server" ? rendererEntry.url : null,
+  remoteDebugging.port ? `http://127.0.0.1:${remoteDebugging.port}` : null,
+];
+const browser = registerBrowser(
   guardedIpc,
-  () => [
-    backend ? requireBackendUrl() : null,
-    rendererEntry.kind === "dev-server" ? rendererEntry.url : null,
-    remoteDebugging.port ? `http://127.0.0.1:${remoteDebugging.port}` : null,
-  ],
-  () => {
-    const token = userSessionToken;
-    const current = clientSessionGeneration.capture();
-    return token && userSessionUser ? () => current() && token === userSessionToken : null;
-  },
+  () => mainWindow,
+  () => !!userSessionUser && !!userSessionToken,
+  browserBlockedOrigins,
+  join(desktopAppPaths().desktop.root, "browser-receipts"),
+  () =>
+    JSON.stringify([backend?.kind === "remote" ? backend.url : "embedded", userSessionUser?.id]),
 );
-registerLocalWorkbenchIpc(guardedIpc);
-registerProjectGit(
-  guardedIpc,
-  () => {
-    if (!userSessionUser || !backend) throw new Error("git_session_required");
-    return JSON.stringify([
-      backend.kind === "embedded" ? "embedded" : backend.url,
-      userSessionUser.id,
-    ]);
-  },
-  async (project) => {
-    if (
-      !project ||
-      typeof project !== "string" ||
-      project.length > 256 ||
-      project === "." ||
-      project === ".." ||
-      !userSessionToken
-    )
-      throw new Error("git_session_required");
-    const token = userSessionToken,
-      selectedBackend = backend;
-    const response = await backendFetch(backendUrl(apiPaths.project(project)), {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok || token !== userSessionToken || backend !== selectedBackend)
-      throw new Error("git_access_changed");
-    const result = (await response.json()) as {
-      can_edit: boolean;
-      brief: { repositories?: import("@ateam/shared").ProjectRepository[] };
-    };
-    return { canEdit: result.can_edit, repos: result.brief.repositories ?? [] };
-  },
-);
+const handleAgentPreview: import("@ateam/shared").AgentPreviewHandler = (request) =>
+  request.action.kind === "browser" ? browser.handle(request) : handleInspector(request);
+const handleInspector = registerLocalPreviewIpc(guardedIpc, browserBlockedOrigins, () => {
+  const token = userSessionToken;
+  const current = clientSessionGeneration.capture();
+  return token && userSessionUser ? () => current() && token === userSessionToken : null;
+});
+function projectScope() {
+  if (!userSessionUser || !backend || !userSessionToken) throw new Error("git_session_required");
+  return JSON.stringify([
+    backend.kind === "embedded" ? "embedded" : backend.url,
+    userSessionUser.id,
+  ]);
+}
+function projectStore() {
+  return new ProjectWorkspaceStore(
+    desktopAppPaths().appRoot,
+    projectScope(),
+    localHostClaim.status === "claimed" ? localHostClaim.hostId : null,
+  );
+}
+async function projectAccess(project: string) {
+  if (
+    !project ||
+    typeof project !== "string" ||
+    project.length > 256 ||
+    project === "." ||
+    project === ".." ||
+    !userSessionToken
+  )
+    throw new Error("git_session_required");
+  const token = userSessionToken,
+    selectedBackend = backend;
+  const response = await backendFetch(backendUrl(apiPaths.project(project)), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (token !== userSessionToken || backend !== selectedBackend)
+    throw new Error("git_access_changed");
+  if (!response.ok) {
+    if ([403, 404].includes(response.status)) {
+      workbench.releaseProject(project);
+      await projectStore().forget(project);
+    }
+    throw new Error("git_access_changed");
+  }
+  const result = (await response.json()) as {
+    can_edit: boolean;
+    brief: { repositories?: import("@ateam/shared").ProjectRepository[] };
+  };
+  if (token !== userSessionToken || backend !== selectedBackend)
+    throw new Error("git_access_changed");
+  return { canEdit: result.can_edit, repos: result.brief.repositories ?? [] };
+}
+const projectGit = registerProjectGit(guardedIpc, projectStore, projectScope, projectAccess);
+const workbench = registerLocalWorkbenchIpc(guardedIpc, {
+  git: projectGit,
+  scope: projectScope,
+  store: projectStore,
+  access: projectAccess,
+});
+function resetProjectWorkspaces() {
+  workbench.reset();
+  ProjectWorkspaceStore.deactivate(desktopAppPaths().appRoot);
+}
 registerAppUpdateIpcHandlers(guardedIpc, () => appUpdate);
 registerSelectionExportIpcHandlers(guardedIpc);
 
@@ -2828,6 +2877,16 @@ async function shutdown(): Promise<void> {
     }
   };
 
+  // Preserve the authenticated transport until intentional exit receipts have
+  // reached the backend. Otherwise reconnect reconciliation sees vanished children.
+  if (daemon && hostClient && backend?.kind === "embedded") {
+    pushProgress("Stopping agents…");
+    try {
+      await hostClient.runtimeStopAll();
+    } catch (error) {
+      console.error("[main] runtime drain failed before detach", error);
+    }
+  }
   try {
     // Ask the daemon to detach while its backend is still reachable. Both backend
     // modes use the authenticated host WebSocket; main has no registry observer.
@@ -2917,6 +2976,8 @@ async function shutdown(): Promise<void> {
 }
 
 app.on("before-quit", (event) => {
+  resetProjectWorkspaces();
+  void browser.reset();
   void feishuConnections.stop();
   // Async work in `before-quit` is silently dropped by Electron unless
   // we preventDefault and re-quit ourselves: the handler's returned
@@ -2946,7 +3007,7 @@ app.on("before-quit", (event) => {
   const watchdog = setTimeout(() => {
     console.error("[main] shutdown watchdog fired; forcing exit");
     app.exit(1);
-  }, 35_000);
+  }, 50_000);
   watchdog.unref();
 
   void shutdown().finally(() => {

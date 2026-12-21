@@ -78,7 +78,7 @@ export const projects = {
   timelineDownload: "下载附件",
   timelineLimited: "仅显示最近记录，部分操作的文件可能不完整。",
   gitCompare: "工作区",
-  projectInfo: "概览",
+  projectInfo: "项目资料",
   repositories: "代码仓库",
   bindRepo: "添加仓库",
   repoLimit: "每个项目最多添加 16 个仓库",

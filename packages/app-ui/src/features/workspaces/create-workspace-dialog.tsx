@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
-import type { AgentDto, CreateWorkspaceInput, UserDto } from "@ateam/shared";
+import type { AgentDto, CreateWorkspaceInput, ProjectRepository, UserDto } from "@ateam/shared";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ import {
   useViewerUser,
 } from "@/features/session/hooks";
 import { useUsers } from "@/features/users/hooks";
+import { LocalWorkspacePicker, useWorkspacePicker } from "./local-workspace-picker";
 import { ProjectMemberChoices } from "./project-member-choices";
 import { candidateKey, type MemberCandidate } from "./member-search";
 import "./project.css";
@@ -42,6 +43,7 @@ export function workspaceCreateInput(
   name: string,
   selected: readonly MemberCandidate[],
   goal?: string,
+  repositories: ProjectRepository[] = [],
 ): CreateWorkspaceInput {
   const input: CreateWorkspaceInput = {
     name: name.trim(),
@@ -49,7 +51,13 @@ export function workspaceCreateInput(
     member_agent_ids: selected.flatMap((c) => (c.kind === "agent" ? [c.agent.id] : [])),
     member_user_ids: selected.flatMap((c) => (c.kind === "human" ? [c.user.id] : [])),
   };
-  if (goal !== undefined) input.project = { goal: goal.trim(), acceptance: "", links: [] };
+  if (goal !== undefined || repositories.length)
+    input.project = {
+      goal: goal?.trim() ?? "",
+      acceptance: "",
+      links: [],
+      ...(repositories.length ? { repositories } : {}),
+    };
   return input;
 }
 
@@ -65,6 +73,8 @@ export function CreateWorkspaceDialog({
   const [selectedMembers, setSelectedMembers] = useState<MemberCandidate[]>([]);
   const [error, setError] = useState<string | null>(null);
   const created = useRef(false);
+  const picker = useWorkspacePicker(open);
+  const [creating, setCreating] = useState(false);
 
   // Only the agents this viewer created: creating a workspace enrolls its
   // initial `member_agent_ids`, and enrollment is the creator's call
@@ -112,7 +122,7 @@ export function CreateWorkspaceDialog({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (createWorkspace.isPending || unavailableMembers.length) return;
+    if (creating || picker.choosing || unavailableMembers.length) return;
     setError(null);
     if (!name.trim()) {
       setError(t("workspaces.pleaseEnterAProject"));
@@ -125,10 +135,25 @@ export function CreateWorkspaceDialog({
       return;
     }
     try {
+      setCreating(true);
       const res = await createWorkspace.mutateAsync(
-        workspaceCreateInput(name, selectedMembers, withRequirementGoal ? goal : undefined),
+        workspaceCreateInput(
+          name,
+          selectedMembers,
+          withRequirementGoal ? goal : undefined,
+          picker.repositories,
+        ),
       );
       created.current = true;
+      // The server project and welcome message already exist. A failed local
+      // grant can only be retried from that project's settings.
+      if (picker.draft) {
+        try {
+          await picker.adopt(res.workspace.id);
+        } catch {
+          toast.warning(t("workspaces.createdWithoutFolder"));
+        }
+      }
       if (res.onboarding_warning) toast.warning(t("projects.onboardingWarning"));
       onCreated?.({
         workspaceId: res.workspace.id,
@@ -138,6 +163,8 @@ export function CreateWorkspaceDialog({
       onOpenChange(false);
     } catch (err) {
       setError(friendlyCreateWorkspaceError(err));
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -145,7 +172,7 @@ export function CreateWorkspaceDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!createWorkspace.isPending) onOpenChange(next);
+        if (!creating) onOpenChange(next);
       }}
     >
       <DialogContent
@@ -165,7 +192,7 @@ export function CreateWorkspaceDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="project-form">
-          <fieldset disabled={createWorkspace.isPending} className="project-form-body">
+          <fieldset disabled={creating} className="project-form-body">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ch-name" required className="font-semibold">
                 {t("projects.name")}
@@ -198,6 +225,7 @@ export function CreateWorkspaceDialog({
                 />
               </div>
             )}
+            <LocalWorkspacePicker picker={picker} />
             {(memberCandidates.length > 0 || unavailableMembers.length > 0) && (
               <ProjectMemberChoices
                 label={withRequirementGoal ? t("projects.members") : t("workspaces.initialMembers")}
@@ -234,7 +262,7 @@ export function CreateWorkspaceDialog({
             ) : null}
             <Button
               type="button"
-              disabled={createWorkspace.isPending}
+              disabled={creating}
               variant="cancel"
               onClick={() => onOpenChange(false)}
             >
@@ -244,13 +272,14 @@ export function CreateWorkspaceDialog({
               type="submit"
               variant="primary"
               disabled={
-                createWorkspace.isPending ||
+                creating ||
+                picker.choosing ||
                 !name.trim() ||
                 nameCheck.blocking ||
                 unavailableMembers.length > 0
               }
             >
-              {createWorkspace.isPending ? t("projects.creating") : t("projects.create")}
+              {creating ? t("projects.creating") : t("projects.create")}
             </Button>
           </DialogFooter>
         </form>

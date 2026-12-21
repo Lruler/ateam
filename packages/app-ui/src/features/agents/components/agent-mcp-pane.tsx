@@ -33,8 +33,8 @@ import { Button } from "@/components/ui/button";
 import { ProfileSection } from "@/features/profile/profile-summary-sections";
 import { useAgentProfileMcp, useMcpProbe } from "../hooks/hooks";
 import { t, withStrong } from "@/lib/i18n";
+import { getPlatform } from "@/platform";
 import { CurrentChromeCard } from "./current-chrome-card";
-import { EgoBrowserCard } from "./ego-browser-card";
 import { ProfileFileEditor } from "./profile-file-editor";
 
 interface AgentMcpPaneProps {
@@ -144,8 +144,7 @@ function ProfileMcpScope({
         {supported ? <ConfigCheckButton raw={raw} runtime={runtime} /> : null}
       </header>
 
-      <EgoBrowserCard />
-      <CurrentChromeCard />
+      <CurrentChromeCard browser={getPlatform().browser} />
       {legacyChrome ? (
         <p className="text-xs text-text-muted">{t("agents.browserUseLegacy")}</p>
       ) : null}

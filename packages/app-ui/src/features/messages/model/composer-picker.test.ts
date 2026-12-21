@@ -1,3 +1,4 @@
+import { prepareMentionSend } from "./composer-mentions";
 import { describe, expect, it } from "vitest";
 import type {
   AgentDto,
@@ -16,7 +17,7 @@ import type { ChannelListItem } from "@/features/workspaces/hooks";
 import {
   buildMentionHumans,
   buildShorthandResolver,
-  buildViewerShorthandResolver,
+  privateMentions,
   canResolveShorthandNow,
   channelSourceStatusOf,
   detectTrigger,
@@ -24,10 +25,8 @@ import {
   filterMentionPeople,
   filterViewerChannels,
   formatPickInsertion,
-  mergeViewerMentionAgents,
   selectMentionCandidates,
   selectPickerView,
-  selectViewerMentionCandidates,
   viewerChannelPickerResult,
   type ChannelSlice,
   type ChannelSourceStatus,
@@ -710,121 +709,15 @@ describe("selectMentionCandidates", () => {
   });
 });
 
-describe("selectViewerMentionCandidates", () => {
-  // The viewer arm's `@` sections over the pre-merged set (#task:2147): split by
-  // agent id, the counterpart row files under "In this channel", the rest under
-  // "Other channels".
-  const mkAgent = (n: number) => agent({ id: `a-${n}`, name: `a${n}`, display_name: `A${n}` });
-
-  it("files the counterpart agent first (inConversation:true), the rest after (false)", () => {
-    const { items } = selectViewerMentionCandidates(
-      [
-        agent({ id: "a-1", name: "alice", display_name: "Alice" }),
-        agent({ id: "a-2", name: "bob", display_name: "Bob" }),
-      ],
-      "a-2",
-      "",
-    );
-    expect(items.map((i) => (i.kind === "agent" ? [i.agent.id, i.inConversation] : null))).toEqual([
-      ["a-2", true],
-      ["a-1", false],
+describe("private chat addressing", () => {
+  it("offers no candidates and preserves typed names, emails and old picks as text", () => {
+    expect(privateMentions.select("")).toEqual({ items: [], hiddenCount: 0 });
+    const draft = prepareMentionSend("问 @小满 @bob bob@example.com", [
+      { kind: "agent", handle: "alice", label: "@小满", start: 2 },
     ]);
-  });
-
-  it("leaves the in-section empty when the counterpart is null — never fabricated", () => {
-    const { items } = selectViewerMentionCandidates(
-      [
-        agent({ id: "a-1", name: "alice", display_name: "Alice" }),
-        agent({ id: "a-2", name: "bob", display_name: "Bob" }),
-      ],
-      null,
-      "",
-    );
-    expect(items.every((i) => i.kind === "agent" && !i.inConversation)).toBe(true);
-  });
-
-  it("leaves the in-section empty when the counterpart id is absent from the set", () => {
-    // Keyed by id: a counterpart id matching no row in the (already-merged) set
-    // files nothing into "In this channel" — never fabricated.
-    const { items } = selectViewerMentionCandidates(
-      [agent({ id: "a-1", name: "alice", display_name: "Alice" })],
-      "a-999",
-      "",
-    );
-    expect(items.every((i) => i.kind === "agent" && !i.inConversation)).toBe(true);
-  });
-
-  it("matches by name and display_name, case-insensitively", () => {
-    const { items } = selectViewerMentionCandidates(
-      [
-        agent({ id: "a-1", name: "alice", display_name: "Alice" }),
-        agent({ id: "a-2", name: "bob", display_name: "Bob" }),
-      ],
-      null,
-      "ALI",
-    );
-    expect(items.map((i) => (i.kind === "agent" ? i.agent.id : null))).toEqual(["a-1"]);
-  });
-
-  it('caps the "other" section at 10 but always keeps the counterpart', () => {
-    // 13 others + the counterpart. The counterpart shows regardless; the other
-    // section fills to 10, and the remaining 3 count into hiddenCount.
-    const owned = [
-      agent({ id: "a-cp", name: "cp", display_name: "Counterpart" }),
-      ...Array.from({ length: 13 }, (_, i) => mkAgent(i)),
-    ];
-    const { items, hiddenCount } = selectViewerMentionCandidates(owned, "a-cp", "");
-    expect(items).toHaveLength(11);
-    expect(items[0]).toEqual({
-      kind: "agent",
-      agent: agent({ id: "a-cp", name: "cp", display_name: "Counterpart" }),
-      inConversation: true,
-    });
-    expect(hiddenCount).toBe(3);
-  });
-});
-
-describe("mergeViewerMentionAgents", () => {
-  // The single merge truth the picker, avatar prefetch, and send-time resolver all
-  // read (#task:2147): the DM counterpart (a conversation fact, NOT gated on owning
-  // it) UNION the viewer's owned agents, counterpart first, deduped by id.
-  it("prepends a non-owned counterpart the viewer does not own", () => {
-    const cp = agent({ id: "a-cp", name: "cp", display_name: "Counterpart" });
-    const owned = [agent({ id: "a-1", name: "alice", display_name: "Alice" })];
-    expect(mergeViewerMentionAgents(cp, owned).map((a) => a.id)).toEqual(["a-cp", "a-1"]);
-  });
-
-  it("keeps the counterpart once, first, when it is also owned", () => {
-    const cp = agent({ id: "a-1", name: "alice", display_name: "Alice" });
-    const owned = [
-      agent({ id: "a-0", name: "zero", display_name: "Zero" }),
-      agent({ id: "a-1", name: "alice", display_name: "Alice" }),
-    ];
-    expect(mergeViewerMentionAgents(cp, owned).map((a) => a.id)).toEqual(["a-1", "a-0"]);
-  });
-
-  it("returns the owned set unchanged when there is no counterpart", () => {
-    const owned = [agent({ id: "a-1", name: "alice", display_name: "Alice" })];
-    expect(mergeViewerMentionAgents(null, owned)).toBe(owned);
-  });
-});
-
-describe("buildViewerShorthandResolver", () => {
-  // #task:2147 — mirrors buildShorthandResolver's "membership is the admission
-  // test", but agents-only: a handle outside the owned set is left as authored.
-  it("resolves an owned agent to agent, everyone else to null", () => {
-    const resolve = buildViewerShorthandResolver([agent({ name: "alice" })]);
-    expect(resolve("alice")).toBe("agent");
-    expect(resolve("elsewhere")).toBeNull();
-  });
-
-  it("is case-sensitive, like every other handle resolver", () => {
-    const resolve = buildViewerShorthandResolver([agent({ name: "alice" })]);
-    expect(resolve("Alice")).toBeNull();
-  });
-
-  it("resolves nothing when the owned set is empty", () => {
-    expect(buildViewerShorthandResolver([])("alice")).toBeNull();
+    expect(draft.canResolve(privateMentions.sourceKnown)).toBe(true);
+    expect(draft.highlights(privateMentions.resolveShorthand)).toEqual([]);
+    expect(draft.encode(privateMentions.resolveShorthand)).toBe("问 @小满 @bob bob@example.com");
   });
 });
 

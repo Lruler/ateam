@@ -10,7 +10,8 @@
     ".": "./src/index.ts",
     "./node-system-ca": "./src/node-system-ca.ts",
     "./browser-use": "./src/browser-use/index.ts",
-    "./ego-browser-setup": "./src/browser-use/ego-setup.ts",
+    "./browser-use/routing": "./src/browser-use/routing.ts",
+    "./browser-runtime": "./src/browser-use/browser-runtime.ts",
     "./daemon": "./src/daemon/index.ts",
     "./drivers": "./src/drivers/index.ts",
     "./outbound-protocol": "./src/outbound-protocol.ts",
@@ -30,6 +31,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
     "@ateam/shared": "workspace:*",
+    "smol-toml": "1.9.1",
     "ws": "^8.20.0",
     "yaml": "^2.9.0",
     "zod": "^3.23.8"

@@ -11,6 +11,7 @@ import { useUpdateAgent } from "../hooks/hooks";
 import { useAgentAvatarObjectUrl } from "../hooks/avatar-hooks";
 import { canEditAgentProfile } from "../model/permissions";
 import { isPrivilegedAgent } from "../model/agent-read";
+import { MemberTools } from "./member-tools";
 import { AgentProjects } from "./agent-projects";
 import { EditableAgentAvatar } from "./editable-agent-avatar";
 import { EditPencilButton } from "@/components/common/edit-pencil-button";
@@ -20,6 +21,7 @@ import { InlineTextarea } from "./inline-textarea";
 import { isBackendUnreachable, isUpdateRequired, useViewerUser } from "@/features/session/hooks";
 import { unknownComputerLabel } from "@/features/computers/model/host-display";
 import { t } from "@/lib/i18n";
+import { isGeneratedAgentHandle } from "@/lib/mention-resolution";
 import { useNav } from "@/router";
 
 interface AgentProfileCardProps {
@@ -42,6 +44,7 @@ export function AgentProfileCard({ agent }: AgentProfileCardProps): JSX.Element 
   const computerName = agent.host_label ?? unknownComputerLabel();
   const nav = useNav();
 
+  const generatedHandle = isGeneratedAgentHandle(agent.name);
   const [nameEditing, setNameEditing] = useState(false);
   const [descriptionEditing, setDescriptionEditing] = useState(false);
 
@@ -88,12 +91,14 @@ export function AgentProfileCard({ agent }: AgentProfileCardProps): JSX.Element 
                 />
               ) : null}
             </div>
-            <div
-              className="mt-1 truncate font-mono text-xs text-text-muted"
-              title={`@${agent.name}`}
-            >
-              @{agent.name}
-            </div>
+            {!generatedHandle && (
+              <div
+                className="mt-1 truncate font-mono text-xs text-text-muted"
+                title={`@${agent.name}`}
+              >
+                @{agent.name}
+              </div>
+            )}
           </div>
           <div className={cn("flex gap-1", descriptionEditing ? "items-start" : "items-center")}>
             <div className={cn("min-w-0 wrap-break-word", descriptionEditing && "flex-1")}>
@@ -167,11 +172,19 @@ export function AgentProfileCard({ agent }: AgentProfileCardProps): JSX.Element 
             {dayjs(agent.created_at).format("YYYY-MM-DD")}
           </span>
         </ProfileFact>
-        <ProfileFact icon={<ProfileCardIcon className="size-3.5" />} label="ID">
-          <span className="font-mono">{agent.id}</span>
-        </ProfileFact>
+        <details className="agent-technical-id">
+          <summary className="focus-outline">
+            <ProfileCardIcon className="size-3.5" aria-hidden />
+            {t("agentPage.technicalIdentity")}
+          </summary>
+          <div>
+            {generatedHandle && <code>@{agent.name}</code>}
+            <code>ID · {agent.id}</code>
+          </div>
+        </details>
       </ProfileFactBand>
 
+      {full && canEdit && <MemberTools key={"tools-" + full.id} agent={full} />}
       {full && <AgentProjects key={full.id} agentId={full.id} canEnroll={canEdit} />}
       {full && <ProfileMessageActivity subject={{ kind: "agent", id: agent.id }} />}
 

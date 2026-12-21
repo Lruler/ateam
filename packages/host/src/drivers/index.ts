@@ -32,6 +32,8 @@ export interface DriverSpawnContext {
   agentId: string;
   agentName: string;
   workspacePath: string;
+  /** External grants must never run managed-folder bootstrap mutations. */
+  externalWorkspace?: boolean;
   /** Host-resolved home for this agent's L1 role, memory and notes. Sandboxed
    * runtimes may need to allow it alongside a nested project workspace. */
   agentHomePath?: string;

@@ -1,5 +1,12 @@
 import { type FocusEvent, useCallback, useState } from "react";
-import { MembersIcon, AddReactionIcon, BookmarkIcon, ReplyIcon, ThreadIcon } from "@/icons";
+import {
+  ArrowUpRightIcon,
+  MembersIcon,
+  AddReactionIcon,
+  BookmarkIcon,
+  ReplyIcon,
+  ThreadIcon,
+} from "@/icons";
 import { t } from "@/lib/i18n";
 import { ReactionPicker } from "./reaction-picker";
 
@@ -18,6 +25,7 @@ export function MessageHoverToolbar({
   onPickerOpenChange,
   onReact,
   onReply,
+  onHandoff,
   onDelegate,
   onStartThread,
   saved,
@@ -27,6 +35,7 @@ export function MessageHoverToolbar({
   onPickerOpenChange: (open: boolean) => void;
   onReact?: (emoji: string) => void;
   onReply?: () => void;
+  onHandoff?: () => void;
   onDelegate?: () => void;
   onStartThread?: () => void;
   saved: boolean;
@@ -63,6 +72,13 @@ export function MessageHoverToolbar({
             (shown || focusWithin ? "pointer-events-auto opacity-100" : "opacity-0")
           }
         >
+          {onHandoff && (
+            <ActionButton
+              icon={<ArrowUpRightIcon className="size-3.5" aria-hidden />}
+              label={t("messages.handoff")}
+              onClick={onHandoff}
+            />
+          )}
           {onDelegate && (
             <button
               type="button"

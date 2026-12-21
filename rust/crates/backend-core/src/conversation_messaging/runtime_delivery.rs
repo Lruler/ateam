@@ -89,8 +89,21 @@ pub fn classify_delivery_instruction(
     }
 }
 
+/// Semantic coordinates only. The host must independently authorize the
+/// current computer, server, user and directory before using an external cwd.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ProjectExecution {
+    pub repository_ids: Vec<String>,
+    pub user_id: String,
+    pub workspace_id: String,
+    pub task_id: Option<String>,
+    pub run_id: Option<String>,
+    pub stage: Option<String>,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ClaimedInboxDelivery {
+    pub project_execution: Option<ProjectExecution>,
     id: InboxDeliveryId,
     seq: i64,
     presentation: String,
@@ -111,6 +124,7 @@ impl ClaimedInboxDelivery {
             presentation,
             instruction,
             task_request: false,
+            project_execution: None,
         }
     }
 

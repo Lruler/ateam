@@ -259,8 +259,10 @@ export function useConversationReadModel() {
       inheritedComposerDirectory(primaryPaneDescriptor, {
         workspaceName: workspaceNameById(primaryPaneDescriptor?.workspace_id ?? null),
         hasChannelNamespace: primaryPaneHasChannelNamespace,
+        fixedWorkspace:
+          primaryPaneDescriptor?.roster_policy === "fixed" ? selectedWorkspace : undefined,
       }),
-    [primaryPaneDescriptor, workspaceNameById, primaryPaneHasChannelNamespace],
+    [primaryPaneDescriptor, workspaceNameById, primaryPaneHasChannelNamespace, selectedWorkspace],
   );
   return {
     workspaces,

@@ -47,6 +47,8 @@ import {
 } from "@/features/channels/message-cache-core";
 
 export interface SendMessageInput {
+  /** Keep the routing reference and tool request in prose after file conversion. */
+  attachmentPreface?: string;
   logicalSend?: LogicalSend;
   content: string;
   quote?: MessageQuote;
@@ -366,9 +368,14 @@ export async function prepareSendMessageBody(opts: {
         `The body is over ${MAX_MESSAGE_CONTENT_LABEL} and has to be sent as an attachment, but this message already carries ${MAX_MESSAGE_ATTACHMENTS}. Remove one attachment, or shorten the body.`,
       );
     }
+    const preface = opts.input.attachmentPreface;
+    if (preface && messageContentExceedsLimit(preface + " ".repeat(256))) {
+      throw new Error("The requested abilities exceed the message limit.");
+    }
     convertedAttachment = await upload(opts.channelId, content);
     const kb = Math.round(convertedAttachment.size / 1024);
     content = `Sent the long body as a text attachment (${convertedAttachment.filename}, ${kb} KB)`;
+    if (preface) content = preface + "\n\n" + content;
   }
   const body: PreparedSendBody = { content };
   const attachmentRefs: Array<string | AttachmentRefInput> = [];

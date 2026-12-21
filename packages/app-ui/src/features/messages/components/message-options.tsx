@@ -3,6 +3,8 @@ import { CheckIcon } from "@/icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 
+import "./message-answers.css";
+
 const MAX_OTHER_TEXTAREA_HEIGHT = 180;
 
 function resizeOtherTextarea(el: HTMLTextAreaElement | null): void {
@@ -281,10 +283,11 @@ function OptionRow({
       )}
     >
       <OptionMark multi={multi} on={on} />
-      <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{children}</span>
+      <span data-option-label>{children}</span>
       {answererName ? (
         <span
           data-message-option-answerer
+          title={answererName}
           className="mt-px shrink-0 text-(length:--text-meta) text-text-muted"
         >
           {answererName}

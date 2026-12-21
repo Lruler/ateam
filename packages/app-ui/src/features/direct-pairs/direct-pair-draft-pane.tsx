@@ -1,5 +1,16 @@
 import { MobileNavigationSlot } from "@/components/layout/mobile-header-slot";
 import { useNativeBar } from "@/components/layout/native-page-bar";
+import {
+  AbilityChips,
+  AbilityPicker,
+  useAbilityStatus,
+} from "@/features/messages/components/composer-abilities";
+import {
+  encodeAbilities,
+  rememberAbilities,
+  type AbilityDraft,
+} from "@/features/messages/model/composer-abilities";
+import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
 import { DirectDraftSkeleton } from "./direct-draft-skeleton";
 import { getCurrentUserId } from "@/features/session/current-user";
 import { AnimatePresence } from "motion/react";
@@ -76,10 +87,21 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
   // spread through this effect: the pane holds two things that exist nowhere else
   // (the unsent text and the unread failure), and an automatic handoff while
   // either is live discards it.
+  const [abilities, selectAbilities] = useState<AbilityDraft>();
+  const abilityTrigger = useRef<HTMLButtonElement>(null);
+  const profile = targetQuery.profile;
+  const agent =
+    profile?.created_by_user_id === getCurrentUserId() &&
+    profile?.materialization_status === "active"
+      ? profile
+      : undefined;
+  const agents = agent ? [agent] : [];
+  const avatars = useAgentAvatarObjectUrls(agents);
+  const status = useAbilityStatus(agents, abilities);
   const trimmed = draft.trim();
   const handoff = decideDraftHandoff({
     existingPairId: existingPair?.conversation_id ?? null,
-    draftDirty: trimmed.length > 0 || files.length > 0,
+    draftDirty: trimmed.length > 0 || files.length > 0 || !!abilities,
     sendPending: initiate.isPending,
     sendFailed: initiate.isError,
   });
@@ -96,7 +118,8 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
   // While the send is in flight the draft is frozen: the request already holds
   // its text and files, so an edit now would be lost or sent unseen.
   const sending = initiate.isPending;
-  const sendDisabled = (trimmed.length === 0 && files.length === 0) || sending;
+  const sendDisabled =
+    status !== "ready" || (trimmed.length === 0 && files.length === 0) || sending;
   // Same label rule the pair's own header will use once it exists
   // (`presentCounterpart`): the display name when the participant set one, the handle
   // otherwise — so the title does not change under the user on convergence.
@@ -136,7 +159,7 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
 
   const submit = (text: string = draft): void => {
     const content = text.trim();
-    if (sending || (content.length === 0 && files.length === 0)) return;
+    if (status !== "ready" || sending || (content.length === 0 && files.length === 0)) return;
     const userId = getCurrentUserId();
     if (!userId) return;
     if (
@@ -149,14 +172,16 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
     }
     void initiate
       .mutateAsync({
-        content,
+        content: encodeAbilities(content, abilities, agent, "direct"),
         client_message_id: attemptRef.current.id,
         attachments: files.map((item) => ({ file: item.file!, label: item.label! })),
       })
       .then((ack) => {
         if (getCurrentUserId() !== userId) return;
         attemptRef.current = undefined;
+        if (abilities) rememberAbilities(abilities, userId);
         setDraft("");
+        selectAbilities(undefined);
         draftFiles.clear();
         onOpenPair(ack.message.conversation_id);
       })
@@ -172,7 +197,7 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
   const [accessoryHeight, setAccessoryHeight] = useState(0);
   const accessoryRef = useRef<HTMLDivElement>(null);
   const nativeHostRef = useRef<HTMLDivElement>(null);
-  useNativeComposer({
+  const nativeEditor = useNativeComposer({
     host: nativeHostRef,
     shown: nativeComposer && counterpart !== null,
     draftKey: `direct-draft:${target.kind}:${target.id}`,
@@ -274,6 +299,17 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
   // `isComposing` alone is unreliable on some Chinese/Japanese IMEs.
   const [composing, setComposing] = useState(false);
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (
+      e.key === "/" &&
+      (e.metaKey || e.ctrlKey) &&
+      !composing &&
+      !e.nativeEvent.isComposing &&
+      abilityTrigger.current
+    ) {
+      e.preventDefault();
+      abilityTrigger.current.click();
+      return;
+    }
     if (e.key !== "Enter") return;
     if (e.shiftKey) return;
     if (composing || e.nativeEvent.isComposing) return;
@@ -281,6 +317,24 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
     submit();
   };
 
+  const controls = {
+    agents,
+    selected: abilities,
+    disabled: sending,
+    invalid: status === "invalid",
+    change: (next: AbilityDraft | undefined) => {
+      attemptRef.current = undefined;
+      selectAbilities(next);
+    },
+    resume: () => {
+      if (nativeComposer) nativeEditor.focusText(draft, draft.length);
+      else textareaRef.current?.focus();
+    },
+  };
+  const tools = agent ? (
+    <AbilityPicker {...controls} avatars={avatars} triggerRef={abilityTrigger} />
+  ) : null;
+  const references = <AbilityChips {...controls} />;
   const sendError = initiate.isError ? (
     <div className="mb-2 text-xs text-error" role="alert">
       {friendlyInitiateError(initiate.error, title, files.length > 0)}
@@ -376,6 +430,8 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
           <div ref={accessoryRef} data-native-composer-accessory>
             {sendError}
             {tray}
+            {references}
+            {tools}
           </div>
         </div>
       ) : (
@@ -396,6 +452,7 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
             data-composer-shell
             className="flex flex-col overflow-hidden rounded-(--control-radius) border border-border-subtle bg-bg-floating focus-within:border-border-focus"
           >
+            {references}
             <div data-composer-editor>
               <textarea
                 ref={textareaRef}
@@ -427,16 +484,19 @@ export function DirectPairDraftPane({ target, onOpenPair }: DirectPairDraftPaneP
               }}
             />
             <div data-composer-toolbar className="flex items-center justify-between px-2 py-1.5">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={sending || files.length >= MAX_ATTACHMENTS}
-                title={t("directPairs.attachAFile")}
-                aria-label={t("directPairs.attachAFile")}
-                className={COMPOSER_TOOL_CLASS}
-              >
-                <AttachFileIcon className="size-4" />
-              </button>
+              <div className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={sending || files.length >= MAX_ATTACHMENTS}
+                  title={t("directPairs.attachAFile")}
+                  aria-label={t("directPairs.attachAFile")}
+                  className={COMPOSER_TOOL_CLASS}
+                >
+                  <AttachFileIcon className="size-4" />
+                </button>
+                {tools}
+              </div>
               <Button
                 type="submit"
                 variant="default"

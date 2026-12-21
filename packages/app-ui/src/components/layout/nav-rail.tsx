@@ -124,7 +124,7 @@ export function NavRail({
                 onClick={onOpenTasks}
               >
                 <TaskIcon className="size-4" aria-hidden />
-                <span>{t("ui.tasks")}</span>
+                <span>{t("ui.tasks") === "任务" ? "我的任务" : "My tasks"}</span>
               </button>
               <button
                 type="button"

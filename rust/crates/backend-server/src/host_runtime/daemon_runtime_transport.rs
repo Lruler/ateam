@@ -301,6 +301,7 @@ where
             handoff,
             &batch,
             self.plane.supports_task_activity(),
+            self.plane.supports_project_execution(),
         );
         match self
             .plane
@@ -315,6 +316,14 @@ where
         {
             Ok(result) => match delivery_disposition(&result) {
                 DeliveryDisposition::Accepted => Ok(()),
+                DeliveryDisposition::ProjectBusy => {
+                    rollback_batch(&self.data, self.plane.host_id(), &batch).await?;
+                    // The task remains pending in SQLite. An otherwise idle
+                    // recipient waiting for a folder is not a crashed runtime.
+                    Err(RuntimeDispatchFailure::NothingToDeliver(
+                        DeliveryTransportError::ProjectBusy,
+                    ))
+                }
                 DeliveryDisposition::Refused => {
                     rollback_batch(&self.data, self.plane.host_id(), &batch).await?;
                     Err(RuntimeDispatchFailure::ProvenNotDispatched(
@@ -373,6 +382,7 @@ async fn rollback_batch<D: RuntimeInboxCustodyPort>(
 
 #[derive(Debug)]
 pub(crate) enum DeliveryTransportError {
+    ProjectBusy,
     NoPending,
     StaleCustody,
     Transitioning,
@@ -386,6 +396,7 @@ pub(crate) enum DeliveryTransportError {
 impl fmt::Display for DeliveryTransportError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
+            Self::ProjectBusy => "project folder is in use by another turn",
             Self::NoPending => "runtime inbox has no pending delivery",
             Self::StaleCustody => "runtime custody changed before inbox claim",
             Self::Transitioning => "runtime transition fenced the inbox claim",
@@ -412,6 +423,7 @@ fn runtime_deliver_params(
     handoff: &RuntimeStartHandoff,
     batch: &ClaimedInboxBatch,
     task_activity: bool,
+    project_execution: bool,
 ) -> Value {
     let deliveries = batch
         .deliveries()
@@ -425,6 +437,16 @@ fn runtime_deliver_params(
                     "instruction": instruction_wire(delivery.instruction()),
                 }
             });
+            if project_execution && let Some(execution) = &delivery.project_execution {
+                wire["project_execution"] = json!({
+                    "user_id": execution.user_id,
+                    "workspace_id": execution.workspace_id,
+                    "repository_ids": execution.repository_ids,
+                    "task_id": execution.task_id,
+                    "run_id": execution.run_id,
+                    "stage": execution.stage,
+                });
+            }
             if task_activity && delivery.is_task_request() {
                 wire["task_request"] = json!(true);
             }
@@ -500,6 +522,7 @@ pub(crate) fn compose_delivery_text(batch: &ClaimedInboxBatch) -> String {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum DeliveryDisposition {
+    ProjectBusy,
     Accepted,
     Refused,
     Invalid,
@@ -515,6 +538,9 @@ pub(crate) fn delivery_disposition(value: &Value) -> DeliveryDisposition {
             DeliveryDisposition::Accepted
         }
         Some("refused") => match value.get("reason").and_then(Value::as_str) {
+            Some("project_busy") if exact_keys(value, &["disposition", "reason"]) => {
+                DeliveryDisposition::ProjectBusy
+            }
             Some("startup_pending" | "draining")
                 if exact_keys(value, &["disposition", "reason"]) =>
             {

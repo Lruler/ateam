@@ -69,6 +69,7 @@ export interface CreateTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Where the task will be created — see {@link CreateTaskTarget}. */
   target: CreateTaskTarget;
+  onCommission?: (project: string, channel: string) => void;
   /** Owner performs the create and any post-success navigation. Resolve to let
    *  the dialog close + reset; reject to keep it open and surface the message. */
   onSubmit: (values: CreateTaskFormValues) => Promise<void>;
@@ -94,6 +95,7 @@ export function CreateTaskDialog({
   open,
   onOpenChange,
   target,
+  onCommission,
   onSubmit,
 }: CreateTaskDialogProps): JSX.Element {
   const [title, setTitle] = useState("");
@@ -104,6 +106,10 @@ export function CreateTaskDialog({
 
   // In a locked target the pair conversation IS the destination — the local
   // channelId state and its picker exist only in the `pick` target.
+  const room =
+    target.kind === "pick"
+      ? target.channelOptions.find((c) => c.id === channelId && c.group === "workspace")
+      : undefined;
   const locked = target.kind === "locked";
   const defaultChannelId = target.kind === "pick" ? target.defaultChannelId : null;
   // The conversation the create will target: fixed to the pair in a locked
@@ -201,6 +207,18 @@ export function CreateTaskDialog({
                 value={channelId}
                 onChange={setChannelId}
               />
+              {room && onCommission && !title && !body && (
+                <button
+                  type="button"
+                  className="text-xs text-accent self-start"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onCommission(room.workspaceId, room.id);
+                  }}
+                >
+                  {t("ui.tasks") === "任务" ? "改为双人协作派工" : "Assign to two agents"} ↗
+                </button>
+              )}
             </div>
           )}
 

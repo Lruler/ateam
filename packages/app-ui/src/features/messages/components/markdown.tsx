@@ -39,6 +39,8 @@ import { t, useLocale } from "@/lib/i18n";
 
 interface MarkdownProps {
   content: string;
+  /** Private chats keep typed @names literal. Historical canonical references still resolve. */
+  plainAtNames?: boolean;
   /** Forwarded to inline `<Mention>` so the agent popover can show
    *  per-conversation presence + retry. Optional — system messages outside
    *  a chat context omit it. */
@@ -142,6 +144,7 @@ interface MarkdownProps {
  */
 function MarkdownInner({
   content,
+  plainAtNames = false,
   conversationId,
   agentsByName,
   agentAvatarUrls,
@@ -256,6 +259,7 @@ function MarkdownInner({
               typeof href === "string" && href.startsWith(MENTION_PREFIX)
                 ? decodeURIComponent(href.slice(MENTION_PREFIX.length))
                 : null;
+            if (plainAtNames && mentionName !== null) return <>@{mentionName}</>;
             // Export / screenshot path: every reachable href shape
             // collapses to a styled span. Internal-scheme chips keep
             // their accent class so visual fidelity is preserved, but

@@ -74,7 +74,7 @@ const agentWorkspaceTreeKey = (id: string, scope: string) =>
 const agentWorkspaceFileKey = (id: string, scope: string, path: string) =>
   ["agents", id, "workspace", "file", scope, path] as const;
 export const agentRuntimeStateKey = (id: string) => ["agents", id, "runtime-state"] as const;
-const agentSchedulesKey = (id: string, status: ScheduleListStatusFilter) =>
+const agentSchedulesKey = (id: string, status: ScheduleListStatusFilter | "issues") =>
   ["agents", id, "schedules", status] as const;
 /**
  * List agents the viewer can see. Default = the full `canViewAgent` ACL set
@@ -620,6 +620,7 @@ export function useWriteAgentProfileFile(agentId: string) {
       }),
     onSuccess: async (_, edit) => {
       await Promise.all([
+        qc.invalidateQueries({ queryKey: ["agents", agentId, "abilities"] }),
         qc.invalidateQueries({ queryKey: agentWorkspaceTreeKey(agentId, "home") }),
         qc.invalidateQueries({ queryKey: agentWorkspaceFileKey(agentId, "home", edit.path) }),
         ...(edit.path === "mcp.json"
@@ -660,6 +661,7 @@ export function useCurrentChromeConfig(agentId: string) {
     retry: false,
     onMutate: () => qc.cancelQueries({ queryKey }),
     onSuccess: (raw) => qc.setQueryData(queryKey, raw),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["agents", agentId, "abilities"] }),
     // A write may have succeeded even if its confirmation read failed.
     onError: () => {
       void qc.invalidateQueries({ queryKey });
@@ -1007,7 +1009,7 @@ export function useDeleteAgent() {
  *  HTTP traffic on the much slower human read cadence. */
 export function useAgentSchedules(
   agentId: string | null,
-  status: ScheduleListStatusFilter = "active",
+  status: ScheduleListStatusFilter | "issues" = "active",
 ) {
   return useQuery({
     queryKey: agentId
@@ -1016,12 +1018,19 @@ export function useAgentSchedules(
     enabled: !!agentId,
     queryFn: async () => {
       const res = await api<{ schedules: ScheduleDto[] }>(
-        `${apiPaths.agentSchedules(agentId!)}?status=${status}`,
+        `${apiPaths.agentSchedules(agentId!)}?status=${status === "issues" ? "all&issues=1" : status}`,
       );
       return res.schedules;
     },
     staleTime: 5_000,
     refetchInterval: 30_000,
+  });
+}
+
+export function invalidateAutomationLibraries(qc: QueryClient) {
+  return qc.invalidateQueries({
+    queryKey: ["workspaces"],
+    predicate: (q) => q.queryKey[2] === "automations",
   });
 }
 
@@ -1039,9 +1048,12 @@ export function useCancelAgentSchedule(agentId: string | null) {
       );
       return res.schedule;
     },
-    onSuccess: () => {
+    onSettled: async () => {
       if (!agentId) return;
-      qc.invalidateQueries({ queryKey: ["agents", agentId, "schedules"] });
+      await Promise.all([
+        invalidateAutomationLibraries(qc),
+        qc.invalidateQueries({ queryKey: ["agents", agentId, "schedules"] }),
+      ]);
     },
   });
 }

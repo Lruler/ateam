@@ -23,6 +23,7 @@ import {
 } from "@/features/tasks/components/task-detail-shared";
 import { Markdown } from "@/features/messages/components/markdown";
 import { useTaskDetail } from "@/features/tasks/hooks/hooks";
+import { TaskReview } from "@/features/tasks/components/task-review";
 import { TaskHistorySection } from "@/features/tasks/components/task-history-section";
 import {
   classifyTaskDetailFailure,
@@ -451,6 +452,9 @@ function TaskDetailBody({
             </div>
           )}
           <TaskPrivateWork detail={detail} disabled={busy} />
+          {onEditField && (
+            <TaskReview key={detail.id} detail={detail} disabled={busy || editingField !== null} />
+          )}
           <TaskHistorySection taskId={detail.id} />
         </div>
 

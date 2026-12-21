@@ -26,8 +26,10 @@ interface AgentSchedulesCardProps {
   agentId: string;
 }
 
-const statusFilters = (): Array<{ value: ScheduleListStatusFilter; label: string }> => [
+type CardFilter = ScheduleListStatusFilter | "issues";
+const statusFilters = (): Array<{ value: CardFilter; label: string }> => [
   { value: "active", label: t("agents.active") },
+  { value: "issues", label: t("agents.scheduleIssues") },
   { value: "all", label: t("agents.all") },
   { value: "done", label: t("agents.done") },
   { value: "cancelled", label: t("agents.cancelled2") },
@@ -44,11 +46,10 @@ const scheduleStatusLabels = {
 
 export function AgentSchedulesCard({ agentId }: AgentSchedulesCardProps): JSX.Element {
   useLocale();
-  const [filter, setFilter] = useState<ScheduleListStatusFilter>("active");
+  const [filter, setFilter] = useState<CardFilter>("active");
   const query = useAgentSchedules(agentId, filter);
-  const cancel = useCancelAgentSchedule(agentId);
-
-  const rows = query.data ?? [];
+  const entries = query.isError ? [] : (query.data ?? []);
+  const rows = filter === "issues" ? entries.filter(scheduleProblem) : entries;
   const filters = statusFilters();
 
   return (
@@ -81,12 +82,7 @@ export function AgentSchedulesCard({ agentId }: AgentSchedulesCardProps): JSX.El
       ) : rows.length > 0 ? (
         <ul className="schedule-list">
           {rows.map((row) => (
-            <ScheduleItem
-              key={row.id}
-              row={row}
-              cancelling={cancel.isPending && cancel.variables === row.id}
-              onCancel={() => cancel.mutate(row.id)}
-            />
+            <ScheduleItem key={row.id} row={row} agentId={agentId} />
           ))}
         </ul>
       ) : !query.isError ? (
@@ -107,15 +103,14 @@ export function AgentSchedulesCard({ agentId }: AgentSchedulesCardProps): JSX.El
   );
 }
 
-function ScheduleItem({
-  row,
-  cancelling,
-  onCancel,
-}: {
-  row: ScheduleDto;
-  cancelling: boolean;
-  onCancel: () => void;
-}): JSX.Element {
+export function scheduleProblem(row: ScheduleDto) {
+  if (row.status === "cancelled") return null;
+  if (row.status === "failed") return row.failure_reason || t("agents.failed2");
+  return row.consecutive_failure_count > 0 ? row.last_failure_reason || t("agents.failed2") : null;
+}
+function ScheduleItem({ row, agentId }: { row: ScheduleDto; agentId: string }): JSX.Element {
+  const cancel = useCancelAgentSchedule(agentId);
+  const problem = scheduleProblem(row);
   const cancellable = row.status === "pending" || row.status === "firing";
 
   return (
@@ -126,8 +121,8 @@ function ScheduleItem({
       {cancellable && (
         <button
           type="button"
-          onClick={onCancel}
-          disabled={cancelling}
+          onClick={() => cancel.mutate(row.id)}
+          disabled={cancel.isPending}
           className="schedule-action schedule-cancel focus-outline"
           aria-label={t("agents.cancelSchedule")}
           title={t("agents.cancelSchedule")}
@@ -138,8 +133,14 @@ function ScheduleItem({
       <div className="schedule-metadata">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <span className="sr-only">{t("agents.scheduleStatus")} </span>
-          <span className="schedule-status-dot" data-status={row.status} aria-hidden />
-          {t(scheduleStatusLabels[row.status])}
+          <span
+            className="schedule-status-dot"
+            data-status={problem ? "failed" : row.status}
+            aria-hidden
+          />
+          {problem && row.status === "done"
+            ? t("agents.scheduleEndedFailure")
+            : t(scheduleStatusLabels[row.status])}
         </span>
         {row.status === "pending" && (
           <time
@@ -155,6 +156,32 @@ function ScheduleItem({
         <ScheduleTiming row={row} />
         <ScheduleTarget label={row.target_label} conversationId={row.target_conversation_id} />
       </div>
+      {problem && (
+        <div className="schedule-metadata text-error" role="status">
+          <span>
+            {t("agents.wakeFailures", { count: Math.max(row.consecutive_failure_count || 0, 1) })} ·{" "}
+            {problem}
+          </span>
+          {row.last_failure_at != null && (
+            <time dateTime={dayjs(row.last_failure_at).toISOString()}>
+              {dayjs(row.last_failure_at).format("MM-DD HH:mm")}
+            </time>
+          )}
+        </div>
+      )}
+      {cancel.isError && cancellable && (
+        <div className="schedule-metadata" role="alert">
+          <span className="text-error">{t("agents.cancelFailed")}</span>
+          <button
+            className="focus-outline"
+            type="button"
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate(row.id)}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      )}
     </li>
   );
 }
@@ -250,8 +277,8 @@ function ScheduleFilters({
   onChange,
 }: {
   filters: ReturnType<typeof statusFilters>;
-  value: ScheduleListStatusFilter;
-  onChange: (next: ScheduleListStatusFilter) => void;
+  value: CardFilter;
+  onChange: (next: CardFilter) => void;
 }): JSX.Element {
   return (
     <div className="schedule-filters" role="group" aria-label={t("agents.scheduleStatus")}>

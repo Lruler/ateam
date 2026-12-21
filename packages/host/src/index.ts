@@ -220,3 +220,8 @@ export {
  * filesystem handler and template implementation remain daemon-owned.
  */
 export { AgentMaterializeError } from './daemon/agent-materialize/index.js';
+export {
+  ProjectWorkspaceStore,
+  type ProjectWorkspaceGrant,
+  type ProjectWorkspaceExecution,
+} from './project-workspace.js';

@@ -1,3 +1,5 @@
+import { PrivateProjectDialog } from "@/features/workspaces/private-project-dialog";
+import { copy as projectCopy } from "@/features/workspaces/delivery-model";
 import { AnimatePresence } from "motion/react";
 import {
   useCallback,
@@ -18,7 +20,7 @@ import { MagicMark, playMagicMoment } from "@/features/tasks/message-delegation/
 import { useOpenLeadCollaboration } from "@/features/tasks/message-delegation/action-context";
 import { AttachFileIcon, GroupChatIcon, MentionIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import type { ComposerDirectory } from "@/features/conversations/pane-mode";
+import { composerAudience, type ComposerDirectory } from "@/features/conversations/pane-mode";
 import { useServerEnvironment } from "@/features/session/server-environment";
 import { getCurrentUserId } from "@/features/session/current-user";
 import {
@@ -48,6 +50,7 @@ import {
 } from "../model/composer-picker";
 import { MAX_ATTACHMENTS, shouldInterceptOversizedPaste } from "../model/oversize-paste";
 import { ComposerActivityHeader } from "./composer-activity-header";
+import { AbilityChips, AbilityPicker, useAbilityStatus } from "./composer-abilities";
 import { ComposerLeadRecipient } from "./composer-lead-controls";
 import { MessageQuotePreview } from "./message-quote";
 import { PickerMenu } from "./composer-picker-menu";
@@ -75,14 +78,14 @@ interface ComposerProps {
   /** The conversation can never accept another message (a direct pair whose
    *  counterpart is gone). */
   readOnly?: boolean;
-  /** Personal Agent conversations use a workspace directory with private chat copy. */
-  privateChat?: boolean;
   /** Limits the activity bubble to these agents; null shows all. */
   activityAgentIds?: readonly string[] | null;
   /** Another view covers the composer (a view tab in front of the chat). */
   covered?: boolean;
   replyRef?: Ref<ComposerReplyHandle>;
   leadAgents?: readonly AgentDto[];
+  onCommission?: () => void;
+  personalHome?: boolean;
   leadQuestionMessageId?: string;
 }
 
@@ -119,22 +122,29 @@ export function Composer({
   disabled: disabledProp,
   archived = false,
   readOnly = false,
-  privateChat = false,
   activityAgentIds,
   covered = false,
   replyRef,
   leadAgents,
+  onCommission,
+  personalHome,
   leadQuestionMessageId,
 }: ComposerProps): JSX.Element {
   // Every send and attach path gates on one flag; only the placeholder tells
   // the reasons apart.
   const disabled = disabledProp || archived || readOnly;
+  const audience = composerAudience(directory);
+  const privateChat = audience.kind === "private" || !!personalHome;
+  const [projectDialog, openProjectDialog] = useState(false);
+  const offersMentions = audience.kind === "group";
   const sources = useComposerDirectory(directory, conversationId);
   const environment = useServerEnvironment();
   const composer = useComposerDraft({
     conversationId,
     threadRootId,
     disabled,
+    abilityAgents: sources.abilityAgents,
+    mentionAbilityOwner: directory.kind === "workspace" && !privateChat,
     mentionSource: sources.mentionSource,
     legacyAgentLabels: sources.legacyAgentLabels,
     refetchMentionResolver: sources.refetchMentionResolver,
@@ -169,6 +179,17 @@ export function Composer({
     leadAgents?.find((agent) => agent.id === preferredLeadId) ?? leadAgents?.[0];
   const leadAgent = leadAgents?.find((agent) => agent.id === leadDraft?.agentId);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abilityButton = useRef<HTMLButtonElement>(null);
+  const abilityAgents = sources.abilityAgents.filter(
+    (a) =>
+      (!leadMode || leadAgent?.id === a.id) &&
+      (!activityAgentIds || activityAgentIds.includes(a.id)),
+  );
+  const abilityWorkspace =
+    directory.kind === "workspace" && !privateChat ? directory.workspaceId : undefined;
+  const abilityStatus = useAbilityStatus(abilityAgents, composer.abilities, abilityWorkspace);
+  const unavailableAbility =
+    abilityStatus !== "ready" || (!!composer.abilities && !!alignmentQuestion);
   const native = useNativeComposerPlatform();
   const mentionRanges = useMemo(
     () =>
@@ -199,21 +220,21 @@ export function Composer({
 
   useComposerMentionDeletion(ref, referenceRanges, composing);
 
-  const offersMentions = directory.kind !== "withheld";
   const offersChannels = sources.channelSource.offersChannels;
   const trigger = useMemo(() => {
     const match = composing ? null : detectTrigger(draft, caret);
+    if (match?.kind === "@" && !offersMentions) return null;
     if (match && links.some((r) => r.kind === "link" && r.start <= match.pos && match.pos < r.end))
       return null;
     if (match && mentions.some((m) => m.start <= match.pos && match.pos < m.start + m.label.length))
       return null;
     return match;
-  }, [draft, caret, composing, mentions, links]);
+  }, [draft, caret, composing, mentions, links, offersMentions]);
   const { items, hiddenCount, channelStatus } = useMemo(
     () => selectPickerView(trigger, sources.mentionSource, sources.channelSource),
     [trigger, sources.mentionSource, sources.channelSource],
   );
-  const peopleSections = directory.kind !== "withheld" && trigger?.kind === "@";
+  const peopleSections = offersMentions && trigger?.kind === "@";
   // Cross-workspace channel rows name their workspace.
   const showChannelWorkspace = directory.kind === "viewer" && trigger?.kind === "#";
   // `#` opens on zero rows while its source loads, so loading does not read as
@@ -226,6 +247,7 @@ export function Composer({
     [items, hiddenCount, channelStatus, peopleSections, showChannelWorkspace],
   );
   const sendDisabled =
+    unavailableAbility ||
     disabled ||
     composer.sending ||
     leadSending ||
@@ -247,7 +269,7 @@ export function Composer({
         ? t("messages.thisConversationIsClosed")
         : threadRootId
           ? t("messages.replyToThread")
-          : privateChat || directory.kind === "viewer"
+          : privateChat
             ? t("messages.sendDirectMessage")
             : t("messages.message");
   const nativeComposer = useNativeComposer({
@@ -340,11 +362,11 @@ export function Composer({
   }, [covered, disabled, draftKey, native, sendWithContext]);
   const insertMention = useEventCallback((handle: string) => insertAtCaret(`@${handle} `, /\S$/));
   useEffect(() => {
-    if (disabled || covered) return;
+    if (!offersMentions || disabled || covered) return;
     return onMentionInComposer(draftKey, (handle) => {
       if (native || ref.current?.getClientRects().length) insertMention(handle);
     });
-  }, [draftKey, disabled, covered, native, insertMention]);
+  }, [draftKey, disabled, covered, native, insertMention, offersMentions]);
 
   /** Applies an edit made outside typing, then puts focus and the caret back
    *  after React writes the value (a selection set before that is lost). */
@@ -411,6 +433,7 @@ export function Composer({
   }
 
   function insertTrigger(kind: "@" | "#"): void {
+    if (kind === "@" && !offersMentions) return;
     setDismissedPos(null);
     insertAtCaret(kind, /[\w/]$/);
   }
@@ -470,6 +493,16 @@ export function Composer({
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>): void {
+    if (
+      e.key === "/" &&
+      (e.metaKey || e.ctrlKey) &&
+      !e.nativeEvent.isComposing &&
+      abilityButton.current
+    ) {
+      e.preventDefault();
+      abilityButton.current.click();
+      return;
+    }
     if (menuOpen && !dismissed) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -528,7 +561,10 @@ export function Composer({
       selectLead(undefined);
     } else {
       const saved = loadPreferredLead(preferenceKey);
-      const candidate = leadAgents?.find((agent) => agent.id === saved) ?? preferredLead;
+      const candidate =
+        leadAgents?.find((agent) => agent.id === composer.abilities?.agentId) ??
+        leadAgents?.find((agent) => agent.id === saved) ??
+        preferredLead;
       if (candidate) {
         if (saved) setPreferredLeadId(saved);
         selectLead(candidate.id);
@@ -539,6 +575,10 @@ export function Composer({
 
   function selectLead(agentId: string | undefined): void {
     if (readComposerLeadDraft(draftKey)?.sending) return;
+    if (agentId && composer.abilities && composer.abilities.agentId !== agentId) {
+      composer.setAbilities(undefined);
+      toast(t("messages.abilitySwitched"));
+    }
     writeComposerLeadDraft(draftKey, agentId ? { agentId } : undefined);
   }
 
@@ -548,7 +588,7 @@ export function Composer({
   }
 
   function sendCurrentDraft(): void {
-    if (disabled || covered) return;
+    if (disabled || covered || unavailableAbility) return;
     if (alignmentQuestion) {
       if (sendDisabled || !threadRootId) return;
       void composer
@@ -666,13 +706,35 @@ export function Composer({
     <MessageQuotePreview quote={composer.quote} onDismiss={() => composer.setQuote(undefined)} />
   ) : null;
 
+  const abilityProps = {
+    agents: abilityAgents,
+    selected: composer.abilities,
+    invalid: abilityStatus === "invalid",
+    change: composer.setAbilities,
+    disabled: disabled || !!covered || composer.sending || leadSending,
+    resume: resumeEditing,
+  };
+  const abilityControl =
+    !alignmentQuestion && abilityAgents.length > 0 ? (
+      <AbilityPicker
+        {...abilityProps}
+        avatars={sources.agentAvatarUrls}
+        workspaceId={abilityWorkspace}
+        triggerRef={abilityButton}
+        preferred={
+          abilityAgents.find((a) => mentions.some((m) => m.kind === "agent" && m.handle === a.name))
+            ?.id
+        }
+      />
+    ) : null;
+  const abilityChips = <AbilityChips {...abilityProps} />;
   const alignmentControl =
     threadRootId && (leadQuestionMessageId || alignmentQuestion) ? (
       <button
         type="button"
         className="cw-compose-lead-toggle"
         aria-pressed={!!alignmentQuestion}
-        disabled={disabled || covered || composer.sending}
+        disabled={disabled || covered || composer.sending || !!composer.abilities}
         title={t(
           alignmentQuestion
             ? "conversationShell.leadAlignmentOff"
@@ -689,7 +751,7 @@ export function Composer({
     ) : null;
 
   const leadControls =
-    !threadRootId && (preferredLead || leadMode) ? (
+    !privateChat && !threadRootId && (preferredLead || leadMode) ? (
       <div className="cw-compose-lead-tools">
         <button
           ref={leadFeedback}
@@ -727,7 +789,13 @@ export function Composer({
           <div ref={accessoryRef} data-native-composer-accessory>
             {replyPreview}
             {tray}
-            {leadControls && <div className="cw-compose-native-lead">{leadControls}</div>}
+            {abilityChips}
+            {(abilityControl || leadControls) && (
+              <div className="cw-compose-native-lead">
+                {abilityControl}
+                {leadControls}
+              </div>
+            )}
           </div>
         )}
         {lightbox}
@@ -763,6 +831,7 @@ export function Composer({
           className="flex flex-col overflow-hidden rounded-(--control-radius) border border-border-subtle bg-bg-floating focus-within:border-border-focus"
         >
           {replyPreview ? <div className="mx-2 mt-2">{replyPreview}</div> : null}
+          {abilityChips}
           <div data-composer-editor>
             <textarea
               ref={ref}
@@ -849,7 +918,31 @@ export function Composer({
                   <GroupChatIcon className="size-4" />
                 </button>
               ) : null}
+              {abilityControl}
               {leadControls}
+              {privateChat && !threadRootId && (
+                <>
+                  <button
+                    type="button"
+                    disabled={disabled || covered}
+                    className="cw-compose-lead-toggle"
+                    onClick={() => openProjectDialog(true)}
+                  >
+                    {projectCopy("关联项目", "Project")}
+                  </button>
+                  {projectDialog && <PrivateProjectDialog close={() => openProjectDialog(false)} />}
+                </>
+              )}
+              {onCommission && !privateChat && !threadRootId && !leadMode && (
+                <button
+                  type="button"
+                  className="cw-compose-lead-toggle"
+                  onClick={onCommission}
+                  disabled={disabled || covered || composer.sending}
+                >
+                  {t("ui.tasks") === "任务" ? "派工" : "Assign"}
+                </button>
+              )}
             </div>
             <Button
               type="submit"

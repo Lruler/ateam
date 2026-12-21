@@ -1,6 +1,4 @@
-import { useRef, useState } from "react";
-import { parseLocalPreviewUrl } from "@ateam/shared";
-import { ArrowUpRightIcon, GlobeIcon, SidebarCloseIcon, SidebarOpenIcon } from "@/icons";
+import { SidebarCloseIcon, SidebarOpenIcon } from "@/icons";
 import { t } from "@/lib/i18n";
 import type { LocalPreview } from "./local-preview-context";
 import "./studio-tools.css";
@@ -32,52 +30,5 @@ export function WorkbenchSidebarButton({
     >
       <Icon aria-hidden />
     </button>
-  );
-}
-
-export function StudioAddressBar({ initial, preview }: { initial: string; preview: LocalPreview }) {
-  const [address, setAddress] = useState(initial),
-    [invalid, setInvalid] = useState(false);
-  const open = useRef<HTMLButtonElement>(null);
-  return (
-    <div className="studio-address">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const url = parseLocalPreviewUrl(address.trim());
-          if (!url) {
-            setInvalid(true);
-            return;
-          }
-          setInvalid(false);
-          if (open.current) preview.open(url.href, open.current);
-        }}
-      >
-        <GlobeIcon aria-hidden />
-        <input
-          type="text"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-label={t("messages.studioAddress")}
-          aria-invalid={invalid}
-          placeholder="http://localhost:3000"
-          value={address}
-          onChange={(e) => {
-            setAddress(e.target.value);
-            setInvalid(false);
-          }}
-        />
-        <button
-          ref={open}
-          type="submit"
-          aria-label={t("messages.studioOpenAddress")}
-          title={t("messages.studioOpenAddress")}
-        >
-          <ArrowUpRightIcon aria-hidden />
-        </button>
-      </form>
-      {invalid && <p role="alert">{t("messages.studioLocalOnly")}</p>}
-    </div>
   );
 }

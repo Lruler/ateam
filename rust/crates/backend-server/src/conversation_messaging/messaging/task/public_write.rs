@@ -20,15 +20,6 @@
 
 use std::sync::Arc;
 
-use axum::{
-    Json, Router,
-    extract::{MatchedPath, Path, State},
-    http::StatusCode,
-    response::{IntoResponse, Response},
-    routing::post,
-};
-use serde::Deserialize;
-use serde_json::{Value, json};
 use ateam_backend_core::conversation_messaging::messaging::task::{
     AgentExistenceReader, AssignOutcome, AssignTarget, CreatePlacement, ExistingSourceTask,
     HumanStatusWriteOutcome, HumanTaskStatusWrite, ReadViewer, SourceMessageId, TaskAssigner,
@@ -40,6 +31,15 @@ use ateam_backend_core::conversation_messaging::messaging::task::{
 };
 use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId};
 use ateam_backend_core::foundation::persistence::PersistenceFailure;
+use axum::{
+    Json, Router,
+    extract::{MatchedPath, Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::post,
+};
+use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::conversation_messaging::messaging::task::aftermath::{
     TaskAftermathTrigger, TaskMutationAftermath, run_aftermath, run_human_aftermath,
@@ -60,6 +60,10 @@ pub struct HumanStatusState<W, AF> {
 #[derive(Debug, Deserialize, garde::Validate)]
 pub(crate) struct HumanStatusBody {
     #[garde(skip)]
+    review_of: Option<String>,
+    #[garde(skip)]
+    notice: Option<ateam_backend_core::conversation_messaging::messaging::task::ReviewNotice>,
+    #[garde(skip)]
     status: String,
 }
 
@@ -70,10 +74,12 @@ where
 {
     Router::new()
         .route("/api/tasks/{taskId}/status", post(status_route::<W, AF>))
+        .route("/api/tasks/{taskId}/review", post(status_route::<W, AF>))
         .with_state(Arc::new(state))
 }
 
 async fn status_route<W, AF>(
+    matched: MatchedPath,
     State(state): State<Arc<HumanStatusState<W, AF>>>,
     Path(task_id): Path<String>,
     principal: Option<axum::extract::Extension<UserId>>,
@@ -103,11 +109,33 @@ where
         );
     };
 
-    match state
-        .write
-        .apply_human_status(&task_id, &actor, status)
-        .await
-    {
+    if body.notice.is_some() && (!matched.as_str().ends_with("/review")||status!=TaskStatus::InProgress){return invalid_input()}
+    let result = match (matched.as_str().ends_with("/review"), body.review_of) {
+        (true, Some(version))
+            if !version.is_empty()
+                && version.len() <= 160
+                && matches!(status, TaskStatus::Done | TaskStatus::InProgress) =>
+        {
+            state
+                .write
+                .apply_human_review(&task_id, &actor, status, &version, body.notice)
+                .await
+        }
+        (false, None) => {
+            state
+                .write
+                .apply_human_status(&task_id, &actor, status)
+                .await
+        }
+        _ => return invalid_input(),
+    };
+    match result {
+        Ok(HumanStatusWriteOutcome::StaleReview) => refusal(
+            StatusCode::CONFLICT,
+            "stale_review",
+            "review has changed",
+            json!({}),
+        ),
         Ok(HumanStatusWriteOutcome::Applied(witness)) => {
             run_human_aftermath(&state.aftermath, *witness, &actor).await;
             ok(json!({ "success": true }))
@@ -758,13 +786,13 @@ mod tests {
     use crate::conversation_messaging::messaging::task::aftermath::{
         AftermathFailure, AftermathOutcome,
     };
-    use axum::body::{Body, to_bytes};
-    use axum::http::Request;
     use ateam_backend_core::conversation_messaging::messaging::task::AgentClaimOutcome;
     use ateam_backend_core::conversation_messaging::messaging::task::{
         BoardKey, CreatedEventMessageId, TaskNumber,
     };
     use ateam_backend_core::foundation::identity::ConversationId;
+    use axum::body::{Body, to_bytes};
+    use axum::http::Request;
 
     use ateam_backend_core::conversation_messaging::messaging::task::TaskMutationWitness;
 
@@ -945,6 +973,16 @@ mod tests {
         calls: Arc<AtomicUsize>,
     }
     impl HumanTaskStatusWrite for FakeWrite {
+        async fn apply_human_review(
+            &self,
+            id: &TaskId,
+            actor: &UserId,
+            target: TaskStatus,
+            _expected: &str,
+            _notice:Option<ateam_backend_core::conversation_messaging::messaging::task::ReviewNotice>,
+        ) -> Result<HumanStatusWriteOutcome, PersistenceFailure> {
+            self.apply_human_status(id, actor, target).await
+        }
         async fn apply_human_status(
             &self,
             _id: &TaskId,
@@ -1538,14 +1576,22 @@ mod tests {
         async fn source_message(
             &self,
             _source: &ateam_backend_core::conversation_messaging::messaging::task::SourceMessageId,
-        ) -> Result<Option<ateam_backend_core::conversation_messaging::messaging::task::TaskCreateSourceRef>, CPersistenceFailure>{
+        ) -> Result<
+            Option<
+                ateam_backend_core::conversation_messaging::messaging::task::TaskCreateSourceRef,
+            >,
+            CPersistenceFailure,
+        > {
             Ok(None)
         }
 
         async fn task_for_source(
             &self,
             _source: &ateam_backend_core::conversation_messaging::messaging::task::SourceMessageId,
-        ) -> Result<Option<ateam_backend_core::conversation_messaging::messaging::task::ExistingSourceTask>, CPersistenceFailure>{
+        ) -> Result<
+            Option<ateam_backend_core::conversation_messaging::messaging::task::ExistingSourceTask>,
+            CPersistenceFailure,
+        > {
             Ok(None)
         }
     }

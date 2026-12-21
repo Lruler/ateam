@@ -56,6 +56,7 @@ const AGENT_HOME_COMMAND_EFFECTS = {
   agent_workspace_tree: 'read_only',
   agent_workspace_file_read: 'read_only',
   agent_profile_file_write: 'bounded_mutator',
+  agent_ability_catalog: 'read_only',
   agent_capabilities_get: 'read_only',
   agent_capabilities_apply: 'bounded_mutator',
   agent_l2_seed: 'bounded_mutator',

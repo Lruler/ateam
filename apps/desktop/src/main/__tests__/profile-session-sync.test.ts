@@ -184,6 +184,9 @@ function mainSessionHarness() {
   };
   let bindingPresent = true;
   const context = vm.createContext({
+    resetProjectWorkspaces: () => {},
+    ProjectWorkspaceStore: { activate: () => {}, deactivate: () => {} },
+    projectScope: () => JSON.stringify(["embedded", "viewer"]),
     switchingServer: false,
     clientSessionGeneration: new SessionGeneration(),
     localHostClaim: { status: "claimed", hostId: "host-a" },
@@ -213,6 +216,7 @@ function mainSessionHarness() {
     MINIMUM_SERVER_API_EPOCH: 4,
     loadPersistedUserSessionToken: () => null,
     activeAttachWatchdog: null,
+    browser: { reset: () => {} },
     feishuConnections: { stop: () => {}, attach: () => {} },
     clearPersistedUserSession: () => {},
     syncEventWsSessionCookie: async () => {},

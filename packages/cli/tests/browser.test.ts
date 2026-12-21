@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -12,9 +12,7 @@ function run(
   args: string[],
   options: {
     chromeConfigured?: boolean;
-    withAppDataRoot?: boolean;
-    overrideAppDataRoot?: string;
-    egoSelection?: string;
+    desktop?: boolean;
   } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'ateam-browser-cli-'));
@@ -25,11 +23,6 @@ function run(
       '/custom/chrome/NativeMessagingHosts/host.json\n',
     );
   }
-  if (options.egoSelection !== undefined) {
-    const preferences = join(dir, 'browser-use', 'ego');
-    mkdirSync(preferences, { recursive: true });
-    writeFileSync(join(preferences, 'selection.json'), options.egoSelection);
-  }
   const child = spawn(
     process.execPath,
     ['--import', 'tsx', resolve('src/cli.ts'), 'browser', ...args],
@@ -38,8 +31,12 @@ function run(
       env: {
         PATH: process.env.PATH,
         HOME: dir,
-        ...(options.withAppDataRoot ? { ATEAM_DATA_DIR: dir } : {}),
-        ...(options.overrideAppDataRoot && { ATEAM_DATA_DIR: options.overrideAppDataRoot }),
+        ...(options.desktop
+          ? {
+              ATEAM_AGENT_PREVIEW_TOKEN: '67d509e2-3073-45ae-8539-52bbce53bb55',
+              ATEAM_DAEMON_SOCKET: 'unused',
+            }
+          : {}),
         ATEAM_BROWSER_SCOPE: 'offline-check',
         ATEAM_BROWSER_USE_RUNTIME_DIR: dir,
         ATEAM_BROWSER_USE_COMMAND: '/missing/browser-harness-mcp',
@@ -74,68 +71,26 @@ describe('host-local browser CLI boundary', () => {
     });
   });
 
-  it.skipIf(process.platform !== 'darwin')(
-    'reports Ego Lite setup on a fresh Mac instead of sending a background task to Chrome',
-    async () => {
-      const result = await run(['call', 'browser_backend', '{}'], { withAppDataRoot: true });
-      expect(result.code).toBe(0);
-      expect(JSON.parse(JSON.parse(result.stdout).content[0].text)).toMatchObject({
-        default_browser: 'ego',
-        setup_required: true,
-      });
-    },
-  );
-
-  it.skipIf(process.platform !== 'darwin')(
-    'offers the managed Ego tools on the local Mac while preserving Chrome tools',
-    async () => {
-      const result = await run(['tools'], { withAppDataRoot: true });
-      expect(result.code).toBe(0);
-      const tools = JSON.parse(result.stdout).tools.map((tool: { name: string }) => tool.name);
-      expect(tools).toEqual(
-        expect.arrayContaining(['browser_backend', 'browser_new_tab', 'ego_open']),
-      );
-    },
-  );
-
-  it.skipIf(process.platform !== 'darwin').each([
-    ['{"profileId":null}', 'chrome'],
-    ['{"profileId":"Profile 1"}', 'ego'],
-  ])('honors the saved preference %s', async (egoSelection, backend) => {
-    const result = await run(['call', 'browser_backend', '{}'], {
-      withAppDataRoot: true,
-      egoSelection,
-    });
-    expect(result.code).toBe(0);
-    expect(JSON.parse(JSON.parse(result.stdout).content[0].text)).toEqual({
-      default_browser: backend,
-    });
+  it('offers only scoped browser tasks and Inspector operations in a desktop runtime', async () => {
+    const result = await run(['tools'], { desktop: true });
+    const names = JSON.parse(result.stdout).tools.map((t: { name: string }) => t.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'browser_start',
+        'browser_snapshot',
+        'browser_screenshot',
+        'browser_tab',
+        'browser_activity',
+        'browser_act',
+        'browser_handoff',
+        'browser_resume',
+        'browser_finish',
+        'preview_click',
+      ]),
+    );
+    expect(names).not.toContain('browser_js');
+    expect(names).not.toContain('browser_list_tabs');
   });
-
-  it.skipIf(process.platform !== 'darwin')(
-    'reports a corrupt Ego selection instead of silently switching to the live Chrome identity',
-    async () => {
-      const result = await run(['call', 'browser_backend', '{}'], {
-        withAppDataRoot: true,
-        egoSelection: '{',
-      });
-      expect(result.code).toBe(1);
-      expect(JSON.parse(result.stdout)).toMatchObject({ isError: true });
-      expect(result.stdout).not.toContain('default_browser');
-    },
-  );
-
-  it.skipIf(process.platform !== 'darwin')(
-    'reports an invalid data directory rather than selecting Chrome',
-    async () => {
-      const result = await run(['call', 'browser_backend', '{}'], {
-        overrideAppDataRoot: './relative-data',
-      });
-      expect(result.code).toBe(1);
-      expect(JSON.parse(result.stdout)).toMatchObject({ isError: true });
-      expect(result.stdout).not.toContain('default_browser');
-    },
-  );
 
   it('discovers tools without backend credentials or installed Browser Harness', async () => {
     const result = await run(['tools']);
@@ -158,7 +113,7 @@ describe('host-local browser CLI boundary', () => {
       const result = await run(['call', 'browser_list_tabs', '{}'], { chromeConfigured: true });
       expect(result.code).toBe(1);
       expect(JSON.parse(result.stdout).content[0].text).toContain(
-        'Chrome extension is disconnected',
+        'legacy Chrome connection is unavailable',
       );
     },
   );

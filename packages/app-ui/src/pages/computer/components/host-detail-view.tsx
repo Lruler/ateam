@@ -974,12 +974,14 @@ function CreateAgentAction({ hostId }: { hostId: string }): JSX.Element {
         <PlusIcon className="size-3.5" aria-hidden />
         {t("agentPage.newAgent")}
       </Button>
-      <CreateAgentDialog
-        open={open}
-        onOpenChange={setOpen}
-        preferredHostId={hostId}
-        onCreated={() => void qc.invalidateQueries({ queryKey: hostStatusKey(hostId) })}
-      />
+      {open && (
+        <CreateAgentDialog
+          open
+          onOpenChange={setOpen}
+          preferredHostId={hostId}
+          onCreated={() => void qc.invalidateQueries({ queryKey: hostStatusKey(hostId) })}
+        />
+      )}
     </>
   );
 }

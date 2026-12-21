@@ -206,3 +206,30 @@ describe("TRAE create model payload", () => {
     },
   );
 });
+
+it("creates a neutral Agent even when a previous draft or request carried a role", () => {
+  const draft = {
+    name: "小满",
+    runtime: "codex" as const,
+    model: "custom-model",
+    hostId: "my-computer",
+    sessionScope: "agent" as const,
+    generatedHandle: "my-agent",
+  };
+  const oldDraft = { ...draft, capability: "frontend" };
+  const oldRequest = {
+    input: { ...createAgentInputFromDraft(draft), template_choice: "frontend" as const },
+    idempotencyKey: "old-request",
+  };
+  const request = prepareAgentCreateRequest(oldDraft, oldRequest);
+  expect(request.input).toEqual({
+    name: "my-agent",
+    display_name: "小满",
+    runtime: "codex",
+    model: "custom-model",
+    host_id: "my-computer",
+    session_scope: "agent",
+  });
+  expect(request.idempotencyKey).not.toBe(oldRequest.idempotencyKey);
+  expect(prepareAgentCreateRequest(draft, request)).toBe(request);
+});

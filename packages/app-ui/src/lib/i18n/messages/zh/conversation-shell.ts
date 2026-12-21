@@ -2,6 +2,7 @@ import type { conversationShell as en } from "../en/conversation-shell";
 import type { Translation } from "../../translate";
 
 export const conversationShell: Translation<typeof en> = {
+  feishuInterrupted: "飞书已授权，消息连接中断。请重试以恢复连接。",
   changeSource: "切换消息",
   humanActor: "用户",
   missingTitles: "还有 {n} 项任务需要填写",

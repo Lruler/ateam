@@ -191,6 +191,24 @@ export function readConversationMemberChangeMetadata(
  * anchor id).
  */
 export const TaskSystemMetadataSchema = z.object({
+  submission_report: z
+    .object({ id: z.string(), body: z.string(), available: z.boolean().optional() })
+    .optional(),
+  pending_notice: z
+    .object({ id: z.string().uuid(), agent: z.string(), user: z.string(), body: z.string() })
+    .optional(),
+  review_version: z.string().min(1).max(160).optional(),
+  delivery_records: z
+    .array(
+      z.object({
+        kind: z.enum(['file', 'commit']),
+        title: z.string(),
+        at: z.number(),
+        fingerprint: z.string(),
+      }),
+    )
+    .optional(),
+  review_of: z.string().min(1).max(160).optional(),
   subtype: z.enum(TASK_SUBTYPES),
   task_number: z.number(),
   /** Status snapshot AFTER this mutation. The event type is `subtype`, not this
@@ -362,6 +380,7 @@ export function readSessionClearedMetadata(
  */
 export const ScheduleFireMetadataSchema = z.object({
   subtype: z.literal('schedule_fire'),
+  commission: z.object({ workspace: z.string(), run: z.string() }).optional(),
   schedule_id: z.string(),
   title: z.string().optional(),
   spec_kind: z.enum(['once', 'interval', 'cron']),

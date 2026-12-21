@@ -71,10 +71,10 @@ extraResources:
     to: ateam-daemon.tgz
   - from: ../../packages/ateam-daemon/dist/agent-capabilities
     to: agent-capabilities
+  - from: ../../packages/cli/dist/agent-browser
+    to: ateam-cli/agent-browser
   - from: ../../packages/cli/dist/cli.js
     to: ateam-cli/cli.mjs
-  - from: ../../packages/cli/dist/chrome-extension
-    to: ateam-cli/chrome-extension
   - from: ../../packages/ateam-daemon/dist/daemon.js
     to: ateam-daemon/daemon.mjs
 

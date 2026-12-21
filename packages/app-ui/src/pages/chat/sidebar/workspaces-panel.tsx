@@ -91,6 +91,7 @@ function workspaceRowTitle(workspace: WorkspaceItem, ctx: RailRowContext): strin
 }
 
 function WorkspaceRow({
+  openLabel,
   icon,
   title,
   count,
@@ -100,6 +101,7 @@ function WorkspaceRow({
   muted,
   children,
 }: {
+  openLabel?: () => void;
   icon: ReactNode;
   title: string;
   count?: number;
@@ -112,6 +114,7 @@ function WorkspaceRow({
   return (
     <SidebarSectionHeader
       label={title}
+      openLabel={openLabel}
       labelClassName="text-xs"
       count={count}
       hasUnread={hasUnread}
@@ -120,7 +123,20 @@ function WorkspaceRow({
           ? undefined
           : (open) => {
               const Icon = open ? FolderOpenIcon : FolderIcon;
-              return <Icon aria-hidden className="size-3.5 shrink-0 text-text-muted" />;
+              const glyph = <Icon aria-hidden className="size-3.5 shrink-0 text-text-muted" />;
+              return openLabel ? (
+                <button
+                  type="button"
+                  className="focus-outline"
+                  aria-label={title}
+                  aria-expanded={expanded}
+                  onClick={onToggle}
+                >
+                  {glyph}
+                </button>
+              ) : (
+                glyph
+              );
             }
       }
       collapsible={!!onToggle}
@@ -130,7 +146,23 @@ function WorkspaceRow({
       trailing={
         <>
           {muted && <MutedMarker />}
+          {onToggle && openLabel && (
+            <button
+              type="button"
+              aria-label={title}
+              aria-expanded={expanded}
+              onClick={onToggle}
+              className="focus-outline"
+            >
+              {expanded ? (
+                <ChevronDownIcon aria-hidden className="ateam-project-caret" />
+              ) : (
+                <ChevronRightIcon aria-hidden className="ateam-project-caret" />
+              )}
+            </button>
+          )}
           {onToggle &&
+            !openLabel &&
             (expanded ? (
               <ChevronDownIcon aria-hidden className="ateam-project-caret" />
             ) : (
@@ -227,6 +259,14 @@ function WorkspaceHeaderRow({
 
   const row = (
     <WorkspaceRow
+      openLabel={
+        hasWorkspaceControls
+          ? () => {
+              if (!expanded) onToggle?.();
+              ctx.onOpenProject(workspace.id);
+            }
+          : undefined
+      }
       icon={icon}
       title={title}
       count={count}

@@ -4,6 +4,7 @@ import type { ContextMenuCapability } from "@ateam/client";
 import { useCoarsePointer } from "@/navigation/layout";
 import "./message-context-menu.css";
 import {
+  ArrowUpRightIcon,
   MembersIcon,
   BellOffIcon,
   BookmarkIcon,
@@ -64,6 +65,7 @@ export function MessageContextMenu({
   onReact,
   onReplyInThread,
   onReply,
+  onHandoff,
   onDelegate,
 }: {
   trigger: ReactElement;
@@ -79,6 +81,7 @@ export function MessageContextMenu({
   onReact?: (emoji: string) => void;
   onReplyInThread?: () => void;
   onReply?: () => void;
+  onHandoff?: () => void;
   onDelegate?: () => void;
 }): JSX.Element {
   const touch = useCoarsePointer();
@@ -120,6 +123,7 @@ export function MessageContextMenu({
   const canSelectText = touch && !!text?.trim();
   const react = touch ? onReact : undefined;
   const sections = menuSections({
+    handoff: onHandoff,
     delegate: onDelegate,
     reply: onReply,
     replyInThread: touch ? onReplyInThread : undefined,
@@ -215,6 +219,7 @@ type MenuAction = { id: string; label: string; Icon: IconComponent; run: () => v
 /** The message's actions, grouped as the menu divides them; one list for the
  * web menu and the native one. */
 function menuSections({
+  handoff,
   delegate,
   reply,
   replyInThread,
@@ -225,6 +230,7 @@ function menuSections({
   onShare,
   onUnfollowThread,
 }: {
+  handoff?: () => void;
   delegate?: () => void;
   reply?: () => void;
   replyInThread?: () => void;
@@ -244,6 +250,7 @@ function menuSections({
 
   return [
     [
+      ...action("handoff", t("messages.handoff"), ArrowUpRightIcon, handoff),
       ...action("delegate", t("conversationShell.dispatchFromMessage"), MembersIcon, delegate),
       ...action("quote-reply", t("messages.reply"), ReplyIcon, reply),
       ...action("reply", t("messages.replyInThread"), ThreadIcon, replyInThread),

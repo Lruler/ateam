@@ -580,6 +580,7 @@ export function ThreadPanel({
         ) : (
           <div ref={listRef} className="relative flex min-h-0 flex-1 flex-col">
             <MessageList
+              directory={directory}
               key={rootMessageId}
               channelId={channelId}
               workspaceId={workspaceId}

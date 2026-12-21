@@ -328,13 +328,15 @@ export function FeishuConnectionStatus({
     <div className="space-y-3">
       {!idle && (
         <p role="status" className="text-sm text-text-secondary">
-          {t(
-            snapshot.status === "expired"
-              ? "conversationShell.feishuExpired"
-              : needsPrivateChatPermission
-                ? "conversationShell.feishuPrivateChatFailed"
-                : "conversationShell.feishuFailed",
-          )}
+          {snapshot.status === "failed" && snapshot.hasBinding && !needsPrivateChatPermission
+            ? t("conversationShell.feishuInterrupted")
+            : t(
+                snapshot.status === "expired"
+                  ? "conversationShell.feishuExpired"
+                  : needsPrivateChatPermission
+                    ? "conversationShell.feishuPrivateChatFailed"
+                    : "conversationShell.feishuFailed",
+              )}
         </p>
       )}
       <Button className="w-full" disabled={busy} onClick={onStart}>

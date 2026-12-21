@@ -155,8 +155,14 @@ const SELECT_MESSAGE_IN_CONVERSATION: &str = "SELECT id, thread_root_id, from_ki
 const SELECT_ONBOARDING_MESSAGE_SHAPE_IN_CONVERSATION: &str =
     "SELECT from_kind, metadata FROM messages WHERE conversation_id = ? AND id = ?";
 const SELECT_AGENT_ID_BY_NAME: &str = "SELECT id FROM agents WHERE name = ?";
-const SELECT_CONVERSATION_PLACE: &str =
-    "SELECT workspace_id, title FROM conversations WHERE id = ?";
+// A fixed roster in an Agent Space is a private chat. A project group may
+// also be fixed or private, so neither roster nor visibility alone is enough.
+// Read ownership in the same transaction as the message and possible copies.
+const SELECT_MENTION_PLACE: &str =
+    "SELECT c.workspace_id, c.title FROM conversations c WHERE c.id = ?
+     AND NOT (c.roster_policy = 'fixed' AND EXISTS (
+         SELECT 1 FROM workspaces w WHERE w.id = c.workspace_id AND w.owner_agent_id IS NOT NULL
+     ))";
 const SELECT_WORKSPACE_NAME: &str = "SELECT name FROM workspaces WHERE id = ?";
 /// Who, among the names a body used, may read that conversation right now.
 ///

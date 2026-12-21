@@ -144,6 +144,10 @@ where
         {
             failures.push(error.to_string());
         }
+        let delivery_id=if let Some((id,message))=&wake.assignment {
+            if let Err(error)=self.hub.publish_system_message(&wake.conversation,message.clone()){failures.push(error.to_string())}
+            id
+        }else{&wake.message_id};
         match wake.placement {
             ScheduleWakePlacement::Workspace => {
                 if let Err(error) = self
@@ -174,7 +178,7 @@ where
         }
         if let Err(error) = self
             .delivery
-            .deliver_to_sealed_recipient(&wake.conversation, &wake.owner, &wake.message_id)
+            .deliver_to_sealed_recipient(&wake.conversation, &wake.owner, delivery_id)
             .await
         {
             failures.push(error.to_string());
@@ -203,6 +207,7 @@ where
         use ateam_backend_core::conversation_messaging::messaging::schedule::WakeFailed;
         let wake = match self.writer.write(ctx).await {
             Ok(wake) => wake,
+            Err(ScheduleWakeWriteError::AlreadyCommitted)=>return Ok(()),
             Err(ScheduleWakeWriteError::TargetUnavailable(reason)) => {
                 match self.writer.write_dead_target_notice(ctx, &reason).await {
                     Ok(Some(notice)) => {
@@ -236,6 +241,12 @@ where
         };
         let mut failures = self.announce(&wake).await.into_iter();
         if let Some(reason) = failures.next() {
+            if wake.assignment.is_some(){
+                // The occurrence and inbox are durable. A websocket failure must
+                // not spend a second occurrence or request a duplicate task.
+                tracing::warn!("commission committed, subscriber notification failed");
+                return Ok(());
+            }
             return Err(WakeFailed { reason });
         }
         Ok(())
@@ -1217,23 +1228,7 @@ fn task_changed_payload(trigger: &TaskAftermathTrigger) -> Value {
 
 fn task_message(trigger: &TaskAftermathTrigger) -> Result<Value, serde_json::Error> {
     let event = &trigger.committed().event_message;
-    let metadata = serde_json::from_str::<serde_json::Map<String, Value>>(&event.message.metadata)?;
-    Ok(json!({
-        "id": event.id.as_str(),
-        "conversation_id": event.conversation_id.as_str(),
-        "from_kind": "system",
-        "from_agent_id": Value::Null,
-        "from_user_id": Value::Null,
-        "author": Value::Null,
-        "content": event.message.content,
-        "metadata": Value::Object(metadata),
-        "attachments": Value::Null,
-        "reactions": Value::Null,
-        "seq": event.seq,
-        "created_at": event.created_at,
-        "thread_root_id": event.thread_root_id.as_ref().map(|id| id.as_str()),
-        "linked_task": Value::Null,
-    }))
+    ateam_backend_server::conversation_messaging::messaging::task::event_dto(event)
 }
 
 impl<U, A, G, D, S> TaskEffectExecute for LaneEffects<U, A, G, D, S>
@@ -1305,7 +1300,8 @@ where
             if let Err(error) = self.delivery.deliver_to_live_recipient(&task.conversation_id,agent,&message).await {
                 failures.push(error.to_string());
             }
-        } else if trigger.plan().wake_participants() {
+        } else if trigger.plan().wake_participants() && !serde_json::from_str::<Value>(&task.event_message.message.metadata)
+            .is_ok_and(|m|m.get("commission_event").and_then(Value::as_bool)==Some(true)) {
             let committed_message_id = MessageId::parse(task.event_message.id.as_str())
                 .expect("committed task event id is a message identity");
             match self.agents.agent_ids(&task.conversation_id).await {

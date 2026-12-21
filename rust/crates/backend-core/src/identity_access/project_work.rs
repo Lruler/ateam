@@ -233,7 +233,25 @@ pub struct LinkProjectDmEvidence {
     pub commit_ids: Vec<String>,
 }
 
+pub mod deliveries;
+
 pub trait ProjectWorkStore: Clone + Send + Sync + 'static {
+    fn accept_lead_delivery(
+        &self,
+        viewer: &UserId,
+        project: &WorkspaceId,
+        request: deliveries::AcceptLeadDelivery,
+        now: i64,
+    ) -> impl Future<Output = Result<(), ProjectError>> + Send;
+
+    fn deliveries(
+        &self,
+        viewer: &UserId,
+        project: &WorkspaceId,
+        query: deliveries::DeliveryQuery,
+        now: i64,
+    ) -> impl Future<Output = Result<deliveries::ProjectDeliveries, ProjectError>> + Send;
+
     fn work(
         &self,
         viewer: &UserId,

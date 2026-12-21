@@ -196,6 +196,7 @@ export function SidebarSection({
 }
 
 interface SectionHeaderProps {
+  openLabel?: () => void;
   collapseIcon?: (expanded: boolean) => ReactNode;
   label: string;
   labelClassName?: string;
@@ -215,6 +216,7 @@ interface SectionHeaderProps {
 
 /** Collapse state belongs to the caller; this header only presents it. */
 export function SidebarSectionHeader({
+  openLabel,
   collapseIcon,
   label,
   labelClassName,
@@ -273,7 +275,17 @@ export function SidebarSectionHeader({
   const headerInner = (
     <span className="flex min-w-0 items-center gap-2">
       {identityIcon}
-      <span className={cn("truncate", labelClassName)}>{label}</span>
+      {openLabel ? (
+        <button
+          type="button"
+          className={cn("truncate focus-outline cursor-pointer", labelClassName)}
+          onClick={openLabel}
+        >
+          {label}
+        </button>
+      ) : (
+        <span className={cn("truncate", labelClassName)}>{label}</span>
+      )}
       {trailing}
       {typeof count === "number" ? (
         <span
@@ -327,9 +339,9 @@ export function SidebarSectionHeader({
           {...drag?.listeners}
           ref={drag?.setActivatorNodeRef}
           data-sidebar-sort-dragging={drag?.isDragging || undefined}
-          role="button"
-          tabIndex={0}
-          onClick={onToggle}
+          role={openLabel ? "group" : "button"}
+          tabIndex={openLabel ? undefined : 0}
+          onClick={openLabel ? undefined : onToggle}
           onKeyDown={(event) => {
             if (event.code !== "Enter") {
               drag?.listeners?.onKeyDown?.(event);
@@ -350,7 +362,7 @@ export function SidebarSectionHeader({
             drag?.isDragging && "cursor-grabbing",
             OUTER_GLYPH_INSET,
           )}
-          aria-expanded={expanded && !drag?.isDragging}
+          aria-expanded={openLabel ? undefined : expanded && !drag?.isDragging}
           aria-label={label}
           aria-describedby={
             [typeof count === "number" && countId, showUnread && unreadId]

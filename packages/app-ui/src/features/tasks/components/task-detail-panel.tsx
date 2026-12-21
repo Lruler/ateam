@@ -31,6 +31,7 @@ import {
   type EditingField,
 } from "@/features/tasks/components/task-detail-shared";
 import { useTaskDetail } from "@/features/tasks/hooks/hooks";
+import { TaskReview } from "@/features/tasks/components/task-review";
 import { TaskHistorySection } from "@/features/tasks/components/task-history-section";
 import { EventPerson } from "@/features/tasks/components/task-event-person";
 import { TaskDetailFiles } from "@/features/tasks/components/task-detail-files";
@@ -44,6 +45,7 @@ import {
   type TaskJumpTarget,
 } from "@/features/tasks/model/task-detail";
 import { t } from "@/lib/i18n";
+import { copy, deliveryUrl } from "@/features/workspaces/delivery-model";
 import { useNav } from "@/router";
 
 export interface TaskDetailPanelProps {
@@ -345,6 +347,9 @@ function PaneBody({
         </div>
       </div>
       {links}
+      {onEditField && (
+        <TaskReview key={detail.id} detail={detail} disabled={busy || editingField !== null} />
+      )}
 
       <section className="task-detail-section">
         <div className="flex items-center gap-2">
@@ -427,7 +432,7 @@ const runLabels = {
   waiting: "taskPage.runWaiting",
 } as const;
 
-function TaskContextLinks({
+export function TaskContextLinks({
   detail,
   onJump,
 }: {
@@ -485,6 +490,15 @@ function TaskContextLinks({
         <span dir="auto">{sourceName}</span>
       </span>
       <div className="task-detail-source-actions">
+        {workspaceId && (
+          <Button
+            variant="soft"
+            size="xs"
+            onClick={() => nav.go(deliveryUrl(workspaceId, { task_id: detail.id }))}
+          >
+            {copy("查看变更", "View change")} ↗
+          </Button>
+        )}
         {!resolvingDiscussion && (
           <Button
             type="button"

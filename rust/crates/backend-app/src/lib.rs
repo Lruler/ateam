@@ -137,7 +137,7 @@ use ateam_backend_server::{
         schedule_list::route::{
             ScheduleListState, schedule_list_router as internal_schedule_list_router,
         },
-        schedule_management::{schedule_cancel_router, schedule_list_router},
+        schedule_management::{automation_router, schedule_cancel_router, schedule_list_router},
     },
     viewer_read_model::presence::{
         HubPresencePublisher, SystemDisconnectClock, compose_presence_vertical,

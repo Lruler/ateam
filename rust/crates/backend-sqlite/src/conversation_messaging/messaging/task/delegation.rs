@@ -458,3 +458,15 @@ async fn append_delegations(
     }
     Ok(Ok(result))
 }
+
+/// The scheduler has already checked the human grant and pinned the host.
+/// Reuse the normal assignment, claim, report and inbox protocol.
+pub(in crate::conversation_messaging) async fn commissioned_task(
+ tx:&mut Transaction<'_,Sqlite>, room:&ConversationId, workspace:&str, root:&str, source:&str, user:&str, item:Delegation, now:i64
+)->Result<TaskMutationWitness,PersistenceFailure>{
+ let origin=lead::commissioned(ateam_backend_core::foundation::identity::WorkspaceId::parse(workspace).map_err(|_|corrupt("bot.workspace"))?,root.into());
+ let actor=TaskSystemActor::User{id:UserId::parse(user).map_err(|_|corrupt("bot.actor"))?,name:"user".into()};
+ let source=SourceMessageId::parse(source).map_err(|_|corrupt("bot.source"))?;
+ append_delegations(tx,&origin,room,&source,&actor,&[item],now).await?.ok()
+ .and_then(|mut tasks|tasks.pop()).and_then(|task|task.created).ok_or_else(||corrupt("bot.assignment"))
+}

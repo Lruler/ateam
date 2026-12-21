@@ -204,3 +204,44 @@ describe("user-selected project Git checkout", () => {
     }
   }, 30000);
 });
+
+it("traces only explicit task trailers across a merge and compares against each parent", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "delivery-git-"));
+  const service = new ProjectGit(path.join(root, ".store"));
+  const git = async (...args: string[]) => (await run("git", ["-C", root, ...args])).stdout.trim();
+  try {
+    await git("init", "-b", "main");
+    await git("config", "user.name", "Test");
+    await git("config", "user.email", "test@example.invalid");
+    const task = "920f99ee-26bc-4519-95f4-85a132463831";
+    await git("commit", "--allow-empty", "-m", "start");
+    await git("switch", "-c", "fix");
+    await writeFile(path.join(root, "patch.txt"), "verified\n");
+    await git("add", "patch.txt");
+    await git("commit", "-m", "change", "-m", "Ateam-Task: " + task);
+    const change = await git("rev-parse", "HEAD");
+    await git("switch", "main");
+    await git("commit", "--allow-empty", "-m", "discussion of Ateam-Task: " + task);
+    const first = await git("rev-parse", "HEAD");
+    await git("merge", "--no-ff", "fix", "-m", "merge");
+    const head = await git("rev-parse", "HEAD");
+    const { id } = await service.bindChosen("me", "p", root);
+    const graph = await service.history("me", "p", id, 0);
+    const blob = await git("rev-parse", "HEAD:patch.txt");
+    await service.associate("me", "p", id, "item", change, true);
+    expect(await service.trace("me", "p", id, "item", [blob], [])).toMatchObject([
+      { id: change, manual: true, refs: expect.arrayContaining(["refs/heads/main"]) },
+    ]);
+    expect(await service.trace("me", "p", id, "other", [blob], [])).toEqual([]);
+    await service.associate("me", "p", id, "item", change, false);
+    expect(await service.trace("me", "p", id, "item", [], [])).toEqual([]);
+    expect(graph.commits[0]).toMatchObject({ id: head, parents: [first, change] });
+    expect(graph.commits.filter((c) => c.tasks.includes(task)).map((c) => c.id)).toEqual([change]);
+    expect(await service.commitDiff("me", "p", id, head, first)).toContain("+verified");
+    expect(await service.commitDiff("me", "p", id, head, change)).toBe("");
+    await expect(service.commitDiff("me", "p", id, head, "--help")).rejects.toThrow();
+    await expect(service.history("other", "p", id, 0)).rejects.toThrow();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,319 @@
+.bt-switch,
+.bt-row,
+.bt-chip,
+.bt-status,
+.bt-queue section,
+.bt-queue button,
+.bt-run li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bt-switch {
+  padding: 3px;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--rv-wash);
+  border-radius: 11px;
+  margin-bottom: 26px;
+  gap: 3px;
+}
+.bt-switch button,
+.bt-chip {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 520;
+  min-height: 32px;
+  padding: 5px 12px;
+  transition: background-color 0.2s;
+}
+.bt-switch button[aria-pressed="true"] {
+  color: var(--rv-ink);
+  background: var(--bg-base);
+  box-shadow: 0 2px 6px #39206814;
+}
+.bt-row {
+  flex-wrap: wrap;
+  row-gap: 9px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.bt-between {
+  justify-content: space-between;
+}
+.bt-desk {
+  max-width: 860px;
+  margin-inline: auto;
+}
+.bt-desk h1 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.bt-desk :where(.bt-summary, small, summary) {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.bt-desk .bt-summary {
+  margin: 5px 0 26px;
+}
+.bt-edit,
+.bt-plan {
+  border-radius: 18px;
+  border: 1px solid var(--rv-hair);
+  padding: clamp(16px, 3.5cqw, 30px);
+  margin-bottom: 20px;
+}
+.bt-edit {
+  background:
+    radial-gradient(ellipse 45% 130% at 0% 0%, var(--rv-wash), transparent), var(--bg-base);
+  box-shadow: 0 9px 30px #38296508;
+}
+.bt-edit > .bt-row + .bt-row,
+.bt-plan > .bt-row + .bt-row {
+  margin-top: 15px;
+}
+.bt-edit small,
+.bt-run small {
+  flex: 1;
+  min-width: min(185px, 100%);
+  text-wrap: pretty;
+}
+.bt-edit button:disabled,
+.bt-plan button:disabled {
+  opacity: 0.55;
+}
+.bt-star {
+  display: inline-block;
+  color: var(--rv-ink);
+  font-size: 18px;
+  margin-inline-end: 5px;
+}
+.bt-chip {
+  color: var(--rv-ink);
+  background: var(--rv-wash);
+  max-width: 100%;
+  gap: 6px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.bt-chip:hover {
+  background: color-mix(in srgb, var(--rv-ink) 13%, var(--bg-base));
+}
+.bt-edit textarea,
+.bt-run textarea {
+  display: block;
+  width: 100%;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  line-height: 1.8;
+  resize: vertical;
+  outline: none;
+  min-height: 72px;
+  margin: 18px 0;
+  padding: 13px 16px;
+  color: var(--text-primary);
+}
+.bt-edit textarea:focus,
+.bt-run textarea:focus {
+  border-color: var(--rv-ink);
+  box-shadow: 0 0 0 3px var(--rv-wash);
+}
+.bt-edit textarea::placeholder,
+.bt-run textarea::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.bt-link {
+  color: var(--rv-ink);
+  font-size: 13px;
+  font-weight: 520;
+  min-height: 26px;
+  cursor: pointer;
+}
+.bt-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bt-plan h3 {
+  font-weight: 620;
+  font-size: 16px;
+  margin: 0;
+  flex: 1;
+  min-width: min(120px, 100%);
+  text-wrap: pretty;
+}
+.bt-plan p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.bt-plan [role="alert"] {
+  color: var(--error);
+}
+.bt-run {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 17px;
+  padding-top: 16px;
+}
+.bt-status {
+  color: var(--rv-ink);
+  font-weight: 550;
+  font-size: 13px;
+  gap: 7px;
+}
+.bt-status:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--rv-wash);
+}
+.bt-run[data-phase="accepted"] .bt-status {
+  color: var(--rv-good);
+}
+.bt-run[data-phase="review"] .bt-status,
+.bt-run[data-phase="decision"] .bt-status,
+.bt-run[data-phase="recovery"] .bt-status {
+  color: color-mix(in srgb, #c67400 80%, var(--text-primary));
+}
+.bt-run ol {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.bt-run li {
+  position: relative;
+  align-items: flex-start;
+  padding-bottom: 14px;
+}
+.bt-run li:last-child {
+  padding-bottom: 0;
+}
+.bt-run li + li {
+  padding-top: 3px;
+}
+.bt-run li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 3px;
+  left: 12px;
+  border-inline-start: 1px dashed var(--rv-hair);
+}
+.bt-run li > div {
+  flex: 1;
+  min-width: 0;
+}
+.bt-run .bt-row b {
+  font-weight: 560;
+}
+.bt-run summary {
+  cursor: pointer;
+}
+.bt-run details p {
+  background: var(--rv-wash);
+  padding: 12px 16px;
+  border-radius: 10px;
+  max-height: 290px;
+  overflow: auto;
+  font-size: 13px;
+}
+.bt-inbox {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.bt-inbox .rv-desk {
+  flex: 1;
+  min-height: 0;
+}
+.bt-queue {
+  flex: none;
+  font-size: 13px;
+  max-height: 30vh;
+  overflow: auto;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.bt-queue section {
+  margin-block: 5px;
+  flex-wrap: wrap;
+}
+.bt-queue section > b {
+  font-weight: 600;
+  margin-inline-end: 6px;
+}
+.bt-queue button {
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  max-width: 100%;
+}
+.bt-queue button:hover {
+  background: var(--rv-wash);
+  color: var(--rv-ink);
+}
+.bt-queue button strong {
+  font-weight: 550;
+  color: var(--text-primary);
+  flex: none;
+}
+.bt-queue button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+.bt-inbox[data-global="true"] .bt-queue {
+  max-height: none;
+  padding: 6px 0;
+  border: none;
+}
+.bt-inbox[data-global="true"] section {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.bt-inbox[data-global="true"] section button {
+  padding: 14px 18px;
+}
+.bt-inbox[data-global="true"] section button span {
+  margin-inline-end: auto;
+  max-width: none;
+}
+:is(.bt-inbox, .bt-desk, .bt-switch) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bt-star {
+    animation: bt-bloom 0.55s ease-out;
+  }
+  .bt-run,
+  .bt-edit {
+    animation: bt-arrive 0.26s ease-out;
+  }
+  @keyframes bt-arrive {
+    from {
+      opacity: 0.25;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes bt-bloom {
+    from {
+      opacity: 0;
+      transform: rotate(-60deg) scale(0.4);
+    }
+  }
+}

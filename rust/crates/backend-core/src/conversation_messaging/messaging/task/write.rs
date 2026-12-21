@@ -298,6 +298,8 @@ pub trait TaskStatusWrite {
 /// under the write lock.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum HumanStatusWriteOutcome {
+    /// Review was based on an older event or the task already left review.
+    StaleReview,
     /// Participation + read-only passed and the status changed; the row was updated
     /// AND the `task_status` system message appended in the same transaction.
     Applied(Box<TaskMutationWitness>),
@@ -312,6 +314,10 @@ pub enum HumanStatusWriteOutcome {
     AlreadyAtStatus,
 }
 
+#[derive(serde::Deserialize,Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewNotice{pub id:String,pub agent:String,pub body:String}
+
 /// Commit a HUMAN `status` override to exactly one task by id, deciding the whole
 /// gate INSIDE the write transaction (participation → read-only → same-status
 /// no-op), appending the `task_status` notice in the SAME transaction on a real
@@ -321,6 +327,17 @@ pub enum HumanStatusWriteOutcome {
 /// all re-read under the lock on the same connection. A human actor's event pill is
 /// the literal `user`, so this door needs no `actor_name`.
 pub trait HumanTaskStatusWrite {
+    /// Compare the reviewed submission under the write lock. A normal status override
+    /// does not carry review authority and never creates an acceptance receipt.
+    fn apply_human_review(
+        &self,
+        task_id: &TaskId,
+        actor: &UserId,
+        target: TaskStatus,
+        expected_event: &str,
+        notice: Option<ReviewNotice>,
+    ) -> impl Future<Output = Result<HumanStatusWriteOutcome, PersistenceFailure>> + Send;
+
     fn apply_human_status(
         &self,
         task_id: &TaskId,

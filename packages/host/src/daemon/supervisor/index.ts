@@ -12,6 +12,15 @@
 import { spawn as nodeSpawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
 import { setTimeout as setTimer } from 'node:timers';
 import { randomUUID } from 'node:crypto';
+import { dirname, relative } from 'node:path';
+import {
+  clearGitSelectors,
+  projectActivity,
+  projectInstructions,
+  ProjectWorkspaceStore,
+  ProjectWriters,
+  type ProjectTurn,
+} from '../../project-workspace.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { ATEAM_DATA_DIR_ENV } from '@ateam/shared/app-data-layout';
 import {
@@ -533,6 +542,7 @@ function combineDeferredBatch(
  * crosses the wire.
  */
 type StartUnlockedParams = RuntimeStartParams & {
+  project?: ProjectTurn;
   startup_delivery?: {
     conversation_id: string;
     action_workdir: string;
@@ -631,6 +641,7 @@ export class Supervisor implements SupervisorContract {
   private shutdownPromise: Promise<void> | null = null;
   private shuttingDown = false;
   private readonly handles = new Map<string, RuntimeHandle>();
+  private readonly projectWriters = new ProjectWriters();
   private readonly emit: (event: EventFrame) => void;
   private readonly logger: DaemonLogger;
   private readonly runtimeStartResolveDeps: RuntimeStartResolveDeps;
@@ -881,7 +892,19 @@ export class Supervisor implements SupervisorContract {
       handle.previewFocus === focus &&
       handle.conversationId === conversationId;
     if (!current()) return { kind: 'error', code: 'not_authorized' };
-    const result = await this.handleAgentPreview({ conversationId, preview, action });
+    const result = await this.handleAgentPreview({
+      conversationId,
+      preview,
+      action,
+      ...(action.kind === 'browser' && {
+        agentId: handle.agentId,
+        runtimeId: JSON.stringify([
+          handle.agentId,
+          runtimeScopeKey(handle.runtimeScope),
+          handle.runtimeGeneration,
+        ]),
+      }),
+    });
     return current() ? result : { kind: 'error', code: 'not_authorized' };
   }
 
@@ -1662,6 +1685,7 @@ export class Supervisor implements SupervisorContract {
             'stale-receive handoff failed and the runtime is gone; batch settled failed for backend rollback',
           );
         }
+        this.releaseIdleProject(handle);
         this.maybeScheduleDeferredFlush(handle);
       });
     } finally {
@@ -1850,7 +1874,14 @@ export class Supervisor implements SupervisorContract {
     driver.bindRuntimeVersion?.(resolved.version);
 
     const promptCtx = await buildPromptContextFromRuntimeStartOptions(resolvedOptions);
-    const systemPromptText = buildSystemPromptFor(runtimeKind, promptCtx);
+    // Keep all profile and memory reads on the managed bundle. Only the
+    // driver's working directory moves to the user's external authorization.
+    const project = params.project;
+    const cwd = project?.location.root ?? resolvedOptions.cwd;
+    if (project) promptCtx.activeProfileDir = relative(cwd, resolvedOptions.cwd);
+    const systemPromptText =
+      buildSystemPromptFor(runtimeKind, promptCtx) +
+      (project ? '\n\n' + projectInstructions(project) : '');
     const wireAteamCli = startOptions.env_policy.ateam_cli;
     const serverAteamCli: AteamCliLauncher | null = wireAteamCli
       ? {
@@ -1914,9 +1945,10 @@ export class Supervisor implements SupervisorContract {
     const spawnCtx: DriverSpawnContext = {
       agentId: params.agent_id,
       agentName: startOptions.agent.name,
-      workspacePath: resolvedOptions.cwd,
+      workspacePath: cwd,
+      ...(project ? { externalWorkspace: true } : {}),
       agentHomePath: resolvedOptions.agent.home_dir,
-      cliSessionId: startOptions.driver.cli_session_id,
+      cliSessionId: project ? null : startOptions.driver.cli_session_id,
       model: startOptions.driver.model,
       reasoningEffort: startOptions.driver.reasoning_effort,
       fastMode: startOptions.driver.fast_mode,
@@ -1958,6 +1990,22 @@ export class Supervisor implements SupervisorContract {
       proxyConfig: readDaemonProxyConfig(this.proxyConfigPath(), this.logger),
       managedEnv: { ...browserEnv, ...(mcpSpawn.env ?? {}) },
     });
+    if (project) {
+      clearGitSelectors(env);
+      env.PWD = cwd;
+      // A plain subfolder may sit inside an unrelated repository.
+      env.GIT_CEILING_DIRECTORIES = dirname(cwd);
+      if (
+        !(await project.plan.authorized(project.location)) ||
+        resolvedOptions.computer_id !== this.runtimeStartResolveDeps.resolveComputerId()
+      ) {
+        await spawnPrep.cleanup();
+        throw new RuntimeStartResolveError(
+          'workspace_not_provisioned',
+          'Project workspace access changed',
+        );
+      }
+    }
     spawnCtx.acpAutoCompactThreshold = env[ATEAM_ACP_AUTO_COMPACT_ENV] ?? null;
     const userEnvKeys = new Set((startOptions.env_policy.user_env ?? []).map(({ name }) => name));
     const startedAt = this.now();
@@ -2083,7 +2131,8 @@ export class Supervisor implements SupervisorContract {
 
     const handle: RuntimeHandle = {
       runtimeScope: params.options.runtime_scope,
-      cwd: resolvedOptions.cwd,
+      cwd,
+      project,
       conversationId: params.conversation_id,
       agentId: params.agent_id,
       runtimeGeneration: params.runtime_generation,
@@ -2154,6 +2203,28 @@ export class Supervisor implements SupervisorContract {
       compactionWatchdog: null,
     };
     this.handles.set(k, handle);
+    if (project) {
+      // Revocation also applies to a long active CLI turn. Never reuse a
+      // stale session after rebind, logout or attachment change.
+      handle.projectWatch = setInterval(() => {
+        void project.plan
+          .authorized(project.location)
+          .catch(() => false)
+          .then((active) => {
+            if (active) return;
+            void this.withLifecycleLock(k, async () => {
+              if (
+                this.handles.get(k) !== handle ||
+                handle.phase === 'draining' ||
+                handle.phase === 'exited'
+              )
+                return;
+              await this.hardStopHandle(handle);
+            });
+          });
+      }, 1000);
+      handle.projectWatch.unref();
+    }
 
     this.logger.info(
       {
@@ -2754,6 +2825,9 @@ export class Supervisor implements SupervisorContract {
     // lifecycle, not the gate, and must survive gate settlement so a late
     // `onStdoutDrained` stays a no-op rather than re-finalizing.
     handle.startupAdmission = null;
+    // The terminal can arrive inside either awaited write. In that order
+    // turn_end leaves the lease to this last holder of the startup gate.
+    this.releaseIdleProject(handle);
     // Post-write re-drive (#task:1417 Stage 3, §11.4): the single delivery
     // slot just freed, so a queued deferred batch may now be admissible.
     // Guarded + lock-serialized inside; a no-op while a flush is active
@@ -2764,6 +2838,16 @@ export class Supervisor implements SupervisorContract {
     // now prove its outcome. Fair race with the flush above — both sides
     // arbitrate under the same lifecycle lock, single winner.
     this.wakePullWaiter(handle);
+  }
+
+  private releaseIdleProject(handle: RuntimeHandle): void {
+    if (
+      !handle.inputTurnActive &&
+      !handle.deferredQueue.length &&
+      !handle.startupDelivery &&
+      !handle.pullReservation
+    )
+      handle.project?.release();
   }
 
   /**
@@ -2802,6 +2886,9 @@ export class Supervisor implements SupervisorContract {
     deliveryIds: readonly number[],
     reason: 'child_exit' | 'write_failed' | 'driver_refused' | 'init_watchdog',
   ): void {
+    if (handle.project && reason === 'driver_refused') {
+      handle.inputTurnActive = false;
+    }
     this.emit({
       event: 'runtime_delivery_failed',
       runtime_scope: handle.runtimeScope,
@@ -3048,24 +3135,9 @@ export class Supervisor implements SupervisorContract {
     ctx: DeliveryOwnerContext,
   ): Promise<RuntimeDeliverResult> {
     const k = runtimeScopeKey(params.spawn_options.runtime_scope);
-    return this.withLifecycleLock(k, async () => {
-      this.assertAgentHomeOpen(params.agent_id);
-      // Fail loud on a drifted batch before any custody decision — the
-      // same consistency contract the spawn-time startup batch enforces.
-      this.assertDeliveryMetadataConsistent(
-        params.conversation_id,
-        params.agent_id,
-        params.delivery_ids,
-        params.deliveries,
-        'runtime_deliver',
-      );
-      const actionWorkdir = resolveRuntimeActionWorkdir(
-        params.spawn_options.runtime_scope,
-        params.target,
-        this.runtimeStartResolveDeps,
-      );
+    return this.withDeliveryContext(k, params, async (actionWorkdir, project) => {
       let handle = this.handles.get(k);
-      if (!handle?.ensuredActionWorkdirs.has(actionWorkdir)) {
+      if (!project && !handle?.ensuredActionWorkdirs.has(actionWorkdir)) {
         await ensureRuntimeActionWorkdir(
           actionWorkdir,
           params.target,
@@ -3087,6 +3159,7 @@ export class Supervisor implements SupervisorContract {
             agent_id: params.agent_id,
             runtime_generation: params.runtime_generation,
             options: params.spawn_options,
+            project,
             startup_delivery: {
               conversation_id: params.conversation_id,
               action_workdir: actionWorkdir,
@@ -3248,6 +3321,151 @@ export class Supervisor implements SupervisorContract {
     });
   }
 
+  private async withDeliveryContext(
+    k: string,
+    params: RuntimeDeliverParams,
+    deliver: (actionWorkdir: string, project?: ProjectTurn) => Promise<RuntimeDeliverResult>,
+  ): Promise<RuntimeDeliverResult> {
+    return this.withLifecycleLock(k, async () => {
+      this.assertAgentHomeOpen(params.agent_id);
+      // Fail loud on a drifted batch before any custody decision — the
+      // same consistency contract the spawn-time startup batch enforces.
+      this.assertDeliveryMetadataConsistent(
+        params.conversation_id,
+        params.agent_id,
+        params.delivery_ids,
+        params.deliveries,
+        'runtime_deliver',
+      );
+      const actionWorkdir = resolveRuntimeActionWorkdir(
+        params.spawn_options.runtime_scope,
+        params.target,
+        this.runtimeStartResolveDeps,
+      );
+      const handle = this.handles.get(k);
+      const assignment = params.deliveries[0]?.project_execution;
+      if (
+        params.deliveries.some(
+          (item) => JSON.stringify(item.project_execution) !== JSON.stringify(assignment),
+        )
+      )
+        throw new RuntimeStartResolveError('workspace_not_provisioned', 'Mixed project contexts');
+      const serverUrl = assignment && this.appDataRoot ? this.controlPlaneServerUrl() : null;
+      const plan =
+        assignment && this.appDataRoot && serverUrl
+          ? await ProjectWorkspaceStore.resolve(
+              this.appDataRoot,
+              this.runtimeStartResolveDeps.resolveComputerId(),
+              serverUrl,
+              assignment,
+            )
+          : null;
+      if (handle && handle.phase !== 'exited' && (handle.project || plan)) {
+        if (handle.runtimeGeneration !== params.runtime_generation)
+          throw new Error('runtime generation mismatch');
+        // A retried in-flight batch still belongs to this exact runtime.
+        const pending = handle.startupDelivery;
+        if (
+          pending &&
+          params.delivery_ids.every((delivery) => pending.deliveryIds.includes(delivery))
+        )
+          return { disposition: 'spawning', pid: handle.pid, started_at: handle.startedAt };
+        // A report can be rejected as stale until intervening chat has reached
+        // this runtime. Pass same-conversation follow-ups into the normal
+        // delivery FIFO under the current grant. A different task still waits
+        // for a new isolated turn and cannot inherit this checkout.
+        const active = handle.project;
+        if (
+          active &&
+          plan &&
+          assignment &&
+          !assignment.task_id &&
+          !hasTaskRequest(params.deliveries) &&
+          handle.phase === 'ready' &&
+          handle.conversationId === params.conversation_id &&
+          handle.driver.kind === params.spawn_options.driver.kind &&
+          assignment.workspace_id === active.plan.assignment.workspace_id &&
+          assignment.user_id === active.plan.assignment.user_id &&
+          (await active.plan.authorized(active.location)) &&
+          (handle.inputTurnActive || handle.driver.hasActiveTurn?.())
+        ) {
+          return deliver(active.location.root, active);
+        }
+        if (
+          handle.inputTurnActive ||
+          handle.startupDelivery ||
+          handle.deferredQueue.length ||
+          handle.pullReservation ||
+          handle.driver.hasActiveTurn?.() ||
+          handle.phase === 'draining'
+        )
+          return { disposition: 'refused', reason: 'project_busy' };
+      }
+      const turn = plan
+        ? await this.projectWriters.reserve(plan).catch(() => {
+            throw new RuntimeStartResolveError(
+              'workspace_not_provisioned',
+              'Unable to prepare the project checkout',
+            );
+          })
+        : undefined;
+      if (turn === null) return { disposition: 'refused', reason: 'project_busy' };
+      let accepted = false;
+      try {
+        if (handle && handle.phase !== 'exited' && (handle.project || turn)) {
+          if (
+            handle.project?.plan.context !== turn?.plan.context ||
+            handle.cwd !== turn?.location.root ||
+            handle.driver.kind !== params.spawn_options.driver.kind ||
+            handle.conversationId !== params.conversation_id
+          ) {
+            // Replace only an idle child inside this exact generation. A
+            // runtime_exit here would revoke the new delivery's credential.
+            handle.replacingIdleProcess = true;
+            const result = await this.hardStopHandle(handle);
+            if (!result.stopped) {
+              handle.replacingIdleProcess = false;
+              return { disposition: 'refused', reason: 'project_busy' };
+            }
+          } else {
+            handle.project = turn;
+          }
+        }
+        if (turn && !(await turn.plan.authorized(turn.location)))
+          throw new RuntimeStartResolveError(
+            'workspace_not_provisioned',
+            'Project workspace access changed',
+          );
+        const result = await deliver(turn?.location.root ?? actionWorkdir, turn);
+        accepted = result.disposition !== 'refused';
+        if (accepted && turn) {
+          await turn.plan
+            .record(turn.location, params.agent_id, this.now())
+            .catch(() =>
+              this.logger.warn({ agent_id: params.agent_id }, 'Could not record project execution'),
+            );
+        }
+        return result;
+      } finally {
+        if (!accepted) {
+          turn?.release();
+          if (handle?.replacingIdleProcess && handle.phase === 'exited') {
+            this.emit({
+              event: 'runtime_exit',
+              runtime_scope: handle.runtimeScope,
+              conversation_id: handle.conversationId,
+              agent_id: handle.agentId,
+              runtime_generation: handle.runtimeGeneration,
+              code: handle.exitCode,
+              intentional: true,
+              ts: this.now(),
+            });
+          }
+        }
+      }
+    });
+  }
+
   /**
    * Owner-scoped deferred-queue cleanup (#task:1417 Stage 3, §11.4.1).
    * Called by an ingress when its connection drops (control-socket close,
@@ -3304,6 +3522,7 @@ export class Supervisor implements SupervisorContract {
         }
       }
       handle.deferredQueue = retained;
+      this.releaseIdleProject(handle);
     }
     if (discarded > 0) {
       this.logger.info(
@@ -3964,7 +4183,7 @@ export class Supervisor implements SupervisorContract {
     // `emitRawRuntimeOutput` exists only for targeted supervisor
     // tests/debugging of this legacy wire arm. Production wiring never
     // sets it.
-    if (this.emitRawRuntimeOutput && !handle.outputPaused) {
+    if (this.emitRawRuntimeOutput && !handle.project && !handle.outputPaused) {
       this.emit({
         event: 'runtime_output',
         runtime_scope: handle.runtimeScope,
@@ -4127,8 +4346,13 @@ export class Supervisor implements SupervisorContract {
       ) {
         continue;
       }
-      this.updateRunStateFromParsed(handle, validated.data, origin);
-      this.emitParsedEvent(handle, validated.data, taskTurn, origin);
+      // Sanitize before both status projection and event fanout: an ACP
+      // title can otherwise leak a local path through runState.detail.
+      const activity = handle.project
+        ? projectActivity(validated.data, handle.cwd)
+        : validated.data;
+      this.updateRunStateFromParsed(handle, activity, origin);
+      this.emitParsedEvent(handle, activity, taskTurn, origin);
       const channelTurn = handle.channelReplyTurn;
       if (validated.data.kind === 'turn_end' && channelTurn) {
         const answer = handle.driver.finalAnswerFromLine?.(line);
@@ -4232,6 +4456,10 @@ export class Supervisor implements SupervisorContract {
     turn: RuntimeHandle['taskTurn'],
     origin: string | undefined,
   ): void {
+    // Project-native session ids must not overwrite the server's
+    // conversation-wide resume target. Project starts always use fresh
+    // sessions and only an exactly matching live handle is reused.
+    if (handle.project && (parsed.kind === 'session_init' || parsed.kind === 'unknown')) return;
     const attributable =
       parsed.kind === 'turn_end' ||
       (!turn?.mixed &&
@@ -4508,6 +4736,7 @@ export class Supervisor implements SupervisorContract {
         // next activity creates a fresh runId with no stale
         // terminalReason.
         this.resolveRun(handle, 'turn_ended');
+        this.releaseIdleProject(handle);
         handle.taskTurn = null;
         this.maybeScheduleDeferredFlush(handle);
         break;
@@ -5026,6 +5255,12 @@ export class Supervisor implements SupervisorContract {
     handle.phase = 'exited';
     handle.exitCode = code;
     this.unlinkRuntimePidfileForHandle(handle);
+    if (handle.projectWatch) clearInterval(handle.projectWatch);
+    handle.project?.release();
+    if (handle.replacingIdleProcess) {
+      this.wakePullWaiter(handle);
+      return;
+    }
 
     const intentional = handle.intentionalExit;
     const ts = this.now();
@@ -5521,7 +5756,8 @@ export class Supervisor implements SupervisorContract {
     const retry =
       cooldownUntilOnEvent === null &&
       handle.initAttempt < this.initMaxRetries &&
-      !handle.intentionalExit;
+      !handle.intentionalExit &&
+      !handle.project;
     handle.initRetryPlanned = retry;
 
     const elapsedMs = this.now() - handle.initStartedAt;
@@ -5740,6 +5976,19 @@ export class Supervisor implements SupervisorContract {
     if (!handle.busy.compacting) return;
     if (handle.phase === 'exited' || handle.phase === 'draining') return;
     const elapsedMs = this.now() - startedAt;
+    // Timer resolution can wake us just before the deadline. Keep the
+    // original start time and allow compaction_finished to cancel the retry.
+    if (elapsedMs < this.compactionStaleMs) {
+      handle.compactionWatchdog = setTimer(
+        () => {
+          handle.compactionWatchdog = null;
+          this.fireCompactionStale(handle, startedAt);
+        },
+        this.compactionStaleMs - Math.max(0, elapsedMs),
+      );
+      handle.compactionWatchdog.unref();
+      return;
+    }
     this.logger.warn(
       {
         kind: 'process',

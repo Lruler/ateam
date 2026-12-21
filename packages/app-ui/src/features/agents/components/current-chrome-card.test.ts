@@ -13,8 +13,8 @@ describe("default Browser Use capability", () => {
     expect(html).not.toMatch(/<details[^>]*\bopen(?:\s|=|>)/);
     expect(html).toContain(t("agents.browserUseConnectionHelp"));
     expect(html).toContain(t("agents.browserUseStatus"));
-    expect(html).toContain("ateam browser chrome-setup");
+    expect(html).not.toContain("chrome-setup");
     expect(html).toContain("chrome://inspect/#remote-debugging");
-    expect(html).not.toContain("<button");
+    expect(html).toContain(t("agents.browserUseDescription"));
   });
 });

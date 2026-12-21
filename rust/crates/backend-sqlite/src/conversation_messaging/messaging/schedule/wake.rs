@@ -3,8 +3,6 @@
 use crate::conversation_messaging::runtime_delivery::conversation_allows_delivery;
 use std::fmt;
 
-use chrono::{DateTime, SecondsFormat, Utc};
-use serde_json::{Value, json};
 use ateam_backend_core::{
     conversation_messaging::messaging::{
         MessageId, MessageSeq,
@@ -16,6 +14,8 @@ use ateam_backend_core::{
         persistence::PersistenceFailure,
     },
 };
+use chrono::{DateTime, SecondsFormat, Utc};
+use serde_json::{Value, json};
 use sqlx::Row;
 use thiserror::Error;
 
@@ -35,11 +35,13 @@ pub struct CommittedScheduleWake {
     pub owner: AgentId,
     pub placement: ScheduleWakePlacement,
     pub message_id: MessageId,
+    pub assignment: Option<(MessageId, Value)>,
     pub message: Value,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ScheduleWakeTargetUnavailable {
+    ObsoleteRule { target: ConversationId },
     Missing { target: ConversationId },
     Closed { target: ConversationId },
     OwnerNotParticipant { target: ConversationId },
@@ -50,6 +52,7 @@ impl fmt::Display for ScheduleWakeTargetUnavailable {
         let (target, reason) = match self {
             Self::Missing { target } => (target, "missing"),
             Self::Closed { target } => (target, "closed"),
+            Self::ObsoleteRule { target } => (target, "automation paused, revoked or superseded"),
             Self::OwnerNotParticipant { target } => (target, "owner not participant"),
         };
         write!(
@@ -64,6 +67,8 @@ impl std::error::Error for ScheduleWakeTargetUnavailable {}
 
 #[derive(Debug, Error)]
 pub enum ScheduleWakeWriteError {
+    #[error("commission was committed before the previous wake settled")]
+    AlreadyCommitted,
     #[error(transparent)]
     TargetUnavailable(#[from] ScheduleWakeTargetUnavailable),
     #[error(transparent)]
@@ -192,6 +197,19 @@ where
         let conversation = &ctx.claimed.delivery.target_conversation_id;
         let owner = &ctx.claimed.delivery.owner_agent_id;
         let mut tx = self.pool.begin_with(BEGIN).await.map_err(failure)?;
+        if ctx.claimed.id.as_str().starts_with("rule.")
+            && sqlx::query_scalar::<_, i64>(
+                "SELECT 1 FROM bot_attempts WHERE schedule_id=? AND planned_at=?",
+            )
+            .bind(ctx.claimed.id.as_str())
+            .bind(ctx.claimed.scheduled_fire_at)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(failure)?
+            .is_some()
+        {
+            return Err(ScheduleWakeWriteError::AlreadyCommitted);
+        }
         let fact = sqlx::query(
             "SELECT placement_kind,closed_at,endpoint_a_kind,endpoint_a_id,endpoint_b_kind,endpoint_b_id,endpoint_a_deleted_at,endpoint_b_deleted_at \
              FROM conversations WHERE id=?",
@@ -250,6 +268,20 @@ where
             .into());
         }
 
+        if !super::automation::deliverable(
+            &mut tx,
+            ctx.claimed.id.as_str(),
+            owner.as_str(),
+            conversation.as_str(),
+        )
+        .await?
+        {
+            tx.rollback().await.map_err(failure)?;
+            return Err(ScheduleWakeTargetUnavailable::ObsoleteRule {
+                target: conversation.clone(),
+            }
+            .into());
+        }
         sqlx::query("UPDATE conversations SET latest_message_seq=latest_message_seq+1 WHERE id=?")
             .bind(conversation.as_str())
             .execute(&mut *tx)
@@ -262,7 +294,7 @@ where
                 .await
                 .map_err(failure)?;
         let (missed_count, next_fire_at, _) = missed_and_next(ctx.advancement);
-        let metadata = json!({
+        let mut metadata = json!({
             "subtype": "schedule_fire",
             "schedule_id": ctx.claimed.id.as_str(),
             "title": ctx.claimed.delivery.title.as_str(),
@@ -291,10 +323,56 @@ where
         bump_stream_head_on(&mut tx, conversation, None, message_seq)
             .await
             .map_err(failure)?;
-        if conversation_allows_delivery(&mut tx, conversation)
+        use super::automation::bot::{Dispatch, dispatch};
+        let delivery_allowed = conversation_allows_delivery(&mut tx, conversation)
             .await
-            .map_err(failure)?
+            .map_err(failure)?;
+        let assignment = match dispatch(
+            &mut tx,
+            ctx.claimed.id.as_str(),
+            ctx.claimed.scheduled_fire_at,
+            message_id.as_str(),
+            owner,
+            conversation,
+            ctx.claimed.delivery.message.as_str(),
+            created_at,
+        )
+        .await?
         {
+            Dispatch::Ordinary => None,
+            Dispatch::Task { witness, stage, version } if delivery_allowed => {
+                // Keep the public attempt coordinates with the group message.
+                // Removing the agent can cascade through rules and bot_runs.
+                if let Some(root) = &witness.thread_root_id {
+                    metadata["commission"] = json!({
+                        "workspace": witness.board.workspace_id().map(|w| w.as_str()),
+                        "run": root.as_str(),
+                        "stage": stage,
+                        "version": version,
+                    });
+                    sqlx::query("UPDATE messages SET metadata=? WHERE id=?")
+                        .bind(metadata.to_string())
+                        .bind(message_id.as_str())
+                        .execute(&mut *tx)
+                        .await
+                        .map_err(failure)?;
+                }
+                let event = &witness.event_message;
+                let id = MessageId::parse(event.id.as_str()).map_err(failure)?;
+                let meta: Value = serde_json::from_str(&event.message.metadata).map_err(failure)?;
+                Some((
+                    id.clone(),
+                    json!({"id":id.as_str(),"conversation_id":conversation.as_str(),"from_kind":"system","from_agent_id":null,"from_user_id":null,"author":null,"content":event.message.content,"metadata":meta,"attachments":null,"reactions":null,"seq":event.seq,"created_at":event.created_at,"thread_root_id":event.thread_root_id.as_ref().map(|id|id.as_str()),"linked_task":null}),
+                ))
+            }
+            _ => {
+                return Err(ScheduleWakeTargetUnavailable::ObsoleteRule {
+                    target: conversation.clone(),
+                }
+                .into());
+            }
+        };
+        if delivery_allowed && assignment.is_none() {
             sqlx::query("INSERT INTO conversation_inboxes(conversation_id,agent_id,message_id,delivered_at,delivery_kind,created_at) VALUES(?,?,?,NULL,'turn',?)")
             .bind(conversation.as_str())
             .bind(owner.as_str())
@@ -307,6 +385,7 @@ where
         tx.commit().await.map_err(failure)?;
 
         Ok(CommittedScheduleWake {
+            assignment,
             conversation: conversation.clone(),
             owner: owner.clone(),
             message_id: message_id.clone(),
@@ -343,6 +422,11 @@ where
         ctx: WakeContext<'_>,
         reason: &ScheduleWakeTargetUnavailable,
     ) -> Result<Option<CommittedScheduleWake>, PersistenceFailure> {
+        // Operator-owned automations must never fall back to a different
+        // conversation or wake the agent after losing their authority.
+        if ctx.claimed.id.as_str().starts_with("rule.") {
+            return Ok(None);
+        }
         let message_id =
             MessageId::mint(&self.environment).map_err(PersistenceFailure::from_source)?;
         let created_at = self
@@ -391,6 +475,9 @@ where
             .await
             .map_err(PersistenceFailure::from_source)?;
         let reason_text = match reason {
+            ScheduleWakeTargetUnavailable::ObsoleteRule { .. } => {
+                "no longer matches the authorized automation"
+            }
             ScheduleWakeTargetUnavailable::Missing { .. } => "no longer exists",
             ScheduleWakeTargetUnavailable::Closed { .. } => "has been closed",
             ScheduleWakeTargetUnavailable::OwnerNotParticipant { .. } => {
@@ -430,6 +517,7 @@ where
         }
         tx.commit().await.map_err(PersistenceFailure::from_source)?;
         Ok(Some(CommittedScheduleWake {
+            assignment: None,
             conversation: home.clone(),
             owner: owner.clone(),
             placement: ScheduleWakePlacement::Workspace,

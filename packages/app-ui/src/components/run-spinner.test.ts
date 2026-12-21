@@ -26,6 +26,7 @@ describe("RunSpinner accessibility", () => {
   it("always spins unless the user prefers reduced motion", () => {
     const html = renderToStaticMarkup(React.createElement(RunSpinner, { className: "size-3" }));
     expect(html).toContain("animate-spin");
+    expect(html).toContain("1.8s");
     expect(html).toContain("motion-reduce:animate-none");
     expect(html).toContain("size-3");
   });

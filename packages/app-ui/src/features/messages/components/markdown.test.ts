@@ -169,7 +169,11 @@ describe("local web previews", () => {
   });
 });
 
-function renderWithHumans(content: string, humansByName: Map<string, UserDto>): string {
+function renderWithHumans(
+  content: string,
+  humansByName: Map<string, UserDto>,
+  plainAtNames = false,
+): string {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return renderToStaticMarkup(
     React.createElement(
@@ -181,6 +185,7 @@ function renderWithHumans(content: string, humansByName: Map<string, UserDto>): 
         React.createElement(Markdown, {
           content,
           humansByName,
+          plainAtNames,
         }),
       ),
     ),
@@ -1035,6 +1040,9 @@ describe("Markdown human mentions", () => {
       ],
     ]);
 
+    const privateText = renderWithHumans("cc @shiki on this.", humans, true);
+    expect(privateText).not.toContain("data-mention-kind");
+    expect(privateText).toContain("cc @shiki on this.");
     const html = renderWithHumans("cc @shiki on this.", humans);
 
     expect(html).toContain('data-mention-kind="human"');

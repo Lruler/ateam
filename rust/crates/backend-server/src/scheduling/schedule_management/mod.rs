@@ -16,6 +16,8 @@
 //! production detail read plus schedule list/cancel units. The domain remains in
 //! `backend-core::messaging::schedule`; this module is only the agent-scoped surface.
 
+mod automation;
+pub use automation::router as automation_router;
 mod cancel;
 mod list;
 mod wire;
@@ -23,13 +25,6 @@ mod wire;
 pub use cancel::{SCHEDULE_CANCEL_PATH, router as schedule_cancel_router};
 pub use list::{SCHEDULES_PATH, router as schedule_list_router};
 
-use axum::{
-    Json,
-    extract::Extension,
-    http::StatusCode,
-    response::{IntoResponse, Response},
-};
-use serde::Serialize;
 use ateam_backend_core::{
     foundation::identity::{AgentId, Principal, UserId},
     identity_access::agent_detail_read::{AgentDetailFacts, AgentDetailReadModel},
@@ -38,6 +33,13 @@ use ateam_backend_core::{
         agent_view::{VisibleStages, can_view_agent},
     },
 };
+use axum::{
+    Json,
+    extract::Extension,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use serde::Serialize;
 
 use crate::foundation::error;
 

@@ -31,6 +31,10 @@ pub(super) struct LeadOrigin {
     planning: Option<PlanningDelivery>,
 }
 
+pub(super) fn commissioned(workspace:WorkspaceId,root:String)->LeadOrigin{
+    LeadOrigin{workspace,root,user:None,lead:None,read_only:false,state:None,structured:false,planning:None}
+}
+
 #[derive(Deserialize, Serialize)]
 struct PlanningDelivery {
     id: String,

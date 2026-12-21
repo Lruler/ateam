@@ -19,7 +19,7 @@
     {
       "epoch": 71,
       "firstStep": 100,
-      "lastStep": 114,
+      "lastStep": 116,
       "released": false
     }
   ],
@@ -30,8 +30,8 @@
     "packages/shared/src/db/baseline-schema.ts": "7e5b7e9a0aca9b79fa433dca341d68ef4f761c5a545069c6005a4519851130e6",
     "packages/shared/src/db/migration-contracts/development-v103.ts": "00edef0a12ff36bdfb00aa2fbb4fd3cc4c4e2ece3bb7f6e55cff861c357aadaf",
     "packages/shared/src/db/migration-contracts/task-title-v96.ts": "98b0881301cb959962489178aefca16aa4228c786f03b0b849a654d58504d583",
-    "packages/shared/src/db/migrations.ts": "05e3be3ff982b21d55cae0504369d537a5c2443b586c39762b3d08f6609e4e62",
-    "packages/shared/src/db/schema-epochs.ts": "acaa98e14a3cca0b0d70aa47c36cafa7c484fc308865e81a09a2f9677ccc4e30",
+    "packages/shared/src/db/migrations.ts": "74318e6c554518826061f6546c5a55700f50caa4e8d934c869ce0970985f84b2",
+    "packages/shared/src/db/schema-epochs.ts": "15a52cb46c90243178f83a5e2c798b08572f68255b3da1af5ad9a34390934f88",
     "packages/shared/src/display-name-charset.ts": "9d5b574480b3956f37d53bba816b7bff6d3e3edfc861e58c32b896a919f2f8ba",
     "packages/shared/src/unicode-case-fold.ts": "b5cb75d46582dc93b640434ad78fe8f0a741e5e1aa183adbb27368ce2aceb120",
     "packages/shared/src/unicode-name-charset.ts": "5df850a46af5686a6424a587e0c05f2f4bee2268f1b311d89726e63001e40df7",
@@ -533,6 +533,20 @@
       "version": 114,
       "name": "delegated_task_report",
       "up": "\n      ALTER TABLE message_task_delegations\n        ADD COLUMN report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL;\n    ",
+      "foreignKeyEscape": false,
+      "precondition": false
+    },
+    {
+      "version": 115,
+      "name": "delivery_rules",
+      "up": "\n      CREATE TABLE task_delivery_records (\n        task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,\n        evidence_id TEXT NOT NULL,\n        fingerprint TEXT NOT NULL,\n        kind TEXT NOT NULL CHECK(kind IN ('file','commit')),\n        title TEXT NOT NULL,\n        recorded_at INTEGER NOT NULL,\n        PRIMARY KEY(task_id,user_id,evidence_id)\n      );\n      CREATE TABLE delivery_rules (\n        id TEXT PRIMARY KEY NOT NULL,\n        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,\n        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,\n        title TEXT NOT NULL,\n        instruction TEXT NOT NULL,\n        source_agent_id TEXT REFERENCES agents(id) ON DELETE CASCADE,\n        task_id TEXT REFERENCES tasks(id) ON DELETE CASCADE,\n        cadence INTEGER NOT NULL CHECK (cadence >= 0),\n        quota INTEGER NOT NULL CHECK (quota BETWEEN 1 AND 30),\n        paused INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0, 1)),\n        created_at INTEGER NOT NULL,\n        CHECK ((source_agent_id IS NULL AND cadence >= 60)\n          OR (source_agent_id IS NOT NULL AND cadence = 0 AND source_agent_id <> agent_id))\n      );\n      CREATE INDEX delivery_rules_target ON delivery_rules (conversation_id, source_agent_id, paused);\n      CREATE INDEX delivery_rules_owner ON delivery_rules (user_id, agent_id);\n      CREATE TABLE delivery_triggers (\n        rule_id TEXT NOT NULL REFERENCES delivery_rules(id) ON DELETE CASCADE,\n        event_id TEXT NOT NULL,\n        schedule_id TEXT,\n        outcome TEXT NOT NULL,\n        created_at INTEGER NOT NULL,\n        PRIMARY KEY (rule_id, event_id)\n      );\n      CREATE UNIQUE INDEX delivery_trigger_schedule ON delivery_triggers(schedule_id) WHERE schedule_id IS NOT NULL;\n    ",
+      "foreignKeyEscape": false,
+      "precondition": false
+    },
+    {
+      "version": 116,
+      "name": "bot_commissions",
+      "up": "\n      CREATE TABLE bot_plans (\n        rule_id TEXT PRIMARY KEY NOT NULL REFERENCES delivery_rules(id) ON DELETE CASCADE,\n        worker_host TEXT NOT NULL,\n        reviewer TEXT NOT NULL,\n        reviewer_host TEXT NOT NULL,\n        once_only INTEGER NOT NULL CHECK(once_only IN (0,1))\n      );\n      CREATE TABLE bot_runs (\n        id TEXT PRIMARY KEY NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n        rule_id TEXT NOT NULL REFERENCES bot_plans(rule_id) ON DELETE CASCADE,\n        schedule_id TEXT NOT NULL,\n        planned_at INTEGER NOT NULL,\n        revision INTEGER NOT NULL,\n        phase TEXT NOT NULL CHECK(phase IN ('queued','working','decision','external','recovery','review','accepted','stopped')),\n        stage TEXT NOT NULL CHECK(stage IN ('work','verify')),\n        worker TEXT NOT NULL,\n        worker_host TEXT NOT NULL,\n        pending TEXT UNIQUE, private_note TEXT, accepted_evidence TEXT,\n        updated_at INTEGER NOT NULL,\n        UNIQUE(schedule_id,planned_at)\n      );\n      CREATE INDEX bot_runs_rule ON bot_runs(rule_id,updated_at);\n      CREATE TABLE bot_attempts (\n        task_id TEXT PRIMARY KEY NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        run_id TEXT NOT NULL REFERENCES bot_runs(id) ON DELETE CASCADE,\n        version INTEGER NOT NULL,\n        agent_id TEXT NOT NULL,\n        stage TEXT NOT NULL,\n        schedule_id TEXT NOT NULL,\n        planned_at INTEGER NOT NULL,\n        created_at INTEGER NOT NULL,\n        UNIQUE(run_id,version),\n        UNIQUE(schedule_id,planned_at)\n      );\n      CREATE TABLE review_notices (\n        id TEXT PRIMARY KEY NOT NULL,\n        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n        task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,\n        event_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n        body TEXT NOT NULL,\n        created_at INTEGER NOT NULL,\n        UNIQUE(task_id,event_id)\n      );\n      CREATE INDEX review_notices_owner ON review_notices(user_id,agent_id);\n    ",
       "foreignKeyEscape": false,
       "precondition": false
     }

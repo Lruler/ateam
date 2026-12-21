@@ -1,5 +1,7 @@
 import type { ClientAuthState, ClientAuthResult } from "@ateam/client";
 import { getPlatform } from "@/platform";
+import { clearRecentAbilities } from "@/features/messages/model/composer-abilities";
+import { cleanupAllComposerDrafts } from "@/features/messages/composer-draft-cache";
 import { agentStreamCache } from "@/features/agents/model/agent-stream-cache";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
@@ -30,6 +32,8 @@ import { usersKey } from "@/features/users/hooks";
 import { serverEnvironmentKey } from "@/features/session/server-environment";
 
 function clearViewerLocalState(): void {
+  cleanupAllComposerDrafts();
+  clearRecentAbilities();
   agentStreamCache.clear();
   clearPlaceMemory();
   clearAvatarBlobCache();

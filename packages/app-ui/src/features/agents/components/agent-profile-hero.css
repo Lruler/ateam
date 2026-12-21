@@ -108,3 +108,25 @@
   padding-block: 12px 4px;
   border-block-start: 1px solid var(--border-subtle);
 }
+
+.agent-technical-id {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+.agent-technical-id summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.agent-technical-id summary:hover {
+  color: var(--text-primary);
+}
+.agent-technical-id > div {
+  display: grid;
+  gap: 4px;
+  padding-block-start: 8px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

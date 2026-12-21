@@ -2551,7 +2551,7 @@ async fn message_freshness_requires_the_matching_runtime_credential_and_reflects
 /// handler's own status (never the perimeter's bodiless `401`), and never the `404`
 /// fallback. Removing any mounted route's
 /// `.merge(...)` from `prepare()` flips its entry to `404` and reddens this gate.
-/// The tables are named consts with per-table `assert_eq!(len)` (114 human / 28 runtime
+/// The tables are named consts with per-table `assert_eq!(len)` (123 human / 28 runtime
 /// / 2 WebSocket / 7 anonymous / 1 connect-info-gated) so a mis-added or mis-deleted
 /// row reddens the count directly.
 ///
@@ -2576,10 +2576,10 @@ async fn the_composition_mounts_every_declared_route() {
     let router = app.router;
     let unauthorized = r#"{"error":"unauthorized"}"#;
 
-    // The 114 human-perimeter product doors. Anonymous (no bearer) → the human
+    // The 123 human-perimeter product doors. Anonymous (no bearer) → the human
     // session perimeter's `401` envelope, never a `404`: each path IS mounted and
     // guarded. (`.layer` runs the perimeter for any matched human route.)
-    const HUMAN_PERIMETER_DOORS: [(&str, &str); 120] = [
+    const HUMAN_PERIMETER_DOORS: [(&str, &str); 123] = [
         ("POST", "/api/hosts"),
         // #2219 CP4 host-custody batch B — the three perimeter-guarded custody doors.
         // `GET /api/hosts` shares the path node with the invite POST above, so its anon
@@ -2753,6 +2753,7 @@ async fn the_composition_mounts_every_declared_route() {
         ("POST", "/api/agents/agent-1/schedules/sched-1/cancel"),
         ("GET", "/api/agents/agent-1/workspace/tree"),
         ("GET", "/api/agents/agent-1/workspace/file"),
+        ("GET", "/api/agents/agent-1/abilities"),
         ("GET", "/api/agents/agent-1/profile/capabilities"),
         ("PUT", "/api/agents/agent-1/profile/capabilities"),
         ("GET", "/api/agents/agent-1/profile/mcp"),
@@ -2816,9 +2817,11 @@ async fn the_composition_mounts_every_declared_route() {
         ("GET", "/api/tasks/board/facets"),
         ("GET", "/api/tasks/by-number"),
         ("GET", "/api/tasks/task-1"),
+        ("POST", "/api/agents/agent-1/automations"),
+        ("POST", "/api/tasks/task-1/review"),
         ("GET", "/api/tasks/task-1/history"),
     ];
-    assert_eq!(HUMAN_PERIMETER_DOORS.len(), 120);
+    assert_eq!(HUMAN_PERIMETER_DOORS.len(), 123);
     for (method, path) in HUMAN_PERIMETER_DOORS {
         let (status, body) = request(&router, method, path, None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {path}: {body}");
@@ -2834,7 +2837,7 @@ async fn the_composition_mounts_every_declared_route() {
     // doors. All ride the
     // ONE `require_runtime_credential` layer, so anon
     // on any listed method is the same bodiless 401.
-    assert_eq!(CLI_INVOKE_PRODUCTION_PERIMETER.len(), 39);
+    assert_eq!(CLI_INVOKE_PRODUCTION_PERIMETER.len(), 40);
     for (method, path_template) in CLI_INVOKE_PRODUCTION_PERIMETER {
         let path = path_template.replace("{aid}", "agent-1");
         let method = (*method).as_str();

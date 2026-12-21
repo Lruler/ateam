@@ -224,6 +224,12 @@ const REQUESTS: WireFixture[] = [
     kind: { kind: 'request', intent: 'host_runtime_catalog' },
   },
   {
+    name: 'request/agent_ability_catalog',
+    description: 'Request only identifiers for a specific agent and runtime.',
+    frame: enc({ id: 'abilities', intent: 'agent_ability_catalog', params: { agent_id: 'a1', runtime: 'codex' } }),
+    kind: { kind: 'request', intent: 'agent_ability_catalog' },
+  },
+  {
     name: 'request/host_runtime_models',
     description: 'Models available to TRAE on the addressed computer.',
     frame: enc({ id: 'req-models', intent: 'host_runtime_models', params: { runtime: 'trae', force: true } }),
@@ -829,6 +835,12 @@ const RESPONSES_SUCCESS: WireFixture[] = [
     kind: { kind: 'response_success', intent: 'host_runtime_catalog' },
   },
   {
+    name: 'response/agent_ability_catalog',
+    description: 'Safe runtime references for the chat picker.',
+    frame: enc({ id: 'abilities', result: { runtime: 'codex', items: [{kind:'skill',name:'review',source:'shared'}], incomplete: false } }),
+    kind: { kind: 'response_success', intent: 'agent_ability_catalog' },
+  },
+  {
     name: 'response/host_runtime_models',
     description: 'Public CLI model names; the default is deliberately not a model row.',
     frame: enc({ id: 'req-models', result: { runtime: 'trae', models: ['Seed-Evolving'], detected_at: TS } }),
@@ -1054,6 +1066,15 @@ const RESPONSES_SUCCESS: WireFixture[] = [
     frame: enc({
       id: 'req-deliver-1',
       result: { disposition: 'refused', reason: 'startup_pending' },
+    }),
+    kind: { kind: 'response_success', intent: 'runtime_deliver' },
+  },
+  {
+    name: 'response/runtime_deliver-refused-project-busy',
+    description: 'Another managed turn is using the workspace. Retry this delivery after it releases the folder.',
+    frame: enc({
+      id: 'req-deliver-1',
+      result: { disposition: 'refused', reason: 'project_busy' },
     }),
     kind: { kind: 'response_success', intent: 'runtime_deliver' },
   },
@@ -2957,6 +2978,12 @@ const CAPABILITY_FIXTURES: WireFixture[] = (
 });
 
 export const wireFixtures: readonly WireFixture[] = [
+  ...['forbidden_path','not_found','registry_unavailable','fs_unavailable','internal_error'].map((code):WireFixture=>({
+    name: 'response/agent_ability_catalog-error-' + code,
+    description: 'Ability discovery failure without host configuration details.',
+    frame: enc({id:'abilities',error:{code,message:'Unable to read ability catalog'}}),
+    kind:{kind:'response_error_typed',intent:'agent_ability_catalog'},
+  })),
   ...CAPABILITY_FIXTURES,
   ...REQUESTS,
   ...RESPONSES_SUCCESS,

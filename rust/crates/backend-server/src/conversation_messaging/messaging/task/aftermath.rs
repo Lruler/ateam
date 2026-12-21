@@ -17,6 +17,30 @@ use ateam_backend_core::conversation_messaging::messaging::task::{
 use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
 use ateam_backend_core::foundation::persistence::PersistenceFailure;
 
+/// Shared projection for committed task events and delivery receipts.
+pub fn event_dto(
+    event: &ateam_backend_core::conversation_messaging::messaging::task::TaskCommittedEventMessage,
+) -> Result<serde_json::Value, serde_json::Error> {
+    use serde_json::{Value, json};
+    let metadata = serde_json::from_str::<serde_json::Map<String, Value>>(&event.message.metadata)?;
+    Ok(json!({
+        "id": event.id.as_str(),
+        "conversation_id": event.conversation_id.as_str(),
+        "from_kind": "system",
+        "from_agent_id": Value::Null,
+        "from_user_id": Value::Null,
+        "author": Value::Null,
+        "content": event.message.content,
+        "metadata": Value::Object(metadata),
+        "attachments": Value::Null,
+        "reactions": Value::Null,
+        "seq": event.seq,
+        "created_at": event.created_at,
+        "thread_root_id": event.thread_root_id.as_ref().map(|id| id.as_str()),
+        "linked_task": Value::Null,
+    }))
+}
+
 /// Request-time placement of an agent runtime's source conversation. This is
 /// captured before the mutation enters its writer and then carried through the
 /// post-commit boundary; an executor never has to reconstruct audit provenance

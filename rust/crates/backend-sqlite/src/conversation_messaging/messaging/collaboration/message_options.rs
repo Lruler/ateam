@@ -170,7 +170,7 @@ async fn locate(
     };
     let Some(row) = sqlx::query(
         "SELECT m.conversation_id, m.thread_root_id, m.from_kind, m.from_agent_id, m.from_user_id, \
-         m.author_id, m.author_name, COALESCE(a.name, u.name) AS live_name, o.message_id AS options_id, o.* \
+         m.author_id, m.author_name, COALESCE(NULLIF(TRIM(a.display_name), ''), a.name, u.name) AS live_name, o.message_id AS options_id, o.* \
          FROM messages m LEFT JOIN agents a ON a.id = m.from_agent_id \
          LEFT JOIN users u ON u.id = m.from_user_id \
          LEFT JOIN message_options o ON o.message_id = m.id WHERE m.id = ?",
@@ -259,6 +259,17 @@ async fn locate(
         author_name,
         state: decode_state(&row)?,
     })))
+}
+
+fn event_principal(by: &Answerer) -> NamedPrincipal {
+    let name = match by.principal() {
+        PrincipalIdentity::Agent(_) if !by.display_name().trim().is_empty() => by.display_name(),
+        _ => by.name(),
+    };
+    NamedPrincipal {
+        principal: by.principal().clone(),
+        name: name.to_owned(),
+    }
 }
 
 async fn answerer(
@@ -407,10 +418,7 @@ impl MessageOptionsPort for SqliteMessageOptionsStore {
                 principal: question.coordinates.author.clone(),
                 name: question.author_name.clone(),
             },
-            &NamedPrincipal {
-                principal: principal.clone(),
-                name: by.name().to_owned(),
-            },
+            &event_principal(&by),
             &picked,
             other.as_deref(),
             changed,
@@ -461,10 +469,7 @@ impl MessageOptionsPort for SqliteMessageOptionsStore {
                 principal: question.coordinates.author.clone(),
                 name: question.author_name.clone(),
             },
-            &NamedPrincipal {
-                principal,
-                name: by.name().to_owned(),
-            },
+            &event_principal(&by),
         );
         let event = append_event(
             &mut tx,

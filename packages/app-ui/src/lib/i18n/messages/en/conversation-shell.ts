@@ -1,4 +1,5 @@
 export const conversationShell = {
+  feishuInterrupted: "Feishu is authorized. Retry to restore message delivery.",
   changeSource: "Change message",
   humanActor: "User",
   missingTitles: "Add a title for {n} task(s)",

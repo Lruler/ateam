@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
+  ActivityIcon,
   ChevronLeftIcon,
   DocumentIcon,
   EditIcon,
@@ -34,6 +35,9 @@ import {
 } from "@/features/tasks/message-delegation/magic-moment";
 import { scopedStudioUrl } from "@/navigation/project-studio";
 import { BriefFields, LinkFields, validateBrief } from "./project-form";
+import { ProjectDeliveriesView, ProjectTools } from "./project-deliveries";
+import { ProjectLocalWorkspace } from "./project-local-workspace";
+import { copy, commissionUrl } from "./delivery-model";
 import { ProjectTeamBoard } from "./project-team-board";
 import { ChannelIcon } from "@/components/channel-icon";
 import { ProjectChannels } from "./project-channels";
@@ -219,7 +223,9 @@ export function ProjectOverviewPage({
       ? "timeline"
       : view === "channels"
         ? "channels"
-        : "info";
+        : view === "info"
+          ? "info"
+          : "deliveries";
   useEffect(() => {
     if (view === "repository" && data && !denied) {
       nav.go(routes.work() + "?" + new URLSearchParams({ project: id, view: "changes" }), {
@@ -227,7 +233,7 @@ export function ProjectOverviewPage({
       });
     }
   }, [view, data, denied, id, nav.go]);
-  const setTab = (next: "channels" | "info") => {
+  const setTab = (next: "channels" | "info" | "timeline" | "deliveries") => {
     if (next === tab) return;
     setParams((previous) => {
       const changed = new URLSearchParams(previous);
@@ -286,7 +292,7 @@ export function ProjectOverviewPage({
     <PaneShell className="project-overview">
       <PaneHeader title={t("projects.overview")} icon={<FolderIcon className="size-4" />} />
       <div data-scroll-root className="project-scroll">
-        <div className="project-page-body">
+        <div className="project-page-body" data-deliveries={tab === "deliveries"}>
           <button
             className="project-back focus-outline"
             type="button"
@@ -333,6 +339,7 @@ export function ProjectOverviewPage({
                     {data.archived_at != null && <span>{t("projects.archived")}</span>}
                   </div>
                 </div>
+                <ProjectTools project={id} setup={() => setTab("info")} />
               </header>
               {error && !edit && (
                 <div role="alert" className="project-error">
@@ -341,6 +348,14 @@ export function ProjectOverviewPage({
               )}
               <div className="project-desk">
                 <nav className="project-tabs" aria-label={t("projects.section")}>
+                  <button
+                    className="focus-outline"
+                    aria-current={tab === "deliveries" ? "page" : undefined}
+                    onClick={() => setTab("deliveries")}
+                  >
+                    <ActivityIcon className="size-4" />
+                    {copy("业务变更", "Changes")}
+                  </button>
                   {(
                     [
                       ["info", "projects.projectInfo", <DocumentIcon className="size-4" />],
@@ -359,12 +374,22 @@ export function ProjectOverviewPage({
                     </button>
                   ))}
                   <div className="project-nav-actions">
+                    {data.archived_at == null && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => nav.go(scopedStudioUrl("rules", id))}
+                      >
+                        {copy("项目自动化", "Automation")}
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="primary"
-                      onClick={() => nav.go(scopedStudioUrl("tasks", id))}
+                      disabled={data.archived_at != null}
+                      onClick={() => nav.go(commissionUrl(id))}
                     >
-                      {t("projects.openTasks")}
+                      {copy("派工", "Assign")}
                     </Button>
                     <Button
                       type="button"
@@ -379,6 +404,14 @@ export function ProjectOverviewPage({
                   </div>
                 </nav>
                 <div className="project-desk-content">
+                  {tab === "deliveries" && (
+                    <ProjectDeliveriesView
+                      project={id}
+                      data={data}
+                      onJump={onJump}
+                      setup={() => setTab("info")}
+                    />
+                  )}
                   {tab === "timeline" && (
                     <ProjectTeamBoard
                       key={id}
@@ -393,6 +426,23 @@ export function ProjectOverviewPage({
                   )}
                   {tab === "info" && (
                     <div className="project-info-page">
+                      <ProjectLocalWorkspace key={id} projectId={id} project={data} />
+                      <div className="dl-actions">
+                        <button onClick={() => nav.toProjectMembers(id)}>
+                          {copy("项目成员", "Members")} ↗
+                        </button>
+                        <button onClick={() => nav.go(scopedStudioUrl("tasks", id))}>
+                          {t("projects.openTasks")} ↗
+                        </button>
+                        <button
+                          onClick={() => nav.go(scopedStudioUrl("changes", id) + "&source=git")}
+                        >
+                          {copy("工作区差异", "Local changes")} ↗
+                        </button>
+                        <button onClick={() => setTab("timeline")}>
+                          {copy("近期活动", "Recent activity")} ↗
+                        </button>
+                      </div>
                       <section className="project-card">
                         <div className="project-card-head">
                           <h2>{t("projects.brief")}</h2>

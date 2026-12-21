@@ -38,13 +38,31 @@ fn new_message_id() -> Result<String, PersistenceFailure> {
 /// advances the stream head — the same three primitives the create writer uses — so
 /// a task event participates in the conversation's ordering exactly as any other
 /// message, and the append lives inside the caller's `BEGIN IMMEDIATE`.
-pub(super) async fn append_task_event(
+pub(crate) async fn append_task_event(
     tx: &mut sqlx::Transaction<'_, Sqlite>,
     conversation: &ConversationId,
     thread_root: Option<&str>,
     event: &TaskEventMessage,
     now: i64,
 ) -> Result<TaskCommittedEventMessage, PersistenceFailure> {
+    // Ordinary task events can notify all online participants. Commission
+    // events must remain visible without giving unrelated members another turn.
+    let mut event = event.clone();
+    if thread_root.is_some() {
+        let mut meta: serde_json::Value =
+            serde_json::from_str(&event.metadata).map_err(|_| corrupt("tasks.metadata"))?;
+        if let Some(id) = meta.get("task_id").and_then(|v| v.as_str())
+            && sqlx::query_scalar::<_, i64>("SELECT 1 FROM bot_attempts WHERE task_id=?")
+                .bind(id)
+                .fetch_optional(&mut **tx)
+                .await
+                .map_err(driver)?
+                .is_some()
+        {
+            meta["commission_event"] = true.into();
+            event.metadata = meta.to_string();
+        }
+    }
     let message_id = new_message_id()?;
     let seq = reserve_next_seq_on(tx, conversation)
         .await
@@ -87,7 +105,7 @@ pub(super) async fn append_task_event(
             .map(ateam_backend_core::conversation_messaging::messaging::task::ThreadRootId::parse)
             .transpose()
             .map_err(|_| corrupt("tasks.thread_root_id"))?,
-        message: event.clone(),
+        message: event,
         seq: seq.get(),
         created_at: now,
     })

@@ -101,6 +101,7 @@ export const apiPaths = {
    *  fail-closed (404 not_found, never a leaked path). Daemon-side preview cap;
    *  the response carries `truncated` so the UI can surface a banner. */
   agentWorkspaceFile: (id: string) => `/api/agents/${id}/workspace/file`,
+  agentAbilities: (id: string) => `/api/agents/${id}/abilities`,
   agentCapabilityPackages: (id: string) => `/api/agents/${id}/profile/capabilities`,
   /** #task:1135 — read/write an agent's profile MCP config for the agent-pane
    *  "Profile MCP" section. GET returns `{ raw: string | null }` (null when

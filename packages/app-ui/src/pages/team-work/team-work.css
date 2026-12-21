@@ -560,15 +560,6 @@
 .tw-file-list-head {
   padding: 0 9px;
 }
-.tw-file-list-head select {
-  min-width: 0;
-  max-width: 60%;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  padding: 2px 4px;
-  border-radius: 3px;
-}
 .tw-file-list ul {
   padding: 0;
   margin: 0;
@@ -922,8 +913,27 @@
   gap: 6px;
   font-size: 13px;
 }
-.tw-file-list-head select {
+
+.tw-evidence-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0 10px 10px;
   font-size: 12px;
+}
+.tw-evidence-kinds button {
+  padding: 4px 7px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-radius: 7px;
+}
+.tw-evidence-kinds button:hover {
+  background: var(--bg-hover);
+}
+.tw-evidence-kinds button[aria-pressed="true"] {
+  color: var(--rv-ink);
+  background: var(--rv-wash);
+  font-weight: 580;
 }
 .tw-file-search {
   display: flex;

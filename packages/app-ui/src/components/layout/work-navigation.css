@@ -49,17 +49,81 @@
   --native-bar-bottom: 0px;
 }
 
-.work-navigation .compact-project-scope {
+.work-navigation {
+  padding-inline: clamp(12px, 2.2vw, 28px);
+  gap: clamp(12px, 2.2vw, 26px);
+  min-height: 48px;
+  scrollbar-width: none;
+}
+.work-navigation button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.work-navigation .work-location {
   align-self: center;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: min(40vw, 200px);
-  height: 30px;
+  min-height: 30px;
+  max-width: min(32vw, 212px);
   margin-inline-end: auto;
-  padding-inline: 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 12px;
+  border: none;
+  border-radius: 7px;
+  padding: 0 8px;
+  gap: 8px;
   color: var(--text-primary);
-  background: var(--bg-primary);
+  font-weight: 570;
+}
+.work-navigation .work-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-navigation .work-location svg:last-child {
+  color: var(--text-muted);
+  width: 12px;
+}
+.work-navigation .work-location:hover,
+.work-navigation .work-location[data-state="open"] {
+  background: var(--bg-hover);
+}
+.work-location-menu {
+  max-height: min(400px, 65vh);
+  overflow: auto;
+}
+.work-location-menu svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 860px) {
+  .work-navigation button[data-work-view] svg {
+    display: none;
+  }
+  .work-navigation .work-location {
+    max-width: 145px;
+  }
+}
+.work-navigation b {
+  font-size: 11px;
+  line-height: 18px;
+  min-width: 18px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-navigation button {
+    transition:
+      color 0.18s,
+      border-color 0.2s;
+  }
+  .work-navigation button[aria-current="page"] b {
+    animation: work-count-arrive 0.35s ease-out;
+  }
+  @keyframes work-count-arrive {
+    from {
+      box-shadow: 0 0 0 5px var(--accent-soft);
+    }
+    to {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
 }

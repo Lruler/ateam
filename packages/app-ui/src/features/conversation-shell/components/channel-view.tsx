@@ -37,6 +37,7 @@ import {
 } from "@/features/attachments/attachment-preview";
 import { ConversationViewSkeleton } from "@/features/conversation-shell/components/conversation-view-skeleton";
 import { TaskRefContextProvider } from "@/features/tasks/components/task-ref-context";
+import { commissionUrl } from "@/features/workspaces/delivery-model";
 import { routes, useNav, useRouteState } from "@/router";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
@@ -316,13 +317,6 @@ function ActiveChannelView({
   // backend's answer (@Cindy).
   const paneMode = projectConversationPaneMode(conversation);
   const paneCaps = paneCapabilities(paneMode);
-  // The composer's candidate directory, projected from the SAME typed mode (never
-  // re-derived in the leaf). The workspace coordinate the workspace arm carries is
-  // this pane's already-resolved name + namespace bit (#task:2147).
-  const composerDir = composerDirectory(paneMode, {
-    workspaceName,
-    hasChannelNamespace,
-  });
   const isDirectPair = paneMode.kind === "direct_message";
   const searchLabel = t(
     isDirectPair
@@ -615,12 +609,16 @@ function ActiveChannelView({
   const workspaceDirectory = useWorkspaces({ enabled: fixedWorkspaceConversation });
   // Fixed conversations in a personal home are always private, even when the
   // pane's carrier omits visibility. The conversation supplies its own workspace ID.
-  const agentHome =
-    fixedWorkspaceConversation && workspaceDirectory.isSuccess
-      ? workspaceDirectory.data.find(
-          (workspace) => workspace.id === conversation.workspace_id && isAgentSpace(workspace),
-        )
-      : undefined;
+  const fixedWorkspace = fixedWorkspaceConversation
+    ? (workspaceDirectory.data?.find((workspace) => workspace.id === conversation.workspace_id) ??
+      null)
+    : undefined;
+  const agentHome = fixedWorkspace && isAgentSpace(fixedWorkspace) ? fixedWorkspace : undefined;
+  const composerDir = composerDirectory(paneMode, {
+    workspaceName,
+    hasChannelNamespace,
+    fixedWorkspace,
+  });
   const headerTitle = agentHome
     ? agentHomeConversationTitle(
         agentHome.name,
@@ -818,9 +816,12 @@ function ActiveChannelView({
     [visibleMessages, conversation.id],
   );
   const groupAgents = agents.filter((a) => channelAgents.some((m) => m.agent_id === a.id));
-  const leadCandidates = canDispatch
-    ? groupAgents.filter((agent) => agent.materialization_status === "active")
-    : undefined;
+  const leadCandidates =
+    canDispatch &&
+    !isDirectPair &&
+    (!fixedWorkspaceConversation || (!!fixedWorkspace && !agentHome))
+      ? groupAgents.filter((agent) => agent.materialization_status === "active")
+      : undefined;
   const renderDelegation = (source: MessageDto, lead: boolean) =>
     groupId && onOpenTask ? (
       <DelegationDialog
@@ -1142,6 +1143,7 @@ function ActiveChannelView({
                     className="relative flex min-h-0 min-w-0 flex-1 flex-col"
                   >
                     <MessageList
+                      directory={composerDir}
                       channelId={conversation.id}
                       workspaceId={conversation.workspace_id}
                       onLocateOffWindow={inlineFindNavigate}
@@ -1202,9 +1204,14 @@ function ActiveChannelView({
                       key={conversation.id}
                       conversationId={conversation.id}
                       directory={composerDir}
-                      privateChat={!!agentHome}
                       replyRef={replyRef}
                       leadAgents={leadCandidates}
+                      personalHome={!!agentHome}
+                      onCommission={
+                        groupId && leadCandidates
+                          ? () => nav.go(commissionUrl(groupId, conversation.id))
+                          : undefined
+                      }
                       disabled={closed}
                       archived={isArchived}
                       // A pair whose counterpart principal is gone: writes can never

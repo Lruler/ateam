@@ -134,6 +134,7 @@ fn attach_for_command_test(
                     host_name: host.as_str().to_owned(),
                     reports_machine_facts: false,
                     task_activity: false,
+                    project_execution: false,
                     agent_env: false,
                 },
             )
@@ -160,6 +161,7 @@ async fn private_agent_env_is_negotiated_on_the_attached_daemon_before_start_or_
                         host_name: host.to_owned(),
                         reports_machine_facts: false,
                         task_activity: false,
+                        project_execution: false,
                         agent_env: supports_env,
                     }
                 )
@@ -261,6 +263,7 @@ async fn command_metrics_observe_timeout_success_and_disconnection_once() {
         host_name: "private-name".into(),
         reports_machine_facts: false,
         task_activity: false,
+        project_execution: false,
         agent_env: false,
         commands,
     };
@@ -309,6 +312,7 @@ async fn production_dequeue_to_wire_gate_drops_a_queued_set_after_its_budget_exp
         host_name: "host".to_owned(),
         reports_machine_facts: false,
         task_activity: false,
+        project_execution: false,
         agent_env: false,
         commands,
     };
@@ -407,6 +411,7 @@ async fn production_status_adapter_never_re_resolves_captured_custody_by_host_an
                     host_name: "host-a".to_owned(),
                     reports_machine_facts: false,
                     task_activity: false,
+                    project_execution: false,
                     agent_env: false,
                 },
             )
@@ -436,6 +441,7 @@ async fn production_status_adapter_never_re_resolves_captured_custody_by_host_an
                     host_name: "host-b".to_owned(),
                     reports_machine_facts: false,
                     task_activity: false,
+                    project_execution: false,
                     agent_env: false,
                 },
             )
@@ -565,6 +571,7 @@ mod scope_runtime_stop_adapter {
                         host_name: host.as_str().to_owned(),
                         reports_machine_facts: false,
                         task_activity: false,
+                        project_execution: false,
                         agent_env: false,
                     },
                 )
@@ -3434,6 +3441,7 @@ fn attach_generation(
                 host_name: host.to_owned(),
                 reports_machine_facts: false,
                 task_activity: false,
+                project_execution: false,
                 agent_env: false,
             },
         )
@@ -3491,6 +3499,7 @@ async fn a_generation_pinned_purge_refuses_a_reused_connection_with_a_new_instan
                 host_name: "host-1".to_owned(),
                 reports_machine_facts: false,
                 task_activity: false,
+                project_execution: false,
                 agent_env: false,
             },
         )

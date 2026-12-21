@@ -8,6 +8,7 @@ import { SplitPane } from "@/components/layout/split-pane";
 import { useDirectPairPane } from "@/features/direct-pairs/hooks";
 import { useCompactLayout } from "@/navigation/layout";
 import { useNavigationDriver } from "@/navigation/provider";
+import { commissionUrl } from "@/features/workspaces/delivery-model";
 import { scopedStudioUrl } from "@/navigation/project-studio";
 import { TaskDetailPanel } from "@/features/tasks/components/task-detail-panel";
 import { taskContainerBaseline } from "@/features/tasks/model/task-container";
@@ -94,7 +95,9 @@ export function TaskShell({
         onFiltersChange={setFilters}
         onOpenTask={openTask}
         selectedTaskId={taskId}
-        onOpenDelivery={(projectId) => nav.go(scopedStudioUrl("changes", projectId))}
+        onCommission={(id, channel) => nav.go(commissionUrl(id, channel))}
+        onOpenInbox={(projectId) => nav.go(scopedStudioUrl("inbox", projectId))}
+        onOpenDelivery={(projectId) => nav.go(routes.project(projectId))}
       />
     ) : direct.kind === "ready" ? (
       <DirectTaskBoard

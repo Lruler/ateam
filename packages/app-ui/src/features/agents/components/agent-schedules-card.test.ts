@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ScheduleDto } from "@ateam/shared";
-import { formatFiredCount } from "./agent-schedules-card";
+import { formatFiredCount, scheduleProblem } from "./agent-schedules-card";
 
 function makeSchedule(overrides: Partial<ScheduleDto> = {}): ScheduleDto {
   return {
@@ -94,4 +94,16 @@ describe("AgentSchedulesCard formatFiredCount", () => {
       ),
     ).toBe("4 / 10 fired");
   });
+});
+it("keeps a failed wake visible even if the next occurrence is pending or the schedule ended", () => {
+  for (const status of ["pending", "done"] as const) {
+    const item = makeSchedule({
+      status,
+      consecutive_failure_count: 3,
+      last_failure_reason: "delivery_failed",
+      last_failure_at: 500,
+    });
+    expect(scheduleProblem(item)).toBe("delivery_failed");
+    expect(scheduleProblem({ ...item, consecutive_failure_count: 0 })).toBeNull();
+  }
 });

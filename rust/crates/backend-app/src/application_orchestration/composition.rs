@@ -966,9 +966,9 @@ pub(super) async fn compose_after_audit(
     .merge(schedule_create_router(ScheduleCreateState {
         resolver: lane_schedule_target,
         capability: lane_schedule_capability,
-        store: schedule_create,
+        store: schedule_create.clone(),
         cron: ProductionCronEvaluator,
-        committed_effect: schedule_driver_handle,
+        committed_effect: schedule_driver_handle.clone(),
     }));
     let deletion_aftermath = ProductionWorkspaceDeletionAftermath::new(
         hub.clone(), daemon_runtime.conversation_run_terminalizer(),
@@ -1177,6 +1177,12 @@ pub(super) async fn compose_after_audit(
             // cancel (POST `.../schedules/{scheduleId}/cancel`). Both re-use the ONE
             // agent-detail cold read for source-binding; the list read and the cancel UoW
             // are their own sole adapters.
+            .merge(automation_router(
+                agent_detail_cold_read.clone(),
+                schedule_create,
+                schedule_driver_handle,
+                hub.clone(),
+            ))
             .merge(schedule_list_router(
                 agent_detail_cold_read.clone(),
                 schedule_list_read,

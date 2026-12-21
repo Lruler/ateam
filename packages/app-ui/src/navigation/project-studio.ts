@@ -2,6 +2,8 @@ import { buildTaskOpenUrl, routes } from "@/router";
 
 export type StudioAction =
   | "work"
+  | "inbox"
+  | "rules"
   | "chat"
   | "tasks"
   | "changes"
@@ -11,10 +13,14 @@ export type StudioAction =
   | "activity"
   | "settings";
 
-export function scopedStudioUrl(action: "work" | "tasks" | "changes", project: string | null) {
+export function scopedStudioUrl(
+  action: "work" | "tasks" | "changes" | "inbox" | "rules",
+  project: string | null,
+) {
   const params = new URLSearchParams();
   if (project !== null) params.set("project", project);
-  if (action === "changes") params.set("view", "changes");
+  if (action === "changes" || action === "inbox" || (project && action === "rules"))
+    params.set("view", action);
   const search = params.toString();
   return (action === "tasks" ? routes.tasks() : routes.work()) + (search ? `?${search}` : "");
 }
@@ -79,6 +85,7 @@ export interface ProjectStudio {
   pending: boolean;
   failed: boolean;
   review: boolean;
+  projectView?: "inbox" | "rules";
   open(action: StudioAction): void;
   changeProject(project: string): void;
 }

@@ -15,6 +15,8 @@ import type {
   LocalPreviewCapability,
   LocalWorkbenchCapability,
   LocalWorkbenchFolder,
+  LocalProjectWorkspace,
+  ProjectWorkspaceTarget,
 } from "@ateam/client";
 import { classifyPreviewFile } from "@ateam/shared";
 import { t } from "@/lib/i18n";
@@ -40,10 +42,16 @@ export interface LocalPreview {
   activation?: number;
   showTab(tab: WorkbenchTab, trigger?: HTMLButtonElement): void;
   closeTab(tab: WorkbenchTab): void;
+  clearPage(): void;
   request: BrowserRequest | null;
   result: BrowserResult | null;
   file: PreviewFileSource | null;
   folder: LocalWorkbenchFolder | null;
+  workspace: LocalProjectWorkspace | null;
+  projectId: string | null;
+  setProject(project: string | null): void;
+  refreshWorkspace(): Promise<void>;
+  selectWorkspace(target: ProjectWorkspaceTarget): Promise<void>;
   mountTerminal(slot: HTMLDivElement | null): void;
   open(url: string, trigger: HTMLButtonElement): void;
   pickFile(trigger: HTMLButtonElement, suggestedPath?: string): Promise<void>;
@@ -72,7 +80,12 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<BrowserResult | null>(null);
   const [file, setFile] = useState<PreviewFileSource | null>(null);
   const [folder, setFolder] = useState<LocalWorkbenchFolder | null>(null);
-  const [usedTerminal, setUsedTerminal] = useState(false);
+  const [workspace, setWorkspace] = useState<LocalProjectWorkspace | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const projectRef = useRef<string | null>(null);
+  const workspaceRequest = useRef(0);
+  const [terminals, setTerminals] = useState<LocalWorkbenchFolder[]>([]);
+  const retained = useRef(new Map<string, LocalWorkbenchFolder>());
   const [terminalMounted, setTerminalMounted] = useState(false);
   const [terminalHost] = useState(() => {
     if (!workbench || typeof document === "undefined") return null;
@@ -115,7 +128,10 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
     closeView();
     release(browserToken);
     release(fileToken);
-    if (folderRef.current) workbench?.releaseFolder(folderRef.current.id);
+    workspaceRequest.current++;
+    for (const id of retained.current.keys()) workbench?.releaseFolder(id);
+    retained.current.clear();
+    projectRef.current = null;
     folderRef.current = null;
   }, [closeView, release, workbench]);
 
@@ -145,21 +161,24 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
     [closeView, release],
   );
 
+  const clearPage = () => {
+    closedFileDestinations.current.web += 1;
+    attempt.current += 1;
+    desiredId.current = null;
+    closeView();
+    release(browserToken);
+    setRequest(null);
+    setResult(null);
+  };
   const closeTab = (closing: WorkbenchTab) => {
     if (closing === "web") {
-      closedFileDestinations.current.web += 1;
-      attempt.current += 1;
-      desiredId.current = null;
-      closeView();
-      release(browserToken);
-      setRequest(null);
-      setResult(null);
+      clearPage();
     } else if (closing === "files") {
       closedFileDestinations.current.files += 1;
       release(fileToken);
       setFile(null);
     } else {
-      setUsedTerminal(false);
+      setTerminals((items) => items.filter((item) => item.id !== folderRef.current?.id));
     }
     setSelection((selection) =>
       selection.tab === closing ? { ...selection, tab: null } : selection,
@@ -179,9 +198,129 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
 
   const showTab = (next: WorkbenchTab, button?: HTMLButtonElement) => {
     if (button) trigger.current = button;
-    if (next === "terminal") setUsedTerminal(true);
+
     setSelection((selection) => ({ tab: next, activation: selection.activation + 1 }));
   };
+
+  // The portal hosts independent emulators. Hiding a tab or selecting a different
+  // repository parks its PTY and scrollback until close or explicit revocation.
+  useEffect(() => {
+    if (tab === "terminal" && folder)
+      setTerminals((items) =>
+        items.some((item) => item.id === folder.id) ? items : [...items, folder],
+      );
+  }, [tab, folder]);
+
+  const activateFolder = useCallback((next: LocalWorkbenchFolder | null) => {
+    if (folderRef.current?.id === next?.id) return;
+    if (next) retained.current.set(next.id, next);
+    folderRef.current = next;
+    setFolder(next);
+    setFile((source) => (source?.kind === "folder" ? null : source));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (request?.source.kind === "folder" && request.source.folderId !== folder?.id) {
+      desiredId.current = null;
+      closeView();
+      setRequest(null);
+      setResult(null);
+    }
+  }, [folder, request, closeView]);
+
+  useEffect(() => {
+    for (const id of retained.current.keys()) {
+      if (folder?.id === id || workspace?.folder.id === id || terminals.some((t) => t.id === id))
+        continue;
+      retained.current.delete(id);
+      workbench?.releaseFolder(id);
+    }
+  }, [folder, workspace, terminals, workbench]);
+
+  useEffect(
+    () =>
+      workbench?.onFolderReleased?.((id) => {
+        retained.current.delete(id);
+        setTerminals((items) => items.filter((item) => item.id !== id));
+        if (folderRef.current?.id === id) activateFolder(null);
+        setWorkspace((value) => (value?.folder.id === id ? null : value));
+      }),
+    [workbench, activateFolder],
+  );
+
+  // An assignment can start while its chat remains open. Refresh only the
+  // execution list, leaving the current checkout, selection and PTY untouched.
+  useEffect(() => {
+    if (!workbench?.projectExecutions || !workspace?.agentAccess) return;
+    const { projectId, id } = workspace;
+    let active = true;
+    let pending = false;
+    const refresh = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const executions = await workbench.projectExecutions(projectId, id);
+        if (active)
+          setWorkspace((value) => {
+            if (
+              value?.id !== id ||
+              (executions.length === value.executions.length &&
+                executions.every((run, index) => run.id === value.executions[index]?.id))
+            )
+              return value;
+            return { ...value, executions };
+          });
+      } catch {
+        // Permission and binding changes are handled by onFolderReleased.
+      } finally {
+        pending = false;
+      }
+    };
+    const timer = setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [workbench, workspace?.projectId, workspace?.id, workspace?.agentAccess]);
+
+  const openWorkspace = useCallback(
+    async (target?: ProjectWorkspaceTarget) => {
+      const project = projectRef.current;
+      if (!project || !workbench?.openProjectFolder) return;
+      const seq = ++workspaceRequest.current;
+      try {
+        const value = await workbench.openProjectFolder(project, target);
+        if (workspaceRequest.current !== seq) {
+          if (value && projectRef.current !== project && !retained.current.has(value.folder.id))
+            workbench.releaseFolder(value.folder.id);
+          return;
+        }
+        setWorkspace(value);
+        activateFolder(value?.folder ?? null);
+      } catch (error) {
+        if (seq !== workspaceRequest.current) return;
+        if (target) throw error;
+        setWorkspace(null);
+        activateFolder(null);
+      }
+    },
+    [workbench, activateFolder],
+  );
+  const setProject = useCallback(
+    (project: string | null) => {
+      if (project === projectRef.current) return;
+      intent.current++;
+      workspaceRequest.current++;
+      projectRef.current = project;
+      setProjectId(project);
+      setWorkspace(null);
+      activateFolder(null);
+      void openWorkspace();
+    },
+    [activateFolder, openWorkspace],
+  );
 
   const openBrowser = (source: BrowserSource, button?: HTMLButtonElement) => {
     intent.current += 1;
@@ -277,10 +416,16 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
         activation,
         showTab,
         closeTab,
+        clearPage,
         request,
         result: currentResult,
         file,
         folder,
+        workspace,
+        projectId,
+        setProject,
+        refreshWorkspace: () => openWorkspace(),
+        selectWorkspace: openWorkspace,
         close,
         mountTerminal,
         open: (url, button) => openBrowser({ kind: "url", url }, button),
@@ -318,16 +463,8 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
           await pick(
             () => workbench.chooseFolder(),
             (chosen) => {
-              if (folderRef.current?.id === chosen.id) return;
-              folderRef.current = chosen;
-              setFolder(chosen);
-              if (file?.kind === "folder") setFile(null);
-              if (request?.source.kind === "folder") {
-                desiredId.current = null;
-                closeView();
-                setRequest(null);
-                setResult(null);
-              }
+              workspaceRequest.current++;
+              activateFolder(chosen);
             },
             (chosen) => {
               if (folderRef.current?.id !== chosen.id) workbench.releaseFolder(chosen.id);
@@ -360,9 +497,8 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
       {children}
       <div ref={terminalParking} hidden />
       {terminalHost &&
-        usedTerminal &&
+        terminals.length > 0 &&
         workbench &&
-        folder &&
         createPortal(
           <Suspense
             fallback={
@@ -371,12 +507,18 @@ export function LocalPreviewProvider({ children }: { children: ReactNode }) {
               </div>
             }
           >
-            <WorkbenchTerminal
-              key={folder.id}
-              capability={workbench}
-              folder={folder}
-              visible={tab === "terminal" && terminalMounted}
-            />
+            {terminals.map((item) => (
+              <div
+                key={item.id}
+                className={item.id === folder?.id ? "flex min-h-0 flex-1 flex-col" : "hidden"}
+              >
+                <WorkbenchTerminal
+                  capability={workbench}
+                  folder={item}
+                  visible={item.id === folder?.id && tab === "terminal" && terminalMounted}
+                />
+              </div>
+            ))}
           </Suspense>,
           terminalHost,
         )}

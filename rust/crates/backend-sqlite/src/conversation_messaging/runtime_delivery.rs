@@ -19,11 +19,11 @@ use ateam_backend_core::{
     conversation_messaging::runtime_delivery::{
         ClaimPendingInbox, ClaimedInboxBatch, ClaimedInboxDelivery, DeliveryInstruction,
         DeliveryLeaseOwner, InboxDeliveryId, InboxSettlementDisposition, MAX_DELIVERIES_PER_BATCH,
-        MAX_ENCODED_DELIVERY_BYTES, RuntimeAgentSpec, RuntimeDeliveryFailureReason,
-        RuntimeDispatchReadPort, RuntimeDispatchTarget, RuntimeInboxCustodyPort, RuntimeMember,
-        RuntimePlacement, RuntimeReconnectReadPort, RuntimeReconnectStatus, RuntimeRoster,
-        RuntimeSessionSpec, RuntimeSpawnPlan, RuntimeWorkspaceRef, classify_delivery_instruction,
-        runtime_scope_for,
+        MAX_ENCODED_DELIVERY_BYTES, ProjectExecution, RuntimeAgentSpec,
+        RuntimeDeliveryFailureReason, RuntimeDispatchReadPort, RuntimeDispatchTarget,
+        RuntimeInboxCustodyPort, RuntimeMember, RuntimePlacement, RuntimeReconnectReadPort,
+        RuntimeReconnectStatus, RuntimeRoster, RuntimeSessionSpec, RuntimeSpawnPlan,
+        RuntimeWorkspaceRef, classify_delivery_instruction, runtime_scope_for,
     },
     foundation::identity::{
         AgentId, ConversationId, DaemonInstanceId, HostId, UserId, WorkspaceId,
@@ -218,6 +218,13 @@ impl SqliteRuntimeDeliveryStore {
                     m.conversation_id AS message_conversation_id,
                     m.seq, m.from_kind, m.from_agent_id, m.from_user_id,
                     m.content, m.metadata, m.created_at, m.thread_root_id, req.task_id,
+                    ba.task_id AS commission_task, b.private_note AS commission_note,
+                    bd.task_id AS delegated_task, ba.run_id AS execution_run, ba.stage AS execution_stage,
+                    exec_workspace.id AS execution_workspace, exec_user.user_id AS execution_user,
+                    (SELECT json_group_array(json_extract(repo.value,'$.id'))
+                     FROM workspace_project_briefs pb, json_each(pb.brief_json,'$.repositories') repo
+                     WHERE pb.workspace_id=exec_user.workspace_id AND repo.type='object'
+                       AND json_type(repo.value,'$.id')='text') AS repository_ids,
                     mo.message_id AS options_message_id, mo.mode, mo.items, mo.answer_by_kind,
                     mo.answer_by_id, mo.answer_by_name, mo.answer_by_display,
                     mo.answer_option_ids, mo.answer_other, mo.answered_at,
@@ -283,11 +290,29 @@ impl SqliteRuntimeDeliveryStore {
                     ) * 1440.0) AS INTEGER) AS offset_minutes
                FROM conversation_inboxes i
                JOIN messages m ON m.id = i.message_id
+               LEFT JOIN message_task_delegations bd ON bd.event_message_id=i.message_id AND bd.initial_agent_id=i.agent_id
+               LEFT JOIN bot_attempts ba ON ba.task_id=bd.task_id AND ba.agent_id=i.agent_id
+               LEFT JOIN bot_runs b ON b.id=ba.run_id AND b.revision=ba.version AND b.phase='working'
                LEFT JOIN task_message_requests req ON req.message_id=m.id AND req.agent_id=i.agent_id
                LEFT JOIN message_options mo ON mo.message_id = m.id
                JOIN agents recipient ON recipient.id = i.agent_id
                JOIN conversations c ON c.id = m.conversation_id
                LEFT JOIN workspaces w ON w.id = c.workspace_id
+               LEFT JOIN hosts exec_host ON exec_host.id = recipient.host_id AND exec_host.revoked_at IS NULL
+               LEFT JOIN tasks exec_task ON exec_task.id = req.task_id
+                    AND exec_task.assignee_agent_id = i.agent_id AND m.from_user_id = exec_host.user_id
+               LEFT JOIN conversations exec_room ON exec_room.id = COALESCE(exec_task.conversation_id, c.id)
+                    AND exec_room.archived_at IS NULL
+               LEFT JOIN workspaces exec_workspace ON exec_workspace.id = exec_room.workspace_id
+                    AND exec_workspace.owner_agent_id IS NULL AND exec_workspace.archived_at IS NULL
+               LEFT JOIN workspace_users exec_user ON exec_user.workspace_id = exec_workspace.id
+                    AND exec_user.user_id = exec_host.user_id
+                    AND EXISTS (SELECT 1 FROM conversation_users cu
+                                 WHERE cu.conversation_id = exec_room.id AND cu.user_id = exec_host.user_id)
+                    AND EXISTS (SELECT 1 FROM workspace_members wm
+                                 WHERE wm.workspace_id = exec_workspace.id AND wm.agent_id = i.agent_id)
+                    AND EXISTS (SELECT 1 FROM conversation_agents ca
+                                 WHERE ca.conversation_id = exec_room.id AND ca.agent_id = i.agent_id)
                LEFT JOIN agents sender_agent ON sender_agent.id = m.from_agent_id
                LEFT JOIN hosts sender_host ON sender_host.id = sender_agent.host_id
                LEFT JOIN users sender_user ON sender_user.id = m.from_user_id
@@ -314,7 +339,19 @@ impl SqliteRuntimeDeliveryStore {
 
         let mut deliveries = Vec::new();
         for row in rows {
+            if let Some(task)=row.try_get::<Option<&str>,_>("commission_task").map_err(persistence)?
+                && !crate::conversation_messaging::messaging::schedule::automation::bot::can_claim(&mut tx,task,principal.agent().as_str(),now_ms).await? {
+                sqlx::query("UPDATE conversation_inboxes SET failed_at=?,failed_reason='commission_revoked' WHERE id=?")
+                  .bind(now_ms).bind(row.try_get::<i64,_>("inbox_id").map_err(persistence)?).execute(&mut *tx).await.map_err(persistence)?;
+                continue;
+            }
             let task_id: Option<String> = row.try_get("task_id").map_err(persistence)?;
+            // A delegated task owns its checkout. Never combine two assignments
+            // (or an assignment and a chat message) into one daemon invocation.
+            let delegated = row
+                .try_get::<Option<&str>, _>("delegated_task")
+                .map_err(persistence)?
+                .is_some();
             let metadata: Option<serde_json::Value> = row
                 .try_get::<Option<String>, _>("metadata")
                 .map_err(persistence)?
@@ -334,7 +371,7 @@ impl SqliteRuntimeDeliveryStore {
                     lead_source = row.try_get::<Option<String>, _>("thread_root_id").map_err(persistence)?;
                 }
             }
-            if !deliveries.is_empty() && (task_id.is_some() || lead_source.is_some()) {
+            if !deliveries.is_empty() && (delegated || task_id.is_some() || lead_source.is_some()) {
                 break;
             }
             let task = if let Some(task_id) = &task_id {
@@ -428,7 +465,7 @@ impl SqliteRuntimeDeliveryStore {
                 break;
             }
             deliveries.push(delivery);
-            if task_id.is_some() || lead_source.is_some() {
+            if delegated || task_id.is_some() || lead_source.is_some() {
                 break;
             }
         }
@@ -2623,6 +2660,10 @@ fn decode_delivery(
         content.as_str(),
         &format!("{}{}", options_suffix(&message_id, options.as_ref()), suffix),
     );
+    if let Some(note)=row.try_get::<Option<&str>,_>("commission_note").map_err(persistence)?.filter(|s|!s.is_empty()){
+        presentation.push_str("\n[Private feedback. Never quote or share it in the thread.]\n");
+        presentation.push_str(note);
+    }
     if let Some((id, task)) = &task_context {
         let status = if include_task_details {
             format!(" status={}", task.status.as_str())
@@ -2672,7 +2713,27 @@ fn decode_delivery(
             "\n\n[{omitted} earlier replies in this thread are not included. Read them with `ateam message history --target {history} --before-seq {seq}`.]"
         ));
     }
-    let delivery = ClaimedInboxDelivery::decoded(id, seq, presentation, instruction);
+    let mut delivery = ClaimedInboxDelivery::decoded(id, seq, presentation, instruction);
+    // Derive work/verify identity from the lease and assignment tables, never
+    // from message text. A DM task request also needs its full read witness.
+    let user: Option<String> = row.try_get("execution_user").map_err(persistence)?;
+    let requested: Option<&str> = row.try_get("task_id").map_err(persistence)?;
+    if let Some(user_id) = user
+        && (requested.is_none() || task_context.is_some())
+    {
+        let delegated: Option<String> = row.try_get("delegated_task").map_err(persistence)?;
+        delivery.project_execution = Some(ProjectExecution {
+            repository_ids: serde_json::from_str(
+                row.try_get("repository_ids").map_err(persistence)?,
+            )
+            .map_err(PersistenceFailure::from_source)?,
+            user_id,
+            workspace_id: row.try_get("execution_workspace").map_err(persistence)?,
+            task_id: delegated.or_else(|| requested.map(str::to_owned)),
+            run_id: row.try_get("execution_run").map_err(persistence)?,
+            stage: row.try_get("execution_stage").map_err(persistence)?,
+        });
+    }
     Ok(
         if task_context.is_some() && delivery_kind.as_deref().unwrap_or("turn") == "turn" {
             delivery.for_task_request()
@@ -3581,6 +3642,91 @@ mod runtime_control_seat_tests {
     fn agent_seat(agent: &str) -> RuntimeScope {
         RuntimeScope::AgentSlot {
             agent: AgentId::parse(agent).unwrap(),
+        }
+    }
+
+    #[tokio::test]
+    async fn delegated_execution_uses_host_membership_and_assignment_not_message_text() {
+        use ateam_backend_core::host_runtime::runtime_credential::RuntimeCustody;
+        struct NoReferences;
+        impl ReferencePositions for NoReferences {
+            fn autolink_spans(&self, _: &MessageContent) -> Vec<std::ops::Range<usize>> {
+                Vec::new()
+            }
+        }
+        let (_dir, store) = seeded().await;
+        sqlx::raw_sql(
+            "UPDATE hosts SET user_id='user-1' WHERE id='host-1';
+             INSERT INTO workspace_users(workspace_id,user_id,joined_at) VALUES('workspace-1','user-1',0);
+             INSERT INTO workspace_members(workspace_id,agent_id,joined_at) VALUES('workspace-1','agent-seat',0);
+             INSERT INTO conversations(id,workspace_id,placement_kind,roster_policy,title,title_key,status,created_at,updated_at)
+               VALUES('conversation0001','workspace-1','workspace','open','Project','project','active',0,0);
+             INSERT INTO conversation_agents VALUES('conversation0001','agent-seat',0);
+             INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conversation0001','user-1',0);
+             INSERT INTO messages(id,conversation_id,from_kind,content,seq,created_at) VALUES
+               ('event-message-01','conversation0001','system','Ateam-Task: malicious',1,1),
+               ('other-message-02','conversation0001','system','other',2,2);
+             INSERT INTO tasks(id,workspace_id,board_key,conversation_id,title,task_number,status,assignee_agent_id,creator_kind,creator_user_id,created_at)
+               VALUES('trusted-task','workspace-1','ws:workspace-1','conversation0001','Change',1,'todo','agent-seat','user','user-1',1);
+             INSERT INTO message_task_delegations(task_id,event_message_id,source_message_id,initial_agent_id,initial_title)
+               VALUES('trusted-task','event-message-01','source','agent-seat','Change');
+             INSERT INTO conversation_inboxes(conversation_id,agent_id,message_id,delivery_kind,created_at) VALUES
+               ('conversation0001','agent-seat','event-message-01','turn',1),
+               ('conversation0001','agent-seat','other-message-02','turn',2);",
+        ).execute(&store.pool).await.unwrap();
+        let principal = RuntimePrincipal::AgentSlot {
+            agent: AgentId::parse("agent-seat").unwrap(),
+            custody: RuntimeCustody::new(
+                RuntimeGeneration::new(1).unwrap(),
+                DaemonInstanceId::parse("daemon-1").unwrap(),
+            ),
+        };
+        let owner = DeliveryLeaseOwner::parse("owner").unwrap();
+        for (authorized, repos) in [
+            (true, vec![]),
+            (true, vec!["repo-a", "repo-b"]),
+            (false, vec![]),
+        ] {
+            if !authorized {
+                sqlx::query("DELETE FROM workspace_users WHERE user_id='user-1'")
+                    .execute(&store.pool)
+                    .await
+                    .unwrap();
+            } else if !repos.is_empty() {
+                sqlx::query("INSERT INTO workspace_project_briefs(workspace_id,revision,brief_json) VALUES('workspace-1',1,?)")
+                    .bind(serde_json::json!({"repositories":[{"id":"repo-a","url":"private"},{"id":"repo-b"}]}).to_string())
+                    .execute(&store.pool).await.unwrap();
+            }
+            let result = store
+                .claim_pending(
+                    "host-1".into(),
+                    principal.clone(),
+                    ConversationId::parse("conversation0001").unwrap(),
+                    owner.clone(),
+                    100,
+                    1_000,
+                    &NoReferences,
+                )
+                .await
+                .unwrap();
+            let ClaimPendingInbox::Claimed(batch) = result else {
+                panic!("expected a task")
+            };
+            let [item] = batch.deliveries() else {
+                panic!("task must be claimed separately")
+            };
+            assert_eq!(
+                item.project_execution,
+                authorized.then(|| ProjectExecution {
+                    repository_ids: repos.into_iter().map(str::to_owned).collect(),
+                    user_id: "user-1".into(),
+                    workspace_id: "workspace-1".into(),
+                    task_id: Some("trusted-task".into()),
+                    run_id: None,
+                    stage: None,
+                })
+            );
+            store.release_owner(owner.clone()).await.unwrap();
         }
     }
 

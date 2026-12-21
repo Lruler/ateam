@@ -32,13 +32,13 @@ mod create_admission;
 mod create_write;
 pub(in crate::conversation_messaging) mod delegation;
 mod edit_write;
-mod event_append;
-mod history_read;
+pub(crate) mod event_append;
+pub(crate) mod history_read;
 mod human_board_read;
 mod point_detail;
 mod point_read;
 mod row;
-mod status_write;
+pub(super) mod status_write;
 mod write_gate;
 
 pub use claim_write::SqliteTaskClaimWrite;

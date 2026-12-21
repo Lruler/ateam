@@ -489,8 +489,8 @@ async fn cron_create_preserves_repeat_bound_then_timezone_then_expression_preced
 /// `PersistenceFailure`, and does not infer overlap from any sleep.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_create_blocked_on_a_held_write_lock_resolves_to_cap_exceeded_never_busy() {
-    use futures_util::poll;
     use ateam_backend_core::conversation_messaging::messaging::schedule::SCHEDULE_MAX_ACTIVE_PER_AGENT;
+    use futures_util::poll;
     use std::pin::pin;
     use std::task::Poll;
 
@@ -702,4 +702,864 @@ impl ateam_backend_core::conversation_messaging::messaging::schedule::CronNextOc
     ) -> ateam_backend_core::conversation_messaging::messaging::schedule::CronOutcome {
         ateam_backend_core::conversation_messaging::messaging::schedule::CronOutcome::NoFutureOccurrence
     }
+}
+#[tokio::test]
+async fn desktop_preview_never_writes_and_repeated_activation_is_idempotent() {
+    use ateam_backend_core::conversation_messaging::messaging::schedule::automation::*;
+    use ateam_backend_core::foundation::identity::UserId;
+    let (_dir, path, mut db) = open_db().await;
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let user = UserId::parse("user-1").unwrap();
+    let owner = AgentId::parse(OWNER).unwrap();
+    let submit = |preview| AutomationCommand::Create {
+        task_number: None,
+        preview,
+        key: "request-key-1234".into(),
+        conversation: TARGET.into(),
+        title: "Review".into(),
+        instruction: "Check".into(),
+        cadence: 3600,
+        quota: 2,
+        source: None,
+    };
+    assert!(
+        store
+            .manage(&user, &owner, submit(true))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    sqlx::query("INSERT INTO workspace_users(workspace_id,user_id,role,joined_at) VALUES('ws-1','user-1','member',1)").execute(&mut db).await.unwrap();
+    sqlx::query("INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conv-1','user-1',1)").execute(&mut db).await.unwrap();
+    let preview = store
+        .manage(&user, &owner, submit(true))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(preview.next, Some(3601000));
+    assert_eq!(count_rows(&path, OWNER).await, 0);
+    for _ in 0..2 {
+        let created = store
+            .manage(&user, &owner, submit(false))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(created.rules.len(), 1);
+    }
+    assert_eq!(count_rows(&path, OWNER).await, 1);
+    sqlx::query("DELETE FROM workspace_agent_capabilities")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    assert!(
+        store
+            .manage(
+                &user,
+                &owner,
+                AutomationCommand::Create {
+                    task_number: None,
+                    preview: false,
+                    key: "unrelated-123456".into(),
+                    conversation: TARGET.into(),
+                    title: "Review".into(),
+                    instruction: "Check".into(),
+                    cadence: 3600,
+                    quota: 2,
+                    source: None
+                }
+            )
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[tokio::test]
+async fn matching_submission_queues_once_and_pause_cancels_pending_retests() {
+    use ateam_backend_core::conversation_messaging::messaging::{
+        schedule::automation::*,
+        task::{HumanStatusWriteOutcome, HumanTaskStatusWrite, TaskId, TaskStatus},
+    };
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStatusWrite;
+    let (_dir, path, mut db) = open_db().await;
+    for q in [
+        "INSERT INTO workspace_users(workspace_id,user_id,role,joined_at) VALUES('ws-1','user-1','member',1)",
+        "INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conv-1','user-1',1)",
+        "INSERT INTO agents(id,name,host_id,runtime,created_at,updated_at,created_by_user_id,session_scope) VALUES ('front','front','host-1','codex',1,1,'user-1','conversation')",
+        "INSERT INTO workspace_members(workspace_id,agent_id,joined_at) VALUES ('ws-1','front',1)",
+        "INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES('conv-1','front',1)",
+        "INSERT INTO tasks(id,workspace_id,task_number,conversation_id,title,status,creator_kind,creator_user_id,created_at,board_key,assignee_agent_id) VALUES('t','ws-1',1,'conv-1','A','in_progress','user','user-1',1,'ws:ws-1','front')",
+    ] {
+        sqlx::query(q).execute(&mut db).await.unwrap();
+    }
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let user = UserId::parse("user-1").unwrap();
+    let owner = AgentId::parse(OWNER).unwrap();
+    let submit = |preview| AutomationCommand::Create {
+        task_number: Some(1),
+        preview,
+        key: "request-key-1234".into(),
+        conversation: TARGET.into(),
+        title: "Review".into(),
+        instruction: "Check".into(),
+        cadence: 0,
+        quota: 2,
+        source: Some("front".into()),
+    };
+    assert!(
+        store
+            .manage(&user, &owner, submit(true))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    sqlx::query("INSERT INTO workspace_agent_capabilities (workspace_id, agent_id, capability) VALUES ('ws-1','agent-sched','read_tasks')").execute(&mut db).await.unwrap();
+    for (len, allowed) in [(300, true), (301, false), (450, false)] {
+        let mut request = submit(true);
+        if let AutomationCommand::Create { instruction, .. } = &mut request {
+            *instruction = "a".repeat(len)
+        }
+        assert_eq!(
+            store
+                .manage(&user, &owner, request)
+                .await
+                .unwrap()
+                .is_some(),
+            allowed
+        );
+    }
+    let mut wrong = submit(true);
+    if let AutomationCommand::Create { task_number, .. } = &mut wrong {
+        *task_number = Some(2)
+    }
+    assert!(store.manage(&user, &owner, wrong).await.unwrap().is_none());
+    assert!(
+        store
+            .manage(&user, &owner, submit(true))
+            .await
+            .unwrap()
+            .unwrap()
+            .rules
+            .is_empty()
+    );
+    let id = store
+        .manage(&user, &owner, submit(false))
+        .await
+        .unwrap()
+        .unwrap()
+        .rules[0]
+        .id
+        .clone();
+    assert_eq!(count_rows(&path, OWNER).await, 0);
+    let writer = SqliteTaskStatusWrite::open(&path).await.unwrap();
+    let task = TaskId::parse("t").unwrap();
+    for round in 0..4 {
+        if round > 0 {
+            writer
+                .apply_human_status(&task, &user, TaskStatus::InProgress)
+                .await
+                .unwrap();
+        }
+        assert!(matches!(
+            writer
+                .apply_human_status(&task, &user, TaskStatus::InReview)
+                .await
+                .unwrap(),
+            HumanStatusWriteOutcome::Applied(_)
+        ));
+        assert_eq!(
+            writer
+                .apply_human_status(&task, &user, TaskStatus::InReview)
+                .await
+                .unwrap(),
+            HumanStatusWriteOutcome::AlreadyAtStatus
+        );
+        assert_eq!(
+            count_rows(&path, OWNER).await,
+            if round < 2 { 1 } else { 2 }
+        );
+        if round < 2 {
+            let changed = store
+                .manage(
+                    &user,
+                    &owner,
+                    AutomationCommand::Pause {
+                        id: id.clone(),
+                        paused: round == 0,
+                    },
+                )
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(changed.rules[0].outcome.as_deref(), Some("cancelled"));
+        }
+    }
+}
+
+#[tokio::test]
+async fn bot_commission_is_bounded_sealed_and_resumes_at_the_next_member() {
+    use ateam_backend_core::conversation_messaging::messaging::schedule::{
+        Advancement, DueCandidate, FiredCount, ScheduleId, ScheduleStore, WakeContext,
+        automation::*,
+    };
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_sqlite::conversation_messaging::messaging::{
+        MessagingStore, schedule::SqliteScheduleStore,
+    };
+    let (_dir, path, mut db) = open_db().await;
+    for q in [
+        "INSERT INTO workspace_users(workspace_id,user_id,role,joined_at) VALUES('ws-1','user-1','member',1)",
+        "INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conv-1','user-1',1)",
+        "INSERT INTO agents(id,name,host_id,runtime,created_at,updated_at,created_by_user_id,session_scope) VALUES('proof','proof','host-1','codex',1,1,'user-1','conversation')",
+        "INSERT INTO workspace_members(workspace_id,agent_id,joined_at) VALUES('ws-1','proof',1)",
+        "INSERT INTO attachments(id,channel_id,filename,content_type,size,storage,storage_key,created_by_kind,created_by_id,created_at,content_revision)
+         VALUES('artifact','conv-1','report.md','text/markdown',12,'local','k','user','user-1',1,2)",
+        "INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES('conv-1','proof',1)",
+        "INSERT OR IGNORE INTO workspace_agent_capabilities(workspace_id,agent_id,capability) SELECT 'ws-1',a.id,c.value FROM agents a CROSS JOIN json_each('[\"read_messages\",\"send_messages\",\"read_tasks\",\"write_tasks\",\"manage_schedules\"]') c",
+    ] {
+        sqlx::query(q).execute(&mut db).await.unwrap();
+    }
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let user = UserId::parse("user-1").unwrap();
+    let owner = AgentId::parse(OWNER).unwrap();
+    let command = |preview: bool, reviewer: &str| {
+        serde_json::from_value::<AutomationCommand>(serde_json::json!({
+        "action":"commission","key":"test-together-1234","preview":preview,"conversation":TARGET,"reviewer":reviewer,"title":"Quarterly sources","instruction":"Write a brief","cadence":-1,"quota":1
+    })).unwrap()
+    };
+    assert!(
+        store
+            .manage(&user, &owner, command(true, OWNER))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        store
+            .manage(&user, &owner, command(true, "proof"))
+            .await
+            .unwrap()
+            .is_some()
+    );
+    assert_eq!(count_rows(&path, OWNER).await, 0);
+    for _ in 0..2 {
+        assert!(
+            store
+                .manage(&user, &owner, command(false, "proof"))
+                .await
+                .unwrap()
+                .is_some()
+        );
+    }
+    assert_eq!(count_rows(&path, OWNER).await, 1);
+    let scheduler = SqliteScheduleStore::open_with_clock(&path, FixedClock(90_000))
+        .await
+        .unwrap();
+    let (id, at): (String, i64) =
+        sqlx::query_as("SELECT id,next_fire_at FROM schedules WHERE owner_agent_id=?")
+            .bind(OWNER)
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    let first = scheduler
+        .claim(&DueCandidate {
+            id: ScheduleId::parse(id).unwrap(),
+            expected_fired_count: FiredCount::new(0).unwrap(),
+            expected_next_fire_at: at,
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    let writer = MessagingStore::open(&path)
+        .await
+        .unwrap()
+        .schedule_wake_write();
+    let ctx = || WakeContext {
+        claimed: &first,
+        actual_fire_at: at,
+        advancement: &Advancement::Terminal { missed_count: 0 },
+    };
+    writer.write(ctx()).await.unwrap();
+    assert!(writer.write(ctx()).await.is_err());
+    let inbox: Vec<String> = sqlx::query_scalar("SELECT agent_id FROM conversation_inboxes")
+        .fetch_all(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(inbox, [OWNER]);
+    let list = store
+        .manage(&user, &owner, AutomationCommand::List)
+        .await
+        .unwrap()
+        .unwrap();
+    let data = serde_json::to_value(list).unwrap();
+    assert_eq!(data["runs"][0]["phase"], "working");
+    assert_eq!(data["runs"][0]["attempts"][0]["number"], 1);
+    let created = data["runs"][0]["at"].as_i64().unwrap();
+    let later = SqliteScheduleCreate::open_with_clock(&path, FixedClock(created + 120_000))
+        .await
+        .unwrap();
+    assert_eq!(
+        later
+            .manage(&user, &owner, AutomationCommand::List)
+            .await
+            .unwrap()
+            .unwrap()
+            .runs[0]
+            .phase,
+        "working",
+        "queued for the project folder is not stalled"
+    );
+    sqlx::query("UPDATE conversation_inboxes SET delivered_at=?")
+        .bind(created + 20_000)
+        .execute(&mut db)
+        .await
+        .unwrap();
+    assert_eq!(
+        later
+            .manage(&user, &owner, AutomationCommand::List)
+            .await
+            .unwrap()
+            .unwrap()
+            .runs[0]
+            .phase,
+        "recovery",
+        "idle after delivery is stalled"
+    );
+    use ateam_backend_core::conversation_messaging::messaging::{
+        task::{AgentEventNames, TaskClaimWrite, TaskId},
+        *,
+    };
+    use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskClaimWrite;
+    struct NoMentions;
+    impl ReferencePositions for NoMentions {
+        fn autolink_spans(&self, _: &MessageContent) -> Vec<std::ops::Range<usize>> {
+            vec![]
+        }
+    }
+    impl DirectLineAuthority for NoMentions {
+        async fn direct_lines(
+            &self,
+            _: &UserId,
+            _: &AddressedPrincipals,
+        ) -> Result<Vec<AgentId>, ateam_backend_core::foundation::persistence::PersistenceFailure>
+        {
+            Ok(vec![])
+        }
+    }
+    // A pause stops later triggers only. Keep it in effect across work,
+    // verification, a requested revision, and final approval.
+    let paused = store
+        .manage(
+            &user,
+            &owner,
+            AutomationCommand::Pause {
+                id: data["runs"][0]["rule"].as_str().unwrap().to_owned(),
+                paused: true,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(paused.rules[0].paused);
+    assert_eq!(paused.runs[0].phase, "working");
+    let root = data["runs"][0]["id"].as_str().unwrap();
+    let claim = SqliteTaskClaimWrite::open(&path).await.unwrap();
+    for (idx, executor, report) in [
+        (0, OWNER, "Report v1, source A"),
+        (1, "proof", "Verified source A"),
+        (2, OWNER, "Report v2, source B"),
+        (3, "proof", "Verified source B"),
+    ] {
+        let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(120_000))
+            .await
+            .unwrap();
+        let view = store
+            .manage(&user, &owner, AutomationCommand::List)
+            .await
+            .unwrap()
+            .unwrap();
+        let attempt = &view.runs[0].attempts[idx];
+        assert_eq!(attempt.agent, executor);
+        let agent = AgentId::parse(executor).unwrap();
+        let task = TaskId::parse(&attempt.task).unwrap();
+        claim
+            .agent_claim(&task, &agent, &AgentEventNames::new(executor, executor))
+            .await
+            .unwrap();
+        // Deliveries have already reached the runtime by the time it sends.
+        sqlx::query("UPDATE conversation_inboxes SET delivered_at=10000 WHERE agent_id=?")
+            .bind(executor)
+            .execute(&mut db)
+            .await
+            .unwrap();
+        let msg = SendMessage::prepare(
+            SendMessageDraft {
+                source_conversation: ConversationId::parse(TARGET).unwrap(),
+                target_conversation: ConversationId::parse(TARGET).unwrap(),
+                actor: SendActor::Agent(agent),
+                content: MessageContent::parse(report).unwrap(),
+                destination: SendDestination::Thread(ThreadRootId::parse(root).unwrap()),
+                attachment_refs: if idx % 2 == 0 {
+                    vec![attachments::AttachmentRef {
+                        id: AttachmentId::parse("artifact").unwrap(),
+                        label: None,
+                    }]
+                } else {
+                    vec![]
+                },
+                freshness_bypass: false,
+            },
+            &NoMentions,
+            &NoMentions,
+        )
+        .await
+        .unwrap()
+        .with_task_report(Some(task));
+        let product = MessagingStore::open(&path).await.unwrap();
+        product.send_message(msg).await.unwrap();
+        use ateam_backend_core::conversation_messaging::messaging::task::{
+            TaskStatus, TaskStatusWrite,
+        };
+        use ateam_backend_sqlite::conversation_messaging::messaging::task::SqliteTaskStatusWrite;
+        let status_writer = SqliteTaskStatusWrite::open(&path).await.unwrap();
+        status_writer
+            .apply_agent_status(
+                &TaskId::parse(&attempt.task).unwrap(),
+                &AgentId::parse(executor).unwrap(),
+                &AgentEventNames::new(executor, executor),
+                TaskStatus::Done,
+            )
+            .await
+            .unwrap();
+        let turns: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM conversation_inboxes WHERE delivery_kind='turn'",
+        )
+        .fetch_one(&mut db)
+        .await
+        .unwrap();
+        assert_eq!(
+            turns,
+            idx as i64 + 1,
+            "reports cannot wake thread followers"
+        );
+        let view = store
+            .manage(&user, &owner, AutomationCommand::List)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(view.runs[0].attempts[idx].report.as_deref(), Some(report));
+        if idx < 3 {
+            if idx == 1 {
+                let run = &view.runs[0];
+                assert_eq!(run.phase, "review");
+                assert!(run.evidence.is_some());
+                sqlx::query("UPDATE attachments SET content_revision=3 WHERE id='artifact'")
+                    .execute(&mut db)
+                    .await
+                    .unwrap();
+                let refreshed = store
+                    .manage(&user, &owner, AutomationCommand::List)
+                    .await
+                    .unwrap()
+                    .unwrap();
+                let run = &refreshed.runs[0];
+                assert!(run.evidence.is_none());
+                let next = store
+                    .manage(
+                        &user,
+                        &owner,
+                        AutomationCommand::Resolve {
+                            id: run.id.clone(),
+                            revision: run.revision,
+                            evidence: run.evidence.clone(),
+                            choice: BotChoice::Return,
+                            note: Some("private unique feedback".to_owned()),
+                            worker: None,
+                        },
+                    )
+                    .await
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(next.runs[0].phase, "queued");
+                sqlx::query("UPDATE attachments SET content_revision=2 WHERE id='artifact'")
+                    .execute(&mut db)
+                    .await
+                    .unwrap();
+            } else {
+                assert_eq!(view.runs[0].phase, "queued");
+            }
+            let (id, at): (String, i64) = sqlx::query_as(
+                "SELECT s.id,s.next_fire_at FROM schedules s JOIN bot_runs b ON s.id=b.pending WHERE b.id=?",
+            )
+            .bind(root)
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+            let second = scheduler
+                .claim(&DueCandidate {
+                    id: ScheduleId::parse(id).unwrap(),
+                    expected_fired_count: FiredCount::new(0).unwrap(),
+                    expected_next_fire_at: at,
+                })
+                .await
+                .unwrap()
+                .unwrap();
+            writer
+                .write(WakeContext {
+                    claimed: &second,
+                    actual_fire_at: at,
+                    advancement: &Advancement::Terminal { missed_count: 0 },
+                })
+                .await
+                .unwrap();
+        } else {
+            let run = &view.runs[0];
+            assert_eq!(run.phase, "review");
+            assert!(run.evidence.is_some());
+            use ateam_backend_core::{
+                foundation::identity::WorkspaceId,
+                identity_access::project_work::{ProjectWorkStore, deliveries::DeliveryQuery},
+            };
+            let project = WorkspaceId::parse("ws-1").unwrap();
+            let history = product.projects();
+            let query = || DeliveryQuery {
+                run_id: Some(run.id.clone()),
+                ..Default::default()
+            };
+            let page = history
+                .deliveries(&user, &project, query(), 120_000)
+                .await
+                .unwrap();
+            assert_eq!(page.total, 1);
+            let group = &page.items[0];
+            assert_eq!(group.kind, "bot");
+            assert_eq!(group.source_text.as_deref(), Some("Write a brief"));
+            assert_eq!(group.thread_root_id.as_deref(), Some(root));
+            assert_eq!(group.tasks.len(), 4);
+            assert!(group.tasks.iter().all(|task| task.review_of.is_none()));
+            assert_eq!(group.reports.len(), 4);
+            assert_eq!(group.reports[3].text, "Verified source B");
+            assert!(
+                !serde_json::to_string(group)
+                    .unwrap()
+                    .contains("private unique feedback")
+            );
+            let attachment = &group.reports[0].attachments[0];
+            assert_eq!(attachment.revision, 2);
+            assert!(attachment.available);
+            assert_eq!(group.reports[0].stage.as_deref(), Some("work"));
+            assert_eq!(group.reports[1].stage.as_deref(), Some("verify"));
+            assert_eq!(group.reports[1].text, "Verified source A");
+            let bot = group.bot.as_ref().unwrap();
+            assert_eq!(bot.owner, OWNER);
+            assert!(bot.paused);
+            assert!(bot.can_resolve);
+            assert_eq!(bot.phase, "review");
+            assert_eq!(bot.evidence, run.evidence);
+            assert_eq!(bot.revision, run.revision);
+            assert_eq!(bot.rule, run.rule);
+            let reports = group
+                .reports
+                .iter()
+                .map(|r| r.message_id.clone())
+                .collect::<Vec<_>>();
+            for stmt in [
+                "INSERT INTO users(id,name,display_name,created_at,updated_at) VALUES('witness','witness','Observer',1,1)",
+                "INSERT INTO workspace_users VALUES('ws-1','witness',1,'member')",
+                "INSERT INTO conversation_users VALUES('conv-1','witness',1)",
+            ] {
+                sqlx::query(stmt).execute(&mut db).await.unwrap();
+            }
+            let other = UserId::parse("witness").unwrap();
+            let observer = history
+                .deliveries(&other, &project, query(), 120_000)
+                .await
+                .unwrap();
+            let restricted = observer.items[0].bot.as_ref().unwrap();
+            assert!(!restricted.can_resolve);
+            assert!(restricted.evidence.is_none());
+            let accept = |revision| AutomationCommand::Resolve {
+                id: run.id.clone(),
+                revision,
+                evidence: run.evidence.clone(),
+                choice: BotChoice::Accept,
+                note: None,
+                worker: None,
+            };
+            assert!(
+                store
+                    .manage(&user, &owner, accept(1))
+                    .await
+                    .unwrap()
+                    .is_none()
+            );
+            sqlx::query("UPDATE attachments SET content_revision=3,size=50 WHERE id='artifact'")
+                .execute(&mut db)
+                .await
+                .unwrap();
+            assert!(
+                store
+                    .manage(&user, &owner, accept(run.revision))
+                    .await
+                    .unwrap()
+                    .is_none()
+            );
+            let changed = history
+                .deliveries(&user, &project, query(), 120_000)
+                .await
+                .unwrap();
+            let attachment = &changed.items[0].reports[0].attachments[0];
+            assert_eq!(attachment.revision, 2);
+            assert_eq!(attachment.size, 12);
+            assert!(!attachment.available);
+            assert!(changed.items[0].bot.as_ref().unwrap().evidence.is_none());
+            let refreshed = store
+                .manage(&user, &owner, AutomationCommand::List)
+                .await
+                .unwrap()
+                .unwrap();
+            let latest = &refreshed.runs[0];
+            assert_eq!(latest.phase, "review");
+            assert!(latest.evidence.is_none());
+            assert!(
+                store
+                    .manage(
+                        &user,
+                        &owner,
+                        AutomationCommand::Resolve {
+                            id: latest.id.clone(),
+                            revision: latest.revision,
+                            evidence: latest.evidence.clone(),
+                            choice: BotChoice::Accept,
+                            note: None,
+                            worker: None,
+                        }
+                    )
+                    .await
+                    .unwrap()
+                    .is_none()
+            );
+            sqlx::query("UPDATE attachments SET content_revision=2,size=12 WHERE id='artifact'")
+                .execute(&mut db)
+                .await
+                .unwrap();
+            sqlx::query("UPDATE tasks SET status='in_progress' WHERE task_number=3")
+                .execute(&mut db)
+                .await
+                .unwrap();
+            assert!(
+                store
+                    .manage(&user, &owner, accept(run.revision))
+                    .await
+                    .unwrap()
+                    .is_none(),
+                "A withdrawn producer report cannot be approved"
+            );
+            sqlx::query("UPDATE tasks SET status='done' WHERE task_number=3")
+                .execute(&mut db)
+                .await
+                .unwrap();
+            assert_eq!(
+                store
+                    .manage(&user, &owner, accept(run.revision))
+                    .await
+                    .unwrap()
+                    .unwrap()
+                    .runs[0]
+                    .phase,
+                "accepted"
+            );
+            assert!(
+                store
+                    .manage(&user, &owner, accept(run.revision))
+                    .await
+                    .unwrap()
+                    .is_none()
+            );
+            let accepted = history
+                .deliveries(
+                    &user,
+                    &project,
+                    DeliveryQuery {
+                        task_id: Some(run.attempts[1].task.clone()),
+                        ..Default::default()
+                    },
+                    21 * 86_400_000,
+                )
+                .await
+                .unwrap();
+            let group = &accepted.items[0];
+            assert_eq!(group.tasks.len(), 4);
+            assert_eq!(group.receipts.len(), 2);
+            assert_eq!(group.receipts[0].kind, "returned");
+            assert_eq!(group.receipts[0].report_message_ids, reports[..2]);
+            let receipt = &group.receipts[1];
+            assert_eq!(receipt.kind, "accepted");
+            assert_eq!(receipt.revision, Some(run.revision));
+            assert_eq!(receipt.report_message_ids, reports[2..]);
+            let message: (String, String, String) =
+                sqlx::query_as("SELECT thread_root_id,from_kind,metadata FROM messages WHERE id=?")
+                    .bind(receipt.message_id.as_deref().unwrap())
+                    .fetch_one(&mut db)
+                    .await
+                    .unwrap();
+            assert_eq!(message.0, root);
+            assert_eq!(message.1, "system");
+            assert!(!message.2.contains(run.evidence.as_deref().unwrap()));
+            let turns: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*) FROM conversation_inboxes WHERE delivery_kind='turn'",
+            )
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+            assert_eq!(turns, 4);
+
+            // Rule deletion (including an agent cascade) must not split
+            // history into four tasks or leave a stale management grant.
+            sqlx::query("DELETE FROM delivery_rules WHERE id=?")
+                .bind(&run.rule)
+                .execute(&mut db)
+                .await
+                .unwrap();
+            let archived = history
+                .deliveries(&user, &project, query(), 21 * 86_400_000)
+                .await
+                .unwrap();
+            assert_eq!(archived.total, 1);
+            let group = &archived.items[0];
+            assert!(group.bot.is_none());
+            assert_eq!(group.tasks.len(), 4);
+            assert_eq!(group.reports[3].stage.as_deref(), Some("verify"));
+            assert_eq!(group.receipts[1].report_message_ids, reports[2..]);
+        }
+    }
+
+    // Simulate the pause race after the task has reached a runtime but before claim.
+    let request=serde_json::from_value::<AutomationCommand>(serde_json::json!({
+       "action":"commission","key":"pause-at-claim-456","preview":false,"conversation":TARGET,"reviewer":"proof","title":"Wait for owner","instruction":"Check sources","cadence":-1,"quota":1
+    })).unwrap();
+    let scheduled = store.manage(&user, &owner, request).await.unwrap().unwrap();
+    let rule = scheduled
+        .rules
+        .iter()
+        .find(|r| r.title == "Wait for owner")
+        .unwrap();
+    // Before a run starts, the same switch must suppress its future wake.
+    for paused in [true, false] {
+        store
+            .manage(
+                &user,
+                &owner,
+                AutomationCommand::Pause {
+                    id: rule.id.clone(),
+                    paused,
+                },
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            scheduler.next_pending_fire_at().await.unwrap(),
+            if paused { None } else { rule.next_at }
+        );
+    }
+    let wake = scheduler
+        .claim(&DueCandidate {
+            id: ScheduleId::parse(rule.schedule_id.as_deref().unwrap()).unwrap(),
+            expected_fired_count: FiredCount::new(0).unwrap(),
+            expected_next_fire_at: rule.next_at.unwrap(),
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    writer
+        .write(WakeContext {
+            claimed: &wake,
+            actual_fire_at: rule.next_at.unwrap(),
+            advancement: &Advancement::Terminal { missed_count: 0 },
+        })
+        .await
+        .unwrap();
+    let before = store
+        .manage(&user, &owner, AutomationCommand::List)
+        .await
+        .unwrap()
+        .unwrap();
+    let queued = before.runs.iter().find(|run| run.rule == rule.id).unwrap();
+    let task = TaskId::parse(&queued.attempts[0].task).unwrap();
+    sqlx::query("UPDATE conversation_inboxes SET delivered_at=999999 WHERE agent_id=?")
+        .bind(OWNER)
+        .execute(&mut db)
+        .await
+        .unwrap();
+    store
+        .manage(
+            &user,
+            &owner,
+            AutomationCommand::Pause {
+                id: rule.id.clone(),
+                paused: true,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        claim
+            .agent_claim(&task, &owner, &AgentEventNames::new(OWNER, OWNER))
+            .await
+            .unwrap(),
+        ateam_backend_core::conversation_messaging::messaging::task::AgentClaimOutcome::Claimed { .. }
+    ));
+    // Only an explicit stop can terminate the in-flight task.
+    let next = store
+        .manage(
+            &user,
+            &owner,
+            AutomationCommand::Resolve {
+                id: queued.id.clone(),
+                revision: queued.revision,
+                choice: BotChoice::Stop,
+                worker: None,
+                note: None,
+                evidence: None,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        next.runs
+            .iter()
+            .find(|run| run.rule == rule.id)
+            .unwrap()
+            .phase,
+        "stopped"
+    );
+    assert!(matches!(
+        claim
+            .agent_claim(&task, &owner, &AgentEventNames::new(OWNER, OWNER))
+            .await
+            .unwrap(),
+        ateam_backend_core::conversation_messaging::messaging::task::AgentClaimOutcome::TaskClosed
+    ));
+    let private_count: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM schedules WHERE message LIKE '%private unique feedback%'",
+    )
+    .fetch_one(&mut db)
+    .await
+    .unwrap();
+    assert_eq!(private_count, 0);
+    let leaked: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM messages WHERE content LIKE '%private unique feedback%' OR metadata LIKE '%private unique feedback%'",
+    ).fetch_one(&mut db).await.unwrap();
+    assert_eq!(leaked, 0);
+    assert!(next.receipt.is_some());
 }

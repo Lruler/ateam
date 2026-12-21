@@ -1530,3 +1530,87 @@ CREATE TABLE message_task_delegations (
         initial_title TEXT NOT NULL, report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,
         UNIQUE (source_message_id, initial_agent_id)
       );
+CREATE TABLE task_delivery_records (
+        task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+        evidence_id TEXT NOT NULL,
+        fingerprint TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('file','commit')),
+        title TEXT NOT NULL,
+        recorded_at INTEGER NOT NULL,
+        PRIMARY KEY(task_id,user_id,evidence_id)
+      );
+      CREATE TABLE delivery_rules (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        instruction TEXT NOT NULL,
+        source_agent_id TEXT REFERENCES agents(id) ON DELETE CASCADE,
+        task_id TEXT REFERENCES tasks(id) ON DELETE CASCADE,
+        cadence INTEGER NOT NULL CHECK (cadence >= 0),
+        quota INTEGER NOT NULL CHECK (quota BETWEEN 1 AND 30),
+        paused INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0, 1)),
+        created_at INTEGER NOT NULL,
+        CHECK ((source_agent_id IS NULL AND cadence >= 60)
+          OR (source_agent_id IS NOT NULL AND cadence = 0 AND source_agent_id <> agent_id))
+      );
+      CREATE INDEX delivery_rules_target ON delivery_rules (conversation_id, source_agent_id, paused);
+      CREATE INDEX delivery_rules_owner ON delivery_rules (user_id, agent_id);
+      CREATE TABLE delivery_triggers (
+        rule_id TEXT NOT NULL REFERENCES delivery_rules(id) ON DELETE CASCADE,
+        event_id TEXT NOT NULL,
+        schedule_id TEXT,
+        outcome TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (rule_id, event_id)
+      );
+      CREATE UNIQUE INDEX delivery_trigger_schedule ON delivery_triggers(schedule_id) WHERE schedule_id IS NOT NULL;
+
+CREATE TABLE bot_plans (
+  rule_id TEXT PRIMARY KEY NOT NULL REFERENCES delivery_rules(id) ON DELETE CASCADE,
+  worker_host TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
+  reviewer_host TEXT NOT NULL,
+  once_only INTEGER NOT NULL CHECK(once_only IN (0,1))
+);
+CREATE TABLE bot_runs (
+  id TEXT PRIMARY KEY NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+  rule_id TEXT NOT NULL REFERENCES bot_plans(rule_id) ON DELETE CASCADE,
+  schedule_id TEXT NOT NULL,
+  planned_at INTEGER NOT NULL,
+  revision INTEGER NOT NULL,
+  phase TEXT NOT NULL CHECK(phase IN ('queued','working','decision','external','recovery','review','accepted','stopped')),
+  stage TEXT NOT NULL CHECK(stage IN ('work','verify')),
+  worker TEXT NOT NULL,
+  worker_host TEXT NOT NULL,
+  pending TEXT UNIQUE, private_note TEXT, accepted_evidence TEXT,
+  updated_at INTEGER NOT NULL,
+  UNIQUE(schedule_id,planned_at)
+);
+CREATE INDEX bot_runs_rule ON bot_runs(rule_id,updated_at);
+CREATE TABLE bot_attempts (
+  task_id TEXT PRIMARY KEY NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  run_id TEXT NOT NULL REFERENCES bot_runs(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL,
+  agent_id TEXT NOT NULL,
+  stage TEXT NOT NULL,
+  schedule_id TEXT NOT NULL,
+  planned_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE(run_id,version),
+  UNIQUE(schedule_id,planned_at)
+);
+CREATE TABLE review_notices (
+  id TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  event_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE(task_id,event_id)
+);
+CREATE INDEX review_notices_owner ON review_notices(user_id,agent_id);

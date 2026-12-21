@@ -514,6 +514,7 @@ export function registerLocalPreviewIpc(
     if (!url || !matchesOrigin(url, preview.requested))
       return { kind: "error", code: "not_authorized" };
     const document = preview.document;
+    if (action.kind === "browser") return { kind: "error", code: "not_authorized" };
     if (action.kind === "click" && preview.snapshotDocument !== document) {
       return { kind: "error", code: "stale_target" };
     }

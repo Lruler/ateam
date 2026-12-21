@@ -1,59 +1,82 @@
+import { locale } from "@/lib/i18n";
+import { routes, useNav } from "@/router";
 import { t } from "@/lib/i18n";
 import type { ProjectStudio } from "@/navigation/project-studio";
+import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-context-menu";
+import { InboxIcon, CheckIcon, ChevronDownIcon, FolderIcon, LayersIcon } from "@/icons";
 import "./work-navigation.css";
 
-/** When the desktop explorer is absent, keep its project scope and two work views reachable. */
 export function WorkNavigation({
   studio,
+  reviewCount,
   showProjectSelector = true,
 }: {
   studio: ProjectStudio;
+  reviewCount?: React.ReactNode;
   showProjectSelector?: boolean;
 }) {
+  const nav = useNav();
   return (
     <nav aria-label={t("ui.section.work")} className="work-navigation" data-placement="tabs">
       {showProjectSelector && (
-        <select
-          className="compact-project-scope focus-outline"
-          aria-label={t("ui.studio.scope")}
-          value={studio.project ?? ""}
-          disabled={studio.pending || studio.failed}
-          onChange={(e) => studio.changeProject(e.target.value)}
+        <AppDropdownMenu
+          align="start"
+          modal={false}
+          contentClassName="work-location-menu"
+          trigger={
+            <button
+              type="button"
+              className="work-location focus-outline"
+              disabled={studio.pending || studio.failed}
+              aria-label={t("ui.studio.scope")}
+            >
+              <FolderIcon aria-hidden />
+              <span dir="auto">
+                {studio.pending
+                  ? t("common.loading")
+                  : studio.failed
+                    ? t("ui.studio.scopeError")
+                    : studio.project
+                      ? (studio.projects.find((p) => p.id === studio.project)?.name ??
+                        t("ui.studio.unavailable"))
+                      : t("ui.studio.all")}
+              </span>
+              <ChevronDownIcon aria-hidden />
+            </button>
+          }
         >
-          <option value="">
-            {studio.pending
-              ? t("common.loading")
-              : studio.failed
-                ? t("ui.studio.scopeError")
-                : t("ui.studio.all")}
-          </option>
-          {studio.project && !studio.projects.some((p) => p.id === studio.project) && (
-            <option value={studio.project}>{t("ui.studio.unavailable")}</option>
-          )}
-          {studio.projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
+          {[{ id: "", name: t("ui.studio.all") }, ...studio.projects].map((p) => (
+            <AppDropdownMenuItem
+              key={p.id}
+              icon={p.id ? <FolderIcon aria-hidden /> : <LayersIcon aria-hidden />}
+              onSelect={() => studio.changeProject(p.id)}
+              trailing={p.id === (studio.project ?? "") ? <CheckIcon aria-hidden /> : null}
+            >
+              {p.name}
+            </AppDropdownMenuItem>
           ))}
-        </select>
+        </AppDropdownMenu>
       )}
-      {(
-        [
-          ["work", t("teamWork.execution")],
-          ["changes", t("taskPage.deliveryRecords")],
-        ] as const
-      ).map(([id, label]) => (
-        <button
-          data-work-view={id}
-          key={id}
-          type="button"
-          className="focus-outline"
-          aria-current={(studio.review ? "changes" : "work") === id ? "page" : undefined}
-          onClick={() => studio.open(id)}
-        >
-          {label}
+      <button
+        className="focus-outline"
+        data-work-view="inbox"
+        aria-current={studio.projectView === "inbox" ? "page" : undefined}
+        onClick={() => studio.open("inbox")}
+      >
+        <InboxIcon />
+        {t("teamWork.inbox")}
+        {reviewCount}
+      </button>
+      <button className="focus-outline" onClick={() => studio.open("tasks")}>
+        <LayersIcon />
+        {locale === "zh" ? "全部任务" : "All tasks"}
+      </button>
+      {studio.project && (
+        <button className="focus-outline" onClick={() => nav.go(routes.project(studio.project!))}>
+          <FolderIcon />
+          {locale === "zh" ? "返回项目" : "Open project"}
         </button>
-      ))}
+      )}
     </nav>
   );
 }

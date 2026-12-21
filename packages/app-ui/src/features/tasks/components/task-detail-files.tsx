@@ -2,11 +2,24 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { ChevronRightIcon, FileIcon } from "@/icons";
 import { localeTag, t } from "@/lib/i18n";
 import { ProjectDiffContent, recordedDiff } from "@/features/workspaces/project-file-diff";
-import type { TaskEvidenceChange } from "../hooks/use-task-execution-evidence";
+import {
+  canReferenceChange,
+  type TaskEvidenceChange,
+  type TaskEvidenceCommit,
+} from "../hooks/use-task-execution-evidence";
 import "@/features/workspaces/project.css";
 import "./task-detail-files.css";
 
+export type LineReference = {
+  path: string;
+  number: number;
+  side: "old" | "new";
+  record: string;
+  recipient: string;
+};
+
 interface TaskDetailFilesProps {
+  commits?: readonly TaskEvidenceCommit[];
   changes: readonly TaskEvidenceChange[];
   isPending: boolean;
   isError: boolean;
@@ -14,6 +27,9 @@ interface TaskDetailFilesProps {
   available: boolean;
   onRetry: () => void;
   actions?: ReactNode;
+  recipient?: string;
+  onReference?: (point: LineReference) => void;
+  reference?: LineReference | null;
 }
 
 function groupChanges(changes: readonly TaskEvidenceChange[]) {
@@ -28,17 +44,27 @@ function groupChanges(changes: readonly TaskEvidenceChange[]) {
 
 export function TaskDetailFiles({
   changes,
+  commits = [],
   isPending,
   isError,
   hasMoreChanges,
   available,
   onRetry,
   actions,
+  recipient,
+  onReference,
+  reference,
 }: TaskDetailFilesProps) {
   const id = useId();
   const groups = useMemo(() => groupChanges(changes), [changes]);
   const [open, setOpen] = useState<{ path: string; recordId?: string } | null>(null);
-  const empty = available && !isError && !isPending && !hasMoreChanges && groups.length === 0;
+  const empty =
+    available &&
+    !isError &&
+    !isPending &&
+    !hasMoreChanges &&
+    groups.length === 0 &&
+    !commits.length;
   const formatTime = new Intl.DateTimeFormat(localeTag, {
     month: "short",
     day: "numeric",
@@ -63,6 +89,20 @@ export function TaskDetailFiles({
         </div>
         {actions}
       </div>
+      {!isError &&
+        available &&
+        commits.map((commit) => (
+          <details key={commit.id} className="text-xs py-2 break-words" data-task-commit>
+            <summary className="focus-outline cursor-pointer font-medium">
+              {t("tasks.linkedCommit")} · {commit.title}
+            </summary>
+            <span className="text-text-muted">
+              {[commit.repository, commit.agent_name, formatTime.format(commit.at)]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </details>
+        ))}
       {isError ? (
         <div className="task-detail-files-notice" role="status">
           {t("teamWork.readFailure")}
@@ -143,6 +183,19 @@ export function TaskDetailFiles({
                     <ProjectDiffContent
                       key={selected.id}
                       source={recordedDiff(selected)}
+                      selectedLine={reference?.record === selected.id ? reference : undefined}
+                      onSelectLine={
+                        onReference && recipient && canReferenceChange(selected, recipient)
+                          ? (line) =>
+                              onReference({
+                                recipient,
+                                path,
+                                number: line.number,
+                                side: line.side,
+                                record: selected.id,
+                              })
+                          : undefined
+                      }
                       split={false}
                       fallback={
                         selected.kind === "move" && selected.after ? (

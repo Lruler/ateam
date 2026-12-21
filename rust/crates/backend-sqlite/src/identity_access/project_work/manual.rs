@@ -58,6 +58,7 @@ pub(super) async fn link(
             &mut tx,
             task,
             EvidenceLink {
+                viewer,kind:"file",title:&row.path,at:row.at,
                 id: &row.id,
                 conversation: &row.channel_id,
                 call: change_call_id(&row.id),
@@ -73,6 +74,7 @@ pub(super) async fn link(
             &mut tx,
             task,
             EvidenceLink {
+                viewer,kind:"commit",title:&row.title,at:row.at,
                 id: &row.id,
                 conversation: &row.channel_id,
                 call: commit_call_id(&row.id),
@@ -121,6 +123,7 @@ pub(super) async fn task_pair(
 }
 
 struct EvidenceLink<'a> {
+    viewer:&'a UserId,kind:&'static str,title:&'a str,at:i64,
     id: &'a str,
     conversation: &'a str,
     call: Option<i64>,
@@ -145,13 +148,23 @@ async fn persist(
     .bind(link.conversation)
     .bind(link.call)
     .bind(link.attachment)
-    .bind(link.fingerprint)
-    .execute(conn)
+    .bind(&link.fingerprint)
+    .execute(&mut *conn)
     .await
     .map_err(failure)?;
     if written.rows_affected() == 0 {
         return Err(ProjectError::Conflict);
     }
+    // Keep only an explicitly selected label and its digest. No message,
+    // attachment bytes, patch or tool output outlives normal activity retention.
+    sqlx::query("INSERT INTO task_delivery_records
+      (task_id,user_id,conversation_id,evidence_id,fingerprint,kind,title,recorded_at)
+      VALUES(?,?,?,?,?,?,?,?)
+      ON CONFLICT(task_id,user_id,evidence_id) DO UPDATE SET fingerprint=excluded.fingerprint,
+      title=excluded.title,recorded_at=excluded.recorded_at")
+      .bind(task.as_str()).bind(link.viewer.as_str()).bind(link.conversation).bind(link.id)
+      .bind(link.fingerprint).bind(link.kind).bind(link.title).bind(link.at)
+      .execute(conn).await.map_err(failure)?;
     Ok(())
 }
 

@@ -130,6 +130,19 @@ impl<K: Clock + Send + Sync> ScheduleCancelUnitOfWork for SqliteScheduleCancel<K
             return Ok(ScheduleCancelOutcome::NotOwner);
         }
 
+        if schedule_id.as_str().starts_with("rule.")
+            && !super::automation::timer_visible(
+                &mut tx,
+                schedule_id.as_str(),
+                owner.as_str(),
+                &target_conversation_id,
+            )
+            .await?
+        {
+            tx.rollback().await.map_err(driver)?;
+            return Ok(ScheduleCancelOutcome::NotFound);
+        }
+
         // 3. Owner confirmed: resolve the target's label facts (independent of
         //    workspace) and its capability axis. A missing conversation or a
         //    null/absent workspace is owner cleanup — no `manage_schedules` gate.

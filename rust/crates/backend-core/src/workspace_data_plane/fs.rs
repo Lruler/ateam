@@ -189,6 +189,23 @@ pub struct CapabilityPackage {
     pub mcp_state: CapabilityMcpState,
 }
 
+/// Only the identity of each selectable tool crosses the host boundary.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AbilityCatalog {
+    pub runtime: String,
+    pub items: Vec<AgentAbility>,
+    pub incomplete: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentAbility {
+    pub kind: String,
+    pub source: String,
+    pub name: String,
+}
+
 /// The typed seam a workspace-pane route dispatches through. Implementors pair a
 /// host coordinate (resolved from the agent's row before the call) and an
 /// optional workspace scope with one daemon command; the caller never assembles
@@ -197,6 +214,14 @@ pub struct CapabilityPackage {
 /// `workspace` is `None` for the agent's default home view and `Some` for the
 /// narrower per-workspace/L2 view — exactly the scope the route resolved.
 pub trait WorkspaceDataPlane {
+    fn ability_catalog(
+        &self,
+        agent: &AgentId,
+        host: &HostId,
+        runtime: crate::identity_access::agents::runtime::RuntimeKind,
+        workspace: Option<&WorkspaceId>,
+    ) -> impl Future<Output = Result<AbilityCatalog, WorkspaceFsFault>> + Send;
+
     /// Inspect a host's bundled packages, or apply one to the agent's profile.
     fn capability_packages(
         &self,

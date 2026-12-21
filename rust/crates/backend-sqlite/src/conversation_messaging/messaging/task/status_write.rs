@@ -36,6 +36,7 @@ use super::event_append::append_task_event;
 use super::row::{SELECT_TASK_JOINED, agent_event_names, decode_row, decode_sidecars};
 use super::write_gate::{AgentTaskCapabilityGate, GateVerdict, agent_task_gate, user_gate};
 use super::{SystemTaskWriteClock, TaskStoreError, corrupt, driver};
+use ateam_backend_core::conversation_messaging::messaging::task::ReviewNotice;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 /// The decision read and the flip share ONE reserved-writer transaction, so a
@@ -233,7 +234,7 @@ impl TaskStatusWrite for SqliteTaskStatusWrite {
             id: actor.clone(),
             names: actor_names.clone(),
         };
-        let witness = append_status_event(&mut tx, task_id, actor_pill, now).await?;
+        let witness = append_status_event(&mut tx, task_id, actor_pill, now, None).await?;
         tx.commit().await.map_err(driver)?;
         Ok(AgentStatusWriteOutcome::Applied(Box::new(witness)))
     }
@@ -243,11 +244,12 @@ impl TaskStatusWrite for SqliteTaskStatusWrite {
 /// the writer's own transaction, compose the `task_status` event, append it, and
 /// return the mutation witness. Shared by the agent and human status arms — the
 /// only difference is the actor pill the caller passes.
-async fn append_status_event(
+pub(in crate::conversation_messaging::messaging) async fn append_status_event(
     tx: &mut sqlx::Transaction<'_, Sqlite>,
     task_id: &TaskId,
     actor: TaskSystemActor,
     now: i64,
+    review_of: Option<&str>,
 ) -> Result<TaskMutationWitness, PersistenceFailure> {
     let snapshot = {
         let mut builder = QueryBuilder::<Sqlite>::new(SELECT_TASK_JOINED);
@@ -285,8 +287,59 @@ async fn append_status_event(
         assignee: assignee.clone(),
         actor,
     };
-    let event = compose_status_event(&facts);
-    let thread_root = aggregate.thread_root_id().map(|t| t.as_str().to_owned());
+    let mut event = compose_status_event(&facts);
+    let mut thread_root = aggregate.thread_root_id().map(|t| t.as_str().to_owned());
+    if let Some(id) = review_of {
+        // Human "create from message" historically stored only the source
+        // reference. Route its review to that source's cluster when still
+        // readable in the same group. Preserve the task's original placement.
+        if thread_root.is_none()
+            && aggregate.board().workspace_id().is_some()
+            && let Some(source) = aggregate.source_message()
+        {
+            thread_root = sqlx::query_scalar(
+                "SELECT root.id FROM messages src JOIN messages root
+                   ON root.id=coalesce(src.thread_root_id,src.id)
+                  AND root.conversation_id=src.conversation_id
+                 WHERE src.id=? AND src.conversation_id=? AND src.cc_source_message_id IS NULL
+                   AND root.thread_root_id IS NULL AND root.cc_source_message_id IS NULL",
+            )
+            .bind(source.as_str())
+            .bind(aggregate.conversation_id().as_str())
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(driver)?;
+        }
+        let mut meta: serde_json::Value =
+            serde_json::from_str(&event.metadata).map_err(|_| corrupt("task_event.metadata"))?;
+        meta["review_of"] = serde_json::Value::String(id.to_owned());
+        // Retain the exact public report on the review event. After a
+        // return, a delegated task can submit a new revision. A commission
+        // instead receives a fresh attempt and keeps its original binding.
+        let previous: Option<String> = sqlx::query_scalar(
+                "SELECT m.id FROM message_task_delegations d
+                 JOIN messages m ON m.id=d.report_message_id AND m.conversation_id=?
+                 WHERE d.task_id=? AND NOT EXISTS(SELECT 1 FROM bot_attempts a WHERE a.task_id=d.task_id)",
+            )
+            .bind(aggregate.conversation_id().as_str())
+            .bind(task_id.as_str())
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(driver)?;
+        if let Some(previous) = previous {
+            meta["review_report_id"] = previous.into();
+            if aggregate.status() == TaskStatus::InProgress {
+                sqlx::query(
+                    "UPDATE message_task_delegations SET report_message_id=NULL WHERE task_id=?",
+                )
+                .bind(task_id.as_str())
+                .execute(&mut **tx)
+                .await
+                .map_err(driver)?;
+            }
+        }
+        event.metadata = meta.to_string();
+    }
     let event_message = append_task_event(
         tx,
         aggregate.conversation_id(),
@@ -295,9 +348,21 @@ async fn append_status_event(
         now,
     )
     .await?;
+    if aggregate.status() == TaskStatus::InReview
+        && let Assignee::Agent(source) = aggregate.assignee()
+    {
+        super::super::schedule::automation::submit(
+            tx,
+            aggregate.conversation_id(),
+            source,
+            task_id.as_str(),
+            event_message.id.as_str(),
+            now,
+        )
+        .await?;
+    }
     Ok(TaskMutationWitness {
-        kind:
-            ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
+        kind: ateam_backend_core::conversation_messaging::messaging::task::TaskEventKind::Status,
         task_id: task_id.clone(),
         task_number: aggregate.task_number(),
         event_message,
@@ -324,6 +389,30 @@ impl HumanTaskStatusWrite for SqliteTaskStatusWrite {
         task_id: &TaskId,
         actor: &UserId,
         target: TaskStatus,
+    ) -> Result<HumanStatusWriteOutcome, PersistenceFailure> {
+        self.apply_human(task_id, actor, target, None, None).await
+    }
+    async fn apply_human_review(
+        &self,
+        task_id: &TaskId,
+        actor: &UserId,
+        target: TaskStatus,
+        expected_event: &str,
+        notice: Option<ReviewNotice>,
+    ) -> Result<HumanStatusWriteOutcome, PersistenceFailure> {
+        self.apply_human(task_id, actor, target, Some(expected_event), notice)
+            .await
+    }
+}
+
+impl SqliteTaskStatusWrite {
+    async fn apply_human(
+        &self,
+        task_id: &TaskId,
+        actor: &UserId,
+        target: TaskStatus,
+        expected_event: Option<&str>,
+        notice: Option<ReviewNotice>,
     ) -> Result<HumanStatusWriteOutcome, PersistenceFailure> {
         let mut tx = self.pool.begin_with(WRITE_BEGIN).await.map_err(driver)?;
         let now = self.clock.now();
@@ -361,6 +450,35 @@ impl HumanTaskStatusWrite for SqliteTaskStatusWrite {
             TaskStatus::parse(&status_token).map_err(|_| corrupt("tasks.status"))?;
         let current_closed_at: Option<i64> = row.try_get("closed_at").map_err(driver)?;
 
+        if let Some(expected) = expected_event {
+            let latest: Option<String> =
+                sqlx::query_scalar(super::history_read::SELECT_TASK_EVENTS)
+                    .bind(conversation_id.as_str())
+                    .bind(super::super::FROM_KIND_SYSTEM)
+                    .bind(task_id.as_str())
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(driver)?;
+            let version = if let Some(ref head) = latest {
+                Some(
+                    super::history_read::review_snapshot(&mut tx, actor, task_id, head)
+                        .await?
+                        .0,
+                )
+            } else {
+                None
+            };
+            if current_status != TaskStatus::InReview
+                || !matches!(target, TaskStatus::Done | TaskStatus::InProgress)
+                || version.as_deref() != Some(expected)
+                || (target == TaskStatus::Done
+                    && !super::history_read::report_available(&mut tx, task_id.as_str()).await?)
+            {
+                tx.rollback().await.map_err(driver)?;
+                return Ok(HumanStatusWriteOutcome::StaleReview);
+            }
+        }
+
         // The human OVERRIDE decision: no transition table, no assignee gate — only
         // the same-status no-op refusal.
         let change = match human_status_change(current_status, target, current_closed_at, now) {
@@ -385,7 +503,37 @@ impl HumanTaskStatusWrite for SqliteTaskStatusWrite {
             id: actor.clone(),
             name: "user".to_owned(),
         };
-        let witness = append_status_event(&mut tx, task_id, actor_pill, now).await?;
+        let witness =
+            append_status_event(&mut tx, task_id, actor_pill, now, expected_event).await?;
+        // A private reply is part of the same decision, never of its public event.
+        sqlx::query("UPDATE review_notices SET body='' WHERE task_id=?")
+            .bind(task_id.as_str())
+            .execute(&mut *tx)
+            .await
+            .map_err(driver)?;
+        if let Some(notice) = notice {
+            use ateam_backend_core::conversation_messaging::messaging::{
+                ClientMessageId, MessageContent,
+            };
+            let Ok(key) = ClientMessageId::parse(notice.id) else {
+                return Ok(HumanStatusWriteOutcome::StaleReview);
+            };
+            if expected_event.is_none()
+                || target != TaskStatus::InProgress
+                || notice.body.trim().is_empty()
+                || MessageContent::parse(&notice.body).is_err()
+                || !matches!(&witness.assignee, Some(TaskEventAssignee::Agent{id,..}) if id.as_str()==notice.agent)
+            {
+                return Ok(HumanStatusWriteOutcome::StaleReview);
+            }
+            let saved=sqlx::query("INSERT INTO review_notices(id,user_id,task_id,agent_id,event_id,body,created_at)
+               SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM messages WHERE from_user_id=? AND client_message_id=?) ON CONFLICT DO NOTHING")
+             .bind(key.as_str()).bind(actor.as_str()).bind(task_id.as_str()).bind(&notice.agent).bind(witness.event_message.id.as_str()).bind(&notice.body).bind(now)
+             .bind(actor.as_str()).bind(key.as_str()).execute(&mut *tx).await.map_err(driver)?;
+            if saved.rows_affected() != 1 {
+                return Ok(HumanStatusWriteOutcome::StaleReview);
+            }
+        }
         tx.commit().await.map_err(driver)?;
         Ok(HumanStatusWriteOutcome::Applied(Box::new(witness)))
     }

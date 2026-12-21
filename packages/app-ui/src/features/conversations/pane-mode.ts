@@ -33,14 +33,10 @@
  * falling through. The arm is the point: an unknown placement fails safe.
  */
 import type { AgentDto, ConversationPlacementKind, DirectPairCounterpart } from "@ateam/shared";
+import { isAgentSpace, type WorkspaceOwnership } from "../workspaces/workspace-ownership";
 import type { ConversationPaneDescriptor } from "./pane-descriptor";
 
-/**
- * The mentionable identity of an agent — what the composer's `@` picker, avatar
- * prefetch, and send-time resolver read. A structural subset of both {@link AgentDto}
- * and the active-agent arm of {@link DirectPairCounterpart}, so a DM counterpart and
- * an owned agent fill one candidate list without a cast (#task:2147).
- */
+/** Shared display identity used by the group picker and direct-chat tools. */
 export type MentionAgent = Pick<
   AgentDto,
   "id" | "name" | "display_name" | "avatar_url" | "runtime"
@@ -247,9 +243,8 @@ export function rosterQueryTarget(
  *  - `workspace` — a resolved roster-bearing placement. Candidates are that
  *    workspace's members / channels. Carries the workspace coordinate the two
  *    workspace-scoped queries need, so the leaf never re-derives it.
- *  - `viewer` — a resolved DirectPair. Candidates are the VIEWER's own directory
- *    (canonical-owned agents, the channels the viewer participates in), never a
- *    workspace roster.
+ *  - `viewer` — a DirectPair. The viewer's channel directory serves # links.
+ *    Only the counterpart can be a tool target. @ addressing is disabled.
  *  - `withheld` — placement unresolved or unsupported. NOT "resolved and empty":
  *    the authority is not yet KNOWN, so no directory query starts, no candidate is
  *    offered, and a hand-typed `@handle` stays PENDING (never settles to
@@ -263,26 +258,34 @@ export type ComposerDirectory =
        *  null projects to `withheld`, not here, so the workspace-scoped queries
        *  never run without their coordinate. */
       workspaceId: string;
+      privateAgentId?: string;
       workspaceName: string | null;
       hasChannelNamespace: boolean;
     }
   | {
       kind: "viewer";
-      /** The DM's counterpart when it is an active agent — a conversation fact, not
-       *  gated on viewer ownership, so a counterpart the viewer does not own is still
-       *  a candidate (filed under "In this channel"). null for a human / deleted /
-       *  unresolved counterpart. The picker merges it with the viewer's owned agents
-       *  by id and the send-time resolver reads that same set, so a picked non-owned
-       *  counterpart still resolves on send. */
+      /** A live agent counterpart identifies whose capabilities are available. */
       counterpartAgent: MentionAgent | null;
     }
   | { kind: "withheld" };
 
-/** Workspace-derived facts the `workspace` arm carries — resolved by the pane
- *  owner from the workspace list it already holds, never re-derived in the leaf
- *  (the same sibling-of-the-descriptor discipline the composer's props follow).
- *  Consulted ONLY in the `workspace` arm. */
+/** A private chat may have a human counterpart. Unknown placements enable neither action. */
+export function composerAudience(directory: ComposerDirectory) {
+  switch (directory.kind) {
+    case "viewer":
+      return { kind: "private", agentId: directory.counterpartAgent?.id ?? null } as const;
+    case "workspace":
+      return directory.privateAgentId
+        ? ({ kind: "private", agentId: directory.privateAgentId } as const)
+        : ({ kind: "group" } as const);
+    case "withheld":
+      return { kind: "pending" } as const;
+  }
+}
+
 export interface ComposerWorkspaceCoordinate {
+  /** Only fixed workspace rosters need the owner lookup. Null means it is pending. */
+  fixedWorkspace?: (WorkspaceOwnership & { id: string }) | null;
   workspaceName: string | null;
   hasChannelNamespace: boolean;
 }
@@ -294,21 +297,24 @@ export function composerDirectory(
   workspace: ComposerWorkspaceCoordinate,
 ): ComposerDirectory {
   switch (mode.kind) {
-    case "workspace_channel":
+    case "workspace_channel": {
       // A workspace_channel whose workspace has not resolved yet carries no
       // coordinate; it is unresolved, not resolved-empty, so it withholds
       // rather than settling the workspace arm without an id.
-      if (mode.workspaceId === null) return { kind: "withheld" };
+      const fixed = workspace.fixedWorkspace;
+      if (mode.workspaceId === null || (fixed !== undefined && fixed?.id !== mode.workspaceId))
+        return { kind: "withheld" };
       return {
         kind: "workspace",
         workspaceId: mode.workspaceId,
+        ...(fixed && isAgentSpace(fixed) && fixed.owner_agent_id
+          ? { privateAgentId: fixed.owner_agent_id }
+          : {}),
         workspaceName: workspace.workspaceName,
         hasChannelNamespace: workspace.hasChannelNamespace,
       };
+    }
     case "direct_message": {
-      // The counterpart is a candidate only when it is an active agent: the deleted
-      // arm carries no name/runtime to mention and a human has no `@`-agent identity,
-      // so both project to null.
       const c = mode.counterpart;
       return {
         kind: "viewer",

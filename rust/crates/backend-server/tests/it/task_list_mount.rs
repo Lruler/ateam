@@ -16,12 +16,6 @@ use std::{
     },
 };
 
-use axum::{
-    Router,
-    body::{Body, to_bytes},
-    http::{Request, StatusCode},
-};
-use serde_json::{Value, json};
 use ateam_backend_core::{
     conversation_messaging::messaging::task::{
         TaskCandidateFetch, TaskCandidateQuery, TaskListCandidate,
@@ -45,6 +39,12 @@ use ateam_backend_sqlite::{
     conversation_messaging::messaging::{MessagingStore, task::SqliteTaskStore},
     host_runtime::runtime_credential::SqliteRuntimeCustodyStore,
 };
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{Request, StatusCode},
+};
+use serde_json::{Value, json};
 use sqlx::Connection;
 use tower::ServiceExt;
 
@@ -194,10 +194,8 @@ async fn mounted() -> Mounted {
                 agent: AgentId::parse(AGENT).unwrap(),
             },
             DaemonInstanceId::parse("daemon-1").unwrap(),
-            ateam_backend_core::foundation::identity::ConversationId::parse(
-                "conversation0001",
-            )
-            .unwrap(),
+            ateam_backend_core::foundation::identity::ConversationId::parse("conversation0001")
+                .unwrap(),
             &transport,
         )
         .await
@@ -339,7 +337,33 @@ fn valid_migration_titles() -> Vec<MigrationTitleCase> {
         .collect()
 }
 
-const UNDO_STEP_100: &str = "DROP TRIGGER users_avatar_design_follows_image; \
+const UNDO_AFTER_STEP_95: &str = "
+     DROP TABLE review_notices;
+     DROP TABLE bot_attempts;
+     DROP TABLE bot_runs;
+     DROP TABLE bot_plans;
+     DROP TABLE task_delivery_records;
+     DROP TABLE delivery_triggers;
+     DROP TABLE delivery_rules;
+     DROP TABLE message_task_delegations;
+     ALTER TABLE users DROP COLUMN unified_name;
+     DROP TABLE agent_env_vars;
+     DROP TABLE message_options;
+     ALTER TABLE agents DROP COLUMN template_choice;
+     DROP TABLE task_dm_evidence_links;
+     DROP INDEX conversation_events_by_task_message;
+     ALTER TABLE conversation_events DROP COLUMN task_message_id;
+     DROP TABLE task_message_requests;
+     DROP TABLE archive_purge_files;
+     DROP TABLE workspace_project_stages;
+     DROP TABLE workspace_project_briefs;
+     DROP TABLE development_evidence;
+     DROP TABLE development_resources;
+     DROP TABLE development_participants;
+     DROP TABLE development_repository_bindings;
+     DROP TABLE development_role_revisions;
+     DROP TABLE development_requirements;
+     DROP TRIGGER users_avatar_design_follows_image; \
      DROP TRIGGER users_avatar_design_release; DROP TRIGGER users_avatar_design_delete; \
      DROP TRIGGER agents_avatar_design_follows_image; DROP TRIGGER agents_avatar_design_release; \
      DROP TRIGGER agents_avatar_design_delete; DROP INDEX idx_users_avatar_design; \
@@ -351,8 +375,6 @@ async fn seed_step95_titles(path: &std::path::Path, cases: &[MigrationTitleCase]
     use sqlx::Executor;
 
     let mut db = current_schema::create_current_schema(path).await;
-    // The snapshot already carries steps 100-101; undo them so the replay from 96 is real.
-    db.execute(sqlx::raw_sql(UNDO_STEP_100)).await.unwrap();
     for statement in SEED {
         db.execute(*statement).await.unwrap();
     }
@@ -405,7 +427,17 @@ async fn seed_step95_titles(path: &std::path::Path, cases: &[MigrationTitleCase]
 async fn upgrade_title_copy(old: &std::path::Path, upgraded: &std::path::Path) {
     use ateam_backend_sqlite::foundation::database_startup::prepare_database;
 
+    use sqlx::{Executor, SqliteConnection};
+    // The strict current reader also needs the post-95 supporting columns.
+    // Rewind only the migration copy, preserving identical raw titles on both sides.
     std::fs::copy(old, upgraded).unwrap();
+    let mut db = SqliteConnection::connect_with(
+        &sqlx::sqlite::SqliteConnectOptions::new().filename(upgraded),
+    )
+    .await
+    .unwrap();
+    db.execute(sqlx::raw_sql(UNDO_AFTER_STEP_95)).await.unwrap();
+    db.close().await.unwrap();
     let first = prepare_database(upgraded, true).await.unwrap();
     assert_eq!(first.applied_steps.first(), Some(&96));
 
@@ -416,14 +448,11 @@ async fn upgrade_title_copy(old: &std::path::Path, upgraded: &std::path::Path) {
 #[derive(Clone)]
 struct NoopMigrationAudit;
 
-impl ateam_backend_core::foundation::cli_invoke_audit::CliInvokeAuditSink
-    for NoopMigrationAudit
-{
+impl ateam_backend_core::foundation::cli_invoke_audit::CliInvokeAuditSink for NoopMigrationAudit {
     fn record(&self, _: ateam_backend_core::foundation::cli_invoke_audit::CliInvoke) {}
 }
 
 async fn title_read_router(path: &std::path::Path) -> Router {
-    use axum::Extension;
     use ateam_backend_core::host_runtime::runtime_credential::{
         RuntimeCustody, RuntimeGeneration, RuntimePrincipal,
     };
@@ -431,6 +460,7 @@ async fn title_read_router(path: &std::path::Path) -> Router {
         conversation_messaging::messaging::task::{TaskDetailState, task_detail_router},
         foundation::cli_invoke_observer::audit_cli_invocations,
     };
+    use axum::Extension;
 
     let boards = MessagingStore::open(path).await.unwrap();
     let tasks = SqliteTaskStore::open(path).await.unwrap();

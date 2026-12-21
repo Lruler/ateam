@@ -274,6 +274,7 @@ struct DaemonAttachment {
     host_name: String,
     reports_machine_facts: bool,
     task_activity: bool,
+    project_execution: bool,
     agent_env: bool,
     commands: mpsc::Sender<ConnectionControl>,
 }
@@ -303,6 +304,10 @@ impl AttachedHostDataPlane {
         &self.attachment.daemon_instance
     }
 
+    pub(crate) fn supports_project_execution(&self) -> bool {
+        self.attachment.project_execution
+    }
+
     pub(crate) fn supports_task_activity(&self) -> bool {
         self.attachment.task_activity
     }
@@ -323,6 +328,7 @@ struct AttachedDaemon {
     /// Advertised `host_status.machine.v1` in its `ready` frame.
     reports_machine_facts: bool,
     task_activity: bool,
+    project_execution: bool,
     agent_env: bool,
 }
 
@@ -449,6 +455,7 @@ impl DaemonRegistry {
             host_name: attached.host_name,
             reports_machine_facts: attached.reports_machine_facts,
             task_activity: attached.task_activity,
+            project_execution: attached.project_execution,
             agent_env: attached.agent_env,
             commands: slot.commands.clone(),
         }))
@@ -1551,6 +1558,7 @@ async fn connection(
     let (timeout_control, mut timed_out_commands) = mpsc::unbounded_channel();
     let mut next_command = 0_u64;
     let mut compatible: Option<AttachedDaemon> = None;
+    let mut ability_catalog_supported = false;
     let mut profile_files_supported = false;
     let mut workspace_file_preview_supported = false;
     let mut attached: Option<DaemonInstanceId> = None;
@@ -1578,7 +1586,8 @@ async fn connection(
                     break;
                 }
                 ConnectionInput::Control(ConnectionControl::Command(mut command)) if compatible.is_some() => {
-                    if !profile_files_supported && (command.kind == IssuedDaemonCommandKind::AgentProfileFileWrite ||
+                    if (!ability_catalog_supported && command.kind == IssuedDaemonCommandKind::AgentAbilityCatalog)
+                        || !profile_files_supported && (command.kind == IssuedDaemonCommandKind::AgentProfileFileWrite ||
                         (command.kind == IssuedDaemonCommandKind::AgentWorkspaceTree && command.params.get("view") == Some(&json!("skills")))) {
                         let _ = command.response.send(Err(CommandDispatchError::DaemonRefused(
                             CommandRefusal::Response(DaemonRefusalCode::UnknownIntent))));
@@ -1811,9 +1820,11 @@ async fn connection(
                                     .iter()
                                     .any(|token| token == HOST_STATUS_MACHINE_CAPABILITY),
                                 task_activity: capabilities.iter().any(|token| token == "task.activity.v1"),
+                                project_execution: capabilities.iter().any(|token| token == "project.execution.v1"),
                                 agent_env: capabilities.iter().any(|token| token == RUNTIME_AGENT_ENV_CAPABILITY),
                             };
                             socket.ready(protocol_version);
+                            ability_catalog_supported = capabilities.iter().any(|c| c == "agent.abilities.v1");
                             profile_files_supported = capabilities.iter().any(|c| c == "agent.profile.files.v1");
                             workspace_file_preview_supported = capabilities.iter().any(|c| c == "agent.workspace.file.preview.v1");
                             compatible = Some(ready.clone());
@@ -1824,6 +1835,7 @@ async fn connection(
                                 host_name: ready.host_name.clone(),
                                 reports_machine_facts: ready.reports_machine_facts,
                                 task_activity: ready.task_activity,
+                                project_execution: ready.project_execution,
                                 agent_env: ready.agent_env,
                                 commands: control.clone(),
                             });

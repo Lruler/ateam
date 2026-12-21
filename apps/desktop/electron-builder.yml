@@ -21,6 +21,8 @@ nodeGypRebuild: false
 
 asarUnpack:
   - "**/node_modules/node-pty/prebuilds/**"
+  # worker_threads loads this file by real path; keep it outside app.asar.
+  - "out/main/chrome-cookie-worker.cjs"
 
 # Ad-hoc code signing unless package.sh supplies a Developer ID (see
 # docs/build-release.md). `mac.identity: null` (below) tells electron-builder's builtin signer to cleanly skip — it does NOT
@@ -84,10 +86,10 @@ extraResources:
     to: ateam-daemon.tgz
   - from: ../../packages/ateam-daemon/dist/agent-capabilities
     to: agent-capabilities
+  - from: ../../packages/cli/dist/agent-browser
+    to: ateam-cli/agent-browser
   - from: ../../packages/cli/dist/cli.js
     to: ateam-cli/cli.mjs
-  - from: ../../packages/cli/dist/chrome-extension
-    to: ateam-cli/chrome-extension
   # PR-1 ateam-daemon: Electron main spawns this bundle as a
   # child process at startup. Same `.mjs` rename trick as the CLI so
   # Node loads it as ESM without a sibling package.json. See
