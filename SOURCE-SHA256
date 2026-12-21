@@ -14,7 +14,7 @@ d0c3fba9084bcaa6915e9bdf141a195cab6ab2fc68cc864f63758bdb8f99c8aa  apps/desktop/.
 6b18063beb1f119ed0710594e725f9ee4a53b1058a5d78466ea99647f52c6716  apps/desktop/build/entitlements.mac.plist
 7c1f9c1599bd0d03a8a9fb652920c6efc56b436066eab8fc3f41512809649935  apps/desktop/build/icon.icns
 cde72aa812afffd4a53b6af0200f6bc77964f6153d79acaffe5a62d4e1ca5b08  apps/desktop/build/icon.png
-f40920e385e1de7535dfc267d5d24e10f992107470c18fc3e22b74b31cfb8163  apps/desktop/electron-builder.remote-only.yml
+6840c14b54e8d76a0e197c1046c02d2485d246482a96bca11ac4165d106a1417  apps/desktop/electron-builder.remote-only.yml
 5e0a6ddc1c48f7001dec1d443770e034997b2bf18523d025539d382ec50628d9  apps/desktop/electron-builder.update.yml
 942149484f5d95be830a6ef6bfaf300291d32a8028aebc89ca5e7f9e767627b5  apps/desktop/electron-builder.yml
 3c5f323dba36bbed35c35bdd4142f1aa4f4f2a34e6cafda2dd41d468674a3115  apps/desktop/electron.vite.config.ts
@@ -156,7 +156,7 @@ a274ea8101be615fe5dcb385eaa7405dec6a05c577ef237393ac8e361fa5474a  apps/desktop/t
 97167576ec8c3779dc6ca3b0a71f5412ae38c9f99b09315375163141f0b44188  apps/desktop/tsconfig.test.json
 54f84cd47c0d525084f1c2e44da2a2b20729ab123e27921793d811990d246f73  apps/desktop/tsconfig.web.json
 4709c69f3cac63e0cdf02c2b651248a7502f1ca291a32d3ebc762707ceaacc92  apps/desktop/vitest.config.ts
-9df18386ad118446febf2efc1d28be37c3c92479520ea8f4d87c27331de611d4  docs/browser-use.md
+24c92275d8316821bf4d6c688aa682fcca79ea8b0571e3adc188e89a96ec0887  docs/browser-use.md
 b04108c53a347fed1064774bb1d70813da34ee0669af07e17f37988049106fe0  docs/chrome-cookie-import-research.md
 0559ab41ae1d6649042d14c6600a7d6dadd6c3042dfed9c3899dbe2a01793a89  docs/community-release.md
 fdee086e1a3ac738ca947f611331f953a9ecde091e53772fe29af73a0505fe64  docs/desktop-server-api-epoch.md
@@ -1125,7 +1125,7 @@ b2d195e182a5f4be50abe9355c09b30e1a8bbeb3b76f409a70ed08e66809a87c  packages/app-u
 ab16296a065965248ec7d8e9b24319f04435ea243d6d2e9feaae9621c1d8df06  packages/app-ui/src/lib/i18n/locale.ts
 6b285e9f8e582ea8b9521ef7a3d05e52b1128b47cd29f615f60407a33fd65894  packages/app-ui/src/lib/i18n/messages/en/activity.ts
 e4f24ae5e4717217f46695296d230b361b19be9686f64ef0f470c10d47f1219a  packages/app-ui/src/lib/i18n/messages/en/agent-page.ts
-1f70076abfcf697d46620bda7e3adc6ab67b442e729e2c9d85f6c9aacacad561  packages/app-ui/src/lib/i18n/messages/en/agents.ts
+c43d73a1bc668750268572292cd0b080e9f7badc356bbcde7a4a2b9f80233083  packages/app-ui/src/lib/i18n/messages/en/agents.ts
 e2484e983c82709fa23e32eb976cfd5806685adacac6fb3c83ecbde289159783  packages/app-ui/src/lib/i18n/messages/en/app-shell.ts
 6c1195ad876ea1ec870bf3d5d161c3f3c33b1e451f83517bad551b90109f2917  packages/app-ui/src/lib/i18n/messages/en/app-update.ts
 efa7a69063c2ea3d89425a1f805227774567f4ef00dd183f3e94ede71dd8b79a  packages/app-ui/src/lib/i18n/messages/en/attention.ts
@@ -1152,7 +1152,7 @@ c15eeb7cfe13d2378f5da50884e2fc8ebf26496dab323bca812feb7f9f39e069  packages/app-u
 c0b2ef565682f49dc181abae814ac3b692cfd5333ed1b8293b7427c71cf19596  packages/app-ui/src/lib/i18n/messages/en/workspaces.ts
 62c2b09a92c050a10d9a0774b15fb807e6dc5cba99e4c5729ec7dfc264c0f336  packages/app-ui/src/lib/i18n/messages/zh/activity.ts
 b5ddd87100d27ce2951f9384dc90a850a59a174ca78a7d86974eafa63abb60f5  packages/app-ui/src/lib/i18n/messages/zh/agent-page.ts
-1500a78b2d39a1c0a366738c57d8901faaeb3c198159ebd14d8d3c146afc1042  packages/app-ui/src/lib/i18n/messages/zh/agents.ts
+4b11d7787def56c9d9d8bda745dc3b42195ae25425e30c8302258cba07af0c9a  packages/app-ui/src/lib/i18n/messages/zh/agents.ts
 bc1ee1efd3e7337575f91842a05cc85e31e32866598c1c1f1b8d10c7ceb94931  packages/app-ui/src/lib/i18n/messages/zh/app-shell.ts
 1df997233082e5b33401814f8b2449859e3d8c0aca67a0bf5aac25dd4894aa92  packages/app-ui/src/lib/i18n/messages/zh/app-update.ts
 cd1eb980004758513397d96b3a6fe792e5804f85ba1d600d0a7d018db1db5fd5  packages/app-ui/src/lib/i18n/messages/zh/attention.ts

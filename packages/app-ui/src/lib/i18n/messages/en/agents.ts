@@ -347,7 +347,7 @@ export const agents = {
   browserSiteAgent: "Agent access to selected sites",
   browserUserOnly: "No cross-chat access",
   browserReplaceSites:
-    "Reimporting clears previous grants. Only sites with successfully imported cookies can receive the selected access. Failed writes require authorization again.",
+    "Reimporting clears previous grants. When importing cookies, only sites with successful writes can receive the selected access. Failed writes require authorization again.",
   browserSiteLimit: "Select up to 128 sites",
   browserAgentListFailed: "Could not load agents. You can still import for yourself.",
   browserPermitInteraction: "Allow clicks and form entry",
@@ -400,7 +400,7 @@ export const agents = {
   browserRemember: "Remember this permission",
   browserUseProfile: "Use this profile",
   browserUseChrome: "Use signed-in Chrome instead",
-  browserRevoke: "Revoke saved permissions",
+  browserRevoke: "Revoke access and end browser tasks for this profile",
   browserClearProfile: "Clear sign-ins and site data",
   browserClearWarning: "You will need to sign in again. Saved permissions will also be removed.",
   browserCancel: "Cancel",

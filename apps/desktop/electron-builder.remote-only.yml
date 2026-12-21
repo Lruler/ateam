@@ -17,6 +17,7 @@ nodeGypRebuild: false
 
 asarUnpack:
   - "**/node_modules/node-pty/prebuilds/**"
+  - "out/main/chrome-cookie-worker.cjs"
 
 afterPack: scripts/afterPack.cjs
 

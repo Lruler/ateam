@@ -384,7 +384,7 @@ export const agents: Translation<typeof en> = {
   browserRemember: "记住此授权",
   browserUseProfile: "使用此资料",
   browserUseChrome: "改用已登录的 Chrome",
-  browserRevoke: "撤销已记住的授权",
+  browserRevoke: "撤销授权并结束此资料的浏览器任务",
   browserClearProfile: "清除登录和站点数据",
   browserClearWarning: "清除后需要重新登录，已记住的授权也会撤销。",
   browserCancel: "取消",
