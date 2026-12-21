@@ -415,19 +415,14 @@ h2 {
 }
 .install {
   text-align: center;
+  word-break: keep-all;
   background: radial-gradient(ellipse at center top, #42234b, transparent 74%);
 }
 .install h2 {
   margin: 20px 0;
 }
 .install .cta {
-  margin: 30px auto 20px;
-}
-.fine {
-  font-size: 13px !important;
-}
-.fine a {
-  text-decoration: underline;
+  margin: 30px auto 0;
 }
 footer {
   border-top: 1px solid var(--line);
@@ -635,9 +630,10 @@ footer .brand {
   }
   .install h2 {
     font-size: 32px;
+    text-wrap: balance;
   }
-  .install .fine {
-    font-size: 12px !important;
+  .install .button {
+    padding-inline: 10px;
   }
   footer .brand {
     width: 100%;
