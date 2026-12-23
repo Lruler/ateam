@@ -49,6 +49,10 @@ Community builds bundle three local role skills without a private npm registry o
 
 See the [testing guide](docs/testing.md), [contributing guide](CONTRIBUTING.md) and [release process](docs/community-release.md).
 
+## Design inspiration
+
+Ateam's group conversations and task workflow draw on the [public source of Raft Community Edition (formerly Slock)](https://github.com/botiverse/raft-source/tree/v1.45.0-source.1). People and agents share a channel, turn a message into tasks, and follow each task back to the original discussion and decisions.
+
 ## License
 
 Ateam is released under the [Apache-2.0 license](LICENSE). Artwork and trademarks keep their respective rights. [Community scope and artwork record](COMMUNITY.md)

@@ -61,6 +61,10 @@ pnpm package       # 构建 DMG 和 ZIP
 
 [测试](docs/testing.md) · [贡献](CONTRIBUTING.md) · [社区发行](docs/community-release.md) · [素材与授权](COMMUNITY.md)
 
+## 设计参考
+
+Ateam 的群聊与任务协作设计参考了 [Raft 社区版（原名 Slock）的公开源码](https://github.com/botiverse/raft-source/tree/v1.45.0-source.1)。人和 Agent 可以在同一个频道讨论，从一条消息创建任务，再从任务回到原话题查看讨论和决定。
+
 ## 许可证
 
 Ateam 按 [Apache-2.0](LICENSE) 许可证发布。第三方组件、图片和商标沿用各自的权利与许可。详情见[社区发行范围与素材权利](COMMUNITY.md)。
