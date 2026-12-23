@@ -37,20 +37,13 @@ impl MessageReference {
 
 /// The destination form a reference takes in a body: `ateam://agent/Alice`.
 const REFERENCE_PREFIX: &str = "ateam://";
-const PREVIOUS_REFERENCE_PREFIX: &str = "silverhand://";
-
-fn strip_reference_prefix(destination: &str) -> Option<&str> {
-    destination
-        .strip_prefix(REFERENCE_PREFIX)
-        .or_else(|| destination.strip_prefix(PREVIOUS_REFERENCE_PREFIX))
-}
 
 /// Reads one link destination. Nothing else is a reference: not a different
 /// scheme, not an extra path segment, not a query, not a handle outside the stored
 /// name grammar. Fail-closed, because the alternative is addressing someone the
 /// author did not name.
 fn parse_reference_destination(destination: &str) -> Option<MessageReference> {
-    let rest = strip_reference_prefix(destination)?;
+    let rest = destination.strip_prefix(REFERENCE_PREFIX)?;
     let (kind, handle) = rest.split_once('/')?;
     let kind = match kind {
         "agent" => PrincipalKind::Agent,
@@ -275,19 +268,6 @@ mod tests {
 
         assert!(addressed_of(body, &SpansOf(partial)).is_empty());
         assert!(addressed_of(body, &SpansOf(out_of_range)).is_empty());
-    }
-
-    #[test]
-    fn an_upgraded_conversation_reference_addresses_the_same_participant() {
-        for body in [
-            "<silverhand://human/Ruler>",
-            "<silverhand://human/Ruler> and <ateam://human/Ruler>",
-        ] {
-            assert_eq!(
-                addressed_of(body, &EveryBracketedRun),
-                [(PrincipalKind::Human, "Ruler".to_owned())]
-            );
-        }
     }
 
     #[test]

@@ -9,7 +9,7 @@ d0ad77bceb2aed7f6c44f2c2542205bf3a7bf08e72dfd74c29c4ccb8c406efbe  .cargo/config.
 c81529d964bf9b2dc8ea19705fdc791cea519d8ebae22fbdd40fc27c51df8d3b  COMMUNITY.md
 35e854460d51519eb003d76286b9c11f65185cf3f7904e86b111e64ea7d76c0d  CONTRIBUTING.md
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
-f94b81a00e3539a29bcce6e57baad5c2d4d242c400cf78557efe6cffed89e945  NOTICE
+7cea04ea44909752472bbe245e1cd424d602834c87dfd575d5cd20ff2ff829b2  NOTICE
 d0c3fba9084bcaa6915e9bdf141a195cab6ab2fc68cc864f63758bdb8f99c8aa  apps/desktop/.oxfmtrc.json
 6b18063beb1f119ed0710594e725f9ee4a53b1058a5d78466ea99647f52c6716  apps/desktop/build/entitlements.mac.plist
 7c1f9c1599bd0d03a8a9fb652920c6efc56b436066eab8fc3f41512809649935  apps/desktop/build/icon.icns
@@ -489,8 +489,8 @@ d998902080b236e56c26a2d94ba7e4243df84bf610eaf555492500e9a0f42f91  packages/app-u
 1bd273d5e88ac37a7082c4f2d30516dd83b3191e8980defda0fac68ae367abae  packages/app-ui/src/features/attention/attention-mode.ts
 f4fda479b06304154cb369a85ed3b2177cf8c13dfa1de54652227dad8ecf0a44  packages/app-ui/src/features/attention/attention-scope-guard.test.ts
 f9246ac2b51337284369d3b11f3c7a727d870ed5d3d3142bc0e729ca628c376b  packages/app-ui/src/features/attention/hooks.ts
-749337497ef7b493c21f09fa44d36f766829f77c836dc2d63f6c6ec7fa9c6f55  packages/app-ui/src/features/attention/mention-banner.test.ts
-a7150f91de116f1db680ffdf8021adfe365d7c89bd4c655dcf39dd7e076748c5  packages/app-ui/src/features/attention/mention-banner.ts
+caa1c7fb85aff391d382d509fe917e17bac89c2455f8b9f1ea39cf04528199db  packages/app-ui/src/features/attention/mention-banner.test.ts
+23c33a649bcb3dd4d22dd5e6a3af52aaba7a05b1985a36dcda40922df4b15e14  packages/app-ui/src/features/attention/mention-banner.ts
 fc2109c150b8d1d34401bf23507e28095e995ed11d2a8fd52d9b112b29dc5e29  packages/app-ui/src/features/attention/notification-toast-purity.test.ts
 ec14ae34ccb6246ff7b8c8883efc99965a7222b54fd90122ba47570a4ab4cea6  packages/app-ui/src/features/attention/notifications.ts
 f7119abc76d90a4cf952dca000dcc7d06e5e77bb01c2820c979dade8b5b78957  packages/app-ui/src/features/attention/observe-cache-fallback.test.ts
@@ -752,7 +752,7 @@ d40d65cefe24bdf7032ec4816e8c6780c35694f1d3d25c577e7031eb9ef43bb6  packages/app-u
 0028d2fb61be604a46abe1f9b9929ff942a8383e48c49667c1f19ec360968c8d  packages/app-ui/src/features/messages/components/locator-ref.tsx
 c18032a9bd9539171b6dd6b0aeff9c7382ca6c4a5d350c7880b0229017377779  packages/app-ui/src/features/messages/components/markdown-blocks.tsx
 cef61b2dcbef9775f68dbe2116c9ef8235b4e4e54f74216cd2a47afb59153824  packages/app-ui/src/features/messages/components/markdown-static-refs.tsx
-a15c7347ffc63eb55cd83009ed54bba63b0f7292ff6d9238b96552a7a26accb1  packages/app-ui/src/features/messages/components/markdown.test.ts
+35b376effb0eb54d24c738f3c547de2d017a18fd6774ace1195ec0f246771b53  packages/app-ui/src/features/messages/components/markdown.test.ts
 7c4b95c5d08e02062283956e35278989164443c060b712a3bf4228c74bbbbee7  packages/app-ui/src/features/messages/components/markdown.tsx
 849e2211bf7f9a09696381d4b8930c43b4cff4c4863731b5a9ab48321de52db9  packages/app-ui/src/features/messages/components/mention.tsx
 bf3f29e1490836e4eb137fe9bb77fce86aab97a50253546a4b24f18f46b2f187  packages/app-ui/src/features/messages/components/mermaid-diagram.test.ts
@@ -850,7 +850,7 @@ ca031fcff1d89be7754ddd02fb2edc2fd12f536a88982fcf644f5456307d3213  packages/app-u
 b9c80eb1f7c235dc79aed27281f81d7a56b7b59a7c269523dddce94a43ff976d  packages/app-ui/src/features/messages/model/markdown-render-budget.ts
 cb350d473ef6d33cf5cdaf498abc19b1e102f274125864784ea4208acf2f003b  packages/app-ui/src/features/messages/model/markdown-transcript.test.ts
 d963d84d6da7c3ee6682879aa2527d3675d45c7c45fc59d208729cedb0a4e91e  packages/app-ui/src/features/messages/model/markdown-transcript.ts
-be13356b0b0ef5783bde95acda340b429b4b2f52beb43ce23fc91f7a00ae404f  packages/app-ui/src/features/messages/model/message-preview-text.test.ts
+74e9c59ecc32b3f5e08ff693fdf92854e07cc71b1192710a048221c17bcfb893  packages/app-ui/src/features/messages/model/message-preview-text.test.ts
 b86f379a659af2daa784ccc454e7273971c9b0548245f180d6f82703932eb65f  packages/app-ui/src/features/messages/model/message-preview-text.ts
 a13823bbdabebe534dd11aafd368da0a677368143cc6736e16bad47b98ca8073  packages/app-ui/src/features/messages/model/open-attachment.test.ts
 effb57a01247bd5f34d12c20ed6a13634ee98623bd3f2a5bdd502bc13938e5cb  packages/app-ui/src/features/messages/model/open-attachment.ts
@@ -861,7 +861,7 @@ effb57a01247bd5f34d12c20ed6a13634ee98623bd3f2a5bdd502bc13938e5cb  packages/app-u
 cc43681416d9371620188d7fef7e70ef583a019f3e23cf61505611a82173eff9  packages/app-ui/src/features/messages/model/preview-element-reference.test.ts
 82ec0b263626f6bf2c69205538464a0f9776f1d54c31b97be59ff3bcd243d5bd  packages/app-ui/src/features/messages/model/preview-element-reference.ts
 5bad9633aeba539cb6c9eda318ee7911033de0954c290034f8441dc83da04749  packages/app-ui/src/features/messages/model/reference-href.test.ts
-8070f16174a6f568ac978358f6de32a209ec9afdbc8b457d8471a92f8af2c2ec  packages/app-ui/src/features/messages/model/reference-href.ts
+340f9804048f2a51f395068fa1a6420a77571c88ab8ff54e8d160ab52270be14  packages/app-ui/src/features/messages/model/reference-href.ts
 854c29748d71562958e0b8852af47063223f412e6e521e0d11e245d391631311  packages/app-ui/src/features/messages/model/rehype-highlight-term.test.ts
 e3a884c1db6a5fd97a5e2606b986616d3509df2e906166cd0537c8308df66efb  packages/app-ui/src/features/messages/model/rehype-highlight-term.ts
 8fc2f47fd048c2a9e0614cb476c0f142e2beaf7a5027b9ddeef5ad2c947c2ac4  packages/app-ui/src/features/messages/model/rehype-shared-highlight.ts
@@ -1186,8 +1186,8 @@ e2d231b851d6257f68a5fe50a7fc2dfb7c48cc0805d50176c6679ee6fea0d0cd  packages/app-u
 a1e54e211167f71b0aee15ef09ef3cc78f4eac3446fe80769ff37df0e74b964a  packages/app-ui/src/lib/modal-scope.ts
 eff1b093c2dc6ae35e59d5fb5932ca0af36d1d5b6ff3892f67f365a3107efac3  packages/app-ui/src/lib/pinch-zoom-lease.test.ts
 30edd3bd0246191bc432986bf8003f85679973ee395c70324812d327c8156d1c  packages/app-ui/src/lib/pinch-zoom-lease.ts
-09fa333c5290723e02e4319d08d2e6a8081f328bd55ea92cdabdc96e6156e5d5  packages/app-ui/src/lib/plain-text-from-markdown.test.ts
-30181d3110a207719d26bf158c87ac70ceebcfcf18764801a1aac5fc828be6ba  packages/app-ui/src/lib/plain-text-from-markdown.ts
+8608f4f459d5abdfd5b6dee80a3b5e09b7dcf17646572a2c8d972dbd3460c1bc  packages/app-ui/src/lib/plain-text-from-markdown.test.ts
+79acb46b5a26148ea9a4a49f654342032da9ff14e1fb4fd7c606d513d5d30fd9  packages/app-ui/src/lib/plain-text-from-markdown.ts
 4764ccab401061bcb4254d22c4d5d332602f1211a74dec9b3142765bf78fbb4f  packages/app-ui/src/lib/query-client.ts
 172d85e3fe1d76620ce8d38a4d10ce1f957906c2cb44e3f4ee5e7195c6b573c0  packages/app-ui/src/lib/recent-order-snapshot.test.ts
 e5d877db1188157e95fa266863a40b28781d1db240123040ce7dc2ec1572b533  packages/app-ui/src/lib/recent-order-snapshot.ts
@@ -1747,7 +1747,7 @@ b58aa010e80e7eb741f8d4a79e4fc9c6672b75a519796ff33004ae21c6a4be38  packages/share
 0c130cb85ea0ac9094755b382b243216720412e8ab0dda6f23b94e9905a6b7b8  packages/shared/src/protocol-versions.ts
 e78a1aa1480772702f33ab5936b7d6c11f1b7146cdb108e1c1207cac5a04a312  packages/shared/src/proxy-env.ts
 00e77e2a9657d875bc7a7b4d3d4a42cf201d9580d3ede476f6b4218df8818f89  packages/shared/src/reference-markdown.ts
-6b191a9c9d2591d22900d84c7ab0f12affcecc0c6f76cf77218a9ee677ca774e  packages/shared/src/reference.ts
+624899d5b1ff8b1057f521a79d0a0c27d8a6ce46b20807e389adf53bdcb3ca22  packages/shared/src/reference.ts
 f9f04e9c08ef88200015a28635b4e3f5c952173bbf94818a681906a839c27caa  packages/shared/src/runtime-catalog.ts
 8b933c05857c5b42ba76f62e932d32c33430626f00b775b1c9f3b5ad57ce1284  packages/shared/src/runtime-delivery-presentation.ts
 d0366554fcb0ea6d5e2f50696cb17e584a5108873a81eaca89db27740bfa6a2c  packages/shared/src/seq.ts
@@ -1819,7 +1819,7 @@ f1febe40ce5d8c8700315544fdaa1282f3ca31fbae27404ffdf3cfa39818ff2d  packages/share
 6755dadce1f4ca615c49ef85189b8b754c1b1d6b39c45b69a1fe73d4a51a9afd  packages/shared/tests/reference-positions-contract.test.ts
 9bf82c49da6391b193611ea9b26278cde654703b8e9b9fce10c19a94a80b7113  packages/shared/tests/reference-positions/contract.json
 19609cf1c23bfcaa1d742a96d0ace37b6e5d055e399fa8775d261c32a58e7d25  packages/shared/tests/reference-shorthand.test.ts
-35ead66568d27b1dcbe8fa35e32efabd054fe3dbf9122ee29e80b13369840b83  packages/shared/tests/reference.test.ts
+7604fbfcf0fcde2c7c8b96dde051008c6ebea411dea9d735ce112fcaf7d4ecf4  packages/shared/tests/reference.test.ts
 44734bd7bba7f44ddcf2a5635fd524bddf555fe33b7a1abd21886df2613296ed  packages/shared/tests/runtime-catalog-parity.test.ts
 f80c55982a76c0ea9f3d8d21e25d9e9b92df1ccec1b7cbb01fc3da2f5495b03f  packages/shared/tests/runtime-catalog.test.ts
 d1c9410aee0fce8e2c0b0cc15c852a672874e3c01e9d90cfb78e69897d63adb3  packages/shared/tests/runtime-delivery-presentation.test.ts
@@ -1909,7 +1909,7 @@ ed561b0454fa2cba1ea948a28fd91cc5823c2e71a23637efa057ed631df3ccfb  rust/crates/ba
 db6fed79264a69e8574fc55025e5d218a0e0b9bb041bce933dd92a25892191af  rust/crates/backend-core/src/application_orchestration/teardown/read.rs
 586c06c016c92719983926fb053e82634010524ef62161298c8abb1c5e4ddc70  rust/crates/backend-core/src/application_orchestration/teardown/write.rs
 81343c1653accb346498e5840456e360910a0280aefe4234e78b7a4ca79d92ab  rust/crates/backend-core/src/conversation_messaging/direct_pair_read.rs
-1f342013f9a89b8aee9dbf4cf64a52347ccbcb19934362ecf85ffa6655e4ada1  rust/crates/backend-core/src/conversation_messaging/messaging/addressing.rs
+75a09852d425b57574cb902b4726d4fb14c1b8ad615289cc7c2f7abda8216792  rust/crates/backend-core/src/conversation_messaging/messaging/addressing.rs
 f7b16cc300205c98116410b0fe33ec94c98369abdd450b5f22a0aa3a123735ec  rust/crates/backend-core/src/conversation_messaging/messaging/agent_onboarding.rs
 62b65ad2140f719f4e42e124f5f39ef976757dafdcb3fdddae99f74794316ec4  rust/crates/backend-core/src/conversation_messaging/messaging/attachments.rs
 b5c014233b47e2f91d2bcc64673d28f2fe23ef0d211703a63a171c2b179971b9  rust/crates/backend-core/src/conversation_messaging/messaging/author.rs

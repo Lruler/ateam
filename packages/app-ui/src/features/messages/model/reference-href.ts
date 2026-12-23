@@ -1,6 +1,6 @@
 import { getPlatform } from "@/platform";
 import {
-  REFERENCE_PREFIXES,
+  REFERENCE_PREFIX,
   parseLocator,
   parseReference,
   type Locator,
@@ -49,7 +49,7 @@ export type ReferenceHrefArm =
 export function isReferenceScheme(href: string): boolean {
   const separator = href.indexOf(":");
   const scheme = `${href.slice(0, separator)}://`.toLowerCase();
-  return REFERENCE_PREFIXES.some((prefix) => scheme === prefix);
+  return scheme === REFERENCE_PREFIX;
 }
 
 /**

@@ -1,6 +1,6 @@
 import type { BannerNotice } from "@ateam/client";
 import {
-  REFERENCE_PREFIXES,
+  REFERENCE_PREFIX,
   parseLocator,
   parseReference,
   type MessageAuthorDto,
@@ -55,7 +55,7 @@ async function senderIcon(sender: MessageAuthorDto): Promise<BannerNotice["icon"
   return picture ? { image: picture } : { glyph: iconMarkup(UserIcon), ground: true };
 }
 
-const AUTOLINK = new RegExp(`<((?:${REFERENCE_PREFIXES.join("|")})[^\\s<>]+)>`, "g");
+const AUTOLINK = new RegExp(`<(${REFERENCE_PREFIX}[^\\s<>]+)>`, "g");
 
 /** The excerpt is the source body's raw bytes; references and locators read as
  *  the names a chip would show, everything else stays as written. */

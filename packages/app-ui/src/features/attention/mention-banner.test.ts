@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { readableExcerpt } from "./mention-banner";
 
 describe("readableExcerpt", () => {
-  it("renders historical participant mentions in notifications", () => {
-    expect(readableExcerpt("<silverhand://human/Ruler>，请确认")).toBe("@Ruler，请确认");
-  });
-
   it("reads references and locators as the names their chips show", () => {
     expect(
       readableExcerpt(

@@ -48,8 +48,6 @@ import {
 
 /** The prefix every current producer writes. */
 export const REFERENCE_PREFIX = 'ateam://';
-/** Stored conversations and resumed Agent sessions can contain this spelling. */
-export const REFERENCE_PREFIXES = [REFERENCE_PREFIX, 'silverhand://'] as const;
 
 /** The principal kinds a reference can address. Deliberately the two PRINCIPAL
  *  kinds and nothing else: containers (workspace, channel, thread) and tasks
@@ -80,7 +78,7 @@ export interface Reference {
  * and no delivery, no error, no signal anywhere.
  */
 const REFERENCE_RE = new RegExp(
-  `^(?:${REFERENCE_PREFIXES.join('|')})(${REFERENCE_KINDS.join('|')})/(${ADDRESSABLE_HANDLE_PATTERN})$`,
+  `^${REFERENCE_PREFIX}(${REFERENCE_KINDS.join('|')})/(${ADDRESSABLE_HANDLE_PATTERN})$`,
   'u',
 );
 
@@ -128,12 +126,11 @@ export function formatReferenceToken(ref: Reference): string {
  * Conservative pre-filter for "is it worth parsing this body at all".
  *
  * DERIVED from {@link REFERENCE_RE}, not written alongside it: the regex is
- * anchored on the accepted prefixes, so every href the parser accepts
- * contains one of these substrings, and a body containing no accepted href needs no
+ * anchored on the reference prefix, so a body without the prefix needs no
  * Markdown parse. The implication is covered by a property test — the pair
  * "permissive parser, stricter fast path" is exactly the silent-non-delivery
  * bug, so it must not be possible to tighten one without failing a test.
  */
 export function mayContainReference(text: string): boolean {
-  return REFERENCE_PREFIXES.some((prefix) => text.includes(prefix));
+  return text.includes(REFERENCE_PREFIX);
 }

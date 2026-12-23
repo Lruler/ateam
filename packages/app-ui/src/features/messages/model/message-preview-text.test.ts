@@ -39,7 +39,6 @@ describe("messagePreviewText", () => {
       "@Be CRUD 专业户 已确认",
     );
     expect(messagePreviewText("<ateam://human/shiki> 已确认", directory)).toBe("@学长 已确认");
-    expect(messagePreviewText("<silverhand://human/shiki> 已确认", directory)).toBe("@学长 已确认");
   });
 
   it("resolves quoted and escaped aliases as the body does", () => {
