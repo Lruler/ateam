@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Ateam 1.0 · 把 Agent 组成一支团队</title>
+    <title>Ateam 1.0.1 · 把 Agent 组成一支团队</title>
     <meta
       name="description"
-      content="在 Mac 上让 Claude Code、Codex CLI 和 TRAE CLI 一起工作。看一场从私聊、群聊和 Lead 分工，到浏览器接管、代码复核与交付验收的实机演示。"
+      content="在 Mac 上让 Claude Code、Codex CLI 和 TRAE CLI 一起工作。从临时提问开始，按步骤安排协作，提交时触发复测，再对照报告和代码验收。"
     />
     <meta name="theme-color" content="#161023" />
     <link rel="canonical" href="https://lruler.github.io/ateam/" />
-    <meta property="og:title" content="Ateam 1.0 · 把 Agent 组成一支团队" />
+    <meta property="og:title" content="Ateam 1.0.1 · 把 Agent 组成一支团队" />
     <meta
       property="og:description"
       content="看 Claude Code、Codex CLI 和 TRAE CLI 在同一个项目群里分工，从一句需求到提交验收。"
@@ -20,10 +20,10 @@
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/tour/all.webp" as="image" />
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./showcase.css?v=2" />
-    <link rel="stylesheet" href="./product.css" />
-    <script defer src="./showcase.js?v=2"></script>
-    <script defer src="./product.js?v=3"></script>
+    <link rel="stylesheet" href="./showcase.css?v=101" />
+    <link rel="stylesheet" href="./product.css?v=101" />
+    <script defer src="./showcase.js?v=101"></script>
+    <script defer src="./product.js?v=101"></script>
     <script defer src="./site.js"></script>
   </head>
   <body id="top">
@@ -34,13 +34,13 @@
           ><img src="assets/mark.svg" alt="" width="36" height="36" />Ateam</a
         >
         <nav aria-label="主导航" id="nav">
-          <a href="#tour">产品演示</a><a href="#features">协作方式</a><a href="#project">项目交付</a
-          ><a href="#browser">AI 浏览器</a><a href="#crew">Agent</a><a href="#feishu">飞书</a
-          ><a href="./guide.html">指南</a>
+          <a href="#tour">产品演示</a><a href="#workflow">新版功能</a
+          ><a href="#features">协作方式</a><a href="#project">项目交付</a
+          ><a href="#browser">AI 浏览器</a><a href="#feishu">飞书</a><a href="./guide.html">指南</a>
         </nav>
         <div class="actions">
           <a class="source" href="https://github.com/Lruler/ateam">GitHub ↗</a
-          ><a href="#install" class="mini">下载 1.0</a
+          ><a href="#install" class="mini">下载 1.0.1</a
           ><button id="menu" aria-expanded="false" aria-label="导航菜单" aria-controls="nav">
             <i></i><i></i>
           </button>
@@ -56,12 +56,12 @@
         </div>
         <div class="wrap">
           <div class="opening">
-            <div class="kicker"><i></i> ATEAM &nbsp; 1.0 <i></i></div>
+            <div class="kicker"><i></i> ATEAM &nbsp; 1.0.1 <i></i></div>
             <h1>把 Agent <em>组成一支团队</em></h1>
             <p>
-              让 Claude Code、Codex CLI 和 TRAE CLI 在一个群里分工，<br
+              让 Claude Code、Codex CLI 和 TRAE CLI 一起工作。<br
                 class="intro-break"
-              />从确认需求到验收提交，每一步都能回看。
+              />你定目标，成员按步骤接力，还能设置交付后自动复测。
             </p>
             <div class="cta">
               <a class="gold button" href="#install"
@@ -83,7 +83,7 @@
               ><img src="assets/ensemble.webp" width="1448" height="1086" alt=""
             /></a>
           </div>
-          <figure id="tour" aria-label="Ateam 1.0 实机操作演示">
+          <figure id="tour" aria-label="Ateam 1.0.1 实机操作演示">
             <div class="showframe">
               <a
                 class="monitor"
@@ -102,8 +102,8 @@
                 <canvas aria-hidden="true" width="1720" height="960"></canvas>
               </a>
               <div class="subtitles">
-                <span data-count>01 / 07</span>
-                <p id="caption">一个项目群里，三种 Agent 一起工作。</p>
+                <span data-count>01 / 08</span>
+                <p id="caption">把发货时限从 48 小时改到 24 小时。应该从什么时候算？</p>
                 <button aria-label="暂停演示" data-motion><i></i></button
                 ><button aria-label="切换全屏" data-zoom>
                   <svg
@@ -123,10 +123,49 @@
             <div class="chapters" role="group" aria-label="跳到演示章节"></div>
           </figure>
           <div class="under">
-            <span>三种 CLI 评审与双人交付分别录制 · 等待已压缩</span
+            <span>1.0.1 新功能与过往交付实录 · 等待已压缩</span
             ><a href="./assets/tour/all.webp" data-capture target="_blank" rel="noopener"
               >查看当前原图 ↗</a
-            ><a href="assets/ateam-1.0.mp4?v=2" download>下载完整演示 <span>↓</span></a>
+            ><a href="assets/ateam-1.0.mp4?v=101" download="Ateam-1.0.1.mp4"
+              >下载完整演示 <span>↓</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="section paper" id="workflow">
+        <div class="wrap">
+          <div class="section-top">
+            <div>
+              <small>ATEAM　/　1.0.1 新功能</small>
+              <h2>谁来接手，什么时候开始？</h2>
+            </div>
+            <p>
+              发货承诺从 48 小时改到 24
+              小时。先试写一句文案，再安排复核。以后每次交付，还能按同一条规则复测。
+            </p>
+          </div>
+          <div class="pair workflow">
+            <div id="scenarios" role="group" aria-label="查看新版操作">
+              <button aria-pressed="true"><b>先临时问一次</b><span>新任务</span></button>
+              <button aria-pressed="false"><b>让复核等到文案写完</b><span>按步骤协作</span></button>
+              <button aria-pressed="false"><b>有人提交就复测</b><span>自动化</span></button>
+              <button aria-pressed="false"><b>核对这次做了什么</b><span>本轮摘要</span></button>
+            </div>
+            <div class="panel walkthrough">
+              <a
+                id="detailCapture"
+                href="assets/tour/newtask.webp"
+                target="_blank"
+                rel="noopener"
+                aria-label="在新标签页查看完整实机截图"
+              >
+                <canvas width="1200" height="700" aria-hidden="true"></canvas>
+              </a>
+              <div aria-live="polite">
+                <p id="detailText"></p>
+                <a class="textlink" id="detailGuide" href="guide.html#temporary">查看步骤 ↗</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -137,14 +176,18 @@
               <small>01　/　协作方式</small>
               <h2>这条消息，交给谁？</h2>
             </div>
-            <p>把发货时间从 48 小时改成 24 小时。先商量验收标准，再决定谁来做、谁来检查。</p>
+            <p>
+              还没想好分工，可以让 Lead 拆解这条消息。已经定好负责人，就直接给每一步指定交付物。
+            </p>
           </div>
           <div class="pair split-talk" id="chat">
             <div class="choices" role="group" aria-label="选择协作方式">
               <button aria-pressed="true"><b>私聊</b><span>先和一位 Agent 对齐目标</span></button>
               <button aria-pressed="false"><b>群聊</b><span>@ 成员，把结论留在群里</span></button>
               <button aria-pressed="false"><b>Lead</b><span>指定一位成员来拆解和汇总</span></button>
-              <button aria-pressed="false"><b>双人委托</b><span>一人执行，另一人复核</span></button>
+              <button aria-pressed="false">
+                <b>按步骤协作</b><span>让第二步等第一步的结果</span>
+              </button>
             </div>
             <div class="talk panel" aria-live="polite">
               <div id="talking"></div>
@@ -170,7 +213,7 @@
           <div class="inspector panel">
             <div class="paperbar">
               <strong>订单履约　<span> /　配送承诺缩短到 24 小时</span></strong
-              ><a href="#tour" data-jump="5">看实录 ↗</a>
+              ><a href="#tour" data-jump="6">看实录 ↗</a>
             </div>
             <div id="views" class="pills" role="group" aria-label="浏览本次交付">
               <button aria-pressed="true">提交树</button><button>执行节奏</button
@@ -179,8 +222,8 @@
             <div id="inspection" aria-live="polite"></div>
           </div>
           <p class="footnote">
-            这是一次单独录制的双人委托。林舟、南星使用 Codex
-            CLI，复核与执行共用隔离工作树，主分支仍在 fe5c204。
+            这次仓库交付单独录制。林舟、南星使用 Codex CLI，复核与执行共用隔离工作树，主分支仍在
+            fe5c204。
           </p>
         </div>
       </section>
@@ -198,7 +241,7 @@
               ><span>选择工作资料，按需授权</span><b>进行中的页面</b
               ><span>借用侧栏当前页或指定的 Chrome 标签</span>
             </div>
-            <a href="#tour" data-jump="3" class="textlink">看林舟筛选订单 ↗</a>
+            <a href="#tour" data-jump="4" class="textlink">看林舟筛选订单 ↗</a>
           </div>
           <div class="handoff">
             <div class="ribbon"><span>风铃商店 · 操作演示</span><span id="stepNo"></span></div>
@@ -265,8 +308,8 @@
               <h2>从飞书发出下一条需求。</h2>
             </div>
             <p>
-              个人私聊与项目群各有入口。演示停在扫码前，接入时请用自己的飞书账号授权，并保持 Ateam
-              和执行电脑在线。
+              首次接入时扫码授权。已有绑定可以点「恢复连接」，再为这台 Mac
+              打开「启动时自动连接」。保持 Ateam 和执行电脑在线。
             </p>
           </div>
           <div class="pair linkpair">
@@ -275,7 +318,7 @@
                 <button>找一位 Agent</button><button>发给项目群</button>
               </div>
               <ol id="path" aria-live="polite"></ol>
-              <a href="#tour" data-jump="6" class="textlink">看接入操作 ↗</a>
+              <a href="#tour" data-jump="7" class="textlink">看接入操作 ↗</a>
             </div>
             <div class="paper-shot">
               <img src="./assets/tour/feishu.webp" id="routeImage" loading="lazy" alt="接入林舟" />
@@ -286,17 +329,23 @@
       </section>
       <section class="section install" id="install">
         <div class="wrap">
-          <div class="kicker"><i></i> ATEAM &nbsp; 1.0.0 <i></i></div>
+          <div class="kicker"><i></i> ATEAM &nbsp; 1.0.1 <i></i></div>
           <h2>组建你的第一支 Agent 团队。</h2>
-          <p>Apple Silicon · macOS 13 或更高版本 · 自备已登录的 CLI</p>
+          <p>Apple Silicon · macOS 13 或更高版本 · 社区版采用临时签名，未经 Apple 公证</p>
           <div class="cta">
             <a
               class="button gold"
               data-download
-              href="https://github.com/Lruler/ateam/releases/download/v1.0.0/Ateam-1.0.0-arm64.dmg"
-              >下载 Ateam 1.0.0 ↓</a
-            ><a class="button line" href="./Ateam-1.0.pdf?v=3">图文指南 PDF ↗</a>
+              href="https://github.com/Lruler/ateam/releases/download/v1.0.1/Ateam-1.0.1-arm64.dmg"
+              >下载 Ateam 1.0.1 ↓</a
+            ><a class="button line" href="./Ateam-1.0.pdf?v=101">图文指南 PDF ↗</a>
           </div>
+          <p class="checks">
+            <a
+              href="https://github.com/Lruler/ateam/releases/download/v1.0.1/Ateam-1.0.1-arm64.dmg.sha256"
+              >下载 SHA-256 校验文件</a
+            >　·　<a href="./guide.html#install">安装与校验步骤 ↗</a>
+          </p>
         </div>
       </section>
     </main>
@@ -304,7 +353,7 @@
       <a class="brand" href="#top"
         ><img src="assets/mark.svg" width="30" height="30" alt="" />Ateam</a
       ><a href="./guide.html">产品指南</a
-      ><a href="https://github.com/Lruler/ateam/releases/tag/v1.0.0">发行说明</a
+      ><a href="https://github.com/Lruler/ateam/releases/tag/v1.0.1">发行说明</a
       ><a href="https://github.com/Lruler/ateam/issues">反馈</a
       ><a href="assets/portraits/credits.json">素材署名</a
       ><a href="https://github.com/Lruler/ateam">GitHub ↗</a>

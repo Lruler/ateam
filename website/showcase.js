@@ -19,7 +19,6 @@
   const control = [741, 80, 1280, 179];
   const browser = [control, [741, 477, 1280, 800]];
   const filtered = [control, [741, 477, 1280, 669]];
-  const delegation = [372, 119, 1295, 661];
   const stages = [566, 333, 1423, 766];
   const reports = [565, 337, 1425, 930];
   const profile = [322, 54, 1205, 422];
@@ -29,9 +28,37 @@
     duration = Math.round((duration + seconds) * 10) / 10;
   }
 
+  chapter('新版速览', '从发货承诺到复测，看看任务如何交接');
+  shot('all', 2.9, '把发货时限从 48 小时改到 24 小时。应该从什么时候算？', [250, 277, 726, 525]);
+  shot('all', 3.3, '鹿遥核对文案，青岚列出边界，林舟汇总成检查表。', [746, 204, 1274, 603]);
+  shot('summary', 3.1, '从付款成功开始算。刚满 24 小时还没发货，就算超时。', [748, 360, 1274, 630]);
+  shot(
+    'newtask',
+    4.1,
+    '只想先试一版？在「新任务」附上规则，结束临时会话就会清空。',
+    [422, 332, 1103, 630],
+  );
+  shot(
+    'handoff',
+    4.1,
+    '要跟进结果，就建项目任务。林舟先改文案，鹿遥等他交付再复核。',
+    [318, 470, 960, 778],
+  );
+  shot(
+    'automation',
+    3.6,
+    '每次提交都要复测？选择「提交验收时」，指定谁提交、谁复测。',
+    [306, 291, 1213, 512],
+  );
+  shot('automation', 3.4, '检查配置只做核对。启用后等林舟提交，再通知鹿遥。', [306, 675, 923, 862]);
+  shot(
+    'materials',
+    4.2,
+    '在另一段对话里打开「本轮摘要」。这次有 5 条工具结果，全部成功。',
+    [825, 184, 1136, 583],
+  );
+
   chapter('组建团队', '把已登录的 CLI 变成项目成员');
-  shot('all', 3.5, '一个项目群里，三种 Agent 一起工作。');
-  shot('all', 4.6, '林舟拆分需求，鹿遥核对文案，青岚检查时间边界。', graph);
   shot('roster', 3.7, '打开「Agent」，点击「新建 Agent」。', [316, 32, 1208, 533], [1154, 80]);
   shot(
     'claude',
@@ -81,7 +108,7 @@
   chapter('Lead 分工', '只让这一条消息由 Lead 拆解');
   shot('choose', 4.4, '打开 Lead，选林舟。只对本条消息生效。', [357, 639, 1166, 800], [711, 674]);
   shot('sent', 5.4, '从付款成功起算。请鹿遥核文案、青岚列用例、林舟汇总。', [245, 385, 737, 552]);
-  shot('sent', 3.6, '打开右侧协作图，跟进林舟的分工。', [740, 32, 1280, 401]);
+  shot('sent', 3.6, '打开右侧协作面板，跟进林舟的分工。', [740, 32, 1280, 401]);
   shot('all', 5.3, '三项任务都已完成，沿连线可以回到原话题。', graph, [847, 108]);
   shot(
     'list',
@@ -121,19 +148,24 @@
     [245, 527, 737, 668],
   ]);
 
-  chapter('双人委托', '锁定执行人和复核人，逐项验收');
-  shot('preview', 5.8, '另一场实录。林舟修改仓库，南星只读复核，两位都用 Codex。', delegation);
+  chapter('按步骤协作', '指定前后顺序和独立复核人');
   shot(
-    'preview',
-    4.2,
-    '预演已核对成员、主机和调度权限。确认后只启用这一次。',
-    delegation,
-    [1224, 582],
+    'handoff',
+    4.4,
+    '在「我的任务」点「新建任务」，选项目群，写下目标和验收条件。',
+    [315, 80, 963, 440],
   );
-  shot('pace', 4.6, '任务分成执行和复核两步，共用一个隔离工作树。', stages);
+  shot('handoff', 4.1, '选「按步骤协作」，给林舟和鹿遥分别写一项交付。', [317, 453, 964, 751]);
+  shot(
+    'handoff',
+    4.8,
+    '第二步等待第一步的结果，勾选「独立复核」，确认后再发起任务。',
+    [320, 679, 960, 840],
+  );
+  shot('pace', 4.8, '再看一次已完成的仓库交付。林舟执行，南星复核，两人都用 Codex。', stages);
   shot('file', 4.5, '打开执行副本，查看新增的 delivery.md，内容为「24 小时内发货」。', tools);
   shot('complete', 5.7, '两行时间线放在一起看，林舟执行结束后，南星开始复核。', stages);
-  shot('inbox', 3.9, '在「等我处理」里，打开这项待验收的变更。', [245, 1, 1440, 205], [459, 148]);
+
   shot('v1', 6.1, '先看林舟的执行报告，再切到南星的复核报告。', reports, [1225, 538]);
   shot('reports', 6.8, '两份报告对应同一个提交。南星还确认了 currency.txt 仍为 GBP。', reports);
 
@@ -183,7 +215,8 @@
   );
   shot('bots', 3.7, '选一位群成员。这里选使用 TRAE CLI 的青岚。', [473, 88, 807, 226], [548, 163]);
   shot('teamlink', 5.2, '确认是青岚，再扫码接入。之后在专属飞书群 @ 机器人发起项目任务。', link);
-  shot('all', 3.7, '从一条消息，回到有分工、有回报的项目。');
+  shot('teamlink', 4.2, '已有绑定可以直接恢复连接。每条绑定可单独开启「启动时自动连接」。', link);
+  shot('all', 3.4, '从一条需求开始，在同一个项目里看分工、查回报、做验收。');
 
   const cache = new Map();
   function load(name) {
@@ -242,120 +275,165 @@
     ];
   }
 
-  function frame(ctx, time, still = false) {
+  // Critically damped. Reach 90% in 0.38 s, then settle without overshoot.
+  function spring(seconds) {
+    const u = 10.15 * Math.max(0, seconds);
+    return seconds >= 0.92 ? 1 : 1 - (1 + u) * Math.exp(-u);
+  }
+  function camera(width, height, rect, view) {
+    const [left, top, w, h] = rect;
+    const base = Math.min(w / width, h / height);
+    const [l, t, r, b] = view || [0, 0, width, height];
+    const k = Math.max(base, Math.min(base * 2.05, (w * 0.965) / (r - l), (h * 0.965) / (b - t)));
+    const offset = (origin, space, size, center) =>
+      origin +
+      (size * k < space
+        ? (space - size * k) / 2
+        : clamp(space / 2 - center * k, space - size * k, 0));
+    return [offset(left, w, width, (l + r) / 2), offset(top, h, height, (t + b) / 2), k];
+  }
+  // Bound the source to this capture. The padding and caption never move.
+  function drawCamera(ctx, img, rect, [x, y, k]) {
+    const [l, t, w, h] = rect;
+    const dx = Math.max(x, l),
+      dy = Math.max(y, t);
+    const dw = Math.min(l + w, x + (img.naturalWidth * k) / 2) - dx;
+    const dh = Math.min(t + h, y + (img.naturalHeight * k) / 2) - dy;
+    ctx.drawImage(
+      img,
+      ((dx - x) * 2) / k,
+      ((dy - y) * 2) / k,
+      (dw * 2) / k,
+      (dh * 2) / k,
+      dx,
+      dy,
+      dw,
+      dh,
+    );
+  }
+  function point(ctx, shot, remaining, [x, y, k], box, still, stacked) {
+    if (!shot.click || still || remaining > 1.38) return;
+    const [cx, cy] = shot.click;
+    const [l, t, r, b] = box;
+    if (cx < l || cy < t || cx > r || cy > b) return;
+    const p = smooth((1.38 - remaining) / 0.94);
+    const px = mix(cx + (cx > (l + r) / 2 ? -1 : 1) * (r - l) * 0.12, cx, p);
+    const py = mix(cy + (cy > (t + b) / 2 ? -1 : 1) * (b - t) * 0.16, cy, p);
+    ctx.globalAlpha = smooth((1.38 - remaining) / 0.16);
+    cursor(
+      ctx,
+      x + px * k,
+      y + py * k,
+      Math.min(ctx.canvas.width / (stacked ? 640 : 1320), ((b - t) * k) / 65),
+      clamp((0.44 - remaining) / 0.44),
+    );
+    ctx.globalAlpha = 1;
+  }
+  function frame(ctx, time, still = false, paused = false, capture) {
     const index = Math.max(
       0,
       shots.findLastIndex((s) => s.at <= time),
     );
-    const s = shots[index];
-    const img = load(s.name);
+    const s = shots[index],
+      prev = shots[index - 1],
+      next = shots[index + 1];
+    const img = capture || load(s.name);
     if (!img.naturalWidth) return null;
-
-    const { width: w, height: h } = ctx.canvas;
-    const pad = Math.min(w, h) * 0.018;
+    const w = ctx.canvas.width,
+      h = ctx.canvas.height,
+      pad = 0.018 * Math.min(w, h);
     const width = img.naturalWidth / 2,
       height = img.naturalHeight / 2;
     const stacked = w / h < 1.1;
-    // Opening and closing wide shots also show all three task cards on phones.
+    const elapsed = time - s.at,
+      remaining = s.seconds - elapsed;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     const view = s.view ?? (stacked && s.name === 'all' ? [750, 349, 1274, 610] : null);
-    const [x, y, bw, bh] = fit(
+    // A phone keeps a full-window locator over a magnified, moving view.
+    const overview = fit(
       width,
       height,
       pad,
       pad,
       w - 2 * pad,
-      stacked ? h * 0.48 - 2 * pad : h - 2 * pad,
+      stacked ? h * 0.46 - 2 * pad : h - 2 * pad,
     );
-    const scale = bw / width;
-    const elapsed = time - s.at;
-    const remaining = s.seconds - elapsed;
-    // Animate just this capture's own detail. Never apply a previous shot's
-    // camera to a new window, even for the first frame of a transition.
-    const enter =
-      still || stacked || s.view === shots[index - 1]?.view ? 1 : smooth((elapsed - 0.4) / 0.64);
-    const exit =
-      still || stacked || s.click || s.view === shots[index + 1]?.view
-        ? 1
-        : smooth(remaining / 0.48);
-    const focus = view ? Math.min(enter, exit) : 0;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalAlpha = stacked ? 1 : 1 - focus * 0.86;
-    ctx.drawImage(img, x, y, bw, bh);
-    ctx.globalAlpha = 1;
-    if (!focus) return s;
+    const top = stacked ? overview[1] * 2 + overview[3] : pad;
+    const rect = [pad, top, w - 2 * pad, h - pad - top];
+    if (stacked) ctx.drawImage(img, ...overview);
 
-    // On phones the desktop stays above the enlarged detail. For an order
-    // and its chat reply, keep both pieces of the same capture in view.
-    const parts = Array.isArray(view[0]) ? view : [view];
-    const gap = 18;
-    const groupW = Math.max(...parts.map(([l, , r]) => r - l));
-    const groupH = parts.reduce((n, [, t, , b]) => n + b - t, gap * (parts.length - 1));
-    const inset = stacked ? pad : 2.3 * pad;
-    const top = stacked ? y * 2 + bh : inset;
-    const [gx, gy, gw] = fit(
-      groupW,
-      groupH,
-      inset,
-      top,
-      w - inset * 2,
-      h - top - inset,
-      scale * 2.85,
-    );
-    const zoom = gw / groupW;
-    // The order and the reply start side by side. Separate their rows
-    // vertically first so they cannot cover one another on the way to center.
-    const adjacent = parts.length === 2 && parts[0][3] > parts[1][1];
-    const align = adjacent ? smooth(focus / 0.36) : 0;
-    const travel = adjacent ? smooth((focus - 0.36) / 0.64) : focus;
-    let row = 0;
-    for (const [l, t, r, b] of parts) {
-      const sw = r - l,
-        sh = b - t;
-      const k = mix(scale, zoom, travel);
-      const dx = mix(x + l * scale, gx + (gw - sw * zoom) / 2, travel);
-      const startY = mix(y + t * scale, (h - groupH * scale) / 2 + row * scale, align);
-      const dy = mix(startY, gy + row * zoom, travel);
-      const dw = sw * k,
-        dh = sh * k;
-      row += sh + gap;
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(18,8,39,.56)';
-      ctx.shadowBlur = pad * 1.75 * focus;
-      ctx.shadowOffsetY = pad * 0.5 * focus;
-      ctx.beginPath();
-      // Draw the rim outside the source so even edge controls remain visible.
-      const rim = pad * 0.48 * travel;
-      ctx.roundRect(dx - rim, dy - rim, dw + 2 * rim, dh + 2 * rim, rim);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
-      ctx.restore();
-      ctx.drawImage(img, l * 2, t * 2, sw * 2, sh * 2, dx, dy, dw, dh);
-
-      // Let people read first. Only actual clicks need a pointer.
-      if (
-        s.click &&
-        !still &&
-        remaining < 1.54 &&
-        s.click[0] >= l &&
-        s.click[0] <= r &&
-        s.click[1] >= t &&
-        s.click[1] <= b
-      ) {
-        const [cx, cy] = s.click;
-        const progress = smooth((1.54 - remaining) / 1.05);
-        const tx = dx + (cx - l) * k,
-          ty = dy + (cy - t) * k;
-        const u = Math.min(w / (stacked ? 570 : 1290), dh / 68);
-        const px = mix(tx + (cx > (l + r) / 2 ? -1 : 1) * dw * 0.17, tx, progress);
-        const py = mix(ty + (cy > (t + b) / 2 ? -1 : 1) * dh * 0.23, ty, progress);
-        ctx.globalAlpha = smooth((1.54 - remaining) / 0.18);
-        cursor(ctx, px, py, u, clamp((0.49 - remaining) / 0.49));
+    // Non-contiguous evidence (order + reply, toolbar + row) must be readable together.
+    if (Array.isArray(view?.[0])) {
+      if (!stacked) {
+        ctx.globalAlpha = 0.14;
+        ctx.drawImage(img, ...overview);
         ctx.globalAlpha = 1;
       }
+      const gap = 15;
+      const groupW = Math.max(...view.map(([l, , r]) => r - l));
+      const groupH = view.reduce((n, [, t, , b]) => n + b - t, gap * (view.length - 1));
+      const [gx, gy, gw] = fit(groupW, groupH, ...rect, (overview[2] / width) * 2.85);
+      const k = gw / groupW;
+      let row = 0;
+      for (const part of view) {
+        const [l, t, r, b] = part;
+        const x = gx + (gw - (r - l) * k) / 2,
+          y = gy + row * k;
+        ctx.drawImage(img, l * 2, t * 2, (r - l) * 2, (b - t) * 2, x, y, (r - l) * k, (b - t) * k);
+        point(ctx, s, remaining, [x - l * k, y - t * k, k], part, still, stacked);
+        row += b - t + gap;
+      }
+      return s;
     }
+    const target = camera(width, height, rect, view);
+    // Pan only within a shared screen. A different app window always owns its coordinates.
+    const linked = prev && prev.name === s.name && !Array.isArray(prev.view?.[0]);
+    const hold = prev && prev.view === view;
+    const exit = !!view && !s.click && next?.name !== s.name && next?.view !== view;
+    const wide = camera(width, height, rect, null);
+    const start = linked ? camera(width, height, rect, prev.view) : wide;
+    function pose(dt) {
+      if (still) return target;
+      const enter = hold ? 1 : spring(elapsed + dt - (linked ? 0 : 0.22));
+      const out = exit ? spring(0.74 - remaining + dt) : 0;
+      return target.map((v, i) => mix(mix(start[i], v, enter), wide[i], out));
+    }
+    const now = pose(0),
+      before = pose(-0.008),
+      after = pose(0.008);
+    const speed = Math.hypot(
+      after[0] - before[0],
+      after[1] - before[1],
+      width * (after[2] - before[2]),
+    );
+    // Integrate only fast frames. No full-frame blur filter or prior-frame ghosting.
+    const samples = still || paused || speed < 2 ? 1 : Math.min(9, Math.ceil(speed / 4));
+    for (let i = 0; i < samples; i++) {
+      ctx.globalAlpha = 1 / (i + 1);
+      drawCamera(ctx, img, rect, samples === 1 ? now : pose(((i + 0.5) / samples - 0.5) * 0.012));
+    }
+    ctx.globalAlpha = 1;
+    if (stacked && view) {
+      const [ox, oy, ow, oh] = overview;
+      const scale = ow / width;
+      const [x, y, k] = now;
+      const l = Math.max(0, (rect[0] - x) / k),
+        t = Math.max(0, (rect[1] - y) / k);
+      ctx.save();
+      ctx.lineWidth = Math.max(1.5, w / 205);
+      ctx.strokeStyle = '#8a53cf';
+      ctx.strokeRect(
+        ox + l * scale,
+        oy + t * scale,
+        Math.min(ow - l * scale, (rect[2] * scale) / k),
+        Math.min(oh - t * scale, (rect[3] * scale) / k),
+      );
+      ctx.restore();
+    }
+    if (view) point(ctx, s, remaining, now, view, still, stacked);
     return s;
   }
   window.AteamFilm = { chapters, shots, duration, frame, load };
@@ -385,6 +463,7 @@
     nav.append(button);
     return button;
   });
+  let settled = null;
   function display() {
     const index = Math.max(
       0,
@@ -409,8 +488,15 @@
       caption.textContent = '画面加载失败。请选择其他章节或下载完整演示。';
       return false;
     }
-    const s = frame(ctx, position, paused && motion.matches);
-    if (!s) return false;
+    // A resting frame is pixel-identical until the pointer or pullback starts.
+    const s = shots[index];
+    const elapsed = position - s.at;
+    const resting =
+      motion.matches || (elapsed > 1.16 && s.seconds - elapsed > (s.click ? 1.4 : 0.76));
+    if (!resting || settled !== s) {
+      if (!frame(ctx, position, motion.matches, paused)) return false;
+    }
+    settled = resting ? s : null;
     canvas.classList.add('ready');
     if (last !== s) {
       caption.textContent = s.text;
@@ -450,6 +536,7 @@
   function resize() {
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (!canvas.clientWidth || !canvas.clientHeight) return;
+    settled = null;
     canvas.width = Math.round(canvas.clientWidth * dpr);
     canvas.height = Math.round(canvas.clientHeight * dpr);
     display();
@@ -462,7 +549,7 @@
     schedule();
   }
   function jump(i) {
-    position = chapters[i].start + 0.32;
+    position = chapters[i].start;
     setPaused(motion.matches);
   }
   seek.max = duration;

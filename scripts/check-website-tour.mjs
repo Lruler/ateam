@@ -24,7 +24,7 @@ const { frame, shots, duration } = window.AteamFilm;
 const fps = 30;
 const count = Math.round(duration * fps);
 const noop = () => {};
-const fits = ([x, y, w, h], width, height, margin = 0) =>
+const fits = ([x, y, w, h], width, height, margin = -1e-6) =>
   w > 0 &&
   h > 0 &&
   x >= margin &&
@@ -54,23 +54,29 @@ for (const [width, height] of [
       this.window = null;
       this.details = [];
       this.pointer = null;
+      this.samples = [];
     },
     drawImage(img, ...args) {
       let sw = img.naturalWidth,
         sh = img.naturalHeight;
       const dest = args.slice(-4);
-      if (args.length === 4) {
-        assert(!this.window, 'Previous capture is bleeding into the next shot');
-        this.window = img;
-      } else {
-        assert.equal(this.window, img);
-        assert.equal(this.globalAlpha, 1, 'A detail would show text from the background');
+      assert(
+        !this.window || this.window === img,
+        'Previous capture is bleeding into the next shot',
+      );
+      this.window = img;
+      if (args.length === 8) {
         const source = args.slice(0, 4);
-        assert(fits(source, sw, sh), 'Detail exceeds capture');
+        assert(fits(source, sw, sh), 'Camera exceeds capture');
         sw = source[2];
         sh = source[3];
-        for (const prior of this.details) assert(separate(prior, dest), 'Details overlap');
-        this.details.push(dest);
+        if (this.globalAlpha === 1) {
+          for (const prior of this.details) assert(separate(prior, dest), 'Details overlap');
+          this.details.push(dest);
+        } else {
+          assert.equal(this.globalAlpha, 1 / (this.samples.length + 1), 'Invalid exposure weight');
+        }
+        this.samples.push({ source, scale: dest[2] / sw });
       }
       assert(fits(dest, width, height, margin), 'Window or detail cropped');
       assert(Math.abs(dest[2] / dest[3] - sw / sh) < 1e-6, 'Incorrect aspect ratio');
@@ -89,7 +95,39 @@ for (const [width, height] of [
     fill: noop,
     arc: noop,
     stroke: noop,
+    strokeRect: noop,
   };
+  // Pausing and reduced motion must yield one sharp image per detail.
+  for (const shot of shots) {
+    const views = Array.isArray(shot.view?.[0]) ? shot.view : [shot.view];
+    frame(ctx, shot.at + 0.35, false, true);
+    assert.equal(ctx.samples.length, views.length);
+    frame(ctx, shot.at, true);
+    assert.equal(ctx.samples.length, views.length);
+    views.forEach((view, j) => {
+      if (!view) return;
+      const [x, y, w, h] = ctx.samples[j].source.map((v) => v / 2);
+      const [l, t, r, b] = view;
+      assert(fits([l - x, t - y, r - l, b - t], w, h), shot.name + ' target outside frame');
+    });
+  }
+  function readPose(time) {
+    frame(ctx, time, false, true);
+    return ctx.samples[0];
+  }
+  if (width / height > 1.1) {
+    const wide = readPose(0),
+      close = readPose(1.2);
+    assert(close.scale / wide.scale > 1.9 && close.scale / wide.scale <= 2.051);
+    const progress = (readPose(0.62).scale - wide.scale) / (close.scale - wide.scale);
+    assert(progress > 0.89 && progress < 0.93);
+    assert(
+      readPose(shots[1].at + 1.2).source[0] > close.source[0] + 420,
+      'Expected a pan to the team',
+    );
+    frame(ctx, 0.35);
+    assert(ctx.samples.length > 1, 'Fast movement should integrate multiple samples');
+  }
   for (let i = 0; i < count; i++) {
     const time = i / fps;
     try {
