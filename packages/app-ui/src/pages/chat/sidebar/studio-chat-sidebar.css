@@ -77,6 +77,11 @@
   font-weight: 620;
 }
 
+.ateam-chat-actions .studio-action[data-nav-destination="home"][aria-current="page"] {
+  color: color-mix(in srgb, var(--text-primary) 35%, #9860de);
+  background: color-mix(in srgb, var(--bg-base) 86%, #a280e4);
+}
+
 .ateam-sidebar-icon {
   display: inline-grid;
   place-items: center;

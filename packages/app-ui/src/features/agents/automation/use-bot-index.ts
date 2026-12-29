@@ -16,22 +16,26 @@ export function useBotIndex(agents: AgentDto[]) {
       refetchOnWindowFocus: true,
     })),
   });
-  const plans: Assignment[] = [],
+  const rules: Assignment[] = [],
+    plans: Assignment[] = [],
     signals: (Signal & { agent: AgentDto })[] = [];
   queries.forEach(({ data, isError }, i) => {
     const agent = owned[i];
     if (!agent || !data || isError) return;
     for (const rule of data.rules)
-      if (rule.reviewer)
-        plans.push({
-          owner: agent.id,
-          rule,
-          runs: (data.runs ?? []).filter((r) => r.rule === rule.id),
-        });
-    for (const item of data.attention ?? []) signals.push({ ...item, agent });
+      (rule.reviewer ? plans : rules).push({
+        owner: agent.id,
+        rule,
+        runs: (data.runs ?? []).filter((r) => r.rule === rule.id),
+      });
+    for (const item of data.attention ?? []) {
+      // Older servers also list review tasks, which already have their own board column.
+      if (item.kind === "question" || item.kind === "notice") signals.push({ ...item, agent });
+    }
   });
   return {
     plans,
+    rules,
     signals,
     loading: queries.some((q) => q.isPending),
     failed: queries.some((q) => q.isError),

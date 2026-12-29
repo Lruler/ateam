@@ -11,18 +11,75 @@ pub struct Delegation {
     pub agent: AgentId,
     pub title: TaskTitle,
     pub details: String,
+    /// Absent only for plans from older clients, keyed by original agent.
+    pub step_id: Option<String>,
+    pub independent_review: bool,
+    pub depends_on: Vec<String>,
+}
+impl Delegation {
+    pub fn key(&self) -> &str {
+        self.step_id.as_deref().unwrap_or(self.agent.as_str())
+    }
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum LeadResolution {
     Assignments(Vec<Delegation>),
     Clarification,
 }
+/// Reject unknown members, duplicate edges and cycles (including self-loops).
+/// The full plan has at most twelve vertices and may be in any order.
+pub fn valid_plan(items: &[Delegation]) -> bool {
+    if !(1..=12).contains(&items.len()) {
+        return false;
+    }
+    let explicit = items[0].step_id.is_some();
+    let mut ready = std::collections::HashSet::new();
+    if items.iter().any(|item| {
+        let mut seen = std::collections::HashSet::new();
+        item.step_id.is_some() != explicit
+            || item.step_id.as_ref().is_some_and(|id| {
+                !(1..=64).contains(&id.len())
+                    || !id
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+            })
+            || (item.independent_review
+                && (item.depends_on.is_empty()
+                    || items.iter().any(|other| {
+                        other.agent == item.agent
+                            && item.depends_on.iter().any(|id| id == other.key())
+                    })))
+            || item.depends_on.iter().any(|id| !seen.insert(id))
+    }) {
+        return false;
+    }
+    loop {
+        let count = ready.len();
+        for item in items {
+            if item.depends_on.iter().all(|id| ready.contains(id.as_str())) {
+                ready.insert(item.key());
+            }
+        }
+        if count == ready.len() {
+            return count == items.len();
+        }
+    }
+}
+
+pub struct TaskHandoff {
+    pub task_id: String,
+    pub report_message_id: Option<String>,
+    pub released_at: Option<i64>,
+}
+
 pub enum DelegationDelivery {
     Queued,
     Consumed,
     Failed,
 }
 pub struct DelegatedTask {
+    pub step_id: Option<String>,
+    pub independent_review: bool,
     pub agent: AgentId,
     pub id: TaskId,
     pub number: TaskNumber,
@@ -33,6 +90,12 @@ pub struct DelegatedTask {
     pub assignee_user: Option<String>,
     pub report_message_id: Option<String>,
     pub created: Option<TaskMutationWitness>,
+    pub inputs: Vec<TaskHandoff>,
+    pub dispatcher: Option<String>,
+    pub assigner: Option<String>,
+    pub assigner_id: Option<String>,
+    pub requester: Option<String>,
+    pub owner_name: Option<String>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LeadDelegationStatus {
@@ -89,7 +152,20 @@ impl DelegationFailure {
         }
     }
 }
+pub struct ManualWorkflow {
+    pub root: Option<super::TaskCommittedEventMessage>,
+    pub assignments: Vec<DelegatedTask>,
+}
+
 pub trait MessageDelegationStore: Clone + Send + Sync + 'static {
+    fn start_workflow(
+        &self,
+        actor: &UserId,
+        channel: &ConversationId,
+        key: &str,
+        content: &str,
+        items: &[Delegation],
+    ) -> impl Future<Output = Result<Result<ManualWorkflow, DelegationFailure>, PersistenceFailure>> + Send;
     fn list(
         &self,
         actor: &UserId,

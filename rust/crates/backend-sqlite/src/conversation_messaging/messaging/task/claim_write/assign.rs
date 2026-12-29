@@ -105,6 +105,9 @@ pub(super) async fn assign(
         Assignee::User(id) => (None, Some(id.as_str())),
         Assignee::Unassigned => return Err(corrupt("task.assign.unassigned")),
     };
+    if super::super::handoffs::review_conflict(&mut tx, task_id.as_str(), agent, user).await? {
+        return Ok(AssignOutcome::IndependentReviewConflict);
+    }
     let previous_agent = match row.assignee_agent_id.as_deref() {
         Some(raw) => {
             let id = AgentId::parse(raw).map_err(|_| corrupt("tasks.assignee_agent_id"))?;
@@ -133,7 +136,7 @@ pub(super) async fn assign(
             name: "user".to_owned(),
         },
     };
-    let witness = append_assignment_event(
+    let mut witness = append_assignment_event(
         &mut tx,
         task_id,
         actor_pill,
@@ -142,6 +145,7 @@ pub(super) async fn assign(
         |facts| compose_dispatch_event(facts, previous_agent),
     )
     .await?;
+    super::super::handoffs::release_ready(&mut tx, task_id.as_str(), &mut witness.event_message, now).await?;
     let notice = match &assignee {
         Assignee::User(viewer) if !matches!(actor, TaskAssigner::User(a) if a == viewer) => {
             Some(write_assignee_notice(&mut tx, viewer, &witness, actor, now).await?)

@@ -1,3 +1,4 @@
+import { AgentTurnUsage } from "./turn-usage";
 import { AgentActivitySkeleton } from "./agent-loading";
 import { playMagicMoment } from "@/features/tasks/message-delegation/magic-moment";
 import { AgentActivityOverview } from "./agent-activity-overview";
@@ -228,6 +229,14 @@ function ActivityTimeline({
         {isLoadingMore ? t("agents.loading") : t("agents.loadEarlier")}
       </button>
     ) : null;
+  const turnInspector = (
+    <AgentTurnUsage
+      key={identity}
+      events={events}
+      loadEarlier={nextBeforeId === null ? undefined : loadEarlier}
+      loadingEarlier={isLoadingMore}
+    />
+  );
   const visibleItems = fullPage ? [...items].reverse() : items;
   const timeline =
     phase === "loading" ? (
@@ -241,6 +250,7 @@ function ActivityTimeline({
         ) : (
           loadEarlierButton
         )}
+        {fullPage && turnInspector}
         {visibleItems.length === 0 ? (
           <p className="py-8 text-center text-xs text-text-muted">{t("agents.noActivityYetIn")}</p>
         ) : (
@@ -266,7 +276,7 @@ function ActivityTimeline({
             ))}
           </ol>
         )}
-        {fullPage ? loadEarlierButton : null}
+        {fullPage ? loadEarlierButton : turnInspector}
       </>
     );
   return (

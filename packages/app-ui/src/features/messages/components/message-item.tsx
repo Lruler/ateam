@@ -25,6 +25,7 @@ import { useNavActions } from "@/router";
 import { isCurrentUserId, type UserNameResolver } from "@/features/session/current-user";
 import { Markdown } from "./markdown";
 import { MessageAuthorAvatar, MessageAuthorLabel } from "./message-author";
+import { useTurnWorkspace } from "@/features/conversation-shell/turn-workspace";
 import { MessageHoverToolbar } from "./message-hover-toolbar";
 import { messageThreadSummary } from "./message-thread-summary";
 import { presentAuthor, classifyRowAuthor } from "../model/author-presentation";
@@ -344,6 +345,7 @@ function ActorMessageItem({
 }: ActorMessageItemProps): JSX.Element {
   const openDelegation = useMessageDelegation();
   const openLeadCollaboration = useOpenLeadCollaboration();
+  const turnWorkspace = useTurnWorkspace(message.conversation_id);
   const isUser = message.from_kind === "user";
   // A pending optimistic row has no server id/seq: every action that needs a
   // real server row (reaction, thread, save, share, copy, select) is not just
@@ -642,6 +644,9 @@ function ActorMessageItem({
     <div
       id={`msg-${message.id}`}
       data-message-row
+      data-turn-highlight={
+        (committed && turnWorkspace?.highlights.includes(message.id)) || undefined
+      }
       data-search-active={searchActive || undefined}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") {
@@ -786,6 +791,11 @@ function ActorMessageItem({
         <MessageHoverToolbar
           shown={hover || reactionPickerOpen}
           onPickerOpenChange={setReactionPickerOpen}
+          onInspect={
+            turnWorkspace && message.from_kind === "agent" && message.from_agent_id
+              ? () => turnWorkspace.open({ reply: message.id, agent: message.from_agent_id! })
+              : undefined
+          }
           onReact={
             canReact
               ? (emoji) => toggleReaction.mutate({ target: reactionTarget, emoji, remove: false })

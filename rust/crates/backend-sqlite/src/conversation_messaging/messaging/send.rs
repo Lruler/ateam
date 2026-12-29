@@ -327,6 +327,36 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
                 snapshots,
             )
             .await?;
+        // Bind a committed reply to its open receipt within this transaction.
+        // A replay above never creates another link. Never infer this by time.
+        if let SendActor::Agent(agent) = command.actor()
+            && command.source_conversation() == &facts.id
+        {
+            sqlx::query(
+                "UPDATE conversation_events SET payload=json_insert(
+                     json_insert(payload,'$._context_replies',json('[]')),
+                     '$._context_replies[#]',?3)
+                 WHERE id=(
+                    SELECT e.id FROM conversation_events e
+                    JOIN agents a ON a.id=e.agent_id
+                    WHERE e.agent_id=?1 AND (a.session_scope='agent' OR e.conversation_id=?2)
+                      AND e.kind IN ('message_received','turn_end')
+                    ORDER BY e.id DESC LIMIT 1
+                 ) AND kind='message_received' AND conversation_id=?2 AND json_valid(payload)
+                   AND EXISTS(
+                     SELECT 1 FROM agent_runtime_slots s JOIN agents a ON a.id=s.agent_id
+                     WHERE s.agent_id=?1 AND s.claimed_by_daemon_instance_id IS NOT NULL
+                       AND s.conversation_id IS (CASE WHEN a.session_scope='conversation' THEN ?2 END)
+                       AND s.generation=conversation_events.runtime_generation
+                   )",
+            )
+            .bind(agent.as_str())
+            .bind(facts.id.as_str())
+            .bind(message.id.as_str())
+            .execute(&mut *self.tx)
+            .await
+            .map_err(driver)?;
+        }
         if let Some((planning_delivery_id, fingerprint)) = submission {
             lead::record_reply(&mut self.tx, &message.id, planning_delivery_id, &fingerprint).await?;
         }
@@ -414,9 +444,21 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
         self.bump_stream_head(&facts.id, message.thread_root_id.as_ref(), seq)
             .await?;
 
-        let sealed_report=if let Some(task)=command.task_report(){
-            sqlx::query_scalar::<_,i64>("SELECT 1 FROM bot_attempts WHERE task_id=?").bind(task.as_str()).fetch_optional(&mut *self.tx).await.map_err(driver)?.is_some()
-        }else{false};
+        // Reports are visible in history. Only a released assignment should
+        // start a turn or enter a parallel worker's inbox.
+        let sealed_report = if let Some(task) = command.task_report() {
+            task::event_append::is_workflow_step(&mut self.tx, task.as_str())
+                .await
+                .map_err(driver)?
+                || sqlx::query_scalar::<_, i64>("SELECT 1 FROM bot_attempts WHERE task_id=?")
+                    .bind(task.as_str())
+                    .fetch_optional(&mut *self.tx)
+                    .await
+                    .map_err(driver)?
+                    .is_some()
+        } else {
+            false
+        };
         let thread = match &message.thread_root_id {
             None => None,
             Some(root) => {
@@ -633,11 +675,12 @@ impl<E: SendEntropy + Send + Sync> TxScope<'_, '_, E> {
                 if user == viewer => agent,
             _ => return Err(SendMessageError::TaskContextUnavailable),
         };
-        if crate::conversation_messaging::task_context::read_assigned_project_task(
+        if crate::conversation_messaging::task_context::read_assigned_task(
             &mut self.tx,
             task.as_str(),
             viewer,
             agent,
+            facts.id.as_str(),
         )
         .await?
         .is_none()

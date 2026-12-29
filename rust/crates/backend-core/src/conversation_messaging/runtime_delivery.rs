@@ -104,6 +104,7 @@ pub struct ProjectExecution {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ClaimedInboxDelivery {
     pub project_execution: Option<ProjectExecution>,
+    pub isolated_automation: bool,
     id: InboxDeliveryId,
     seq: i64,
     presentation: String,
@@ -125,6 +126,7 @@ impl ClaimedInboxDelivery {
             instruction,
             task_request: false,
             project_execution: None,
+            isolated_automation: false,
         }
     }
 

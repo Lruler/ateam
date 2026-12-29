@@ -55,6 +55,7 @@
 // (#task:1412 consensus): layer-3 smoke + the whole-cache invariant test (the
 // form-agnostic behavioural backstop that scans the entire cache for any
 // surviving wsId) already cover the off-registry residue for the current files.
+import { turnContextKey } from "@/features/agents/model/turn-context";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { ListActivityDto, ListFavoritesDto } from "@ateam/shared";
 import {
@@ -251,6 +252,9 @@ function assertNever(x: never): never {
  * invalidation loop in `useViewerWorkspacesSync`.
  */
 export function handleViewerWorkspaceRemoved(qc: QueryClient, workspaceId: string): void {
+  // A shared agent may have received multiple rooms in one turn. Discard
+  // the open projection before rechecking each source with current rights.
+  void qc.resetQueries({ queryKey: turnContextKey });
   // Layer 1 — workspace-keyed family, by form. A deleted workspace's scoped
   // query would 404 on refetch, so drop the entries outright.
   qc.removeQueries({

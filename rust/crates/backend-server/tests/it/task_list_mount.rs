@@ -345,6 +345,9 @@ const UNDO_AFTER_STEP_95: &str = "
      DROP TABLE task_delivery_records;
      DROP TABLE delivery_triggers;
      DROP TABLE delivery_rules;
+     DROP TABLE manual_workflows;
+     DROP TABLE automation_firings;
+     DROP TABLE task_handoffs;
      DROP TABLE message_task_delegations;
      ALTER TABLE users DROP COLUMN unified_name;
      DROP TABLE agent_env_vars;

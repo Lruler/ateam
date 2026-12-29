@@ -41,6 +41,7 @@ const CLI_COMMANDS: Record<ToolName, string> = {
 };
 
 export interface PlatformPromptInput {
+  historyContext?: boolean;
   agentId: string;
   agentName: string;
   runtime: RuntimeKind;
@@ -184,6 +185,7 @@ export interface AgentSessionContextInput {
 export type SessionContextInput = ConversationSessionContextInput | AgentSessionContextInput;
 
 export interface DriverPromptContext {
+  historyContext?: boolean;
   skillInstructions?: string;
   agentId: string;
   agentName: string;
@@ -470,7 +472,7 @@ the current channel/thread; the human manages workspace membership. A reference
 to a non-member addresses nobody; the send succeeds and reports the token in
 \`unresolved_references\`.
 
-${renderAteamCliManual()}
+${renderAteamCliManual(input.historyContext)}
 
 ## Formatting Reference
 
@@ -516,6 +518,7 @@ ${input.roleSystemPrompt.trim() || '_(role not defined; await user instruction)_
 
 export function buildSystemPromptFor(kind: RuntimeKind, ctx: DriverPromptContext): string {
   return buildPlatformPrompt({
+    historyContext: ctx.historyContext,
     agentId: ctx.agentId,
     agentName: ctx.agentName,
     runtime: kind,
@@ -674,7 +677,7 @@ function escapeCatalogLink(value: string): string {
     .replaceAll(')', '%29');
 }
 
-function renderAteamCliManual(): string {
+function renderAteamCliManual(historyContext = false): string {
   const domainIndex = ATEAM_COMMAND_DOMAINS.map((domain, index) => {
     const commands = domain.nouns.flatMap((noun) => {
       const nounCommands = noun.verbs.map((verb) => `\`ateam ${noun.noun} ${verb}\``);
@@ -708,7 +711,7 @@ examples, outputs, and recovery guidance.
 - Update an attachment you uploaded with \`ateam file update\`; do not
   upload a replacement with a new identity.
 - Search history when a referenced decision or owner is absent from current
-  context. Cite the conversation or state that it could not be verified.
+  context. Cite the conversation or state that it could not be verified.${historyContext ? '\n- When reading `ateam message history` yourself, add `--view context`. Shared message_ref fields inherit from target. Keep default JSON for scripts.' : ''}
 - Create a schedule only when no future human message will trigger the action.
   On wake, confirm that the action remains necessary.
 

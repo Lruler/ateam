@@ -14,7 +14,7 @@ export const search = {
   channels: "Projects & group chats",
   messages: "Messages",
   searchEverything: "Search everything",
-  searchMessagesChannelsHumans: "Search messages, group chats, humans",
+  searchMessagesChannelsHumans: "Search messages, people, tasks and reports",
   searching: "Searching…",
   searchFailed: "Search failed.",
   showingUpTo20:

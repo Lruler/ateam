@@ -130,6 +130,8 @@ where
         _ => return invalid_input(),
     };
     match result {
+        Ok(HumanStatusWriteOutcome::Handoff(reason)) =>
+            refusal(StatusCode::CONFLICT, reason.code(), reason.message(), json!({})),
         Ok(HumanStatusWriteOutcome::StaleReview) => refusal(
             StatusCode::CONFLICT,
             "stale_review",
@@ -299,6 +301,12 @@ where
             StatusCode::CONFLICT,
             "task_closed",
             "task is closed",
+            json!({}),
+        ),
+        Ok(AssignOutcome::IndependentReviewConflict) => refusal(
+            StatusCode::CONFLICT,
+            "independent_review_conflict",
+            "Review and implementation require distinct assignees",
             json!({}),
         ),
         Ok(AssignOutcome::AssigneeNotConversationMember) => refusal(

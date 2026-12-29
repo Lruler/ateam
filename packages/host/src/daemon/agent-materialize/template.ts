@@ -39,7 +39,7 @@ export const AGENT_HOME_TEMPLATE_VERSION = 1;
  *  surface it to humans browsing the dir. */
 export const AGENT_HOME_SENTINEL_FILENAME = '.materialized';
 
-const INITIAL_SYSTEM_PROMPT_MD = '# Global role\n\n_To be shaped via DM._\n';
+export const INITIAL_SYSTEM_PROMPT_MD = '# Global role\n\n_To be shaped via DM._\n';
 
 const ONBOARDING_GUIDE_MD = `---
 name: ateam-onboarding-guide

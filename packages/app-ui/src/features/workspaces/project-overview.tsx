@@ -9,6 +9,7 @@ import {
   type ProjectLink,
 } from "@ateam/shared";
 import { PaneHeader, PaneShell } from "@/components/layout/pane-shell";
+import { useCompactLayout } from "@/navigation/layout";
 import { ProjectIcon } from "@/components/project-icon";
 import { Button } from "@/components/ui/button";
 import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
@@ -37,7 +38,7 @@ import { scopedStudioUrl } from "@/navigation/project-studio";
 import { BriefFields, LinkFields, validateBrief } from "./project-form";
 import { ProjectDeliveriesView, ProjectTools } from "./project-deliveries";
 import { ProjectLocalWorkspace } from "./project-local-workspace";
-import { copy, commissionUrl } from "./delivery-model";
+import { copy, newTaskUrl } from "./delivery-model";
 import { ProjectTeamBoard } from "./project-team-board";
 import { ChannelIcon } from "@/components/channel-icon";
 import { ProjectChannels } from "./project-channels";
@@ -278,6 +279,7 @@ export function ProjectOverviewPage({
       void project.refetch();
     },
   });
+  const compact = useCompactLayout();
   const open = (mode: Editor) => {
     if (data) {
       setError(null);
@@ -290,7 +292,9 @@ export function ProjectOverviewPage({
   };
   return (
     <PaneShell className="project-overview">
-      <PaneHeader title={t("projects.overview")} icon={<FolderIcon className="size-4" />} />
+      {compact && (
+        <PaneHeader title={t("projects.overview")} icon={<FolderIcon className="size-4" />} />
+      )}
       <div data-scroll-root className="project-scroll">
         <div className="project-page-body" data-deliveries={tab === "deliveries"}>
           <button
@@ -380,16 +384,16 @@ export function ProjectOverviewPage({
                         variant="ghost"
                         onClick={() => nav.go(scopedStudioUrl("rules", id))}
                       >
-                        {copy("项目自动化", "Automation")}
+                        {copy("自动化", "Automation")}
                       </Button>
                     )}
                     <Button
                       size="sm"
                       variant="primary"
                       disabled={data.archived_at != null}
-                      onClick={() => nav.go(commissionUrl(id))}
+                      onClick={() => nav.go(newTaskUrl(id))}
                     >
-                      {copy("派工", "Assign")}
+                      {copy("新建任务", "New task")}
                     </Button>
                     <Button
                       type="button"

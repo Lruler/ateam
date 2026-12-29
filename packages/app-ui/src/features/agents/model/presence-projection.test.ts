@@ -235,3 +235,26 @@ describe("the tone→dot map is total and keeps green + fault as the only loud g
     expect(PRESENCE_TONE_DOT.membership).toBe(PRESENCE_TONE_DOT.offline);
   });
 });
+
+it("reports work independently of presence and never calls an unknown runtime idle", async () => {
+  const { agentWorkStatus } = await import("./presence-projection");
+  const idle = { status: "idle" as const, queue_depth: 0 };
+  expect(agentWorkStatus("away", [idle], true).tone).toBe("away");
+  expect(agentWorkStatus("away", [idle]).tone).toBe("online");
+  for (const seats of [
+    [],
+    [idle],
+    [{ ...idle, queue_depth: 2 }],
+    [{ ...idle, status: "active" as const }],
+  ]) {
+    const status = agentWorkStatus("away", seats);
+    expect(status.detail).not.toEqual(
+      projectPresence({ scope: "global", presence: "away" }).detail,
+    );
+    expect(status.detail).toBe(agentWorkStatus("online", seats).detail);
+  }
+  expect(agentWorkStatus("offline", [{ ...idle, status: "active" }]).tone).toBe("offline");
+  expect(agentWorkStatus(null, [idle]).tone).toBe("membership");
+  expect(agentWorkStatus("online", [{ ...idle, status: "crashed" }]).tone).toBe("failed");
+  expect(agentWorkStatus("online", [{ ...idle, queue_depth: 2 }]).label).toContain("2");
+});

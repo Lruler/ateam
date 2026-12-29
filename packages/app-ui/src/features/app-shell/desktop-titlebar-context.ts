@@ -32,7 +32,7 @@ interface TitlebarReadModel {
 
 export function desktopTitlebarContext(
   shell: TitlebarReadModel,
-  studio: Pick<ProjectStudio, "project" | "projects" | "review" | "projectView"> & {
+  studio: Pick<ProjectStudio, "project" | "projects" | "review" | "automation"> & {
     projectCatalog?: ProjectStudio["projects"];
   },
   pathname: string,
@@ -54,7 +54,13 @@ export function desktopTitlebarContext(
     const direct = params.get("direct");
     return {
       scope: projectName(params.get("project")),
-      title: t(direct ? "taskPage.conversationTasks" : "taskPage.tasks"),
+      title: t(
+        direct
+          ? "taskPage.conversationTasks"
+          : params.get("project")
+            ? "ui.tasks"
+            : "taskPage.myTasks",
+      ),
     };
   }
   if (section === "members") {
@@ -79,17 +85,16 @@ export function desktopTitlebarContext(
     return {
       scope: projectName(studio.project),
       title: t(
-        studio.projectView === "inbox"
-          ? "teamWork.inbox"
-          : studio.projectView === "rules"
-            ? "teamWork.rules"
-            : studio.review
-              ? "teamWork.review"
-              : "teamWork.execution",
+        studio.automation
+          ? "teamWork.rules"
+          : studio.review
+            ? "teamWork.review"
+            : "teamWork.execution",
       ),
     };
   }
   if (section === "chat" || section === "activity") {
+    if (route.chatView === "home") return { title: t("chat.home") };
     if (route.chatView === "search") return { title: t("common.search") };
     if (route.chatView === "saved") return { title: t("chat.saved") };
     if (route.chatView === "archived") return { title: t("ui.archived") };

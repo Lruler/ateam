@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import {
   computersRootDir,
   defaultAppRoot,
+  macAppDataRoots,
   resolveComputerSlotPaths,
   resolveConnectProfilePaths,
   safeComputerDirId,
@@ -18,6 +19,13 @@ import {
 const R = '/tmp/approot';
 
 describe('app data root selection', () => {
+  it('keeps both macOS storage locations protected with a custom data root', () => {
+    expect(macAppDataRoots('/home/u')).toEqual([
+      '/home/u/.ateam',
+      '/home/u/Library/Application Support/Ateam',
+    ]);
+  });
+
   it('uses ATEAM_DATA_DIR for every app root', () => {
     expect(defaultAppRoot({ ATEAM_DATA_DIR: ' /new/root ' }, () => '/home/u')).toBe('/new/root');
     expect(defaultAppRoot({ ATEAM_DATA_DIR: '   ' }, () => '/home/u')).toBe('/home/u/.ateam');

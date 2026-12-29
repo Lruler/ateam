@@ -26,6 +26,16 @@ import type { SecondaryRouteFields } from "./router";
 // params. The pure parser keeps these shapes deterministic; the React
 // selectors layer on top.
 describe("parseRouteState — chat URL matrix", () => {
+  it("keeps the desktop home outside the workspace and DM restore path", () => {
+    expect(parseRouteState(routes.chatHome(), "")).toMatchObject({
+      section: "chat",
+      chatView: "home",
+      channelId: null,
+      workspaceId: null,
+      directConversationId: null,
+    });
+    expect(parseRouteState(routes.chat(), "").chatView).toBe("channel");
+  });
   it("parses workspace + channel without secondary", () => {
     const r = parseRouteState("/chat/w/w-1/c/c-a", "");
     expect(r).toMatchObject({

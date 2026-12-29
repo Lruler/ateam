@@ -223,3 +223,49 @@ describe('ClaudeDriver — input payload uuid + command_lifecycle (#task:1557)',
     ).toEqual([]);
   });
 });
+
+it('records only Claude result usage, including separate cache reads and writes once', () => {
+  const driver = new ClaudeDriver();
+  const parse = (usage: unknown) =>
+    driver.parseLine(
+      JSON.stringify({
+        type: 'result',
+        subtype: 'success',
+        modelUsage: { 'claude-model': {} },
+        usage,
+      }),
+    );
+  expect(
+    parse({
+      input_tokens: 8,
+      cache_read_input_tokens: 80,
+      cache_creation_input_tokens: 12,
+      output_tokens: 4,
+    }),
+  ).toMatchObject([
+    {
+      kind: 'turn_end',
+      usage: {
+        source: 'claude',
+        model: 'claude-model',
+        input_tokens: 100,
+        cached_input_tokens: 80,
+        cache_write_tokens: 12,
+        output_tokens: 4,
+      },
+    },
+  ]);
+  expect(parse({ input_tokens: 0, output_tokens: 3 })[0]).toMatchObject({
+    usage: { input_tokens: 0, output_tokens: 3 },
+  });
+  for (const bad of [
+    null,
+    {},
+    { input_tokens: 1, output_tokens: -3 },
+    { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0.5 },
+  ]) {
+    const event = parse(bad)[0];
+    expect(event?.kind).toBe('turn_end');
+    expect(event).not.toHaveProperty('usage');
+  }
+});

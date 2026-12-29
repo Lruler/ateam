@@ -1877,11 +1877,16 @@ export class Supervisor implements SupervisorContract {
     // Keep all profile and memory reads on the managed bundle. Only the
     // driver's working directory moves to the user's external authorization.
     const project = params.project;
+    const isolatedAutomation = params.startup_delivery?.deliveries[0]?.isolated_automation === true;
     const cwd = project?.location.root ?? resolvedOptions.cwd;
     if (project) promptCtx.activeProfileDir = relative(cwd, resolvedOptions.cwd);
     const systemPromptText =
-      buildSystemPromptFor(runtimeKind, promptCtx) +
-      (project ? '\n\n' + projectInstructions(project) : '');
+      buildSystemPromptFor(runtimeKind, {
+        ...promptCtx,
+        // Only the bundled CLI has the matching view contract. Never alter
+        // the output of unflagged history calls (including user scripts).
+        historyContext: !!this.localAteamCliLauncher && process.env.ATEAM_HISTORY_CONTEXT !== '0',
+      }) + (project ? '\n\n' + projectInstructions(project) : '');
     const wireAteamCli = startOptions.env_policy.ateam_cli;
     const serverAteamCli: AteamCliLauncher | null = wireAteamCli
       ? {
@@ -1948,7 +1953,7 @@ export class Supervisor implements SupervisorContract {
       workspacePath: cwd,
       ...(project ? { externalWorkspace: true } : {}),
       agentHomePath: resolvedOptions.agent.home_dir,
-      cliSessionId: project ? null : startOptions.driver.cli_session_id,
+      cliSessionId: project || isolatedAutomation ? null : startOptions.driver.cli_session_id,
       model: startOptions.driver.model,
       reasoningEffort: startOptions.driver.reasoning_effort,
       fastMode: startOptions.driver.fast_mode,
@@ -2130,6 +2135,8 @@ export class Supervisor implements SupervisorContract {
         : null;
 
     const handle: RuntimeHandle = {
+      turnUsage: startOptions.turn_usage === true,
+      isolatedAutomation,
       runtimeScope: params.options.runtime_scope,
       cwd,
       project,
@@ -3343,6 +3350,10 @@ export class Supervisor implements SupervisorContract {
         this.runtimeStartResolveDeps,
       );
       const handle = this.handles.get(k);
+      // Keep rule wakes and delegated steps out of a long-lived chat session in both directions.
+      const isolated = params.deliveries.some((d) => d.isolated_automation);
+      if (isolated && params.deliveries.length !== 1)
+        throw new RuntimeStartResolveError('workspace_not_provisioned', 'Mixed automation batch');
       const assignment = params.deliveries[0]?.project_execution;
       if (
         params.deliveries.some(
@@ -3360,7 +3371,11 @@ export class Supervisor implements SupervisorContract {
               assignment,
             )
           : null;
-      if (handle && handle.phase !== 'exited' && (handle.project || plan)) {
+      if (
+        handle &&
+        handle.phase !== 'exited' &&
+        (handle.project || plan || isolated || handle.isolatedAutomation)
+      ) {
         if (handle.runtimeGeneration !== params.runtime_generation)
           throw new Error('runtime generation mismatch');
         // A retried in-flight batch still belongs to this exact runtime.
@@ -3377,6 +3392,8 @@ export class Supervisor implements SupervisorContract {
         const active = handle.project;
         if (
           active &&
+          !isolated &&
+          !handle.isolatedAutomation &&
           plan &&
           assignment &&
           !assignment.task_id &&
@@ -3412,8 +3429,14 @@ export class Supervisor implements SupervisorContract {
       if (turn === null) return { disposition: 'refused', reason: 'project_busy' };
       let accepted = false;
       try {
-        if (handle && handle.phase !== 'exited' && (handle.project || turn)) {
+        if (
+          handle &&
+          handle.phase !== 'exited' &&
+          (handle.project || turn || isolated || handle.isolatedAutomation)
+        ) {
           if (
+            isolated ||
+            handle.isolatedAutomation ||
             handle.project?.plan.context !== turn?.plan.context ||
             handle.cwd !== turn?.location.root ||
             handle.driver.kind !== params.spawn_options.driver.kind ||
@@ -4459,7 +4482,16 @@ export class Supervisor implements SupervisorContract {
     // Project-native session ids must not overwrite the server's
     // conversation-wide resume target. Project starts always use fresh
     // sessions and only an exactly matching live handle is reused.
-    if (handle.project && (parsed.kind === 'session_init' || parsed.kind === 'unknown')) return;
+    if (
+      (handle.project || handle.isolatedAutomation) &&
+      (parsed.kind === 'session_init' || parsed.kind === 'unknown')
+    )
+      return;
+    // Older peers reject unknown fields even on known event kinds.
+    if (!handle.turnUsage && parsed.kind === 'turn_end' && parsed.usage) {
+      const { usage: _usage, ...legacy } = parsed;
+      parsed = legacy;
+    }
     const attributable =
       parsed.kind === 'turn_end' ||
       (!turn?.mixed &&
@@ -5757,7 +5789,8 @@ export class Supervisor implements SupervisorContract {
       cooldownUntilOnEvent === null &&
       handle.initAttempt < this.initMaxRetries &&
       !handle.intentionalExit &&
-      !handle.project;
+      !handle.project &&
+      !handle.isolatedAutomation;
     handle.initRetryPlanned = retry;
 
     const elapsedMs = this.now() - handle.initStartedAt;

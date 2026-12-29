@@ -29,6 +29,7 @@ pub struct ProjectDelivery {
     pub channel_title: String,
     pub thread_root_id: Option<String>,
     pub source_message_id: Option<String>,
+    pub delegation_source_id: Option<String>,
     pub source_text: Option<String>,
     pub lead_agent_id: Option<String>,
     pub created_at: i64,

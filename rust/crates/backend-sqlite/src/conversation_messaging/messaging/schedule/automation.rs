@@ -1,4 +1,4 @@
-//! Rules are scoped to the creating person, agent and one project conversation.
+//! Rules are scoped to the creating person, agent and one explicit destination.
 //! A review event and its wake are committed together. Timer rearming is an optimization.
 use super::super::{
     FROM_KIND_SYSTEM, SELECT_AGENT_PARTICIPATES, SELECT_USER_PARTICIPATES,
@@ -20,6 +20,7 @@ use ateam_backend_core::{
     },
 };
 pub(crate) mod bot;
+pub(super) mod workflow;
 use sha2::{Digest, Sha256};
 use sqlx::{Row, Sqlite, Transaction};
 
@@ -42,7 +43,14 @@ async fn visible(tx: &mut Tx<'_>, user: &str, agent: &str, room: &str) -> Result
     let workspace=sqlx::query_scalar::<_,String>("SELECT c.workspace_id FROM conversations c JOIN workspaces w ON w.id=c.workspace_id AND w.owner_agent_id IS NULL JOIN agents a ON a.id=? AND a.created_by_user_id=? AND a.materialization_status='active' AND a.deletion_started_at IS NULL WHERE c.id=? AND c.placement_kind='workspace' AND c.closed_at IS NULL AND c.workspace_id IS NOT NULL")
  .bind(agent).bind(user).bind(room).fetch_optional(&mut **tx).await.map_err(driver)?;
     let Some(ws) = workspace else {
-        return Ok(false);
+        // Both endpoints must match. A user cannot automate a peer's private agent.
+        return sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM conversations c JOIN agents a
+            ON a.id=?1 AND a.created_by_user_id=?2 AND a.materialization_status='active' AND a.deletion_started_at IS NULL
+            WHERE c.id=?3 AND c.placement_kind='direct_pair' AND c.workspace_id IS NULL
+              AND c.closed_at IS NULL AND c.archived_at IS NULL AND c.endpoint_a_deleted_at IS NULL AND c.endpoint_b_deleted_at IS NULL
+              AND ((c.endpoint_a_kind='agent' AND c.endpoint_a_id=?1 AND c.endpoint_b_kind='human' AND c.endpoint_b_id=?2)
+                OR (c.endpoint_b_kind='agent' AND c.endpoint_b_id=?1 AND c.endpoint_a_kind='human' AND c.endpoint_a_id=?2)))")
+            .bind(agent).bind(user).bind(room).fetch_one(&mut **tx).await.map_err(driver);
     };
     let present = participant(tx, room, agent).await?;
     if !present {
@@ -58,11 +66,15 @@ async fn visible(tx: &mut Tx<'_>, user: &str, agent: &str, room: &str) -> Result
     .map_err(driver)
 }
 async fn can_retest(tx: &mut Tx<'_>, agent: &str, room: &str) -> ResultDb<bool> {
-    let workspace: String = sqlx::query_scalar("SELECT workspace_id FROM conversations WHERE id=?")
-        .bind(room)
-        .fetch_one(&mut **tx)
-        .await
-        .map_err(driver)?;
+    let workspace: Option<String> =
+        sqlx::query_scalar("SELECT workspace_id FROM conversations WHERE id=?")
+            .bind(room)
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(driver)?;
+    let Some(workspace) = workspace else {
+        return Ok(false);
+    };
     crate::foundation::capability::agent_has_workspace_capability(
         &mut **tx,
         &workspace,
@@ -114,6 +126,7 @@ impl Clock for Now {
     }
 }
 struct Wake<'a> {
+    calendar: Option<(&'a str, &'a str)>,
     owner: &'a str,
     room: &'a str,
     title: &'a str,
@@ -131,7 +144,12 @@ impl Wake<'_> {
         ) else {
             return Ok(None);
         };
-        let spec = if self.cadence == 0 {
+        let spec = if let Some((expression, timezone)) = self.calendar {
+            ScheduleSpecInput::Cron {
+                expression: expression.into(),
+                timezone: timezone.into(),
+            }
+        } else if self.cadence == 0 {
             ScheduleSpecInput::Once(OnceWhen::DelaySeconds(30))
         } else {
             ScheduleSpecInput::Interval {
@@ -186,11 +204,20 @@ async fn list(tx: &mut Tx<'_>, user: &str, agent: &str) -> ResultDb<Vec<Delivery
         if !visible(tx, user, agent, &room).await? {
             continue;
         }
+        let id: String = row.get("id");
+        let history = workflow::history(tx, &id).await?;
+        let steps = workflow::unpack(row.get("steps"))?;
         rules.push(DeliveryRule {
+            history,
+            steps,
+            cron: row.get("cron"),
+            timezone: row.get("timezone"),
             id: row.get("id"),
             title: row.get("title"),
             conversation: room,
-            workspace: row.get("workspace_id"),
+            workspace: row
+                .get::<Option<String>, _>("workspace_id")
+                .unwrap_or_default(),
             channel: row.get::<Option<String>, _>("channel").unwrap_or_default(),
             reviewer: row.get("reviewer"),
             instruction: row.get("instruction"),
@@ -263,6 +290,9 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                 };
                 (
                     AutomationCommand::Create {
+                        steps: Vec::new(),
+                        cron: None,
+                        timezone: None,
                         preview,
                         key,
                         conversation,
@@ -325,6 +355,9 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                 result.changed = true;
             }
             AutomationCommand::Create {
+                steps,
+                cron,
+                timezone,
                 preview,
                 key,
                 conversation,
@@ -335,7 +368,10 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                 source,
                 task_number,
             } => {
-                if !(1..=30).contains(&quota)
+                if cron.is_some() != timezone.is_some()
+                    || cron.as_ref().is_some_and(|c| c.len() > 96 || cadence == 0)
+                    || timezone.as_ref().is_some_and(|tz| tz.len() > 80)
+                    || !(1..=30).contains(&quota)
                     || !(12..=100).contains(&key.len())
                     || title.trim().is_empty()
                     || instruction.trim().is_empty()
@@ -356,6 +392,20 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                         return Ok(None);
                     }
                 }
+                let steps = if steps.is_empty() {
+                    None
+                } else {
+                    if steps[0].agent_id != agent || steps.len() > 12 {
+                        return Ok(None);
+                    }
+                    let Some((_, packed)) =
+                        workflow::validate(&mut tx, user, &conversation, &steps, &instruction)
+                            .await?
+                    else {
+                        return Ok(None);
+                    };
+                    Some(packed)
+                };
                 let task_id = if let Some(number) = task_number {
                     let Some(from) = source.as_deref() else {
                         return Ok(None);
@@ -376,7 +426,11 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                     .map_err(driver)?;
                 if let Some(e) = existing {
                     let current:Option<(String,String,String,bool)>=sqlx::query_as("SELECT reviewer,worker_host,reviewer_host,once_only FROM bot_plans WHERE rule_id=?").bind(&id).fetch_optional(&mut *tx).await.map_err(driver)?;
-                    if current != plan {
+                    if current != plan
+                        || e.get::<Option<String>, _>("steps") != steps
+                        || e.get::<Option<String>, _>("cron") != cron
+                        || e.get::<Option<String>, _>("timezone") != timezone
+                    {
                         return Ok(None);
                     }
                     if preview
@@ -400,6 +454,7 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                         instruction.clone()
                     };
                     let wake = Wake {
+                        calendar: cron.as_deref().zip(timezone.as_deref()),
                         owner: agent,
                         room: &conversation,
                         title: &title,
@@ -436,8 +491,8 @@ impl<K: Clock + Send + Sync> AutomationStore for SqliteScheduleCreate<K> {
                         .execute(&mut *tx)
                         .await
                         .map_err(driver)?;
-                    sqlx::query("INSERT INTO delivery_rules (id,user_id,agent_id,conversation_id,title,instruction,source_agent_id,task_id,cadence,quota,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
- .bind(&id).bind(user).bind(agent).bind(&conversation).bind(title).bind(instruction).bind(source).bind(task_id).bind(cadence).bind(quota).bind(now).execute(&mut *tx).await.map_err(driver)?;
+                    sqlx::query("INSERT INTO delivery_rules (id,user_id,agent_id,conversation_id,title,instruction,source_agent_id,task_id,cadence,quota,created_at,steps,cron,timezone) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+ .bind(&id).bind(user).bind(agent).bind(&conversation).bind(title).bind(instruction).bind(source).bind(task_id).bind(cadence).bind(quota).bind(now).bind(steps).bind(cron).bind(timezone).execute(&mut *tx).await.map_err(driver)?;
                     if let Some((reviewer, worker_host, reviewer_host, once)) = plan {
                         sqlx::query("INSERT INTO bot_plans(rule_id,worker_host,reviewer,reviewer_host,once_only) VALUES(?,?,?,?,?)")
                           .bind(&id).bind(worker_host).bind(reviewer).bind(reviewer_host).bind(once).execute(&mut *tx).await.map_err(driver)?;
@@ -467,6 +522,18 @@ pub(in crate::conversation_messaging::messaging) async fn submit(
     event: &str,
     now: i64,
 ) -> ResultDb<()> {
+    // A task created by a scheduled workflow cannot recursively submit another automation.
+    if sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT 1 FROM message_task_delegations d
+        JOIN automation_firings f ON f.message_id=d.source_message_id WHERE d.task_id=?)",
+    )
+    .bind(task)
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(driver)?
+    {
+        return Ok(());
+    }
     let room = room.as_str();
     let rules = sqlx::query(
         "SELECT * FROM delivery_rules r WHERE conversation_id=? AND source_agent_id=? AND (task_id IS NULL OR task_id=?) AND paused=0
@@ -490,6 +557,7 @@ pub(in crate::conversation_messaging::messaging) async fn submit(
             && participant(tx, room, source.as_str()).await?
         {
             Wake {
+                calendar: None,
                 owner: &agent,
                 room,
                 title: &rule.get::<String, _>("title"),
@@ -508,7 +576,7 @@ pub(in crate::conversation_messaging::messaging) async fn submit(
 }
 
 /// Recheck the original authority and submission immediately before delivering the wake.
-pub(super) async fn deliverable(
+pub(in crate::conversation_messaging) async fn deliverable(
     tx: &mut Tx<'_>,
     id: &str,
     agent: &str,

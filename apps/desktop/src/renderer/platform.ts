@@ -8,6 +8,8 @@ export function createDesktopPlatform(
 ): ClientPlatform {
   return {
     browser: bridge.browser,
+    temporaryChat: bridge.temporaryChat,
+    temporaryActions: bridge.temporaryActions,
     feishuOnboarding: bridge.feishuOnboarding,
     client: {
       getAuthState: () => bridge.getAuthState(),

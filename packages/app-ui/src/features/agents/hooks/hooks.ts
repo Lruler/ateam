@@ -952,7 +952,10 @@ export function useAgentWorkspaceFile(
   });
 }
 
-export function useAgentRuntimeState(agentId: string | null, options?: { enabled?: boolean }) {
+export function useAgentRuntimeState(
+  agentId: string | null,
+  options?: { enabled?: boolean; interval?: number },
+) {
   return useQuery({
     queryKey: agentId ? agentRuntimeStateKey(agentId) : ["agents", "none", "runtime-state"],
     enabled: !!agentId && (options?.enabled ?? true),
@@ -963,7 +966,7 @@ export function useAgentRuntimeState(agentId: string | null, options?: { enabled
     // Status / pid change as soon as the user clicks Stop or a conversation
     // spawns, so refetch on focus + every 5s while mounted.
     staleTime: 2_000,
-    refetchInterval: 5_000,
+    refetchInterval: options?.interval ?? 5_000,
   });
 }
 
@@ -1007,11 +1010,11 @@ export function useDeleteAgent() {
  *  so 30s gives at-most-30s lag between a fire and the row's
  *  fired_count / next_fire_at refreshing in the UI without burning
  *  HTTP traffic on the much slower human read cadence. */
-export function useAgentSchedules(
+export function agentScheduleOptions(
   agentId: string | null,
-  status: ScheduleListStatusFilter | "issues" = "active",
+  status: ScheduleListStatusFilter | "issues",
 ) {
-  return useQuery({
+  return {
     queryKey: agentId
       ? agentSchedulesKey(agentId, status)
       : ["agents", "none", "schedules", status],
@@ -1024,7 +1027,7 @@ export function useAgentSchedules(
     },
     staleTime: 5_000,
     refetchInterval: 30_000,
-  });
+  };
 }
 
 export function invalidateAutomationLibraries(qc: QueryClient) {
@@ -1052,6 +1055,7 @@ export function useCancelAgentSchedule(agentId: string | null) {
       if (!agentId) return;
       await Promise.all([
         invalidateAutomationLibraries(qc),
+        qc.invalidateQueries({ queryKey: ["agents", agentId, "bot-index"] }),
         qc.invalidateQueries({ queryKey: ["agents", agentId, "schedules"] }),
       ]);
     },

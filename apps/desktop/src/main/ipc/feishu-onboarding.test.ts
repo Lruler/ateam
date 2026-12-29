@@ -30,6 +30,12 @@ vi.mock("../../../../../integrations/feishu/registered-runtime.mjs", () => ({
   startRegisteredRuntime: sdk.startRegisteredRuntime,
 }));
 const osStore = vi.hoisted(() => ({
+  isAsyncEncryptionAvailable: vi.fn(async () => true),
+  encryptStringAsync: vi.fn(async (text: string) => Buffer.from(text).map((b) => b ^ 0x9f)),
+  decryptStringAsync: vi.fn(async (bytes: Buffer) => ({
+    result: bytes.map((b) => b ^ 0x9f).toString(),
+    shouldReEncrypt: false,
+  })),
   isEncryptionAvailable: vi.fn(() => true),
   getSelectedStorageBackend: () => "mock_keychain",
   encryptString: vi.fn((text: string) => Buffer.from(text).map((b) => b ^ 0x9f)),
@@ -210,7 +216,16 @@ describe("Ateam desktop Feishu onboarding", () => {
     expect(state.groupUrl).toContain("oc_private");
     expect(JSON.stringify(state)).not.toContain(credentials.appSecret);
     await h.system.stop();
+    osStore.decryptString.mockClear();
+    osStore.isEncryptionAvailable.mockClear();
+    osStore.isAsyncEncryptionAvailable.mockClear();
     const recovered = boot();
+    expect(await recovered.invoke("status")).toMatchObject({ status: "saved", hasBinding: true });
+    expect(osStore.isEncryptionAvailable).not.toHaveBeenCalled();
+    expect(osStore.decryptString).not.toHaveBeenCalled();
+    expect(osStore.isAsyncEncryptionAvailable).not.toHaveBeenCalled();
+    expect(osStore.decryptStringAsync).not.toHaveBeenCalled();
+    await recovered.invoke("start");
     await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2), {
       interval: 5,
     });
@@ -219,6 +234,98 @@ describe("Ateam desktop Feishu onboarding", () => {
     expect((await recovered.invoke("status")).status).toBe("connecting");
     sdk.startRegisteredRuntime.mock.calls[1]![3]("connected");
     await recovered.expectState("connected");
+  });
+  it("keeps the UI responsive during unlock, deduplicates restores and retries only on request", async () => {
+    const first = boot();
+    await first.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1));
+    await first.system.stop();
+    const gate = deferred();
+    osStore.decryptStringAsync.mockImplementationOnce(async () => {
+      await gate.promise;
+      throw Error("private OS detail");
+    });
+    const restored = boot();
+    try {
+      const a = await restored.invoke("start");
+      expect(a).toMatchObject({ status: "connecting", hasBinding: true });
+      expect((await restored.invoke("start")).sessionId).toBe(a.sessionId);
+      await vi.waitFor(() => expect(osStore.decryptStringAsync).toHaveBeenCalledTimes(1));
+      expect((await restored.invoke("status")).status).toBe("connecting");
+    } finally {
+      gate.resolve();
+    }
+    const failed = await restored.expectState("locked");
+    expect(failed.hasBinding).toBe(true);
+    expect(JSON.stringify(failed)).not.toContain("private OS detail");
+    expect(osStore.decryptStringAsync).toHaveBeenCalledTimes(1);
+    await restored.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2));
+    expect(sdk.registerAgentBot).toHaveBeenCalledTimes(1);
+    expect(sdk.createPrivateChat).toHaveBeenCalledTimes(1);
+    expect(osStore.isEncryptionAvailable).not.toHaveBeenCalled();
+    expect(osStore.decryptString).not.toHaveBeenCalled();
+    expect(osStore.encryptString).not.toHaveBeenCalled();
+  });
+  it("restores only an explicitly enabled binding, and stops background access after opt-out", async () => {
+    const first = boot();
+    await first.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1));
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    await first.invoke("auto-reconnect", { enabled: true });
+    expect(await first.invoke("status")).toMatchObject({ autoReconnect: true });
+    const account = join(directory, readdirSync(directory)[0]!);
+    for (const file of readdirSync(account)) {
+      const bytes = readFileSync(join(account, file));
+      expect(bytes.includes(credentials.appSecret)).toBe(false);
+      expect(bytes.includes(alice.token)).toBe(false);
+      expect(bytes.includes(identity.botName)).toBe(false);
+    }
+    await first.system.stop();
+    const next = boot();
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2));
+    sdk.startRegisteredRuntime.mock.calls[1]![3]("connected");
+    await next.invoke("auto-reconnect", { enabled: false });
+    expect((await next.invoke("status")).status).toBe("connected");
+    await next.system.stop();
+    expect((await boot().invoke("status")).status).toBe("saved");
+    expect(osStore.decryptStringAsync).toHaveBeenCalledTimes(1);
+  });
+  it("discards an unlock completed after switching accounts", async () => {
+    const first = boot();
+    await first.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1));
+    await first.system.stop();
+    const gate = deferred();
+    osStore.decryptStringAsync.mockImplementationOnce(async (bytes) => {
+      await gate.promise;
+      return { result: osStore.decryptString(bytes), shouldReEncrypt: false };
+    });
+    const resumed = boot();
+    try {
+      await resumed.invoke("start");
+      await vi.waitFor(() => expect(osStore.decryptStringAsync).toHaveBeenCalledTimes(1));
+      user = { ...alice, userId: "bob", token: "bob-token" };
+      resumed.system.attach();
+      expect((await resumed.invoke("status")).status).toBe("idle");
+    } finally {
+      gate.resolve();
+    }
+    await resumed.system.stop();
+    expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1);
+  });
+  it("rechecks ownership before unlocking an opted-in binding", async () => {
+    const first = boot();
+    await first.invoke("start");
+    await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1));
+    sdk.startRegisteredRuntime.mock.calls[0]![3]("connected");
+    await first.invoke("auto-reconnect", { enabled: true });
+    await first.system.stop();
+    ownerId = "bob";
+    const recovered = boot();
+    await recovered.expectState("failed");
+    expect(osStore.decryptStringAsync).not.toHaveBeenCalled();
+    expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(1);
   });
   it("isolates stored bindings and live sessions after switching Ateam account", async () => {
     const h = boot();
@@ -287,6 +394,7 @@ describe("Ateam desktop Feishu onboarding", () => {
     writeFileSync(path, osStore.encryptString(JSON.stringify(legacy)));
 
     const recovered = boot(solo);
+    await recovered.invoke("start");
     await vi.waitFor(() => expect(sdk.startRegisteredRuntime).toHaveBeenCalledTimes(2));
     sdk.startRegisteredRuntime.mock.calls[1]![3]("connected");
     const connected = await recovered.expectState("connected");

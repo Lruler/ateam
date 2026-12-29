@@ -1,0 +1,370 @@
+.team-work .tw-inner[data-studio="rules"]:has(.automation-hub) {
+  padding: 0;
+  max-width: 1100px;
+}
+.automation-hub.af-desk {
+  --auto-ink: var(--studio-iris-ink, var(--accent));
+  --auto-edge: var(--studio-iris-line, var(--border-subtle));
+  --auto-wash: var(--studio-iris-wash, var(--bg-hover));
+  --rv-ink: var(--auto-ink);
+  --rv-wash: var(--auto-wash);
+  --rv-dim: var(--text-muted);
+  --rv-good: var(--success);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  padding: clamp(20px, 3.5cqw, 40px) clamp(16px, 4.5cqw, 50px) 60px;
+}
+.auto-hero,
+.auto-line,
+.auto-filters,
+.auto-extra,
+.auto-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.auto-hero {
+  border: 1px solid var(--auto-edge);
+  border-radius: 21px;
+  isolation: isolate;
+  position: relative;
+  background: var(--bg-primary);
+  padding: clamp(18px, 3cqw, 30px);
+}
+:root[data-client="desktop"][data-theme="studio-light"] .auto-hero {
+  background:
+    var(--studio-orbit) right top / auto 100% no-repeat,
+    var(--studio-summary);
+  box-shadow:
+    0 8px 26px #8454b10a,
+    inset 0 1px 1px white;
+}
+.auto-hero > div {
+  min-width: 0;
+  flex: 1;
+}
+.auto-kicker {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--auto-ink);
+  letter-spacing: 0.07em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.auto-kicker i {
+  display: inline-grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  font-style: normal;
+  background: var(--bg-base);
+  border: 1px solid var(--auto-edge);
+  border-radius: 9px;
+  box-shadow: 0 2px 5px #6438a00a;
+}
+.auto-hero h1 {
+  font-size: clamp(20px, 3cqw, 27px);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 8px 0 7px;
+  font-weight: 670;
+}
+.auto-hero p,
+.auto-blank p,
+.auto-help {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+.auto-hero p b {
+  color: var(--auto-ink);
+  font-variant-numeric: tabular-nums;
+}
+.auto-hero p span {
+  margin: 0 5px;
+  color: var(--text-muted);
+}
+.auto-tabs {
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-primary);
+  font-size: 12px;
+}
+.auto-tabs button {
+  font: inherit;
+  color: var(--text-secondary);
+  line-height: 24px;
+  border: 0;
+  border-radius: 9px;
+  padding: 2px 10px;
+  transition: background 0.15s;
+}
+.auto-tabs button:hover {
+  background: var(--auto-wash);
+}
+.auto-tabs button[aria-pressed="true"] {
+  font-weight: 620;
+  background: var(--bg-base);
+  color: var(--auto-ink);
+  box-shadow: 0 1px 5px #4b298020;
+}
+.auto-card,
+.automation-hub .bt-plan {
+  border-radius: 17px;
+  border: 1px solid var(--auto-edge);
+  background: var(--bg-base);
+  padding: 0 18px;
+  min-width: 0;
+  box-shadow: 0 4px 16px #55289108;
+}
+.automation-hub .bt-plan {
+  padding: 16px 18px;
+}
+.auto-card .af-rule {
+  border: 0;
+  padding: 15px 0 12px;
+}
+.auto-card .af-rule-main strong {
+  font-size: 15px;
+}
+.auto-card .af-toggle {
+  color: var(--auto-ink);
+  background: var(--auto-wash);
+  border-radius: 10px;
+}
+.auto-extra,
+.auto-history,
+.auto-schedules .auto-line {
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 10px 0;
+}
+.auto-extra button,
+.auto-line button:not([class]),
+.auto-help button,
+.auto-history summary {
+  font: inherit;
+  cursor: pointer;
+  color: var(--auto-ink);
+  font-weight: 540;
+}
+.auto-history .auto-line {
+  padding: 10px 2px;
+  justify-content: flex-start;
+}
+.auto-history .auto-line time {
+  font-variant-numeric: tabular-nums;
+}
+.auto-history .auto-line button:last-child {
+  margin-left: auto;
+}
+.auto-history .auto-line button:hover,
+.auto-extra button:hover {
+  text-decoration: underline;
+}
+.auto-schedules .auto-line {
+  border: 0;
+  color: var(--auto-ink);
+  padding-bottom: 5px;
+}
+.auto-schedules .schedule-list {
+  display: grid;
+  gap: 14px;
+}
+.auto-schedules .schedule-card {
+  background: none;
+  border: 0;
+  padding: 8px 0 14px;
+}
+.auto-blank {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 50px 12px;
+  border: 1px dashed var(--auto-edge);
+  border-radius: 17px;
+}
+.auto-blank > div {
+  margin-bottom: 3px;
+  color: var(--auto-ink);
+  font-size: 30px;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  line-height: 54px;
+  background: radial-gradient(circle, var(--auto-wash), transparent);
+  box-shadow:
+    0 0 0 1px var(--auto-edge),
+    0 0 0 5px var(--auto-wash);
+}
+.auto-blank strong {
+  margin-top: 9px;
+  font-size: 16px;
+}
+.auto-editor.auto-card {
+  padding: clamp(14px, 2.5cqw, 25px);
+}
+.auto-editor h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.auto-editor fieldset {
+  display: grid;
+  gap: 17px;
+  margin-top: 18px;
+  min-width: 0;
+}
+.auto-editor .auto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 20px;
+}
+.auto-grid label,
+.auto-instruction {
+  display: grid;
+  gap: 7px;
+  font-weight: 540;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.automation-hub :is(.auto-grid, .auto-instruction, .auto-filters) :is(input, select, textarea),
+.automation-hub .step-editor :is(input:not([type="checkbox"]), select) {
+  min-width: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  width: 100%;
+}
+.automation-hub textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+.automation-hub .auto-filters select {
+  max-width: 146px;
+  width: auto;
+  font-size: 12px;
+}
+.automation-hub :is(input, select, textarea):focus-visible,
+.step-editor :is(input, select):focus-visible {
+  outline: 2px solid var(--studio-violet, var(--accent));
+  outline-offset: 1px;
+}
+.auto-preview {
+  font-size: 13px;
+  color: var(--auto-ink);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--auto-wash);
+  line-height: 1.8;
+}
+.auto-editor footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+}
+.auto-editor footer small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+@container (max-width:600px) {
+  .auto-hero > div {
+    flex-basis: 100%;
+  }
+  .auto-editor .auto-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auto-tabs button {
+    padding: 2px 7px;
+  }
+  .auto-card {
+    padding-inline: 12px;
+  }
+  .automation-hub .auto-filters select {
+    max-width: 128px;
+  }
+}
+
+.automation-hub[data-editing="true"] .auto-hero {
+  padding-block: 14px;
+}
+.automation-hub[data-editing="true"] .auto-hero > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.automation-hub[data-editing="true"] .auto-hero h1 {
+  font-size: 16px;
+  margin: 0;
+}
+.automation-hub[data-editing="true"] .auto-hero p {
+  display: none;
+}
+.automation-hub .auto-editor footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-base);
+  margin: 0 -8px;
+  padding: 12px 8px;
+  z-index: 1;
+}
+.auto-preview {
+  scroll-margin-block-end: 82px;
+}
+.auto-hero .auto-kicker {
+  flex: none;
+}
+.auto-tabs button {
+  cursor: pointer;
+}
+.auto-tabs button:disabled {
+  cursor: default;
+}
+
+.auto-comparison {
+  font-size: 13px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  padding: 10px 14px;
+}
+.auto-comparison summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.auto-comparison table {
+  table-layout: fixed;
+  width: 100%;
+  text-align: left;
+  margin-top: 8px;
+}
+.auto-comparison th:first-child {
+  width: 18%;
+}
+.auto-comparison td,
+.auto-comparison th {
+  overflow-wrap: anywhere;
+  padding: 5px;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+.auto-comparison [data-changed="true"] td:last-child {
+  color: var(--accent);
+  font-weight: 550;
+}

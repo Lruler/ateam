@@ -6,7 +6,15 @@ export interface FeishuOnboardingTarget {
 }
 
 export interface FeishuOnboardingSnapshot {
-  status: "idle" | "waiting" | "connecting" | "connected" | "expired" | "failed";
+  status:
+    | "idle"
+    | "saved"
+    | "locked"
+    | "waiting"
+    | "connecting"
+    | "connected"
+    | "expired"
+    | "failed";
   sessionId?: string;
   verificationUrl?: string;
   /** Milliseconds since the Unix epoch. */
@@ -15,6 +23,8 @@ export interface FeishuOnboardingSnapshot {
   privateChatUrl?: string;
   needsPrivateChatPermission?: boolean;
   hasBinding?: boolean;
+  /** Saved independently for each signed-in account and binding on this computer. */
+  autoReconnect?: boolean;
   message?: string;
 }
 
@@ -24,6 +34,9 @@ export interface FeishuOnboardingCapability {
   ): Promise<FeishuOnboardingSnapshot>;
   status(
     target: FeishuOnboardingTarget & { sessionId?: string },
+  ): Promise<FeishuOnboardingSnapshot>;
+  setAutoReconnect(
+    target: FeishuOnboardingTarget & { enabled: boolean },
   ): Promise<FeishuOnboardingSnapshot>;
   cancel(target: FeishuOnboardingTarget & { sessionId: string }): Promise<FeishuOnboardingSnapshot>;
 }

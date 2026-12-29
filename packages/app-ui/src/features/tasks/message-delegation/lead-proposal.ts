@@ -29,8 +29,8 @@ export function leadPrompt(
     members: roster,
   }).replace(/[<>`]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
   const body = lang.startsWith("zh")
-    ? "请在此话题提出分工建议，先不执行、不另行派发。仅从下方成员中选择，每人最多一项。回复一个 JSON 代码块，保留 ref，每项写 agent_id 和 title。人确认后才会分派。"
-    : "Propose a division of work in this thread. Do not execute or delegate. Choose from the members below, at most once each. Reply with a JSON code block containing ref and assignments of agent_id and title. A person will confirm the plan.";
+    ? "请在此话题提出分工建议，先不执行、不另行派发。仅从下方成员中选择，每项给唯一的 step_id，成员可以重复，depends_on 填前置步骤编号。回复一个 JSON 代码块，保留 ref，每项写 agent_id 和 title。人确认后才会分派。"
+    : "Propose a division of work in this thread. Do not execute or delegate. Choose from the members below, use unique step_id values and depends_on step references, members may repeat. Reply with a JSON code block containing ref and assignments of agent_id and title. A person will confirm the plan.";
   return [
     token + " " + body,
     "",
@@ -61,7 +61,13 @@ export function readLeadDraft(
     return null;
   const rows = findLeadPlan(reply.content, req.ref)?.assignments;
   return rows && canDispatch(rows, allowed)
-    ? rows.map((line) => ({ agent_id: line.agent_id, title: line.title.trim() }))
+    ? rows.map((line) => ({
+        agent_id: line.agent_id,
+        title: line.title.trim(),
+        ...(line.step_id && { step_id: line.step_id }),
+        ...(line.depends_on && { depends_on: line.depends_on }),
+        ...(line.independent_review && { independent_review: true }),
+      }))
     : null;
 }
 
@@ -106,7 +112,11 @@ function isDelegationLine(value: unknown): value is DelegationLine {
     "agent_id" in value &&
     typeof value.agent_id === "string" &&
     "title" in value &&
-    typeof value.title === "string"
+    typeof value.title === "string" &&
+    (!("step_id" in value) || typeof value.step_id === "string") &&
+    (!("independent_review" in value) || typeof value.independent_review === "boolean") &&
+    (!("depends_on" in value) ||
+      (Array.isArray(value.depends_on) && value.depends_on.every((id) => typeof id === "string")))
   );
 }
 

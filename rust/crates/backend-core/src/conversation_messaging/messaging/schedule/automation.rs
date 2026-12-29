@@ -3,6 +3,30 @@
 use crate::foundation::identity::{AgentId, UserId};
 use crate::foundation::persistence::PersistenceFailure;
 use serde::{Deserialize, Serialize};
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct WorkflowStep {
+    pub step_id: String,
+    pub agent_id: String,
+    pub title: String,
+    #[serde(default)]
+    pub depends_on: Vec<String>,
+    #[serde(default)]
+    pub independent_review: bool,
+}
+
+#[derive(Serialize, Debug)]
+pub struct AutomationFiring {
+    pub message: String,
+    pub planned_at: i64,
+    pub at: i64,
+    pub total: i64,
+    pub done: i64,
+    pub delivered: i64,
+    pub pending: i64,
+    pub failed: i64,
+}
+
 #[derive(Deserialize, Debug)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AutomationCommand {
@@ -28,6 +52,10 @@ pub enum AutomationCommand {
         worker: Option<String>,
     },
     Create {
+        #[serde(default)]
+        steps: Vec<WorkflowStep>,
+        cron: Option<String>,
+        timezone: Option<String>,
         preview: bool,
         key: String,
         conversation: String,
@@ -79,6 +107,10 @@ pub struct BotRun {
 }
 #[derive(Serialize, Debug)]
 pub struct DeliveryRule {
+    pub steps: Vec<WorkflowStep>,
+    pub cron: Option<String>,
+    pub timezone: Option<String>,
+    pub history: Vec<AutomationFiring>,
     pub id: String,
     pub title: String,
     pub conversation: String,

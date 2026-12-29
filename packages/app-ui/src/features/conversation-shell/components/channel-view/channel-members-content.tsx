@@ -1,3 +1,4 @@
+import { TeamTurnUsage } from "@/features/agents/components/turn-usage";
 import { MembersSkeleton } from "../channel-list-skeletons";
 /** Member roster and management content for channel settings.
  * Removal permission comes from the viewer-scoped server carrier; self-leave
@@ -373,6 +374,12 @@ export function ChannelMembersContent({
               </section>
             ) : null}
           </div>
+        )}
+        {membersResult.status === "resolved" && !query.trim() && (
+          <TeamTurnUsage
+            channelId={channelId}
+            members={members.filter((m) => m.kind === "agent")}
+          />
         )}
       </div>
     </div>

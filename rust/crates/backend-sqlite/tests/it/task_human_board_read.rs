@@ -52,6 +52,11 @@ async fn viewer_gate_precedes_window_counts_and_facets() {
         "the extra visible row, not the hidden row, drives the cursor"
     );
 
+    let viewer = UserId::parse("user-1").unwrap();
+    assert_eq!(store.find_work(&viewer, "visible").await.unwrap().len(), 2);
+    assert!(store.find_work(&viewer, "Hidden").await.unwrap().is_empty());
+    assert!(store.find_work(&viewer, "%").await.unwrap().is_empty());
+    assert_eq!(store.find_work(&viewer, "#1").await.unwrap().len(), 1);
     let counts = store.counts(&filters()).await.unwrap();
     assert_eq!(counts.todo.get(), 2);
     assert_eq!(counts.done.get(), 0);
@@ -90,4 +95,55 @@ async fn viewer_gate_precedes_window_counts_and_facets() {
     assert!(revoked.assignees.is_empty());
     assert!(revoked.creators.is_empty());
     assert!(!revoked.has_unassigned);
+}
+
+#[tokio::test]
+async fn oldest_current_submission_precedes_newer_resubmission_across_pages() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("tasks.sqlite");
+    let mut db = current_schema::create_current_schema(&path).await;
+    for statement in [
+        "INSERT INTO users (id,name,display_name,created_at,updated_at) VALUES ('user-1','u1','Zoe',1,1),('user-2','u2','Amy',1,1)",
+        "INSERT INTO workspaces (id,name,name_key,created_at,updated_at) VALUES ('ws-1','One','one',1,1),('ws-2','Two','two',1,1)",
+        "INSERT INTO workspace_users (workspace_id,user_id,role,joined_at) VALUES ('ws-1','user-1','member',1),('ws-2','user-2','member',1)",
+        "INSERT INTO conversations (id,workspace_id,placement_kind,roster_policy,title,title_key,status,created_at,updated_at) VALUES ('conv-1','ws-1','workspace','open','General','general','active',1,1),('conv-2','ws-2','workspace','open','Hidden','hidden','active',1,1)",
+        "INSERT INTO conversation_users (conversation_id,user_id,joined_at) VALUES ('conv-1','user-1',1),('conv-2','user-2',1)",
+        "INSERT INTO tasks (id,workspace_id,task_number,conversation_id,title,status,creator_kind,creator_user_id,assignee_user_id,created_at,board_key) VALUES ('visible-2','ws-1',2,'conv-1','Visible two','todo','user','user-1','user-1',2,'ws:ws-1'),('visible-1','ws-1',1,'conv-1','Visible one','todo','user','user-1',NULL,1,'ws:ws-1'),('hidden-99','ws-2',99,'conv-2','Hidden','todo','user','user-2','user-2',99,'ws:ws-2')",
+    ] {
+        sqlx::query(statement).execute(&mut db).await.unwrap();
+    }
+
+    sqlx::query("UPDATE tasks SET status='in_review'")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    for (seq, task) in [(1, "visible-2"), (2, "visible-1"), (3, "visible-2")] {
+        sqlx::query("INSERT INTO messages(id,conversation_id,from_kind,content,metadata,seq,created_at) VALUES(?, 'conv-1','system','',json_object('task_id',?,'subtype','task_status','task_status','in_review'),?,?)")
+        .bind(format!("m-{seq}")).bind(task).bind(seq).bind(seq*100).execute(&mut db).await.unwrap();
+    }
+    db.close().await.unwrap();
+    let store = SqliteTaskStore::open(&path).await.unwrap();
+    let mut req = TaskBoardColumnRequest {
+        filters: filters(),
+        status: TaskStatus::InReview,
+        cursor: None,
+        limit: 1,
+    };
+    let first = store.column(&req).await.unwrap();
+    let row = &first.rows[0];
+    assert_eq!(row.task().id().as_str(), "visible-1");
+    assert_eq!(row.submitted_at, Some(200));
+    assert!(first.has_more);
+    req.cursor = Some(
+        ateam_backend_core::conversation_messaging::messaging::task::TaskBoardCursor {
+            task_number: row.task().task_number(),
+            task_id: row.task().id().clone(),
+            submitted_at: row.submitted_at,
+        },
+    );
+    let next = store.column(&req).await.unwrap();
+    assert_eq!(next.rows[0].task().id().as_str(), "visible-2");
+    assert_eq!(next.rows[0].review_round, Some(2));
+    assert_eq!(next.rows[0].submitted_at, Some(300));
+    assert!(!next.has_more);
 }

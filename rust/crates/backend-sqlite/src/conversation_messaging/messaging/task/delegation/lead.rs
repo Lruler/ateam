@@ -18,7 +18,6 @@ use ateam_backend_core::{
     host_runtime::runtime_credential::RuntimePrincipal,
 };
 use sqlx::{Row, Sqlite, Transaction};
-use std::collections::HashSet;
 
 pub(super) struct LeadOrigin {
     pub workspace: WorkspaceId,
@@ -402,6 +401,11 @@ struct RawAssignment {
     title: String,
     #[serde(default)]
     details: String,
+    step_id: Option<String>,
+    #[serde(default)]
+    independent_review: bool,
+    #[serde(default)]
+    depends_on: Vec<String>,
 }
 
 fn parse_legacy_assignments(content: &str, expected_ref: &str) -> Result<Vec<Delegation>, ()> {
@@ -430,21 +434,23 @@ fn parse_legacy_assignments(content: &str, expected_ref: &str) -> Result<Vec<Del
                     !summary.is_empty() && summary.len() <= 2000 && !summary.contains("ATEAM-LEAD:")
                 }) =>
         {
-            let mut ids = HashSet::new();
             let mut items = Vec::with_capacity(assignments.len());
             for assignment in assignments {
                 let agent = AgentId::parse(assignment.agent_id).map_err(|_| ())?;
                 let title = TaskTitle::parse(assignment.title.trim()).map_err(|_| ())?;
-                if !ids.insert(agent.clone()) || assignment.details.len() > 3000 {
+                if assignment.details.len() > 3000 {
                     return Err(());
                 }
                 items.push(Delegation {
                     agent,
                     title,
                     details: assignment.details.trim().to_owned(),
+                    step_id: assignment.step_id,
+                    independent_review: assignment.independent_review,
+                    depends_on: assignment.depends_on,
                 });
             }
-            Ok(items)
+            super::valid_plan(&items).then_some(items).ok_or(())
         }
         _ => Err(()),
     }
@@ -553,6 +559,24 @@ fn fingerprint(content: &MessageContent, resolution: &LeadResolution) -> String 
         }).collect::<Vec<_>>()),
     };
     let bytes = serde_json::to_vec(&(content.as_str(), assignments)).expect("serializable Lead submission");
+    if let LeadResolution::Assignments(items) = resolution
+        && items
+            .iter()
+            .any(|item| item.step_id.is_some() || item.independent_review)
+    {
+        let keys = items
+            .iter()
+            .map(|item| (&item.step_id, item.independent_review, &item.depends_on))
+            .collect::<Vec<_>>();
+        return digest(serde_json::to_vec(&(bytes, keys)).expect("serializable steps"));
+    }
+    // Preserve the replay key of a 1.0.0 submission that had no edges.
+    if let LeadResolution::Assignments(items) = resolution
+        && items.iter().any(|item| !item.depends_on.is_empty())
+    {
+        let edges = items.iter().map(|item| &item.depends_on).collect::<Vec<_>>();
+        return digest(serde_json::to_vec(&(bytes, edges)).expect("serializable dependencies"));
+    }
     digest(bytes)
 }
 

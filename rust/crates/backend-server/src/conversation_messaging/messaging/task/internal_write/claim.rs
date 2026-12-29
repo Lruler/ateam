@@ -354,6 +354,9 @@ async fn claim_outcome_id<AF: TaskMutationAftermath>(
         AgentClaimOutcome::TaskClosed => {
             fail_id("task_closed", "task is closed", id.as_str(), json!({}))
         }
+        AgentClaimOutcome::WaitingForInputs => fail_id(
+            "task_waiting_for_inputs", "waiting for prerequisite reports", id.as_str(), json!({}),
+        ),
         AgentClaimOutcome::AlreadyClaimed => fail_id(
             "already_claimed",
             "task is already assigned",
@@ -406,6 +409,9 @@ async fn claim_outcome_number<AF: TaskMutationAftermath>(
         AgentClaimOutcome::TaskClosed => {
             fail_number("task_closed", "task is closed", number, json!({}))
         }
+        AgentClaimOutcome::WaitingForInputs => fail_number(
+            "task_waiting_for_inputs", "waiting for prerequisite reports", number, json!({}),
+        ),
         AgentClaimOutcome::AlreadyClaimed => fail_number(
             "already_claimed",
             "task is already assigned",

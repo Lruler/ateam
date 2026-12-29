@@ -2162,5 +2162,7 @@ async fn lead_planning_claim_forces_the_selected_recipient_and_names_the_source_
         .fetch_one(&mut db).await.unwrap();
     assert!(!metadata.contains(token));
     assert!(presentation.contains("Available members"));
-    assert!(presentation.contains("Ateam immediately creates and dispatches validated assignments"));
+    assert!(presentation.contains("set depends_on"));
+    assert!(presentation.contains("dispatches independent tasks immediately"));
+    assert!(presentation.contains("only after all prerequisites report and finish"));
 }

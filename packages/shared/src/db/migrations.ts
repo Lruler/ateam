@@ -4631,6 +4631,73 @@ ALTER TABLE agents ADD COLUMN template_choice TEXT NOT NULL DEFAULT 'default'
       CREATE INDEX review_notices_owner ON review_notices(user_id,agent_id);
     `,
   },
+  {
+    version: 117,
+    name: 'task_handoffs',
+    up: `
+      CREATE TABLE task_handoffs (
+        task_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,
+        prerequisite_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,
+        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,
+        released_at INTEGER,
+        PRIMARY KEY (task_id, prerequisite_id),
+        CHECK (task_id <> prerequisite_id)
+      );
+      CREATE INDEX task_handoffs_by_prerequisite ON task_handoffs(prerequisite_id, task_id);
+      ALTER TABLE message_task_delegations ADD COLUMN dispatch_agent_id TEXT;
+    `,
+  },
+  {
+    version: 118,
+    name: 'workflow_steps_and_automation',
+    up: `
+      CREATE TABLE saved_handoffs_118 AS SELECT * FROM task_handoffs;
+      DROP TABLE task_handoffs;
+      CREATE TABLE delegations_118 (
+        task_id TEXT PRIMARY KEY NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+        event_message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+        source_message_id TEXT NOT NULL,
+        initial_agent_id TEXT NOT NULL,
+        initial_title TEXT NOT NULL,
+        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,
+        dispatch_agent_id TEXT,
+        step_id TEXT,
+        independent_review INTEGER NOT NULL DEFAULT 0 CHECK(independent_review IN (0,1))
+      );
+      INSERT INTO delegations_118(task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id,dispatch_agent_id)
+        SELECT task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id,dispatch_agent_id FROM message_task_delegations;
+      DROP TABLE message_task_delegations;
+      ALTER TABLE delegations_118 RENAME TO message_task_delegations;
+      CREATE UNIQUE INDEX delegation_source_step ON message_task_delegations(source_message_id,coalesce(step_id,initial_agent_id));
+      CREATE TABLE task_handoffs (
+        task_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,
+        prerequisite_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,
+        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,
+        released_at INTEGER,
+        PRIMARY KEY (task_id, prerequisite_id),
+        CHECK (task_id <> prerequisite_id)
+      );
+      CREATE INDEX task_handoffs_by_prerequisite ON task_handoffs(prerequisite_id, task_id);
+      INSERT INTO task_handoffs SELECT * FROM saved_handoffs_118;
+      DROP TABLE saved_handoffs_118;
+      ALTER TABLE delivery_rules ADD COLUMN steps TEXT;
+      ALTER TABLE delivery_rules ADD COLUMN cron TEXT;
+      ALTER TABLE delivery_rules ADD COLUMN timezone TEXT;
+      CREATE TABLE manual_workflows (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        request_key TEXT NOT NULL,
+        message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+        fingerprint TEXT NOT NULL,
+        PRIMARY KEY(user_id,request_key)
+      );
+      CREATE TABLE automation_firings (
+        schedule_id TEXT NOT NULL REFERENCES schedules(id) ON DELETE CASCADE,
+        planned_at INTEGER NOT NULL,
+        message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+        PRIMARY KEY(schedule_id,planned_at)
+      );
+    `,
+  },
 ];
 
 /**

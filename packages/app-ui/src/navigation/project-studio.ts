@@ -1,8 +1,7 @@
-import { buildTaskOpenUrl, routes } from "@/router";
+import { buildTaskOpenUrl, routes, withTaskQuery } from "@/router";
 
 export type StudioAction =
   | "work"
-  | "inbox"
   | "rules"
   | "chat"
   | "tasks"
@@ -14,13 +13,12 @@ export type StudioAction =
   | "settings";
 
 export function scopedStudioUrl(
-  action: "work" | "tasks" | "changes" | "inbox" | "rules",
+  action: "work" | "tasks" | "changes" | "rules",
   project: string | null,
 ) {
   const params = new URLSearchParams();
-  if (project !== null) params.set("project", project);
-  if (action === "changes" || action === "inbox" || (project && action === "rules"))
-    params.set("view", action);
+  if (project !== null || action === "rules") params.set("project", project ?? "");
+  if (action === "changes" || action === "rules") params.set("view", action);
   const search = params.toString();
   return (action === "tasks" ? routes.tasks() : routes.work()) + (search ? `?${search}` : "");
 }
@@ -32,11 +30,33 @@ export function studioTaskUrl(project: string | null, taskId: string) {
   return buildTaskOpenUrl(routes.tasks(), params.toString(), taskId);
 }
 
-/** Resolve an unscoped Work link only after we know the viewer's project.
- * Replace it in place so back, refresh and sharing use the identical scope. */
-export function canonicalWorkUrl(pathname: string, search: string, project: string | null) {
+export const taskStages = ["all", "in_review", "in_progress", "done"] as const;
+export type TaskStage = (typeof taskStages)[number];
+
+export function taskStage(search: string): TaskStage {
+  const stage = new URLSearchParams(search).get("stage");
+  return taskStages.find((key) => key === stage) ?? "all";
+}
+
+export function taskStageUrl(search: string, stage: TaskStage) {
   const params = new URLSearchParams(search);
-  if (pathname !== routes.work() || project === null || params.has("project")) return null;
+  if (stage === "all") params.delete("stage");
+  else params.set("stage", stage);
+  return withTaskQuery(routes.tasks(), params.toString(), null);
+}
+
+/** Old bookmarks open the same review on the board, including global scope. */
+export function canonicalWorkUrl(pathname: string, search: string, project: string | null) {
+  if (pathname !== routes.work()) return null;
+  const params = new URLSearchParams(search);
+  if (params.get("view") === "inbox") {
+    const scope = params.get("project") ?? project ?? "";
+    const target = new URLSearchParams({ project: scope, stage: "in_review" });
+    const task = params.get("taskReview");
+    if (task) target.set("task", task);
+    return routes.tasks() + "?" + target;
+  }
+  if (project === null || params.has("project")) return null;
   params.set("project", project);
   return pathname + "?" + params.toString();
 }
@@ -85,7 +105,7 @@ export interface ProjectStudio {
   pending: boolean;
   failed: boolean;
   review: boolean;
-  projectView?: "inbox" | "rules";
+  automation: boolean;
   open(action: StudioAction): void;
   changeProject(project: string): void;
 }

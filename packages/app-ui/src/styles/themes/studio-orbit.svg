@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 132" fill="none">
+  <defs>
+    <linearGradient id="arc">
+      <stop stop-color="#af81ed" stop-opacity="0"/>
+      <stop offset=".56" stop-color="#c895e6" stop-opacity=".43"/>
+      <stop offset="1" stop-color="#e3ad63" stop-opacity=".55"/>
+    </linearGradient>
+    <path id="spark" d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9"/>
+  </defs>
+  <g stroke="url(#arc)" stroke-width=".8">
+    <path d="M-10 120Q152 126 353 -14"/>
+    <path d="M-6 126Q184 118 323 -18" stroke-dasharray="2 5"/>
+    <path d="M21 -8Q245 21 341 143"/>
+    <ellipse cx="252" cy="57" rx="83" ry="82"/>
+    <ellipse cx="252" cy="57" rx="76" ry="75" stroke-dasharray="1 5"/>
+  </g>
+  <g fill="#da9a48">
+    <use href="#spark" x="252" y="42"/>
+    <use href="#spark" transform="translate(85 109) scale(.65)"/>
+    <circle cx="170" cy="66" r="2"/><circle cx="210" cy="83" r="1.6"/>
+    <circle cx="265" cy="85" r="1.5"/>
+  </g>
+  <use href="#spark" fill="#b98ce4" transform="translate(165 30) scale(.72)"/>
+  <use href="#spark" fill="#d989b8" transform="translate(283 105) scale(.56)"/>
+</svg>

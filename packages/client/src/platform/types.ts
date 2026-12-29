@@ -219,6 +219,22 @@ export interface BrowserCapability {
 
 /** Installed once by an application entry point, before mounting the UI. */
 export interface ClientPlatform {
+  temporaryChat?: (request: {
+    agentId: string;
+    model: string;
+    runtime: import("@ateam/shared").RuntimeKind;
+    skills?: readonly import("@ateam/shared").AgentAbility[];
+    messages: {
+      role: "user" | "assistant";
+      content: string;
+      images?: { type: string; data: string }[];
+    }[];
+  }) => Promise<{ text: string } | { error: import("@ateam/shared").TemporaryFailure }>;
+  temporaryActions?: {
+    subscribe(listener: (action: import("@ateam/shared").TemporaryAction) => void): () => void;
+    decide(id: string, allow: boolean): void;
+    cancel(): void;
+  };
   client: ClientAdapter;
   feishuOnboarding?: import("./feishu-onboarding.js").FeishuOnboardingCapability;
   browser?: BrowserCapability;

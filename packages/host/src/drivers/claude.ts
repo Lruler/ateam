@@ -1,3 +1,4 @@
+import { claudeTurnUsage } from './turn-usage.js';
 import { randomUUID } from 'node:crypto';
 import { type Driver, type DriverSpawnContext, type ParsedEvent } from './index.js';
 import {
@@ -251,6 +252,10 @@ export class ClaudeDriver implements Driver {
           break;
         }
         case 'turn_end':
+          if (frame.type === 'result') {
+            const usage = claudeTurnUsage(frame);
+            if (usage) event.usage = usage;
+          }
           if (!origin || this.continuationOrigin === origin) this.continuationOrigin = undefined;
           if (origin) {
             this.origins.set(event, origin);

@@ -53,6 +53,7 @@ function buildSearchParams(filters: SearchFilters): string {
 
 /** Prefix key of every message-search variant (`['search', filters]`). */
 export const searchKey = ["search"] as const;
+const workSearchKey = ["work-search"] as const;
 
 /**
  * Discard every search result set that references ONE channel (#task:1689).
@@ -71,6 +72,10 @@ export const searchKey = ["search"] as const;
  * search.
  */
 export function removeChannelFromSearch(qc: QueryClient, channelId: string): void {
+  for (const [queryKey, hits] of qc.getQueriesData<WorkHit[]>({ queryKey: workSearchKey })) {
+    if (!hits || hits.some((h) => h.conversation === channelId))
+      qc.removeQueries({ queryKey, exact: true });
+  }
   for (const q of qc.getQueryCache().findAll({ queryKey: searchKey })) {
     const data = qc.getQueryData<SearchDto>(q.queryKey);
     if (!data) continue;
@@ -90,6 +95,9 @@ export function removeChannelFromSearch(qc: QueryClient, channelId: string): voi
  *  `message.thread_root_id`, never by a distinct conversation id.) */
 export function searchHeldChannelIds(qc: QueryClient, workspaceId: string): string[] {
   const ids = new Set<string>();
+  for (const [, hits] of qc.getQueriesData<WorkHit[]>({ queryKey: workSearchKey })) {
+    for (const hit of hits ?? []) if (hit.workspace === workspaceId) ids.add(hit.conversation);
+  }
   for (const q of qc.getQueryCache().findAll({ queryKey: searchKey })) {
     const data = qc.getQueryData<SearchDto>(q.queryKey);
     if (!data) continue;
@@ -123,5 +131,28 @@ export function useMessageSearch(filters: SearchFilters) {
       const response = await api<SearchDto>(`${apiPaths.search}?${qs}`);
       return filters.include_identities ? SearchWithIdentitiesDtoSchema.parse(response) : response;
     },
+  });
+}
+
+export type WorkHit = {
+  kind: "task" | "report";
+  id: string;
+  title: string;
+  conversation: string;
+  workspace: string | null;
+  number: number | null;
+  context: string | null;
+  summary: string | null;
+  review_round: number;
+};
+export function useWorkSearch(query: string) {
+  const q = query.trim();
+  return useQuery({
+    queryKey: [...workSearchKey, q],
+    enabled: q.length > 0 && [...q].length <= 200,
+    retry: false,
+    gcTime: 0,
+    queryFn: ({ signal }) =>
+      api<WorkHit[]>("/api/tasks/board/search?" + new URLSearchParams({ q }), { signal }),
   });
 }

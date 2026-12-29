@@ -558,7 +558,8 @@ export function projectInstructions(turn: ProjectTurn) {
  * contents from a local project. Keep only in-project file coordinates
  * and normalized operations, including late tool input refinements. */
 export function projectActivity(event: ParsedEvent, cwd: string): ParsedEvent {
-  if (event.kind === 'turn_end') return { kind: 'turn_end' };
+  if (event.kind === 'turn_end')
+    return { kind: 'turn_end', ...(event.usage ? { usage: event.usage } : {}) };
   if (
     event.kind !== 'tool_call' &&
     event.kind !== 'tool_call_input' &&

@@ -121,7 +121,7 @@ async fn lead_project() -> SqliteProjects {
                   ('private','dm','private.md',8,'text/markdown','local','other','agent','a',1);
        INSERT INTO messages(id,conversation_id,thread_root_id,from_kind,from_agent_id,content,metadata,seq,created_at)
            VALUES ('r1','c','source','agent','a','v1','{"attachments":[{"id":"file"},{"id":"private"}]}',5,16);
-       INSERT INTO message_task_delegations VALUES ('t','dispatch-a','source','a','Assigned','r1'),
+       INSERT INTO message_task_delegations(task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id) VALUES ('t','dispatch-a','source','a','Assigned','r1'),
                                                    ('sibling','dispatch-b','source','b','Verify',null);
        UPDATE conversations SET latest_message_seq=5 WHERE id='c';
     "#)).await.unwrap();

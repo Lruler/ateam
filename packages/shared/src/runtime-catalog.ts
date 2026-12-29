@@ -330,3 +330,48 @@ export function isBaselineReasoningEffort(kind: RuntimeKind, value: ReasoningEff
 export function reasoningEffortLabel(value: ReasoningEffort): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+// Only descriptions, user-visible arguments and bounded results cross IPC.
+export interface TemporaryAction {
+  id: string;
+  kind: 'script' | 'mcp';
+  name: string;
+  state: 'approval' | 'running' | 'done' | 'failed' | 'denied';
+  detail: string;
+}
+export type TemporaryFailure =
+  | 'unavailable'
+  | 'role'
+  | 'request'
+  | 'skill'
+  | 'timeout'
+  | 'busy'
+  | 'authentication'
+  | 'incomplete'
+  | 'tool'
+  | 'toolLimit';
+
+// A question can be preceded by at most 15 complete turns.
+export const TEMPORARY_CHAT_LIMITS = {
+  messages: 31,
+  characters: 64000,
+  skills: 8,
+  skillCharacters: 64000,
+  toolCalls: 8,
+  toolResult: 12000,
+  files: 8,
+  imageBytes: 4 * 1024 * 1024,
+  totalImageBytes: 10 * 1024 * 1024,
+} as const;
+
+/** Use the exact spelling returned by the desktop Messages service. Strip the
+ * CLI context flag, but never guess provider aliases or match by substring. */
+export function temporaryModelId(model: string | null, catalog: readonly string[]): string | null {
+  const base = (id: string) => id.replace(/\[1m\]$/i, '');
+  const requested = base(model ?? '');
+  if (!requested) return null;
+  const ids = new Set(catalog.map(base));
+  if (ids.has(requested)) return requested;
+  const matches = [...ids].filter((id) => id.toLowerCase() === requested.toLowerCase());
+  return matches.length === 1 ? matches[0]! : null;
+}

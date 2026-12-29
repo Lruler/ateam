@@ -13,7 +13,10 @@ import { cn } from "@/lib/cn";
 import { ChannelIcon } from "@/components/channel-icon";
 import { FILTER_SELECT_TRIGGER_CLASS } from "@/components/ui/filter-select";
 import { useRovingList, isImeComposing } from "@/features/tasks/model/task-filter-keyboard";
-import { OptionRow, type ChannelOption } from "@/features/tasks/components/task-filter-bar";
+import { copy } from "@/features/workspaces/delivery-model";
+import { DirectMessageIcon } from "@/icons";
+import type { TaskDestination } from "../model/task-destinations";
+import { OptionRow } from "@/features/tasks/components/task-filter-bar";
 import { t } from "@/lib/i18n";
 
 /**
@@ -36,7 +39,7 @@ export function CreateTaskChannelPicker({
   value,
   onChange,
 }: {
-  channelOptions: ChannelOption[];
+  channelOptions: TaskDestination[];
   /** Selected channel id; '' when nothing is picked yet. */
   value: string;
   onChange: (id: string) => void;
@@ -68,8 +71,8 @@ export function CreateTaskChannelPicker({
   // across same-kind groups (stable sort, comparator returns 0 on a tie).
   const groups = useMemo(() => {
     const byWorkspace = new Map<
-      string,
-      { title: string | null; group: ChannelOption["group"]; items: ChannelOption[] }
+      string | null,
+      { title: string | null; group: TaskDestination["group"]; items: TaskDestination[] }
     >();
     for (const o of filtered) {
       let g = byWorkspace.get(o.workspaceId);
@@ -79,8 +82,10 @@ export function CreateTaskChannelPicker({
       }
       g.items.push(o);
     }
-    return [...byWorkspace.values()].sort((a, b) =>
-      a.group === b.group ? 0 : a.group === "workspace" ? -1 : 1,
+    return [...byWorkspace.values()].sort(
+      (a, b) =>
+        ["direct", "workspace", "agent_space"].indexOf(a.group) -
+        ["direct", "workspace", "agent_space"].indexOf(b.group),
     );
   }, [filtered]);
 
@@ -110,7 +115,7 @@ export function CreateTaskChannelPicker({
   const trigger = (
     <button
       type="button"
-      aria-label={t("tasks.channel")}
+      aria-label={copy("交给谁", "Send to")}
       // Bordered field surface, like the dialog's Title input: poster paints
       // the poster ink frame + drop shadow off `[data-input]` (SSOT comment
       // in poster-components.css). NOT `role='combobox'` — the inner search
@@ -122,11 +127,15 @@ export function CreateTaskChannelPicker({
       <span className="flex min-w-0 items-center gap-1.5">
         {selected ? (
           <>
-            <ChannelIcon variant="sticker" />
+            {selected.group === "direct" ? (
+              <DirectMessageIcon className="size-4" />
+            ) : (
+              <ChannelIcon variant="sticker" />
+            )}
             <span className="truncate">{selected.label}</span>
           </>
         ) : (
-          <span className="text-text-muted">{t("tasks.selectAChannel")}</span>
+          <span className="text-text-muted">{copy("选择会话", "Choose a conversation")}</span>
         )}
       </span>
       <ChevronDownIcon className="size-3.5 shrink-0 text-text-muted" />
@@ -161,7 +170,7 @@ export function CreateTaskChannelPicker({
           aria-expanded={open}
           aria-controls={listId}
           aria-activedescendant={flatOptions.length > 0 ? optionId(roving.activeIndex) : undefined}
-          placeholder={t("tasks.searchChannels")}
+          placeholder={copy("搜索会话…", "Search conversations…")}
           className="w-full bg-transparent text-xs text-text-primary outline-none placeholder:text-text-muted"
         />
       </div>
@@ -194,7 +203,11 @@ export function CreateTaskChannelPicker({
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span className="shrink-0 text-text-muted">
-                      <ChannelIcon variant="sticker" />
+                      {o.group === "direct" ? (
+                        <DirectMessageIcon className="size-4" />
+                      ) : (
+                        <ChannelIcon variant="sticker" />
+                      )}
                     </span>
                     <span className="truncate">{o.label}</span>
                   </span>
@@ -229,7 +242,7 @@ export function CreateTaskChannelPicker({
           }}
         >
           <DialogTitle ref={headingRef} tabIndex={-1} className="shrink-0 outline-none">
-            {t("tasks.selectAChannel")}
+            {copy("选择会话", "Choose a conversation")}
           </DialogTitle>
           {content}
         </DialogContent>

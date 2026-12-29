@@ -6,6 +6,7 @@ import {
   SearchIcon,
   SettingsIcon,
   TaskIcon,
+  ClockIcon,
 } from "@/icons";
 import { t } from "@/lib/i18n";
 import { Brandmark } from "@/components/brand/brandmark";
@@ -51,6 +52,7 @@ export function NavRail({
   conversations,
   onOpenAgents,
   onOpenTasks,
+  onOpenAutomation,
   agentDirectoryActive,
   search,
   onSearch,
@@ -60,6 +62,7 @@ export function NavRail({
   conversations: (navigationActions: ReactNode) => ReactNode;
   onOpenAgents: () => void;
   onOpenTasks: () => void;
+  onOpenAutomation?: () => void;
   agentDirectoryActive: boolean;
   reminderCount: number;
   search?: ReactNode;
@@ -120,11 +123,25 @@ export function NavRail({
                 type="button"
                 className="studio-action focus-outline"
                 data-nav-destination="tasks"
-                aria-current={current === "work" || current === "tasks" ? "page" : undefined}
+                aria-current={
+                  (current === "work" && !studio.automation) || current === "tasks"
+                    ? "page"
+                    : undefined
+                }
                 onClick={onOpenTasks}
               >
                 <TaskIcon className="size-4" aria-hidden />
-                <span>{t("ui.tasks") === "任务" ? "我的任务" : "My tasks"}</span>
+                <span>{t("taskPage.myTasks")}</span>
+              </button>
+              <button
+                type="button"
+                className="studio-action focus-outline"
+                data-nav-destination="automation"
+                aria-current={current === "work" && studio.automation ? "page" : undefined}
+                onClick={onOpenAutomation ?? (() => studio.open("rules"))}
+              >
+                <ClockIcon className="size-4" aria-hidden />
+                <span>{t("teamWork.rules")}</span>
               </button>
               <button
                 type="button"

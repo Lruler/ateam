@@ -950,6 +950,9 @@ pub struct TaskDisplaySidecars {
 /// read for it. The aggregate stays the sole authority axis (board, conversation,
 /// numbers); the sidecar is inert display data the core never reads, only carries.
 pub struct TaskListCandidate {
+    /// Human board only. Unknown for tasks without a verifiable submission.
+    pub submitted_at: Option<i64>,
+    pub review_round: Option<i64>,
     task: TaskAggregate,
     display: TaskDisplaySidecars,
 }
@@ -959,7 +962,12 @@ impl TaskListCandidate {
     /// constructor, so a candidate is always an aggregate the fetch strict-decoded plus
     /// the sidecar from the SAME row, never a hand-assembled splice.
     pub fn new(task: TaskAggregate, display: TaskDisplaySidecars) -> Self {
-        Self { task, display }
+        Self {
+            task,
+            display,
+            submitted_at: None,
+            review_round: None,
+        }
     }
 
     /// The strict-decoded aggregate this candidate carries — for the fetch producer's own

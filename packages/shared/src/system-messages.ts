@@ -16,6 +16,7 @@ export const SYSTEM_SUBTYPES = [
   'thread_anchor',
   'mention_cc',
   'schedule_fire',
+  'workflow_start',
   'session_cleared',
   'conversation_member_added',
   'conversation_member_removed',
@@ -191,6 +192,23 @@ export function readConversationMemberChangeMetadata(
  * anchor id).
  */
 export const TaskSystemMetadataSchema = z.object({
+  linked_usage: z
+    .object({ tokens: z.number(), turns: z.number(), measured: z.number() })
+    .optional(),
+  workflow_steps: z
+    .array(
+      z.object({
+        step_id: z.string(),
+        agent_id: z.string(),
+        title: z.string(),
+        independent_review: z.boolean(),
+        depends_on: z.array(z.string()),
+      }),
+    )
+    .max(12)
+    .optional(),
+  prior_report: z.object({ id: z.string(), body: z.string() }).optional(),
+  waiting_tasks: z.array(z.object({ number: z.number(), title: z.string() })).optional(),
   submission_report: z
     .object({ id: z.string(), body: z.string(), available: z.boolean().optional() })
     .optional(),
@@ -380,6 +398,7 @@ export function readSessionClearedMetadata(
  */
 export const ScheduleFireMetadataSchema = z.object({
   subtype: z.literal('schedule_fire'),
+  workflow_steps: z.number().int().positive().optional(),
   commission: z.object({ workspace: z.string(), run: z.string() }).optional(),
   schedule_id: z.string(),
   title: z.string().optional(),

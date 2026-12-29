@@ -3996,6 +3996,38 @@ describe('Supervisor 3b — Cindy `YW2BGWryWjfymPkU` B2: deferred SPAWN-batch co
   });
 });
 
+describe('turn usage negotiation', () => {
+  it.each([true, false])('preserves turn_end with usage support = %s', async (enabled) => {
+    const { driver } = makeProgrammableDriver(['--emit-line', 'TOKEN']);
+    const { supervisor, events } = makeSupervisorWithDriver(driver);
+    const usage = { source: 'codex' as const, input_tokens: 44, output_tokens: 5 };
+    driver.parseLine = (line) => (line.includes('TOKEN') ? [{ kind: 'turn_end', usage }] : []);
+    const end = () =>
+      events.find((e) => e.event === 'runtime_parsed_event' && e.parsed.kind === 'turn_end');
+    try {
+      await supervisor.start({
+        ...baseStartParams,
+        options: { ...baseStartParams.options, ...(enabled ? { turn_usage: true as const } : {}) },
+      });
+      await waitFor(() => !!end());
+      const event = end();
+      expect(event?.event === 'runtime_parsed_event' && event.parsed).toEqual(
+        enabled ? { kind: 'turn_end', usage } : { kind: 'turn_end' },
+      );
+    } finally {
+      await supervisor.stop({
+        runtime_scope: {
+          kind: 'conversation',
+          conversation_id: 'Conversation0001',
+          agent_id: 'a1',
+        },
+        runtime_generation: 1,
+        mode: 'hard',
+      });
+    }
+  });
+});
+
 describe('Supervisor 3b — Cindy `YW2BGWryWjfymPkU` B3: resolveRun terminal semantics', () => {
   it('turn_end resolves the run; the next thinking event creates a fresh runId with no leaked terminalReason', async () => {
     // resolveRun() clears `handle.runState` after emitting the terminal

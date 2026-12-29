@@ -5,7 +5,8 @@ use super::super::corrupt;
 use super::*;
 use crate::conversation_messaging::messaging::task::delegation::commissioned_task;
 use ateam_backend_core::conversation_messaging::messaging::task::{
-    TaskCommittedEventMessage, TaskEventMessage, TaskMutationWitness, TaskTitle, delegation::Delegation,
+    TaskCommittedEventMessage, TaskEventMessage, TaskMutationWitness, TaskTitle,
+    delegation::Delegation,
 };
 use ateam_backend_core::identity_access::project_work::deliveries::DeliveryBot;
 use sqlx::sqlite::SqliteRow;
@@ -71,7 +72,7 @@ pub(in crate::conversation_messaging) async fn can_claim(
     .await
     .map_err(driver)?;
     let Some((run, version, assigned, at)) = attempt else {
-        return Ok(true);
+        return super::workflow::can_claim(tx, task, agent, now).await;
     };
     let Some(row) = load(tx, &run).await? else {
         return Ok(false);
@@ -205,7 +206,10 @@ pub(in crate::conversation_messaging::messaging::schedule) async fn dispatch(
         source,
         row.get("user_id"),
         Delegation {
+            step_id: None,
+            independent_review: false,
             agent: owner.clone(),
+            depends_on: vec![],
             title,
             details,
         },
@@ -256,6 +260,7 @@ async fn enqueue(
     }
     let owner = target(row, stage);
     let next = Wake {
+        calendar: None,
         owner,
         room: row.get("conversation_id"),
         title: row.get("title"),
@@ -687,8 +692,8 @@ pub(super) async fn runs(
     Ok(runs)
 }
 
-// Only coordinates leave the inbox. Reopen the conversation/task through
-// its normal authority to read a private question or send the pending reply.
+// The board owns review tasks. Return only the coordinates needed to reopen
+// an unanswered question or retry a notice under the usual access checks.
 pub(super) async fn attention(
     tx: &mut Tx<'_>,
     user: &str,
@@ -701,9 +706,6 @@ pub(super) async fn attention(
       SELECT 'notice',t.id,t.conversation_id,t.workspace_id,NULL,n.created_at
       FROM review_notices n JOIN tasks t ON t.id=n.task_id AND t.status='in_progress' AND t.assignee_agent_id=n.agent_id
       WHERE n.agent_id=?1 AND n.user_id=?2 AND n.body<>'' AND NOT EXISTS (SELECT 1 FROM messages later JOIN messages origin ON origin.id=n.event_id WHERE later.conversation_id=t.conversation_id AND later.seq>origin.seq AND later.from_kind='system' AND json_extract(later.metadata,'$.task_id')=t.id)
-      UNION ALL
-      SELECT 'review',t.id,t.conversation_id,t.workspace_id,NULL,t.created_at FROM tasks t JOIN conversations c ON c.id=t.conversation_id
-      WHERE t.status='in_review' AND t.assignee_agent_id=?1 AND c.closed_at IS NULL AND c.archived_at IS NULL
       ORDER BY at DESC")
       .bind(agent).bind(user).fetch_all(&mut **tx).await.map_err(driver)?;
     let mut items = Vec::new();

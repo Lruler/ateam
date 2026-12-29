@@ -273,8 +273,10 @@ struct DaemonAttachment {
     daemon_instance: DaemonInstanceId,
     host_name: String,
     reports_machine_facts: bool,
+    turn_usage: bool,
     task_activity: bool,
     project_execution: bool,
+    isolated_automation: bool,
     agent_env: bool,
     commands: mpsc::Sender<ConnectionControl>,
 }
@@ -304,8 +306,16 @@ impl AttachedHostDataPlane {
         &self.attachment.daemon_instance
     }
 
+    pub(crate) fn supports_isolated_automation(&self) -> bool {
+        self.attachment.isolated_automation
+    }
+
     pub(crate) fn supports_project_execution(&self) -> bool {
         self.attachment.project_execution
+    }
+
+    pub(crate) fn supports_turn_usage(&self) -> bool {
+        self.attachment.turn_usage
     }
 
     pub(crate) fn supports_task_activity(&self) -> bool {
@@ -327,8 +337,10 @@ struct AttachedDaemon {
     host_name: String,
     /// Advertised `host_status.machine.v1` in its `ready` frame.
     reports_machine_facts: bool,
+    turn_usage: bool,
     task_activity: bool,
     project_execution: bool,
+    isolated_automation: bool,
     agent_env: bool,
 }
 
@@ -454,8 +466,10 @@ impl DaemonRegistry {
             daemon_instance: attached.daemon_instance,
             host_name: attached.host_name,
             reports_machine_facts: attached.reports_machine_facts,
+            turn_usage: attached.turn_usage,
             task_activity: attached.task_activity,
             project_execution: attached.project_execution,
+            isolated_automation: attached.isolated_automation,
             agent_env: attached.agent_env,
             commands: slot.commands.clone(),
         }))
@@ -1819,8 +1833,10 @@ async fn connection(
                                 reports_machine_facts: capabilities
                                     .iter()
                                     .any(|token| token == HOST_STATUS_MACHINE_CAPABILITY),
+                                turn_usage: capabilities.iter().any(|token| token == "turn.usage.v1"),
                                 task_activity: capabilities.iter().any(|token| token == "task.activity.v1"),
                                 project_execution: capabilities.iter().any(|token| token == "project.execution.v1"),
+                                isolated_automation: capabilities.iter().any(|token| token == "automation.isolated.v1"),
                                 agent_env: capabilities.iter().any(|token| token == RUNTIME_AGENT_ENV_CAPABILITY),
                             };
                             socket.ready(protocol_version);
@@ -1834,8 +1850,10 @@ async fn connection(
                                 daemon_instance: instance,
                                 host_name: ready.host_name.clone(),
                                 reports_machine_facts: ready.reports_machine_facts,
+                                turn_usage: ready.turn_usage,
                                 task_activity: ready.task_activity,
                                 project_execution: ready.project_execution,
+                                isolated_automation: ready.isolated_automation,
                                 agent_env: ready.agent_env,
                                 commands: control.clone(),
                             });

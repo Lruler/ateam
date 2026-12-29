@@ -17,7 +17,7 @@ export const search: Translation<typeof en> = {
   channels: "项目与群聊",
   messages: "消息",
   searchEverything: "搜索全部",
-  searchMessagesChannelsHumans: "搜索消息、群聊、成员",
+  searchMessagesChannelsHumans: "搜索消息、成员、任务与交付",
   searching: "正在搜索…",
   searchFailed: "搜索失败。",
   showingUpTo20: "每类最多显示 20 条匹配，细化搜索可查看更多结果。",

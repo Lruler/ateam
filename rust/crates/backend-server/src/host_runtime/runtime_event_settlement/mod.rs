@@ -20,7 +20,7 @@ use ateam_backend_core::{
         RefineRuntimeToolCallInput, RefinedRuntimeActivity, RuntimeActivityFact,
         RuntimeActivityKind, RuntimeActivityPayload, RuntimeEventAdmission,
         RuntimeExitCommitResult, RuntimeExitDisposition, RuntimeObservedStatus,
-        RuntimeStatusTarget, StampRuntimePresence, UpsertRuntimeTextActivity,
+        RuntimeStatusTarget, StampRuntimePresence, TurnTokenUsage, UpsertRuntimeTextActivity,
     },
 };
 use serde::{
@@ -2056,6 +2056,8 @@ pub(crate) enum ParsedEventWire {
         outcome: ToolOutcome,
     },
     TurnEnd {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<TurnTokenUsage>,
         #[serde(rename = "sessionId")]
         session_id: Option<String>,
     },
@@ -2233,7 +2235,11 @@ impl ParsedEventWire {
                         .to_owned(),
                 },
             ),
-            Self::TurnEnd { .. } => (RuntimeActivityKind::TurnEnd, RuntimeActivityPayload::None),
+            Self::TurnEnd { usage, .. } => (
+                RuntimeActivityKind::TurnEnd,
+                usage.clone().filter(TurnTokenUsage::is_valid)
+                    .map_or(RuntimeActivityPayload::None, RuntimeActivityPayload::TurnUsage),
+            ),
             Self::CompactionStarted => (
                 RuntimeActivityKind::CompactionStarted,
                 RuntimeActivityPayload::None,
@@ -2360,6 +2366,28 @@ fn sanitize_json_value(value: &Value, depth: usize) -> Value {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn turn_usage_is_optional_bounded_and_never_folds_cache_twice() {
+        use super::ParsedEventWire;
+        let frame = |input: u64, cached: u64| serde_json::json!({
+            "kind":"turn_end", "usage":{"source":"codex", "input_tokens":input,
+            "output_tokens":10, "cached_input_tokens":cached, "reasoning_tokens":5}
+        });
+        for (input, cached, valid) in [(100, 80, true), (4, 5, false), (u64::MAX, 0, false)] {
+            let value = frame(input, cached);
+            let ParsedEventWire::TurnEnd { usage: Some(usage), .. } =
+                serde_json::from_value(value.clone()).unwrap() else { panic!() };
+            assert_eq!(usage.is_valid(), valid);
+            assert_eq!(serde_json::to_value(usage).unwrap(), value["usage"]);
+        }
+        let legacy = serde_json::json!({"kind":"turn_end"});
+        assert!(matches!(serde_json::from_value(legacy).unwrap(),
+            ParsedEventWire::TurnEnd { usage: None, .. }));
+        let mut bad = frame(1, 0);
+        bad["usage"]["content"] = serde_json::json!("should not persist");
+        assert!(serde_json::from_value::<ParsedEventWire>(bad).is_err());
+    }
+
     use ateam_backend_core::{
         foundation::identity::{AgentId, ConversationId, DaemonInstanceId},
         host_runtime::runtime_credential::{
@@ -2975,7 +3003,7 @@ impl RuntimeProductEvent {
                         nonempty(value, "parsed.toolCallId")?;
                     }
                 }
-                ParsedEventWire::TurnEnd { session_id } => {
+                ParsedEventWire::TurnEnd { session_id, .. } => {
                     if let Some(value) = session_id {
                         nonempty(value, "parsed.sessionId")?;
                     }

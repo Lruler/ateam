@@ -144,6 +144,9 @@ export const TaskSummaryDtoSchema = z.object({
   title: z.string(),
   assignee: TaskAssigneeDtoSchema.nullable(),
   creator: TaskCreatorDtoSchema,
+  /** Only present on human review columns with system submission evidence. */
+  submitted_at: z.number().int().nonnegative().optional(),
+  review_round: z.number().int().positive().optional(),
   created_at: z.number(),
   closed_at: z.number().nullable(),
 });
@@ -976,16 +979,35 @@ export type TaskChangedEvent = z.infer<typeof TaskChangedEventSchema>;
 
 export const MessageDelegationInputSchema = z.object({
   assignments: z
-    .array(z.object({ agent_id: z.string().min(1), title: TaskTitleSchema }))
+    .array(
+      z.object({
+        agent_id: z.string().min(1),
+        title: TaskTitleSchema,
+        step_id: z
+          .string()
+          .regex(/^[a-zA-Z0-9_-]{1,64}$/)
+          .optional(),
+        independent_review: z.boolean().optional(),
+        depends_on: z.array(z.string().min(1)).max(11).optional(),
+      }),
+    )
     .min(1)
     .max(12)
-    .refine((items) => new Set(items.map((item) => item.agent_id)).size === items.length),
+    .refine(
+      (items) =>
+        items.every((item) => !!item.step_id === !!items[0]?.step_id) &&
+        new Set(items.map((item) => item.step_id ?? item.agent_id)).size === items.length,
+    ),
 });
 export type MessageDelegationInput = z.infer<typeof MessageDelegationInputSchema>;
 export const MessageDelegationResultSchema = z.object({
+  supports_handoffs: z.boolean().optional(),
+  supports_steps: z.boolean().optional(),
   assignments: z.array(
     z.object({
       agent_id: z.string(),
+      step_id: z.string().nullish(),
+      independent_review: z.boolean().optional(),
       task_id: z.string(),
       task_number: z.number().int().positive(),
       assignee_agent_id: z.string().nullable(),
@@ -995,6 +1017,20 @@ export const MessageDelegationResultSchema = z.object({
       status: TaskStatusSchema,
       created: z.boolean(),
       delivery: z.enum(['queued', 'consumed', 'failed']),
+      dispatch_agent_id: z.string().nullish(),
+      assigner_name: z.string().nullish(),
+      assigner_id: z.string().nullish(),
+      requester_name: z.string().nullish(),
+      owner_name: z.string().nullish(),
+      inputs: z
+        .array(
+          z.object({
+            task_id: z.string(),
+            report_message_id: z.string().nullable(),
+            released_at: z.number().nullable(),
+          }),
+        )
+        .optional(),
     }),
   ),
   lead: z

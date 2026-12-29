@@ -92,9 +92,24 @@ const api: DesktopBridge = {
   feishuOnboarding: {
     start: (target) => ipcRenderer.invoke("feishu-onboarding:start", target),
     status: (target) => ipcRenderer.invoke("feishu-onboarding:status", target),
+    setAutoReconnect: (target) => ipcRenderer.invoke("feishu-onboarding:auto-reconnect", target),
     cancel: (target) => ipcRenderer.invoke("feishu-onboarding:cancel", target),
   },
   getDesktopBuildConfig: async (): Promise<DesktopBuildConfig> => desktopBuildConfig(),
+  temporaryChat: (request: Parameters<DesktopBridge["temporaryChat"]>[0]) =>
+    ipcRenderer.invoke("chat:temporary", request),
+  temporaryActions: {
+    subscribe(listener) {
+      const handle = (_event: IpcRendererEvent, action: import("@ateam/shared").TemporaryAction) =>
+        listener(action);
+      ipcRenderer.on("chat:action", handle);
+      return () => {
+        ipcRenderer.removeListener("chat:action", handle);
+      };
+    },
+    decide: (id, allow) => ipcRenderer.send("chat:decide", id, allow),
+    cancel: () => ipcRenderer.send("chat:cancel"),
+  },
   getBackendInfo: (): Promise<DesktopBackendInfo | null> => ipcRenderer.invoke("backend:info"),
   getAuthState: (): Promise<ClientAuthState> => ipcRenderer.invoke("auth:getState"),
   getServerInfo: () => ipcRenderer.invoke("server:info"),

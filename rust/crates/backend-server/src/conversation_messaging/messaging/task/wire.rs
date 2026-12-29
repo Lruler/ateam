@@ -15,11 +15,11 @@
 //! so a workspace board with no title is a corrupt row — a safe-500 the handler routes,
 //! never a fabricated place on the wire (the parity of the TS `placeFrom` `throw`).
 
-use serde::Serialize;
 use ateam_backend_core::conversation_messaging::messaging::task::{
     Assignee, BoardKey, Creator, TaskDisplaySidecars, TaskEditorDisplay, TaskNavigation,
     TaskPointSource, TaskSummarySource,
 };
+use serde::Serialize;
 
 /// The list envelope: `{ "tasks": [...] }`, the shape the route answers a `200` with.
 #[derive(Debug, Serialize)]
@@ -40,6 +40,10 @@ pub(crate) struct TaskSummaryDto {
     pub title: String,
     pub assignee: Option<ActorDto>,
     pub creator: ActorDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub submitted_at: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub review_round: Option<i64>,
     pub created_at: i64,
     pub closed_at: Option<i64>,
 }
@@ -108,6 +112,8 @@ pub(crate) fn project_summary(
         assignee: assignee_of(task.assignee(), display),
         creator: creator_of(task.creator(), display),
         created_at: task.created_at(),
+        submitted_at: None,
+        review_round: None,
         closed_at: task.closed_at(),
     })
 }
@@ -241,9 +247,7 @@ fn name_or_id(name: Option<&str>, id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ateam_backend_core::conversation_messaging::messaging::task::{
-        TaskAggregate, TaskRow,
-    };
+    use ateam_backend_core::conversation_messaging::messaging::task::{TaskAggregate, TaskRow};
 
     /// A minimal decodable workspace-board row; each test mutates one facet. A workspace
     /// board REQUIRES `board_key = "ws:" || workspace_id` (a row-local decode coupling).

@@ -23,10 +23,24 @@ export type Draft = {
   cadence: number;
   quota: number;
   key: string;
+  cron?: string | null;
+  timezone?: string | null;
+  steps?: import("@/features/tasks/message-delegation/step-editor").Step[];
 };
 export type Rule = Omit<Draft, "key" | "instruction"> & {
   id: string;
   workspace?: string;
+  channel?: string;
+  history?: {
+    message: string;
+    at: number;
+    planned_at: number;
+    total: number;
+    done: number;
+    delivered?: number;
+    pending?: number;
+    failed?: number;
+  }[];
   reviewer?: string | null;
   instruction?: string;
   once_only?: boolean;

@@ -293,6 +293,11 @@ struct LeadAssignmentBody {
     title: String,
     #[serde(default)]
     details: String,
+    step_id: Option<String>,
+    #[serde(default)]
+    independent_review: bool,
+    #[serde(default)]
+    depends_on: Vec<String>,
 }
 
 fn normalize_lead_text(text: String) -> Result<String, PayloadRefusal> {
@@ -322,15 +327,24 @@ impl LeadSubmitBody {
                 (normalize_lead_text(question)?, LeadResolution::Clarification)
             }
             (Some(assignments), None) if (1..=12).contains(&assignments.len()) => {
-                let mut ids = std::collections::HashSet::new();
                 let mut items = Vec::with_capacity(assignments.len());
                 for item in assignments {
                     let agent = AgentId::parse(item.agent_id).map_err(|_| PayloadRefusal::Invalid)?;
                     let title = TaskTitle::parse(item.title.trim()).map_err(|_| PayloadRefusal::Invalid)?;
-                    if !ids.insert(agent.clone()) || item.details.len() > 3000 {
+                    if item.details.len() > 3000 {
                         return Err(PayloadRefusal::Invalid);
                     }
-                    items.push(Delegation { agent, title, details: item.details.trim().to_owned() });
+                    items.push(Delegation {
+                        agent,
+                        title,
+                        details: item.details.trim().to_owned(),
+                        step_id: item.step_id,
+                        independent_review: item.independent_review,
+                        depends_on: item.depends_on,
+                    });
+                }
+                if !ateam_backend_core::conversation_messaging::messaging::task::delegation::valid_plan(&items) {
+                    return Err(PayloadRefusal::Invalid);
                 }
                 let content = match self.summary {
                     Some(summary) => normalize_lead_text(summary)?,

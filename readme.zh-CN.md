@@ -2,19 +2,26 @@
 
 [English](readme.md) · [官网](https://lruler.github.io/ateam/) · [macOS 发行版](https://github.com/Lruler/ateam/releases)
 
-Ateam 是供人和编程 Agent 一起工作的本地协作桌面应用。讨论、派工和审阅围绕同一个项目展开，任务保留来源消息，交付保留文件改动和运行记录。
+Ateam 是一款让人和编程 Agent 一起工作的桌面应用。临时问题可以在「新任务」里问。需要持续跟进的工作，从项目群消息开始分工，在任务看板验收，沿着报告核对代码差异。
 
-[1.0.0 发行说明](docs/releases/1.0.0.md) · [实机演示](https://lruler.github.io/ateam/#tour) · [图文指南](https://lruler.github.io/ateam/guide.html)
+[1.0.1 发行说明](docs/releases/1.0.1.md) · [实机演示](https://lruler.github.io/ateam/#tour) · [图文指南](https://lruler.github.io/ateam/guide.html)
 
 把 Claude Code、Codex CLI 和 TRAE CLI 加进同一个项目群。可以为单条消息指定 Lead，也可以让两位成员分别执行和复核。需要查网页时，在内置浏览器里随时接管和交还。验收时，对照报告、提交树与文件差异，再回到原话题查看回执。
 
+## 1.0.1 新功能
+
+- **新任务**　选择本机成员，附上文件，邀请其他成员协作。所选技能和 MCP 仅供本轮 Lead 使用，执行脚本或调用工具前由你确认。临时会话通过本机配置的 Claude 兼容接口发送，结束后清空本地会话，已执行的操作仍然有效。
+- **按步骤协作**　让复核人等待执行者提交报告。重复工作可以设成自动化，按时间或提交验收事件触发。
+- **集中验收**　在「我的任务」里筛选待验收任务。打开回复的上下文，分别核对消息内容、外部链接、工具结果和已上报的 Token 用量。出现链接仅表示被引用。
+- **飞书连接**　已有绑定可按需恢复，每项绑定可单独开启本机启动时自动连接。
+
 ## 安装
 
-桌面社区版面向 Apple Silicon Mac，要求 macOS 13 或更高版本。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `1.0.0` 为例。
+桌面社区版面向 Apple Silicon Mac，要求 macOS 13 或更高版本。打开[发行版](https://github.com/Lruler/ateam/releases)，下载对应版本的 `Ateam-<版本>-arm64.dmg` 和同名 `.sha256`。在下载目录校验文件后，打开 DMG，把 Ateam 拖到「应用程序」。每个发行版会标明签名和公证状态。以下以 `1.0.1` 为例。
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256
+shasum -a 256 -c Ateam-1.0.1-arm64.dmg.sha256
 ```
 
 社区安装包使用 ad-hoc 签名，未经过 Apple 公证。若确定安装包来自上述 Release 且 SHA-256 校验通过，首次打开时遇到 macOS 拦截，可以按 Apple 的说明，在「系统设置 → 隐私与安全性」里仅针对 Ateam 点按「仍要打开」。[Apple 安装说明](https://support.apple.com/zh-cn/102445)

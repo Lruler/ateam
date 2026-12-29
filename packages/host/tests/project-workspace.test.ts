@@ -289,7 +289,7 @@ describe('Supervisor project delivery', () => {
       }),
       controlPlaneServerUrl: () => url,
     });
-    const deliver = (agentId: string, number: number, taskId: string | null) => {
+    const deliver = (agentId: string, number: number, taskId: string | null, automated = false) => {
       const options = testStartOptions({ agentId, cliSessionId: 'old-session' });
       return supervisor.deliver(
         RuntimeDeliverParamsSchema.parse({
@@ -304,7 +304,16 @@ describe('Supervisor project delivery', () => {
             {
               delivery_id: number,
               seq: number,
-              project_execution: { ...assignment, task_id: taskId, run_id: null, stage: null },
+              ...(automated
+                ? { isolated_automation: true }
+                : {
+                    project_execution: {
+                      ...assignment,
+                      task_id: taskId,
+                      run_id: null,
+                      stage: null,
+                    },
+                  }),
               presentation: { body: 'work', instruction: 'system' },
             },
           ],
@@ -350,6 +359,14 @@ describe('Supervisor project delivery', () => {
       await store.setAgentAccess('ws1', false);
       expect((await deliver('a1', 3, null)).disposition).toBe('spawning');
       expect(captures.at(-1)!.ctx.workspacePath).toBe(memory);
+      expect(captures.at(-1)!.ctx.cliSessionId).toBe('old-session');
+      const afterChat = turns();
+      await vi.waitFor(() => expect(turns()).toBeGreaterThan(afterChat), { timeout: 3000 });
+      const beforeWake = turns();
+      expect((await deliver('a1', 5, null, true)).disposition).toBe('spawning');
+      expect(captures.at(-1)!.ctx.cliSessionId).toBeNull();
+      await vi.waitFor(() => expect(turns()).toBeGreaterThan(beforeWake), { timeout: 3000 });
+      expect((await deliver('a1', 6, null)).disposition).toBe('spawning');
       expect(captures.at(-1)!.ctx.cliSessionId).toBe('old-session');
       expect(await readdir(folder)).toEqual(['MEMORY.md']);
       expect((await store.executions('ws1')).map((e) => e.taskId)).toEqual(['task2', 'task1']);

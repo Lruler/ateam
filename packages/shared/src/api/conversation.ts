@@ -1,6 +1,7 @@
 // AUTO-SPLIT from the former monolithic api/dto.ts (#task:963).
 // Bounded context: conversation. Re-exported via api/index.ts → @ateam/shared.
 import { z } from 'zod';
+import { ToolOutcomeSchema, TurnTokenUsageSchema } from '../driver/index.js';
 import { HandleSchema } from '../handle.js';
 import {
   CONVERSATION_TITLE_MAX_CODE_POINTS,
@@ -359,6 +360,68 @@ export const ConversationActivityEventSchema = z.object({
   created_at: z.number().int(),
 });
 export type ConversationActivityEvent = z.infer<typeof ConversationActivityEventSchema>;
+
+/** Bounded material projection, requested only when the inspector is open. */
+export const TurnContextSchema = z.object({
+  agent_id: z.string(),
+  anchor: z.number().int().positive(),
+  scope: z.enum(['agent', 'conversation']),
+  session: z.enum(['continued', 'observed', 'unknown']),
+  complete: z.boolean(),
+  first_at: z.number(),
+  last_at: z.number(),
+  partial: z.boolean(),
+  received: z.number().int().nonnegative(),
+  compactions: z.number().int().nonnegative(),
+  tools: z.array(z.object({ name: z.string(), count: z.number().int().positive() })),
+  calls: z
+    .array(
+      z.object({
+        name: z.string(),
+        at: z.number().int(),
+        outcome: ToolOutcomeSchema.nullable(),
+        elapsed_ms: z.number().int().nonnegative().nullable(),
+      }),
+    )
+    .optional(),
+  inputs: z.array(
+    z.object({
+      message_id: z.string(),
+      direct: z.boolean(),
+      sender: z.string().nullable(),
+      channel: z.string().nullable(),
+      kind: z.enum(['assignment', 'message', 'observe', 'system']),
+      task_number: z.number().nullable(),
+      excerpt: z.string(),
+      truncated: z.boolean(),
+      historical: z.boolean(),
+      attachments: z.array(z.string()),
+      handoffs: z.array(
+        z.object({ number: z.number(), excerpt: z.string(), truncated: z.boolean() }),
+      ),
+    }),
+  ),
+});
+export type TurnContext = z.infer<typeof TurnContextSchema>;
+
+export const ChatTurnPageSchema = z.object({
+  conversation_id: z.string(),
+  next_before_id: z.number().int().positive().nullable(),
+  turns: z.array(
+    z.object({
+      agent_id: z.string(),
+      name: z.string(),
+      shared: z.boolean(),
+      anchor: z.number().int().positive(),
+      at: z.number().int(),
+      complete: z.boolean(),
+      usage: TurnTokenUsageSchema.nullable(),
+      receipts: z.array(z.number().int().positive()),
+      replies: z.array(z.string()),
+    }),
+  ),
+});
+export type ChatTurnPage = z.infer<typeof ChatTurnPageSchema>;
 
 export const ConversationActivityListResponseSchema = z.object({
   events: z.array(ConversationActivityEventSchema),

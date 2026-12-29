@@ -107,11 +107,19 @@ if [[ "$REMOTE_ONLY" == "0" ]]; then
   ALLOW_INSECURE_REMOTE=0
 fi
 
-# Developer ID identity name without its "Developer ID Application: " prefix,
-# Set this to the distribution team name and ID. Unset selects ad-hoc signing.
-MAC_SIGN_IDENTITY="${ATEAM_MAC_SIGN_IDENTITY:-}"
-export ATEAM_MAC_SIGN_IDENTITY="$MAC_SIGN_IDENTITY"
+# Pin the same Developer ID across local rebuilds and Git worktrees. Release
+# jobs continue to supply their identity explicitly and never inherit a local pin.
 SIGNED_UPDATE="${ATEAM_SIGNED_UPDATE:-0}"
+MAC_SIGN_IDENTITY="${ATEAM_MAC_SIGN_IDENTITY:-}"
+if [[ "$SIGNED_UPDATE" == 0 && -z "$MAC_SIGN_IDENTITY" && -e .git ]]; then
+  MAC_SIGN_IDENTITY="$(git config --local --get ateam.macSignIdentity)" || {
+    if [[ $? != 1 ]]; then
+      echo "[package] Cannot read the local signing configuration" >&2
+      exit 2
+    fi
+  }
+fi
+export ATEAM_MAC_SIGN_IDENTITY="$MAC_SIGN_IDENTITY"
 if [[ "$SIGNED_UPDATE" != "0" && "$SIGNED_UPDATE" != "1" ]]; then
   echo "[package] ATEAM_SIGNED_UPDATE must be 0 or 1" >&2
   exit 2
@@ -125,7 +133,14 @@ if [[ "$SIGNED_UPDATE" == "1" ]]; then
   : "${APPLE_API_KEY_ID:?set APPLE_API_KEY_ID}"
   : "${APPLE_API_ISSUER:?set APPLE_API_ISSUER}"
   test -s "$APPLE_API_KEY"
-  security find-identity -v -p codesigning | grep -F "Developer ID Application: $MAC_SIGN_IDENTITY" >/dev/null
+fi
+if [[ -n "$MAC_SIGN_IDENTITY" ]]; then
+  if ! security find-identity -v -p codesigning | grep -F -- "\"Developer ID Application: $MAC_SIGN_IDENTITY\"" >/dev/null; then
+    echo "[package] Configured Developer ID Application signing identity is unavailable. Check ATEAM_MAC_SIGN_IDENTITY or ateam.macSignIdentity." >&2
+    exit 2
+  fi
+else
+  echo "[package] Ad-hoc signature. macOS may prompt for Keychain access again after updates." >&2
 fi
 
 if ! command -v pnpm >/dev/null 2>&1; then
@@ -433,7 +448,7 @@ else
   SIDECAR_BIN="$SIDECAR_STAGE/ateam-backend"
   cp "$SIDECAR_SRC" "$SIDECAR_BIN"
   if [[ -n "$MAC_SIGN_IDENTITY" ]]; then
-    codesign --force --sign "$MAC_SIGN_IDENTITY" --options runtime --timestamp "$SIDECAR_BIN"
+    codesign --force --sign "Developer ID Application: $MAC_SIGN_IDENTITY" --options runtime --timestamp "$SIDECAR_BIN"
   else
     codesign --force --sign - "$SIDECAR_BIN"
   fi
@@ -616,9 +631,15 @@ node "$ROOT_DIR/scripts/agent-capability-tree.mjs" \
   "$ROOT_DIR/packages/ateam-daemon/dist/agent-capabilities" \
   "$PACKAGED_APP_PATH/Contents/Resources/agent-capabilities"
 
+if [[ -n "$MAC_SIGN_IDENTITY" ]]; then
+  codesign -dv --verbose=4 "$PACKAGED_APP_PATH" 2>&1 |
+    grep -Fx "Authority=Developer ID Application: $MAC_SIGN_IDENTITY" >/dev/null || {
+      echo "[package] Packaged app does not match the configured signing identity" >&2
+      exit 1
+    }
+fi
 if [[ "$SIGNED_UPDATE" == "1" ]]; then
   test -s "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml"
-  codesign -dv --verbose=4 "$PACKAGED_APP_PATH" 2>&1 | grep '^Authority=Developer ID Application:' >/dev/null
   xcrun stapler validate "$PACKAGED_APP_PATH"
 elif [[ -e "$PACKAGED_APP_PATH/Contents/Resources/app-update.yml" ]]; then
   echo "[package] unexpected update feed in the Ateam package" >&2

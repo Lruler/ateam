@@ -1,10 +1,12 @@
 import { constants } from 'node:fs';
 import { lstat, open, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { isAbsolute, join, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import {
   AgentAbilitySchema,
+  McpServerConfigSchema,
+  type McpServerConfig,
   CURRENT_CHROME_MCP_SERVER,
   isCurrentChromeMcpServer,
   parseMcpConfig,
@@ -31,8 +33,10 @@ const safeSegment = (name: string) => /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$/.tes
 // configuration and entrypoint existence. Discovery does not start a CLI, plugin or MCP.
 class Catalog {
   private readonly entries = new Map<string, AgentAbility>();
+  private readonly nativeSkills = new Map<string, string>();
+  readonly servers = new Map<string, Config>();
   incomplete = false;
-  add(kind: AgentAbility['kind'], name: string, source: Source) {
+  add(kind: AgentAbility['kind'], name: string, source: Source, file?: string) {
     if (kind === 'skill' && /^(?:.*:)?ego-browser$/i.test(name)) return;
     const parsed = AgentAbilitySchema.safeParse({ kind, name, source });
     if (!parsed.success) return;
@@ -45,6 +49,18 @@ class Catalog {
       return;
     }
     this.entries.set(key, parsed.data);
+    if (file && source !== 'project') this.nativeSkills.set(source + '/' + name, file);
+    return true;
+  }
+  skillDirectory(skill: AgentAbility) {
+    const file = this.nativeSkills.get(skill.source + '/' + skill.name);
+    if (!file) throw new Error('Unknown skill');
+    return dirname(file);
+  }
+  async skillText(skill: AgentAbility) {
+    const file = this.nativeSkills.get(skill.source + '/' + skill.name);
+    if (skill.kind !== 'skill' || !file) throw new Error('Unknown skill');
+    return this.read(file, 65536);
   }
   items() {
     return [...this.entries.values()];
@@ -70,14 +86,14 @@ class Catalog {
       return true;
     }, false);
   }
-  async read(file: string): Promise<string> {
+  async read(file: string, limit = 4 * 1024 * 1024): Promise<string> {
     const handle = await open(
       file,
       constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
     );
     try {
       const info = await handle.stat();
-      if (!info.isFile() || info.size > 4 * 1024 * 1024) throw new Error('invalid config');
+      if (!info.isFile() || info.size > limit) throw new Error('invalid config');
       return await handle.readFile('utf8');
     } finally {
       await handle.close();
@@ -109,7 +125,7 @@ class Catalog {
             async () => (await (source === 'project' ? lstat : stat)(file)).isFile(),
             false,
           );
-          if (present) this.add('skill', plugin ? plugin + ':' + d.name : d.name, source);
+          if (present) this.add('skill', plugin ? plugin + ':' + d.name : d.name, source, file);
         }),
       );
     }
@@ -126,7 +142,8 @@ class Catalog {
         ![server.command, server.url].some((value) => typeof value === 'string' && value.trim())
       )
         continue;
-      this.add('mcp', name, source);
+      if (this.add('mcp', name, source) && source !== 'project')
+        this.servers.set(source + '/' + name, server);
     }
   }
   async profile(root: string, runtime: AgentAbilityCatalog['runtime']) {
@@ -140,7 +157,7 @@ class Catalog {
       projectProfileMcpForRuntime(parsed.config, runtime);
       for (const [name, server] of Object.entries(parsed.config.mcpServers)) {
         if (name === CURRENT_CHROME_MCP_SERVER && isCurrentChromeMcpServer(server)) continue;
-        this.add('mcp', name, 'profile');
+        if (this.add('mcp', name, 'profile')) this.servers.set('profile/' + name, server);
       }
     }, undefined);
   }
@@ -261,6 +278,101 @@ class Catalog {
   }
 }
 
+async function nativeCatalog(
+  catalog: Catalog,
+  runtime: AgentAbilityCatalog['runtime'],
+  cwd: string | null,
+  deps: { home?: string; env?: NodeJS.ProcessEnv },
+) {
+  const home = deps.home ?? homedir();
+  const env = deps.env ?? process.env;
+  const configRoot = (base: string | undefined, fallback: string) =>
+    base && isAbsolute(base) ? resolve(base) : join(home, fallback);
+  if (runtime === 'codex') await catalog.codex(home, configRoot(env.CODEX_HOME, '.codex'), cwd);
+  if (runtime === 'claude')
+    await catalog.claude(home, configRoot(env.CLAUDE_CONFIG_DIR, '.claude'), cwd);
+}
+
+// Re-resolve the same enabled native entries, without a project directory.
+// Neither paths nor instruction bodies cross the renderer boundary.
+export async function readTemporarySkills(
+  runtime: AgentAbilityCatalog['runtime'],
+  skills: AgentAbility[],
+  deps: { home?: string; env?: NodeJS.ProcessEnv } = {},
+) {
+  if (!skills.length) return [];
+  const catalog = new Catalog();
+  await nativeCatalog(catalog, runtime, null, deps);
+  return Promise.all(skills.map((item) => catalog.skillText(item)));
+}
+
+// Authenticated main-process callers only. Never return this map over IPC.
+export async function resolveTemporaryEntries(
+  runtime: AgentAbilityCatalog['runtime'],
+  agentId: string,
+  choices: readonly AgentAbility[],
+  deps: { agentHomeRootDir: string; home?: string; env?: NodeJS.ProcessEnv },
+) {
+  const catalog = new Catalog();
+  const root = resolveAgentWorkspaceBaseDir({ agent_id: agentId }, deps);
+  if (choices.some((c) => c.source === 'profile')) {
+    if (!(await catalog.directory(root))) throw new Error('Missing agent');
+    await catalog.profile(root, runtime);
+  }
+  if (choices.some((c) => c.source !== 'profile'))
+    await nativeCatalog(catalog, runtime, null, deps);
+  return choices.map(
+    (
+      item,
+    ):
+      | { name: string; directory: string; profile: boolean }
+      | { name: string; server: McpServerConfig } => {
+      const { source, name, kind } = item;
+      if (
+        source === 'project' ||
+        !catalog.items().some((c) => c.source === source && c.name === name && c.kind === kind)
+      )
+        throw new Error('Unavailable selection');
+      if (kind === 'skill')
+        return {
+          name,
+          profile: source === 'profile',
+          directory:
+            source === 'profile' ? join(root, 'skills', name) : catalog.skillDirectory(item),
+        };
+      const config = catalog.servers.get(source + '/' + name);
+      if (!config) throw new Error('Missing server');
+      if (source === 'profile') return { name, server: McpServerConfigSchema.parse(config) };
+      // Normalize only transport fields. Never promote disabled or unsupported
+      // native configurations to a server with broader permissions.
+      if (
+        config.enabled_tools ||
+        config.disabled_tools ||
+        config.includeTools ||
+        config.excludeTools
+      )
+        throw new Error('Restricted server');
+      const headers = { ...object(config.http_headers), ...object(config.headers) };
+      const env = { ...object(config.env) };
+      const inherited = deps.env ?? process.env;
+      function variable(key: unknown) {
+        if (typeof key !== 'string' || !Object.hasOwn(inherited, key) || !inherited[key])
+          throw new Error('Missing variable');
+        return inherited[key]!;
+      }
+      for (const key of strings(config.env_vars)) env[key] = variable(key);
+      for (const [key, value] of Object.entries(object(config.env_http_headers)))
+        headers[key] = variable(value);
+      if (config.bearer_token_env_var)
+        headers.Authorization = 'Bearer ' + variable(config.bearer_token_env_var);
+      const server = config.url
+        ? { type: config.type ?? 'http', url: config.url, headers }
+        : { type: config.type ?? 'stdio', command: config.command, args: config.args, env };
+      return { name, server: McpServerConfigSchema.parse(server) };
+    },
+  );
+}
+
 export async function discoverAgentAbilities(
   params: AgentAbilityCatalogParams,
   deps: {
@@ -269,8 +381,6 @@ export async function discoverAgentAbilities(
     env?: NodeJS.ProcessEnv;
   },
 ): Promise<AgentAbilityCatalog> {
-  const home = deps.home ?? homedir();
-  const env = deps.env ?? process.env;
   const runtime = params.runtime;
   const catalog = new Catalog();
   const root = resolveAgentWorkspaceBaseDir({ agent_id: params.agent_id }, deps);
@@ -285,10 +395,6 @@ export async function discoverAgentAbilities(
           ? project
           : null;
   }
-  const configRoot = (base: string | undefined, fallback: string) =>
-    base && isAbsolute(base) ? resolve(base) : join(home, fallback);
-  if (runtime === 'codex') await catalog.codex(home, configRoot(env.CODEX_HOME, '.codex'), cwd);
-  if (runtime === 'claude')
-    await catalog.claude(home, configRoot(env.CLAUDE_CONFIG_DIR, '.claude'), cwd);
+  await nativeCatalog(catalog, runtime, cwd, deps);
   return { runtime, items: catalog.items(), incomplete: catalog.incomplete };
 }

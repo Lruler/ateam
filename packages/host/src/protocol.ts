@@ -166,7 +166,9 @@ export const KNOWN_CAPABILITIES_V1 = [
   // older servers decode the result with unknown fields refused.
   'host_status.machine.v1',
   'task.activity.v1',
+  'turn.usage.v1',
   'project.execution.v1',
+  'automation.isolated.v1',
   // Both explicit starts and inbox wake-ups accept private per-agent spawn variables.
   'runtime.agent_env.v1',
 ] as const;
@@ -436,6 +438,12 @@ export const LeadSubmissionPayloadSchema = z.union([
               agent_id: z.string().min(1),
               title: z.string().min(1),
               details: z.string().optional(),
+              step_id: z
+                .string()
+                .regex(/^[a-zA-Z0-9_-]{1,64}$/)
+                .optional(),
+              independent_review: z.boolean().optional(),
+              depends_on: z.array(z.string().min(1)).max(11).optional(),
             })
             .strict(),
         )
@@ -909,6 +917,7 @@ function rejectForbiddenRuntimeStartOptionKeys(
  * and prompt bytes were never allowed and remain forbidden below.
  */
 const RuntimeStartCommonShape = {
+  turn_usage: z.literal(true).optional(),
   agent: RuntimeStartAgentRefSchema,
   driver: RuntimeStartDriverOptionsSchema,
   env_policy: RuntimeStartEnvPolicySchema,
@@ -1049,6 +1058,7 @@ export const RuntimeDeliverySchema = z
     delivery_id: z.number().int(),
     seq: z.number().int().nonnegative(),
     task_request: z.literal(true).optional(),
+    isolated_automation: z.literal(true).optional(),
     /** Claim-time authorization and assignment coordinates. Never a local path. */
     project_execution: z
       .object({

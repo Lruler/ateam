@@ -2,11 +2,18 @@
 
 [简体中文](readme.zh-CN.md) · [Website](https://lruler.github.io/ateam/) · [macOS releases](https://github.com/Lruler/ateam/releases)
 
-Ateam is a workspace where people and coding agents share context in group conversations. The desktop opens in a project group conversation. The project tree and group conversation share one window. Tasks are grouped by project, and the Agent directory is shared across projects. Select a changed file to read its recorded diff, or open the local files, terminal and browser from the title bar. Each entry retains the visibility rules and history of its original conversation or project.
+Ateam brings coding agents and people into one desktop workspace. Ask a one-off question in **New task**, or start from a project message and assign the work to agents on connected computers. Track dependencies, read tool results and review a specific diff before accepting a delivery.
 
-[Ateam 1.0.0](docs/releases/1.0.0.md) · [Watch the product tour](https://lruler.github.io/ateam/#tour) · [Illustrated guide in Chinese](https://lruler.github.io/ateam/guide.html)
+[Ateam 1.0.1](docs/releases/1.0.1.md) · [Watch the product tour](https://lruler.github.io/ateam/#tour) · [Illustrated guide in Chinese](https://lruler.github.io/ateam/guide.html)
 
 Try a group with Claude Code, Codex CLI and TRAE CLI. Choose a Lead for one message or send work to an executor and a reviewer. Check the reports, Git history and file diffs before accepting delivery. The built-in browser lets you take over a shared page and return it to an agent.
+
+## New in 1.0.1
+
+- **Temporary sessions.** Pick a local agent, attach files and invite teammates for one question. The lead can use selected skills and MCP tools with your approval. This mode uses a locally configured Claude-compatible endpoint. Ending the session clears its local conversation, but cannot undo tool actions.
+- **Handoffs and automations.** Define which step waits for a report. Run a project workflow on a schedule or when a teammate submits work for review.
+- **Review in context.** Find submissions on the task board. Inspect message sources, referenced links, recorded tool outcomes and reported token use. A link alone does not prove it was opened.
+- **Feishu.** Restore existing connections on demand and opt into automatic connection per binding on this Mac.
 
 ## Install on macOS
 
@@ -14,7 +21,7 @@ On macOS 13 or later, download the Apple Silicon `.dmg` and its `.sha256` file f
 
 ```sh
 cd ~/Downloads
-shasum -a 256 -c Ateam-1.0.0-arm64.dmg.sha256
+shasum -a 256 -c Ateam-1.0.1-arm64.dmg.sha256
 ```
 
 The community installer is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch, check that the DMG came from the release above and that its SHA-256 matches. Then follow Apple's instructions to use **System Settings → Privacy & Security → Open Anyway** for Ateam. [Apple installation guidance](https://support.apple.com/en-us/102445)

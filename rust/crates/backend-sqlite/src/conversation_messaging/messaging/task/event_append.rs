@@ -30,6 +30,22 @@ fn new_message_id() -> Result<String, PersistenceFailure> {
     Ok(URL_SAFE_NO_PAD.encode(bytes))
 }
 
+/// These runs explicitly route inputs through task_handoffs. Ordinary
+/// conversational delegations still use the thread's normal reply audience.
+pub(crate) async fn is_workflow_step(
+    tx: &mut sqlx::SqliteConnection,
+    id: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM message_task_delegations d WHERE d.task_id=?
+           AND (EXISTS(SELECT 1 FROM manual_workflows w WHERE w.message_id=d.source_message_id)
+             OR EXISTS(SELECT 1 FROM automation_firings f WHERE f.message_id=d.source_message_id)))",
+    )
+    .bind(id)
+    .fetch_one(tx)
+    .await
+}
+
 /// Append `event` as a system message in `conversation` on the writer's own
 /// transaction, at `now`, under the optional `thread_root`. Returns the appended
 /// message's id as a [`CreatedEventMessageId`] for the mutation witness.
@@ -48,6 +64,7 @@ pub(crate) async fn append_task_event(
     // Ordinary task events can notify all online participants. Commission
     // events must remain visible without giving unrelated members another turn.
     let mut event = event.clone();
+    let mut assignment_wakes = None;
     if thread_root.is_some() {
         let mut meta: serde_json::Value =
             serde_json::from_str(&event.metadata).map_err(|_| corrupt("tasks.metadata"))?;
@@ -61,6 +78,13 @@ pub(crate) async fn append_task_event(
         {
             meta["commission_event"] = true.into();
             event.metadata = meta.to_string();
+        } else if matches!(
+            meta.get("subtype").and_then(|s| s.as_str()),
+            Some("task_claim" | "task_status")
+        ) && let Some(id) = meta.get("task_id").and_then(|v| v.as_str())
+            && is_workflow_step(tx, id).await.map_err(driver)?
+        {
+            assignment_wakes = Some(Vec::new());
         }
     }
     let message_id = new_message_id()?;
@@ -98,6 +122,7 @@ pub(crate) async fn append_task_event(
         .await
         .map_err(driver)?;
     Ok(TaskCommittedEventMessage {
+        assignment_wakes,
         id: CreatedEventMessageId::parse(message_id)
             .map_err(|_| corrupt("task_event.message_id"))?,
         conversation_id: conversation.clone(),

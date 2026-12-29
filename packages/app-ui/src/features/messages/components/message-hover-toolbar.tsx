@@ -2,6 +2,7 @@ import { type FocusEvent, useCallback, useState } from "react";
 import {
   ArrowUpRightIcon,
   MembersIcon,
+  LayersIcon,
   AddReactionIcon,
   BookmarkIcon,
   ReplyIcon,
@@ -27,6 +28,7 @@ export function MessageHoverToolbar({
   onReply,
   onHandoff,
   onDelegate,
+  onInspect,
   onStartThread,
   saved,
   onSave,
@@ -37,6 +39,7 @@ export function MessageHoverToolbar({
   onReply?: () => void;
   onHandoff?: () => void;
   onDelegate?: () => void;
+  onInspect?: () => void;
   onStartThread?: () => void;
   saved: boolean;
   onSave?: () => void;
@@ -72,6 +75,13 @@ export function MessageHoverToolbar({
             (shown || focusWithin ? "pointer-events-auto opacity-100" : "opacity-0")
           }
         >
+          {onInspect && (
+            <ActionButton
+              icon={<LayersIcon className="size-3.5" aria-hidden />}
+              label={t("agents.inspectReply")}
+              onClick={onInspect}
+            />
+          )}
           {onHandoff && (
             <ActionButton
               icon={<ArrowUpRightIcon className="size-3.5" aria-hidden />}

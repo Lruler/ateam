@@ -1,3 +1,6 @@
+import "./task-review.css";
+import { copy } from "@/features/workspaces/delivery-model";
+import { reviewEvidence } from "../model/review-evidence";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiPaths, type MessageSendAck, type TaskDetailDto } from "@ateam/shared";
@@ -22,20 +25,39 @@ export function TaskReview({
   detail,
   disabled,
   reference,
+  missingReference = false,
   onClear,
   onInteracting,
 }: {
   detail: TaskDetailDto;
   disabled: boolean;
   reference?: LineReference | null;
+  missingReference?: boolean;
   onClear?: () => void;
   onInteracting?: (active: boolean) => void;
 }) {
   const history = useTaskHistory(detail.id);
-  const target = useTaskPrivateWorkTarget(detail);
+  const projectTarget = useTaskPrivateWorkTarget(detail);
   const nav = useNav();
   const qc = useQueryClient();
   const pairs = useDirectPairs();
+  const direct =
+    detail.place.kind === "direct_pair"
+      ? pairs.find((p) => p.conversation_id === detail.place.conversation_id && !p.read_only)
+      : undefined;
+  const target =
+    projectTarget ??
+    (direct &&
+    direct.counterpart.status === "active" &&
+    direct.counterpart.kind === "agent" &&
+    detail.assignee?.type === "agent" &&
+    detail.assignee.id === direct.counterpart.id
+      ? { agentId: detail.assignee.id, agentName: detail.assignee.name, canMessage: true }
+      : null);
+  const [selection, select] = useState<{ version: string; items: number[] }>({
+    version: "",
+    items: [],
+  });
   const anchor = useRef<HTMLElement>(null);
   const lock = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -49,6 +71,17 @@ export function TaskReview({
   const records =
     (head && "delivery_records" in head.meta ? head.meta.delivery_records : null) ?? [];
   const report = head && "submission_report" in head.meta ? head.meta.submission_report : undefined;
+  const prior = head && "prior_report" in head.meta ? head.meta.prior_report : undefined;
+  const waiting = head && "waiting_tasks" in head.meta ? head.meta.waiting_tasks : undefined;
+  const usage = head && "linked_usage" in head.meta ? head.meta.linked_usage : undefined;
+  const evidence = reviewEvidence(report?.body ?? "", prior?.body, records);
+  const selected = selection.version === version ? selection.items : [];
+  const missing = evidence.flatMap((e, i) => (e.state === "missing" ? [i] : []));
+  const chosen = selected.length ? selected : missing;
+  const feedback =
+    copy("请补充以下项目的验证记录", "Please provide evidence for these items") +
+    String.fromCharCode(10) +
+    chosen.map((index) => "• " + evidence[index]!.text).join(String.fromCharCode(10));
   const decision = head && "review_of" in head.meta ? head.meta.review_of : null;
   const pending = head && "pending_notice" in head.meta ? head.meta.pending_notice : null;
   const failed =
@@ -73,6 +106,9 @@ export function TaskReview({
     head.meta.task_assignee?.id === detail.assignee?.id &&
     head.meta.task_assignee?.type === detail.assignee?.type &&
     head.meta.task_title === detail.title;
+  const submission = entries.find(
+    (e) => e.meta.subtype === "task_status" && e.meta.task_status === "in_review",
+  );
   const round = entries.filter(
     (e) => e.meta.subtype === "task_status" && e.meta.task_status === "in_review",
   ).length;
@@ -97,6 +133,7 @@ export function TaskReview({
       return;
     lastRef.current = reference;
     setDraft((current) => current ?? { event: version, agentId: target.agentId, reason: "" });
+    anchor.current?.scrollIntoView({ block: "nearest" });
     input.current?.focus();
   }, [reference, version, live, target?.canMessage, target?.agentId, saving, mismatch]);
   useEffect(() => {
@@ -105,6 +142,7 @@ export function TaskReview({
   }, [saving, live, mismatch, !!draft, onInteracting]);
   const discard = () => {
     setDraft(null);
+    select({ version: "", items: [] });
     onClear?.();
   };
   const line = reference
@@ -115,7 +153,16 @@ export function TaskReview({
       })
     : "";
 
-  if (!report && !records.length && !reviewing && !reviewed && !failed && !saving && !error)
+  if (
+    detail.status !== "done" &&
+    !report &&
+    !records.length &&
+    !reviewing &&
+    !reviewed &&
+    !failed &&
+    !saving &&
+    !error
+  )
     return null;
   function refresh() {
     for (const queryKey of [
@@ -123,13 +170,14 @@ export function TaskReview({
       taskHistoryKey(detail.id),
       ["tasks"],
       ["message-delegations"],
-      ...(target ? [["workspaces", target.workspaceId, "team-activity"]] : []),
+      ...(target ? [["agents", target.agentId, "bot-index", getCurrentUserId()]] : []),
+      ...(projectTarget ? [["workspaces", projectTarget.workspaceId, "team-activity"]] : []),
     ])
       void qc.invalidateQueries({ queryKey });
   }
   async function notify(notice: Notice) {
     if (getCurrentUserId() !== notice.user || notice.agent !== target?.agentId) return;
-    const pair = findAgentDirectPair(pairs, notice.agent);
+    const pair = direct ?? findAgentDirectPair(pairs, notice.agent);
     const path = pair
       ? apiPaths.channelMessages(pair.conversation_id)
       : apiPaths.agentDirectMessages(notice.agent);
@@ -147,6 +195,7 @@ export function TaskReview({
       void qc.invalidateQueries({ queryKey: messagesKey(ack.message.conversation_id) });
       void qc.invalidateQueries({ queryKey: taskHistoryKey(detail.id) });
       setSent(notice.event);
+      void qc.invalidateQueries({ queryKey: ["agents", notice.agent, "bot-index", notice.user] });
     } catch {
       refresh();
     }
@@ -164,7 +213,12 @@ export function TaskReview({
       !reviewing
     )
       return;
-    if (message && (!target?.canMessage || (reference && reference.recipient !== target.agentId)))
+    if (
+      message &&
+      (missingReference ||
+        !target?.canMessage ||
+        (reference && reference.recipient !== target.agentId))
+    )
       return;
     const notice =
       target?.canMessage && message
@@ -212,6 +266,26 @@ export function TaskReview({
     lock.current = true;
     setSaving(true);
     try {
+      // Receipt deletion and message insertion share one transaction. Only a
+      // still-current pending receipt authorizes replay with its original key.
+      const latest = await history.refetch();
+      const meta = latest.data?.[0]?.meta;
+      const receipt = meta && "pending_notice" in meta ? meta.pending_notice : null;
+      if (
+        latest.isError ||
+        !meta ||
+        !("review_of" in meta) ||
+        meta.review_of !== failed.event ||
+        meta.task_status !== "in_progress" ||
+        receipt?.id !== failed.id ||
+        receipt.agent !== failed.agent ||
+        receipt.user !== getCurrentUserId() ||
+        receipt.body !== failed.body
+      ) {
+        setError(t(latest.isError ? "tasks.reviewFailure" : "tasks.reviewStale"));
+        refresh();
+        return;
+      }
       await notify(failed);
     } finally {
       setSaving(false);
@@ -231,8 +305,109 @@ export function TaskReview({
           {error}
         </p>
       )}
+      {usage && (
+        <div
+          className="rv-round"
+          title={copy(
+            "只计算你明确关联此任务的请求，缓存已包含在输入中",
+            "Only your explicitly linked turns. Input includes cache.",
+          )}
+        >
+          ✧ {copy("关联用量", "Linked usage")} ·{" "}
+          {usage.measured
+            ? usage.tokens.toLocaleString(localeTag) + " tokens"
+            : copy("未上报", "Not reported")}{" "}
+          · {usage.measured}/{usage.turns} {copy("轮有记录", "turns measured")}
+        </div>
+      )}
+      {reviewing && current && !mismatch && !history.isError && (
+        <div className="rv-evidence">
+          <div className="rv-title">
+            <strong>{copy("本轮交付", "Submission")}</strong>
+            <span>
+              {submission && "actor" in submission.meta && submission.meta.actor.name
+                ? copy("提交人 ", "Submitted by ") + submission.meta.actor.name + " · "
+                : null}
+              {records.length
+                ? copy(`${records.length} 份留存记录`, `${records.length} saved records`)
+                : report
+                  ? copy("Agent 报告", "Agent report")
+                  : copy("未附独立验证记录", "No separate evidence")}
+            </span>
+          </div>
+          {prior && report && (
+            <p>
+              {prior.body === report.body
+                ? copy("报告文字与上轮一致", "Report text unchanged")
+                : copy("本轮报告已更新，可对照上轮原文", "Updated report · compare previous text")}
+            </p>
+          )}
+          {evidence.length > 0 && !draft && (
+            <div>
+              {evidence.map((item, index) => (
+                <label key={index} className="rv-check">
+                  {target?.canMessage && (
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={selected.includes(index)}
+                      aria-label={copy("选择退回项", "Request revision for") + " · " + item.text}
+                      onChange={(event) =>
+                        select({
+                          version: version!,
+                          items: event.target.checked
+                            ? [...selected, index]
+                            : selected.filter((i) => i !== index),
+                        })
+                      }
+                    />
+                  )}
+                  <span dir="auto">{item.text}</span>
+                  <small data-state={item.state}>
+                    {item.change === "omitted"
+                      ? copy("本轮未提及 · ", "Not addressed · ")
+                      : item.change === "new"
+                        ? copy("新增 · ", "New · ")
+                        : item.change === "updated"
+                          ? copy("更新 · ", "Changed · ")
+                          : ""}
+                    {item.state === "missing"
+                      ? copy("未完成", "Open")
+                      : item.state === "claimed"
+                        ? copy("自述完成", "Reported")
+                        : item.artifact?.kind === "commit"
+                          ? copy("提交记录", "Commit")
+                          : copy("文件记录", "File")}
+                  </small>
+                </label>
+              ))}
+            </div>
+          )}
+          {!!waiting?.length && (
+            <p>
+              {copy("通过后可继续检查依赖", "Recheck dependencies on approval")} ·{" "}
+              {waiting.map((w) => "#" + w.number + " " + w.title).join("、")}
+            </p>
+          )}
+          {draft && (
+            <p>
+              {copy("退回给", "Return to")} {target?.agentName} ·{" "}
+              {copy(
+                "反馈通过私聊发送，其他分支保持不变",
+                "Private feedback · other branches stay unchanged",
+              )}
+            </p>
+          )}
+        </div>
+      )}
+      {prior && (
+        <details className="tw-retained">
+          <summary>{copy("上轮报告", "Previous report")}</summary>
+          <p className="whitespace-pre-wrap break-words">{prior.body}</p>
+        </details>
+      )}
       {report && (
-        <details className="tw-retained" open={reviewing}>
+        <details className="tw-retained" open={reviewing && !evidence.length}>
           <summary>{t("teamWork.botArtifact")}</summary>
           <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{report.body}</p>
         </details>
@@ -267,6 +442,7 @@ export function TaskReview({
           </Button>
         </div>
       )}
+      {!reviewing && error && <p role="alert">{error}</p>}
       {reviewing ? (
         history.isPending ? (
           <span>{t("common.loading")}</span>
@@ -292,7 +468,11 @@ export function TaskReview({
               <MagicMark />
               {t("tasks.reviewRound", {
                 round: Math.max(round, 1),
-                time: new Date(head.createdAt).toLocaleString(localeTag),
+                time: new Date(
+                  entries.find(
+                    (e) => e.meta.subtype === "task_status" && e.meta.task_status === "in_review",
+                  )?.createdAt ?? head.createdAt,
+                ).toLocaleString(localeTag),
               })}
             </strong>
             {draft && target ? (
@@ -300,6 +480,11 @@ export function TaskReview({
                 {line && (
                   <div className="rv-reference">
                     <span dir="auto">{line}</span>
+                    {missingReference && (
+                      <span role="alert" className="text-error">
+                        {t("tasks.reviewStale")}
+                      </span>
+                    )}
                     <button
                       type="button"
                       disabled={busy}
@@ -314,7 +499,7 @@ export function TaskReview({
                   ref={input}
                   autoFocus
                   value={draft.reason}
-                  maxLength={2000}
+                  maxLength={Math.max(2000, draft.reason.length)}
                   disabled={busy}
                   placeholder={t("tasks.reviewReason", { agent: target.agentName })}
                   aria-label={t("tasks.reviewReason", { agent: target.agentName })}
@@ -328,10 +513,20 @@ export function TaskReview({
                   }}
                   onChange={(e) => setDraft({ ...draft, reason: e.target.value })}
                 />
+                {draft.reason.length > 2000 && (
+                  <p role="alert">
+                    {copy(
+                      "反馈超过 2,000 字，请精简后再发送",
+                      "Shorten feedback to 2,000 characters",
+                    )}
+                  </p>
+                )}
                 <div className="rv-decisions flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    disabled={busy || !draft.reason.trim()}
+                    disabled={
+                      busy || missingReference || !draft.reason.trim() || draft.reason.length > 2000
+                    }
                     onClick={() => void decide("in_progress", draft.reason.trim())}
                   >
                     {t("tasks.reviewNotify", { agent: target.agentName })}
@@ -339,7 +534,7 @@ export function TaskReview({
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={busy || !!draft.reason.trim()}
+                    disabled={busy}
                     onClick={() => void decide("in_progress")}
                   >
                     {t("tasks.reviewSkip")}
@@ -360,7 +555,7 @@ export function TaskReview({
                 )}
                 <Button
                   size="sm"
-                  disabled={busy || !!failed || report?.available === false}
+                  disabled={busy || !!failed || selected.length > 0 || report?.available === false}
                   onClick={() => void decide("done")}
                 >
                   <CheckIcon aria-hidden className="size-4" />
@@ -372,31 +567,43 @@ export function TaskReview({
                   disabled={busy || !!failed}
                   onClick={() =>
                     target?.canMessage
-                      ? setDraft({ event: version!, agentId: target.agentId, reason: "" })
+                      ? setDraft({
+                          event: version!,
+                          agentId: target.agentId,
+                          reason: chosen.length ? feedback : "",
+                        })
                       : void decide("in_progress")
                   }
                 >
                   <ReplyIcon aria-hidden className="size-4" />
-                  {t(target?.canMessage ? "tasks.reviewReturn" : "tasks.reviewSkip")}
+                  {target?.canMessage && chosen.length
+                    ? (selected.length
+                        ? copy("退回所选", "Return selected")
+                        : copy("只退回缺项", "Return missing items")) +
+                      " · " +
+                      chosen.length
+                    : t(target?.canMessage ? "tasks.reviewReturn" : "tasks.reviewSkip")}
                 </Button>
               </div>
             )}
           </>
         )
       ) : (
-        reviewed &&
+        (reviewed || (detail.status === "done" && !!head && current)) &&
         !failed && (
           <div role="status" className="flex flex-wrap gap-2 items-center justify-between">
             <strong>
               {t(
                 detail.status === "done"
-                  ? "tasks.reviewPassed"
+                  ? reviewed
+                    ? "tasks.reviewPassed"
+                    : "tasks.done"
                   : sent && sent === decision
                     ? "tasks.reviewSent"
                     : "tasks.reviewReturned",
               )}
             </strong>
-            {target && detail.status === "done" && (
+            {target && detail.status === "done" && head && !history.isError && (
               <Button
                 size="xs"
                 variant="soft"
@@ -405,10 +612,32 @@ export function TaskReview({
                     routes.work() +
                       "?" +
                       new URLSearchParams({
-                        project: target.workspaceId,
                         view: "rules",
-                        channel: target.channelId,
-                        source: target.agentId,
+                        compose: "1",
+                        executor: target.agentId,
+                        reuse: detail.id,
+                        revision: head.id,
+                        project: projectTarget?.workspaceId ?? "",
+                      }),
+                  )
+                }
+              >
+                {copy("下次照这样做", "Repeat as automation")}
+              </Button>
+            )}
+            {projectTarget && detail.status === "done" && (
+              <Button
+                size="xs"
+                variant="soft"
+                onClick={() =>
+                  nav.go(
+                    routes.work() +
+                      "?" +
+                      new URLSearchParams({
+                        project: projectTarget.workspaceId,
+                        view: "rules",
+                        channel: projectTarget.channelId,
+                        source: projectTarget.agentId,
                         example: String(detail.task_number),
                         fromTask: detail.id,
                       }),

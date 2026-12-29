@@ -18,6 +18,7 @@ import { MiniIconButton } from "@/features/tasks/components/mini-icon-button";
 import {
   TaskPrivateEvidenceAction,
   TaskPrivateMessageAction,
+  useTaskPrivateWorkTarget,
 } from "@/features/tasks/components/task-private-work";
 import { SidePanelHeader, SidePanelHeaderTitle } from "@/components/layout/side-panel-header";
 import { useThreadRoot } from "@/features/channels/message-window";
@@ -34,8 +35,11 @@ import { useTaskDetail } from "@/features/tasks/hooks/hooks";
 import { TaskReview } from "@/features/tasks/components/task-review";
 import { TaskHistorySection } from "@/features/tasks/components/task-history-section";
 import { EventPerson } from "@/features/tasks/components/task-event-person";
-import { TaskDetailFiles } from "@/features/tasks/components/task-detail-files";
-import { useTaskExecutionEvidence } from "@/features/tasks/hooks/use-task-execution-evidence";
+import { TaskDetailFiles, type LineReference } from "@/features/tasks/components/task-detail-files";
+import {
+  canReferenceChange,
+  useTaskExecutionEvidence,
+} from "@/features/tasks/hooks/use-task-execution-evidence";
 import {
   classifyTaskDetailFailure,
   resolveTaskDetailView,
@@ -91,6 +95,7 @@ export function TaskDetailPanel({
 
   const canWrite = useCanWriteTaskDetail(painted);
   const [draftField, setEditingField] = useState<EditingField>(null);
+  const [reviewActive, setReviewActive] = useState(false);
   const editingField = canWrite ? draftField : null;
   // Snap back to read mode whenever the pane opens onto a different task (or
   // closes) so a stale inline draft never bleeds across tasks. Keys on the ID,
@@ -104,12 +109,14 @@ export function TaskDetailPanel({
   // the cleanup clears it on unmount so a torn-down pane never leaves the gate
   // stuck closed.
   useEffect(() => {
-    onEditingChange(editingField !== null);
-  }, [editingField, onEditingChange]);
+    onEditingChange(editingField !== null || reviewActive);
+  }, [editingField, reviewActive, onEditingChange]);
   useEffect(() => () => onEditingChange(false), [onEditingChange]);
 
   const links =
-    painted && editingField === null ? <TaskContextLinks detail={painted} onJump={onJump} /> : null;
+    painted && editingField === null && !reviewActive ? (
+      <TaskContextLinks detail={painted} onJump={onJump} />
+    ) : null;
 
   return (
     <aside
@@ -150,6 +157,8 @@ export function TaskDetailPanel({
       </SidePanelHeader>
       <PaneContent
         view={view}
+        onReviewChange={setReviewActive}
+        reviewActive={reviewActive}
         editingField={editingField}
         onEditField={canWrite ? setEditingField : undefined}
         onStopEditing={() => setEditingField(null)}
@@ -168,6 +177,8 @@ export function TaskDetailPanel({
 function PaneContent({
   view,
   editingField,
+  reviewActive,
+  onReviewChange,
   onEditField,
   onStopEditing,
   onRetry,
@@ -175,6 +186,8 @@ function PaneContent({
 }: {
   view: TaskDetailView;
   editingField: EditingField;
+  reviewActive: boolean;
+  onReviewChange: (active: boolean) => void;
   onEditField?: (field: Exclude<EditingField, null>) => void;
   onStopEditing: () => void;
   onRetry: () => void;
@@ -207,7 +220,10 @@ function PaneContent({
             </div>
           )}
           <PaneBody
+            key={view.detail.id}
             detail={view.detail}
+            reviewActive={reviewActive}
+            onReviewChange={onReviewChange}
             editingField={editingField}
             onEditField={onEditField}
             onStopEditing={onStopEditing}
@@ -283,6 +299,8 @@ function PaneStatePanel({
 function PaneBody({
   detail,
   editingField,
+  reviewActive,
+  onReviewChange,
   onEditField,
   onStopEditing,
   links,
@@ -291,6 +309,8 @@ function PaneBody({
    *  no "paint the card's summary while the real values arrive" window. */
   detail: TaskDetailDto;
   editingField: EditingField;
+  reviewActive: boolean;
+  onReviewChange: (active: boolean) => void;
   onEditField?: (field: Exclude<EditingField, null>) => void;
   onStopEditing: () => void;
   links: ReactNode;
@@ -298,14 +318,29 @@ function PaneBody({
   // Title/content, status and assignee share ONE local write slot: while any is
   // open or in flight the others go inert (see `useTaskWriteSlot`).
   const slot = useTaskWriteSlot(detail.id, editingField);
-  const { busy } = slot;
+  const busy = slot.busy || reviewActive;
   const rows = useTaskMetaRows({
     view: detail,
     canWrite: !!onEditField,
     accentDone: true,
     ...slot,
+    busy,
   });
   const evidence = useTaskExecutionEvidence(detail);
+  const [reference, refer] = useState<LineReference | null>(null);
+  const privateTarget = useTaskPrivateWorkTarget(detail);
+  const canQuote = !!onEditField && detail.status === "in_review" && privateTarget?.canMessage;
+  // A deleted or replaced record must not silently change the selected feedback target.
+  const missing =
+    !!reference &&
+    (!canQuote ||
+      reference.recipient !== privateTarget?.agentId ||
+      !evidence.changes.some(
+        (change) =>
+          change.id === reference.record &&
+          change.path === reference.path &&
+          canReferenceChange(change, reference.recipient),
+      ));
 
   return (
     <div className="task-detail-body" data-scroll-root>
@@ -348,7 +383,14 @@ function PaneBody({
       </div>
       {links}
       {onEditField && (
-        <TaskReview key={detail.id} detail={detail} disabled={busy || editingField !== null} />
+        <TaskReview
+          detail={detail}
+          disabled={slot.busy}
+          onInteracting={onReviewChange}
+          reference={reference}
+          missingReference={missing}
+          onClear={() => refer(null)}
+        />
       )}
 
       <section className="task-detail-section">
@@ -408,6 +450,9 @@ function PaneBody({
 
       <TaskDetailFiles
         {...evidence}
+        reference={reference}
+        recipient={privateTarget?.agentId}
+        onReference={canQuote && !slot.busy ? refer : undefined}
         onRetry={() => void evidence.refetch()}
         actions={<TaskPrivateEvidenceAction detail={detail} disabled={busy} />}
       />

@@ -28,9 +28,9 @@ export const agentSections = (): ReadonlyArray<SectionItem> => [
   },
   {
     id: "schedules",
-    label: t("agents.schedules"),
+    label: t("teamWork.rules") + " ↗",
     icon: AlarmIcon,
-    hint: "Cron / interval / one-shot wakeups.",
+    hint: t("teamWork.rules"),
   },
   {
     id: "settings",

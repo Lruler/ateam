@@ -35,7 +35,7 @@ pub struct CommittedScheduleWake {
     pub owner: AgentId,
     pub placement: ScheduleWakePlacement,
     pub message_id: MessageId,
-    pub assignment: Option<(MessageId, Value)>,
+    pub assignments: Vec<(MessageId, Value, Option<AgentId>)>,
     pub message: Value,
 }
 
@@ -199,7 +199,7 @@ where
         let mut tx = self.pool.begin_with(BEGIN).await.map_err(failure)?;
         if ctx.claimed.id.as_str().starts_with("rule.")
             && sqlx::query_scalar::<_, i64>(
-                "SELECT 1 FROM bot_attempts WHERE schedule_id=? AND planned_at=?",
+                "SELECT 1 FROM bot_attempts WHERE schedule_id=?1 AND planned_at=?2 UNION ALL SELECT 1 FROM automation_firings WHERE schedule_id=?1 AND planned_at=?2",
             )
             .bind(ctx.claimed.id.as_str())
             .bind(ctx.claimed.scheduled_fire_at)
@@ -327,52 +327,103 @@ where
         let delivery_allowed = conversation_allows_delivery(&mut tx, conversation)
             .await
             .map_err(failure)?;
-        let assignment = match dispatch(
+        let tasks = match super::automation::workflow::dispatch(
             &mut tx,
             ctx.claimed.id.as_str(),
-            ctx.claimed.scheduled_fire_at,
-            message_id.as_str(),
-            owner,
             conversation,
+            message_id.as_str(),
             ctx.claimed.delivery.message.as_str(),
             created_at,
         )
         .await?
         {
-            Dispatch::Ordinary => None,
-            Dispatch::Task { witness, stage, version } if delivery_allowed => {
-                // Keep the public attempt coordinates with the group message.
-                // Removing the agent can cascade through rules and bot_runs.
-                if let Some(root) = &witness.thread_root_id {
-                    metadata["commission"] = json!({
-                        "workspace": witness.board.workspace_id().map(|w| w.as_str()),
-                        "run": root.as_str(),
-                        "stage": stage,
-                        "version": version,
-                    });
-                    sqlx::query("UPDATE messages SET metadata=? WHERE id=?")
-                        .bind(metadata.to_string())
-                        .bind(message_id.as_str())
-                        .execute(&mut *tx)
-                        .await
-                        .map_err(failure)?;
-                }
-                let event = &witness.event_message;
-                let id = MessageId::parse(event.id.as_str()).map_err(failure)?;
-                let meta: Value = serde_json::from_str(&event.message.metadata).map_err(failure)?;
-                Some((
-                    id.clone(),
-                    json!({"id":id.as_str(),"conversation_id":conversation.as_str(),"from_kind":"system","from_agent_id":null,"from_user_id":null,"author":null,"content":event.message.content,"metadata":meta,"attachments":null,"reactions":null,"seq":event.seq,"created_at":event.created_at,"thread_root_id":event.thread_root_id.as_ref().map(|id|id.as_str()),"linked_task":null}),
-                ))
+            Some(tasks) if delivery_allowed && !tasks.is_empty() => {
+                metadata["workflow_steps"] = json!(tasks.len());
+                sqlx::query("UPDATE messages SET metadata=? WHERE id=?")
+                    .bind(metadata.to_string())
+                    .bind(message_id.as_str())
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(failure)?;
+                tasks
             }
-            _ => {
+            Some(_) => {
                 return Err(ScheduleWakeTargetUnavailable::ObsoleteRule {
                     target: conversation.clone(),
                 }
                 .into());
             }
+            None => match dispatch(
+                &mut tx,
+                ctx.claimed.id.as_str(),
+                ctx.claimed.scheduled_fire_at,
+                message_id.as_str(),
+                owner,
+                conversation,
+                ctx.claimed.delivery.message.as_str(),
+                created_at,
+            )
+            .await?
+            {
+                Dispatch::Ordinary => vec![],
+                Dispatch::Task {
+                    witness,
+                    stage,
+                    version,
+                } if delivery_allowed => {
+                    // Keep the public attempt coordinates with the group message.
+                    // Removing the agent can cascade through rules and bot_runs.
+                    if let Some(root) = &witness.thread_root_id {
+                        metadata["commission"] = json!({
+                            "workspace": witness.board.workspace_id().map(|w| w.as_str()),
+                            "run": root.as_str(),
+                            "stage": stage,
+                            "version": version,
+                        });
+                        sqlx::query("UPDATE messages SET metadata=? WHERE id=?")
+                            .bind(metadata.to_string())
+                            .bind(message_id.as_str())
+                            .execute(&mut *tx)
+                            .await
+                            .map_err(failure)?;
+                    }
+                    vec![(*witness, true)]
+                }
+                _ => {
+                    return Err(ScheduleWakeTargetUnavailable::ObsoleteRule {
+                        target: conversation.clone(),
+                    }
+                    .into());
+                }
+            },
         };
-        if delivery_allowed && assignment.is_none() {
+        let mut assignments = Vec::new();
+        for (witness, ready) in tasks {
+            let recipient=match witness.assignee {
+                Some(ateam_backend_core::conversation_messaging::messaging::task::TaskEventAssignee::Agent{id,..}) if ready=>Some(id),
+                _=>None,
+            };
+            let event = &witness.event_message;
+            let id = MessageId::parse(event.id.as_str()).map_err(failure)?;
+            let meta: Value = serde_json::from_str(&event.message.metadata).map_err(failure)?;
+            assignments.push((
+                    id.clone(),
+                    json!({"id":id.as_str(),"conversation_id":conversation.as_str(),"from_kind":"system","from_agent_id":null,"from_user_id":null,"author":null,"content":event.message.content,"metadata":meta,"attachments":null,"reactions":null,"seq":event.seq,"created_at":event.created_at,"thread_root_id":event.thread_root_id.as_ref().map(|id|id.as_str()),"linked_task":null}),
+                    recipient,
+                ));
+        }
+        if ctx.claimed.id.as_str().starts_with("rule.") {
+            sqlx::query(
+                "INSERT INTO automation_firings(schedule_id,planned_at,message_id) VALUES(?,?,?)",
+            )
+            .bind(ctx.claimed.id.as_str())
+            .bind(ctx.claimed.scheduled_fire_at)
+            .bind(message_id.as_str())
+            .execute(&mut *tx)
+            .await
+            .map_err(failure)?;
+        }
+        if delivery_allowed && assignments.is_empty() {
             sqlx::query("INSERT INTO conversation_inboxes(conversation_id,agent_id,message_id,delivered_at,delivery_kind,created_at) VALUES(?,?,?,NULL,'turn',?)")
             .bind(conversation.as_str())
             .bind(owner.as_str())
@@ -385,7 +436,7 @@ where
         tx.commit().await.map_err(failure)?;
 
         Ok(CommittedScheduleWake {
-            assignment,
+            assignments,
             conversation: conversation.clone(),
             owner: owner.clone(),
             message_id: message_id.clone(),
@@ -517,7 +568,7 @@ where
         }
         tx.commit().await.map_err(PersistenceFailure::from_source)?;
         Ok(Some(CommittedScheduleWake {
-            assignment: None,
+            assignments: vec![],
             conversation: home.clone(),
             owner: owner.clone(),
             placement: ScheduleWakePlacement::Workspace,

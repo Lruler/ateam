@@ -198,14 +198,24 @@ impl ConversationActivityEvent {
 pub struct ActivityPageRequest {
     limit: u16,
     before: Option<ActivityBefore>,
+    turns_only: bool,
 }
 
 impl ActivityPageRequest {
     pub fn new(limit: u16, before: Option<ActivityBefore>) -> Result<Self, InvalidActivityLimit> {
         (1..=200)
             .contains(&limit)
-            .then_some(Self { limit, before })
+            .then_some(Self { limit, before, turns_only: false })
             .ok_or(InvalidActivityLimit)
+    }
+
+    pub const fn with_turns_only(mut self, turns_only: bool) -> Self {
+        self.turns_only = turns_only;
+        self
+    }
+
+    pub const fn turns_only(self) -> bool {
+        self.turns_only
     }
 
     pub const fn limit(self) -> u16 {
@@ -569,7 +579,105 @@ impl AgentActivityPage {
         self.next_before
     }
 }
+/// Material visible at inspection time, scoped by the same activity and
+/// conversation gates as the original feeds. Never expose a native session id.
+#[derive(Debug, serde::Serialize)]
+pub struct TurnContext {
+    pub anchor: i64,
+    pub agent_id: String,
+    pub scope: &'static str,
+    pub session: &'static str,
+    pub complete: bool,
+    pub first_at: i64,
+    pub last_at: i64,
+    pub partial: bool,
+    pub received: u64,
+    pub inputs: Vec<TurnInput>,
+    pub tools: Vec<TurnTool>,
+    pub calls: Vec<TurnCall>,
+    pub compactions: u32,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct TurnInput {
+    pub message_id: String,
+    pub channel: Option<String>,
+    pub direct: bool,
+    pub sender: Option<String>,
+    pub kind: &'static str,
+    pub excerpt: String,
+    pub truncated: bool,
+    pub historical: bool,
+    pub attachments: Vec<String>,
+    pub task_number: Option<i64>,
+    pub handoffs: Vec<TurnHandoff>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct TurnHandoff {
+    pub number: i64,
+    pub truncated: bool,
+    pub excerpt: String,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct TurnTool {
+    pub name: String,
+    pub count: u32,
+}
+
+/// No native arguments, raw tool ids or command output.
+#[derive(Debug, serde::Serialize)]
+pub struct TurnCall {
+    pub name: String,
+    pub at: i64,
+    pub outcome: Option<&'static str>,
+    pub elapsed_ms: Option<i64>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct ChatTurn {
+    pub agent_id: String,
+    pub name: String,
+    pub shared: bool,
+    pub anchor: i64,
+    pub at: i64,
+    pub complete: bool,
+    pub usage: Option<crate::host_runtime::runtime_event::TurnTokenUsage>,
+    // Public activity ids only, never private inbox ids. A live anchor
+    // changes as tools run, but a receipt still selects the same turn.
+    pub receipts: Vec<i64>,
+    pub replies: Vec<String>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct ChatTurnPage {
+    pub conversation_id: String,
+    pub turns: Vec<ChatTurn>,
+    pub next_before_id: Option<i64>,
+}
+
 pub trait AgentActivityReadPort: Send + Sync {
+    fn chat_turns(
+        &self,
+        viewer: &UserId,
+        conversation: &ConversationId,
+        before: Option<ActivityEventId>,
+        reply: Option<&super::super::MessageId>,
+    ) -> impl Future<
+        Output = Result<ChatTurnPage, crate::foundation::persistence::PersistenceFailure>,
+    > + Send;
+
+    fn read_turn_context(
+        &self,
+        viewer: &UserId,
+        agent: &AgentId,
+        conversation: Option<&ConversationId>,
+        anchor: ActivityEventId,
+    ) -> impl Future<
+        Output = Result<Option<TurnContext>, crate::foundation::persistence::PersistenceFailure>,
+    > + Send;
+
     fn read_agent_activity(
         &self,
         viewer: &UserId,

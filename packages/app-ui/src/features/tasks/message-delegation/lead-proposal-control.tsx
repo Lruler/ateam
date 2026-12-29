@@ -153,7 +153,7 @@ export function LeadProposalControl({
             <>
               <ul>
                 {proposal.map((line) => (
-                  <li key={line.agent_id}>
+                  <li key={line.step_id ?? line.agent_id}>
                     <b>
                       {agents.find((x) => x.id === line.agent_id)?.display_name ||
                         agents.find((x) => x.id === line.agent_id)?.name}

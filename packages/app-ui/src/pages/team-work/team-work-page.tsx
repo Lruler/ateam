@@ -24,14 +24,10 @@ import { ExecutionBoard, MemberDirectory, RunRecord } from "./execution-board";
 import { activeProjects, teamRoster } from "./team-work-model";
 import { DeliveryReview } from "./delivery-review";
 import { useDirectPairs, findAgentDirectPair } from "@/features/direct-pairs/hooks";
-import { ReviewInbox } from "./review-inbox";
-import { ActionQueue } from "./bot-queue";
 import { AutomationDesk } from "./automation-desk";
 import "./team-work.css";
-import "./delivery-center.css";
 
 const views = {
-  inbox: "teamWork.inbox",
   work: "teamWork.execution",
   changes: "taskPage.deliveryRecords",
   rules: "teamWork.rules",
@@ -101,44 +97,38 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
   const project = choices.find((item) => item.id === requested);
   const missingScope = !!requested && projects.isSuccess && !project;
   const projectId = project?.id ?? null;
+  const view = params.get("view");
+  const active = view === "rules" || view === "changes" ? view : "work";
+  const changesView = active === "changes";
+  // In Automations the project is a filter. Editing can target a different team or a DM.
+  const rosterProject = active === "rules" ? null : projectId;
   const directory = useAgents({
-    enabled: !missingScope && !projectId && (requested === "" || projects.isSuccess),
+    enabled: !missingScope && !rosterProject && (requested === "" || projects.isSuccess),
   });
-  const members = useWorkspaceMemberLists(projectId);
+  const members = useWorkspaceMemberLists(rosterProject);
   const work = useQuery({
-    queryKey: ["workspaces", projectId, "team-activity"],
+    queryKey: ["workspaces", rosterProject, "team-activity"],
     queryFn: async ({ signal }) =>
-      ProjectWorkSchema.parse(await api(apiPaths.projectWork(projectId!), { signal })),
-    enabled: !!projectId,
-    refetchInterval: projectId ? 5000 : false,
+      ProjectWorkSchema.parse(await api(apiPaths.projectWork(rosterProject!), { signal })),
+    enabled: !!rosterProject,
+    refetchInterval: rosterProject ? 5000 : false,
     refetchOnWindowFocus: "always",
     retry: false,
   });
   const agents =
-    missingScope || (projectId ? members.isError || work.isError : directory.isError)
+    missingScope || (rosterProject ? members.isError || work.isError : directory.isError)
       ? []
-      : ((projectId ? members.data?.agents : directory.data) ?? []);
-  const source = projectId && !work.isError ? work.data : undefined;
+      : ((rosterProject ? members.data?.agents : directory.data) ?? []);
+  const source = rosterProject && !work.isError ? work.data : undefined;
   const rows = useMemo(() => teamRoster(agents, source), [agents, source]);
   const avatars = useAgentAvatarObjectUrls(agents);
-  const view = params.get("view");
-  const active = view === "inbox" || view === "rules" || view === "changes" ? view : "work";
-  const changesView = active === "changes";
   const requestedAgent = params.get("member");
   const selected = requestedAgent ? rows.find((r) => r.agent.id === requestedAgent) : undefined;
   const selectedId = selected?.agent.id;
   const choose = (scope: string | null, agent?: string, stage?: "in_review") => {
     const next = new URLSearchParams(search);
     next.set("project", scope ?? "");
-    for (const key of [
-      "view",
-      "source",
-      "channel",
-      "example",
-      "executor",
-      "taskReview",
-      "fromTask",
-    ])
+    for (const key of ["view", "source", "channel", "example", "executor", "fromTask"])
       next.delete(key);
     if (stage) next.set("stage", stage);
     else next.delete("stage");
@@ -149,21 +139,21 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
   const openTask = (id: string) => nav.go(studioTaskUrl(projectId ?? requested, id));
   const failed =
     (requested !== "" && projects.isError) ||
-    (projectId ? !changesView && (work.isError || members.isError) : directory.isError);
+    (rosterProject ? !changesView && (work.isError || members.isError) : directory.isError);
   const loading =
     (requested !== "" && projects.isPending) ||
-    (projectId ? !changesView && (!work.data || !members.data) : directory.isPending);
+    (rosterProject ? !changesView && (!work.data || !members.data) : directory.isPending);
   const retry = () => {
     if (projects.isError) void projects.refetch();
-    if (projectId) {
+    if (rosterProject) {
       void members.refetch();
       void work.refetch();
     } else if (directory.isError) void directory.refetch();
   };
   return (
     <div className="team-work" data-scroll-root>
-      <div className="tw-inner" data-studio={projectId ? active : undefined}>
-        {((!projectId && active !== "inbox") || active === "work" || active === "changes") && (
+      <div className="tw-inner" data-studio={projectId || active === "rules" ? active : undefined}>
+        {active !== "rules" && (
           <header className="tw-document-head">
             <h1>{t(views[active])}</h1>
             <div className="tw-context">
@@ -202,29 +192,12 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
           <div className="tw-blank" role="status">
             {t("common.loading")}
           </div>
-        ) : active === "inbox" ? (
-          <div className="bt-inbox" data-global={!projectId}>
-            <ActionQueue
-              project={projectId}
-              projects={choices.map((p) => p.id)}
-              agents={agents}
-              jump={onJump}
-            />
-            {projectId && (
-              <ReviewInbox
-                initial={params.get("taskReview")}
-                agents={agents}
-                project={projectId}
-                key={projectId}
-                onJump={onJump}
-              />
-            )}
-          </div>
-        ) : projectId && active === "rules" ? (
+        ) : active === "rules" ? (
           <AutomationDesk
+            projects={choices}
             jump={onJump}
             key={JSON.stringify([projectId, search])}
-            project={projectId}
+            project={projectId ?? ""}
             params={params}
             agents={agents}
           />
@@ -355,7 +328,7 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
                   </div>
                 </div>
                 <MemberMessage agent={selected.agent} />
-                {projectId && selected.agent.created_by_user_id === getCurrentUserId() && (
+                {selected.agent.created_by_user_id === getCurrentUserId() && (
                   <button
                     type="button"
                     className="tw-profile-link focus-outline"
@@ -364,7 +337,7 @@ function VisibleTeamWorkPage({ onJump, projectScope }: TeamWorkProps) {
                         routes.work() +
                           "?" +
                           new URLSearchParams({
-                            project: projectId,
+                            project: projectId ?? "",
                             view: "rules",
                             executor: selected.agent.id,
                           }),

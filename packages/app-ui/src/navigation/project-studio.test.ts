@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { NavigationLaunch } from "./launch";
 import {
   canonicalWorkUrl,
+  taskStage,
+  taskStageUrl,
   resolveStudioScope,
   scopedStudioUrl,
   studioTaskUrl,
@@ -77,8 +79,22 @@ it("keeps project B across a bare work link, an opened task and its dismissed de
   expect(scopedStudioUrl("work", "")).toBe("/work?project=");
   expect(resolveStudioScope({ ...base, known, search: "?project=", remembered: "a" })).toBe("");
 });
-it("keeps automation and review scope inside a selected project", () => {
+it("keeps automation scope inside a selected project", () => {
   expect(scopedStudioUrl("rules", "A/B")).toBe("/work?project=A%2FB&view=rules");
-  expect(scopedStudioUrl("inbox", "A/B")).toBe("/work?project=A%2FB&view=inbox");
-  expect(scopedStudioUrl("rules", "")).toBe("/work?project=");
+  expect(scopedStudioUrl("rules", "")).toBe("/work?project=&view=rules");
+});
+it("redirects saved review links without changing task or scope", () => {
+  expect(canonicalWorkUrl("/work", "?view=inbox&project=A%2FB&taskReview=t%2B1", "b")).toBe(
+    "/tasks?project=A%2FB&stage=in_review&task=t%2B1",
+  );
+  expect(canonicalWorkUrl("/work", "?view=inbox&project=", "b")).toBe(
+    "/tasks?project=&stage=in_review",
+  );
+  expect(canonicalWorkUrl("/work", "?view=inbox", "b")).toBe("/tasks?project=b&stage=in_review");
+});
+it("defaults to the full board and changes stage in the current scope", () => {
+  expect(taskStage("?stage=unknown")).toBe("all");
+  expect(taskStage("?stage=in_review&task=x")).toBe("in_review");
+  expect(taskStageUrl("?project=a&task=x", "done")).toBe("/tasks?project=a&stage=done");
+  expect(taskStageUrl("?stage=done&task=x&fullscreen=1", "all")).toBe("/tasks");
 });

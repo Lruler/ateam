@@ -29,7 +29,7 @@ export const tasks = {
   createTask: "Create task",
   todo: "Todo",
   inProgress: "In progress",
-  inReview: "In review",
+  inReview: "Awaiting review",
   done: "Done",
   closed: "Closed",
   loadingTasks: "Loading tasks",
@@ -93,7 +93,7 @@ export const tasks = {
   badge: {
     todo: "todo",
     inProgress: "in progress",
-    inReview: "in review",
+    inReview: "awaiting review",
     done: "done",
     closed: "closed",
   },

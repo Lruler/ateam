@@ -23,6 +23,20 @@ vi.mock("@radix-ui/react-popover", () => {
   return { Root: Wrapper, Trigger: Wrapper, Portal: Wrapper, Content: Wrapper };
 });
 vi.mock("@/features/search/hooks", () => ({
+  useWorkSearch: () => ({
+    data: [
+      {
+        kind: "task",
+        title: "Regression checklist",
+        id: "job",
+        conversation: "group",
+        context: "QA",
+        number: 1,
+      },
+    ],
+    isFetching: false,
+    isError: false,
+  }),
   useMessageSearch: (filters: Record<string, unknown>) => {
     state.filters = filters;
     return {
@@ -58,6 +72,7 @@ const nav = {
   onOpenDirectPair: vi.fn(),
   onOpenDirectDraft: vi.fn(),
   onOpenAdvanced: vi.fn(),
+  onOpenWork: vi.fn(),
 };
 beforeEach(() => {
   vi.clearAllMocks();
@@ -113,4 +128,10 @@ it("shows search failure instead of presenting stale identities or a false no-re
   expect(html).toContain(t("search.searchFailed"));
   expect(html).not.toContain("Discover Human");
   expect(html).not.toContain(t("search.noResults"));
+});
+
+it("includes tasks with the local conversation and number", () => {
+  const html = renderToStaticMarkup(createElement(TitlebarSearch, { nav }));
+  expect(html).toContain("Regression checklist");
+  expect(html).toContain("QA · #1");
 });

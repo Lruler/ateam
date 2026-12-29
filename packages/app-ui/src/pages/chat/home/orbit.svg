@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 138">
+  <defs>
+      <path id="amh-star" d="M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10Z"/>
+      <linearGradient id="amh-halo" x1="0%" x2="100%" y1="0%" y2="75%">
+        <stop stop-color="#93a9ef"/><stop offset=".35" stop-color="#e4a4e1"/><stop offset=".68" stop-color="#f2be88"/><stop offset="1" stop-color="#b2a0f1"/>
+      </linearGradient>
+  </defs>
+        <g fill="none" stroke="url(#amh-halo)" stroke-width=".9">
+          <ellipse cx="165" cy="70" rx="124" ry="28" transform="rotate(-12 165 70)" opacity=".72"/>
+          <ellipse cx="165" cy="70" rx="108" ry="35" transform="rotate(18 165 70)" opacity=".56" stroke-dasharray="1.5 4"/>
+          <circle cx="165" cy="69" r="62" opacity=".6"/><circle cx="165" cy="69" r="56" stroke-width="1.25"/>
+          <path d="M106 70q5 39 49 56m68 -70q-9 -34 -44 -45"/>
+        </g>
+        <g fill="#d19af1"><use href="#amh-star" transform="translate(46 56) scale(.65)"/><use href="#amh-star" transform="translate(240 93) scale(.65)"/><use href="#amh-star" transform="translate(196 17) scale(.55)"/></g>
+        <g fill="#ecb565"><use href="#amh-star" transform="translate(85 55) scale(1.08)"/><use href="#amh-star" transform="translate(269 42) scale(1.1)"/><use href="#amh-star" transform="translate(107 104) scale(.53)"/><circle cx="52" cy="101" r="2.2"/><circle cx="292" cy="78" r="1.5"/></g>
+        <g fill="#9d9ae7"><use href="#amh-star" transform="translate(230 35) scale(.6)"/><use href="#amh-star" transform="translate(29 85) scale(.29)"/><use href="#amh-star" transform="translate(302 58) scale(.48)"/><circle cx="105" cy="24" r="1.5"/><circle cx="273" cy="95" r="1.5"/></g>
+        <circle cx="87" cy="87" r="2.8" stroke="#cfb4ed" fill="none"/>
+        <path d="M217 106a10 10 0 0 0 14 12a8.4 8.4 0 0 1 -14 -12" fill="#efc088"/>
+</svg>

@@ -300,7 +300,7 @@ export const messages = {
   taskStatus: {
     todo: "todo",
     inProgress: "in progress",
-    inReview: "in review",
+    inReview: "awaiting review",
     done: "done",
     closed: "closed",
   },

@@ -43,6 +43,7 @@
 // membership is RETAINED, because deleting rows there would diverge from the
 // server and be resurrected on the next refetch (see `notifications` in the
 // classification below).
+import { turnContextKey } from "@/features/agents/model/turn-context";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { ListActivityDto, SavedMessageDto, TaskSummaryDto } from "@ateam/shared";
 import {
@@ -283,7 +284,7 @@ export const VIEWER_LOCAL_CHANNEL_READ_MODELS: readonly RegisteredChannelReadMod
   opaqueReferenceFamily({
     id: "search",
     key: searchKey,
-    roots: ["search"],
+    roots: ["search", "work-search"],
     cleanup: (qc, t) => removeChannelFromSearch(qc, t.channelId),
     heldChannelIds: searchHeldChannelIds,
   }),
@@ -475,6 +476,10 @@ export const VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION: Record<string, ChannelKeyC
       "public per-subject annual counts, independent of source conversation ACL; channel membership loss does not change this aggregate",
   },
   saved: { verdicts: ["cleaned"], reason: "rows carry channel_id → registry `saved`" },
+  "work-search": {
+    verdicts: ["cleaned"],
+    reason: "Task, report and rule hits are discarded with the search results for a revoked chat",
+  },
   search: {
     verdicts: ["cleaned"],
     reason: "ranked/capped result sets referencing the channel are discarded → registry `search`",
@@ -493,6 +498,11 @@ export const VIEWER_LOCAL_CHANNEL_KEY_CLASSIFICATION: Record<string, ChannelKeyC
       "one task's events, rendered only inside that task's detail (whose read is discarded by registry `tasks`); the server gates it by the same task read and every mount re-reads it (default staleTime)",
   },
   tasks: { verdicts: ["cleaned"], reason: "rows carry channel_id → registry `tasks`" },
+  "turn-context": {
+    verdicts: ["refetch-authoritative"],
+    reason:
+      "Viewer-scoped, open-only inspector. Any channel or workspace loss resets the projection before re-reading authorized inputs.",
+  },
   users: { verdicts: ["exempt"], reason: "user directory; no conversation axis" },
   "viewer-agent-run-states": {
     verdicts: ["cleaned"],
@@ -579,6 +589,9 @@ function assertNever(x: never): never {
  * Idempotent: every cleanup is present-only, so a repeat call writes nothing.
  */
 export function handleViewerChannelRemoved(qc: QueryClient, target: ChannelRemovalTarget): void {
+  // A shared agent may have received multiple rooms in one turn. Discard
+  // the open projection before rechecking each source with current rights.
+  void qc.resetQueries({ queryKey: turnContextKey });
   const predicate = (query: { queryKey: unknown }) =>
     isConversationKeyed(query.queryKey, target.channelId);
   if (target.mode === "visibility-loss") {

@@ -13,6 +13,7 @@ use super::row::{
     SELECT_TASK_JOINED, decode_row, decode_sidecars, seal_board_against_conversation,
 };
 use super::{SqliteTaskStore, corrupt, driver};
+use ateam_backend_core::conversation_messaging::messaging::task::human_board::WorkSearchHit;
 
 fn push_population(builder: &mut QueryBuilder<Sqlite>, filters: &TaskBoardFilters) {
     let viewer = filters.viewer.as_str();
@@ -89,34 +90,115 @@ fn facet_filters(
 }
 
 impl HumanTaskBoardRead for SqliteTaskStore {
+    async fn find_work(
+        &self,
+        viewer: &ateam_backend_core::foundation::identity::UserId,
+        query: &str,
+    ) -> Result<Vec<WorkSearchHit>, PersistenceFailure> {
+        // Apply the same viewer predicate as the board before limiting. Do not
+        // return private evidence or unrelated conversation contents.
+        let filters = facet_filters(viewer, None);
+        let mut sql = QueryBuilder::<Sqlite>::new("WITH needle(q) AS (SELECT lower(");
+        sql.push_bind(query.to_owned()).push(")), jobs AS (
+            SELECT t.id,t.conversation_id,t.task_number,t.title,
+            CASE WHEN c.placement_kind='workspace' THEN c.title END AS room,c.workspace_id,t.created_at,
+            substr(coalesce(nullif(m.content,''),t.content),1,100) AS summary,
+            CASE WHEN instr(lower(t.title),q)>0 OR '#'||t.task_number=q THEN 'task'
+                 WHEN instr(lower(t.content),q)>0 THEN 'task'
+                 WHEN instr(lower(m.content),q)>0 THEN 'report' END AS kind
+            FROM tasks t JOIN conversations c ON c.id=t.conversation_id CROSS JOIN needle
+            LEFT JOIN message_task_delegations d ON d.task_id=t.id
+            LEFT JOIN messages m ON m.id=d.report_message_id AND m.conversation_id=t.conversation_id AND m.from_agent_id=t.assignee_agent_id
+            WHERE ");
+        push_population(&mut sql, &filters);
+        sql.push("), hits AS (
+             SELECT * FROM jobs WHERE kind IS NOT NULL ORDER BY created_at DESC,id DESC LIMIT 30
+           ) SELECT hits.*,(SELECT count(*) FROM messages e WHERE e.conversation_id=hits.conversation_id
+               AND e.from_kind='system' AND json_valid(e.metadata) AND json_extract(e.metadata,'$.subtype')='task_status'
+               AND json_extract(e.metadata,'$.task_status')='in_review'
+               AND coalesce(json_extract(e.metadata,'$.task_id'),json_extract(e.metadata,'$.task_message_id'))=hits.id) review_round
+             FROM hits ORDER BY created_at DESC,id DESC");
+        sql.build()
+            .fetch_all(&self.pool)
+            .await
+            .map_err(driver)?
+            .into_iter()
+            .map(|r| {
+                Ok(WorkSearchHit {
+                    id: r.try_get("id").map_err(driver)?,
+                    title: r.try_get("title").map_err(driver)?,
+                    conversation: r.try_get("conversation_id").map_err(driver)?,
+                    workspace: r.try_get("workspace_id").map_err(driver)?,
+                    context: r.try_get("room").map_err(driver)?,
+                    number: r.try_get("task_number").map_err(driver)?,
+                    kind: r.try_get("kind").map_err(driver)?,
+                    summary: r.try_get("summary").map_err(driver)?,
+                    review_round: r.try_get("review_round").map_err(driver)?,
+                })
+            })
+            .collect()
+    }
+
     async fn column(
         &self,
         request: &TaskBoardColumnRequest,
     ) -> Result<TaskBoardColumnPage, PersistenceFailure> {
-        let mut builder = QueryBuilder::<Sqlite>::new(SELECT_TASK_JOINED);
+        // Aggregate only the viewer's current reviews. Scope both the task id and
+        // conversation, and require system authorship: user content is never a clock.
+        let review = request.status == TaskStatus::InReview;
+        let mut builder =
+            QueryBuilder::<Sqlite>::new(if review { "WITH visible AS (" } else { "" });
+        builder.push(SELECT_TASK_JOINED);
         builder.push(" WHERE ");
         push_population(&mut builder, &request.filters);
         builder
             .push(" AND t.status=")
             .push_bind(request.status.as_str().to_owned());
-        if let Some(cursor) = &request.cursor {
-            builder
-                .push(" AND t.task_number<=")
-                .push_bind(cursor.task_number.get())
-                .push(" AND (t.task_number<")
-                .push_bind(cursor.task_number.get())
-                .push(" OR t.id<")
-                .push_bind(cursor.task_id.as_str().to_owned())
-                .push(")");
+        if review {
+            builder.push("), stamps AS (
+              SELECT v.id, MAX(m.created_at) AS submitted_at, COUNT(*) AS review_round
+              FROM visible v JOIN messages m ON m.conversation_id=v.conversation_id
+              AND m.from_kind='system' AND json_valid(m.metadata)
+              AND json_extract(m.metadata,'$.subtype')='task_status'
+              AND json_extract(m.metadata,'$.task_status')='in_review'
+              AND coalesce(json_extract(m.metadata,'$.task_id'),json_extract(m.metadata,'$.task_message_id'))=v.id
+              GROUP BY v.id)
+              SELECT v.*, s.submitted_at,s.review_round FROM visible v LEFT JOIN stamps s ON s.id=v.id
+              WHERE 1=1");
+            if let Some(cursor) = &request.cursor {
+                builder
+                    .push(" AND (COALESCE(s.submitted_at,9223372036854775807)>")
+                    .push_bind(cursor.submitted_at.unwrap_or(i64::MAX))
+                    .push(" OR (s.submitted_at IS ")
+                    .push_bind(cursor.submitted_at)
+                    .push(" AND (v.task_number,v.id)<(")
+                    .push_bind(cursor.task_number.get())
+                    .push(",")
+                    .push_bind(cursor.task_id.as_str().to_owned())
+                    .push(")))");
+            }
+            builder.push(
+                " ORDER BY s.submitted_at IS NULL, s.submitted_at, v.task_number DESC, v.id DESC",
+            );
+        } else {
+            if let Some(cursor) = &request.cursor {
+                builder
+                    .push(" AND t.task_number<=")
+                    .push_bind(cursor.task_number.get())
+                    .push(" AND (t.task_number<")
+                    .push_bind(cursor.task_number.get())
+                    .push(" OR t.id<")
+                    .push_bind(cursor.task_id.as_str().to_owned())
+                    .push(")");
+            }
+            builder.push(" ORDER BY t.task_number DESC,t.id DESC");
         }
         let probe = request
             .limit
             .checked_add(1)
             .ok_or_else(|| corrupt("task_board.limit"))?;
         let probe = i64::try_from(probe).map_err(|_| corrupt("task_board.limit"))?;
-        builder
-            .push(" ORDER BY t.task_number DESC,t.id DESC LIMIT ")
-            .push_bind(probe);
+        builder.push(" LIMIT ").push_bind(probe);
         let rows = builder
             .build()
             .fetch_all(&self.pool)
@@ -127,7 +209,12 @@ impl HumanTaskBoardRead for SqliteTaskStore {
         for row in rows.into_iter().take(request.limit) {
             let task = decode_row(&row)?;
             seal_board_against_conversation(&row, &task)?;
-            decoded.push(TaskListCandidate::new(task, decode_sidecars(&row)?));
+            let mut candidate = TaskListCandidate::new(task, decode_sidecars(&row)?);
+            if review {
+                candidate.submitted_at = row.try_get("submitted_at").map_err(driver)?;
+                candidate.review_round = row.try_get("review_round").map_err(driver)?;
+            }
+            decoded.push(candidate);
         }
         Ok(TaskBoardColumnPage {
             rows: decoded,
@@ -257,8 +344,8 @@ fn sort_people(people: &mut [TaskBoardPerson]) {
 
 #[cfg(test)]
 mod ordering_tests {
-    use serde::Deserialize;
     use ateam_backend_core::foundation::identity::{AgentId, UserId};
+    use serde::Deserialize;
 
     use super::*;
 

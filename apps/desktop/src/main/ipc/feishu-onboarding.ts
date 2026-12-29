@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   renameSync,
   writeFileSync,
 } from "node:fs";
@@ -45,6 +46,8 @@ type PrivateChatAuthorization = {
 type Operation = {
   controller: AbortController;
   state: Snapshot;
+  saved: boolean;
+  autoReconnect: boolean;
   record?: Stored;
   runtime?: { close(): Promise<void> };
   task?: Promise<void>;
@@ -53,10 +56,17 @@ type Operation = {
 const validId = /^[a-zA-Z0-9_-]{1,128}$/;
 // Application-owned refusals are safe to show; SDK errors may carry request metadata.
 class Refusal extends Error {}
+class StorageUnavailable extends Error {}
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 function snapshotFor(op: Operation): Snapshot {
-  return op.privateAuthorization?.state ?? { ...op.state, hasBinding: !!op.record };
+  return (
+    op.privateAuthorization?.state ?? {
+      ...op.state,
+      hasBinding: op.saved,
+      autoReconnect: op.autoReconnect,
+    }
+  );
 }
 function coordinates(input: Target): Target {
   if (!input || typeof input.agentId !== "string" || !validId.test(input.agentId))
@@ -119,32 +129,51 @@ export function registerFeishuOnboarding(
     )
       throw new Error("本次接入会话已结束");
   }
-  function requireKeychain() {
-    if (
-      !safeStorage.isEncryptionAvailable() ||
-      (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")
-    )
-      throw new Error("请解锁系统钥匙串，再接入飞书");
+  // Never surface OS errors or ciphertext to the renderer. No plaintext fallback.
+  async function keychain<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      if (
+        !(await safeStorage.isAsyncEncryptionAvailable()) ||
+        (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")
+      )
+        throw new StorageUnavailable();
+      return await work();
+    } catch {
+      throw new StorageUnavailable();
+    }
   }
-  function load(s: Session, key: string): Stored | undefined {
-    const file = join(accountDir(s), key + ".enc");
-    if (!existsSync(file)) return;
-    requireKeychain();
-    return JSON.parse(safeStorage.decryptString(readFileSync(file))) as Stored;
-  }
-  function save(s: Session, op: Operation, record: Stored) {
+  // Only a user opt-in writes this marker. Store routing IDs, never bot secrets or names.
+  const preferenceFile = (s: Session, key: string) => join(accountDir(s), key + ".auto");
+  const bindingFile = (s: Session, key: string) => join(accountDir(s), key + ".enc");
+  async function load(s: Session, key: string, op: Operation): Promise<Stored> {
+    const record = await keychain(async () => {
+      ensureCurrent(s, op);
+      const { result } = await safeStorage.decryptStringAsync(readFileSync(bindingFile(s, key)));
+      const saved = JSON.parse(result) as Stored;
+      if (keyFor(saved) !== key) throw new StorageUnavailable();
+      return saved;
+    });
     ensureCurrent(s, op);
-    requireKeychain();
+    return record;
+  }
+  async function save(s: Session, op: Operation, record: Stored, signal?: AbortSignal) {
+    ensureCurrent(s, op);
+    const encrypted = await keychain(() => {
+      ensureCurrent(s, op);
+      signal?.throwIfAborted();
+      return safeStorage.encryptStringAsync(JSON.stringify(record));
+    });
+    // The account or scan may have changed while the system asked for permission.
+    ensureCurrent(s, op);
+    signal?.throwIfAborted();
     const dir = accountDir(s);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const file = join(dir, keyFor(record) + ".enc");
+    const file = bindingFile(s, keyFor(record));
     const temp = file + "." + randomUUID();
-    writeFileSync(temp, safeStorage.encryptString(JSON.stringify(record)), {
-      mode: 0o600,
-      flag: "wx",
-    });
+    writeFileSync(temp, encrypted, { mode: 0o600, flag: "wx" });
     renameSync(temp, file);
     op.record = record;
+    op.saved = true;
   }
   async function verify(s: Session, target: Target, op: Operation) {
     const get = async (path: string) => {
@@ -214,14 +243,14 @@ export function registerFeishuOnboarding(
       record.info = await inspectAgentBot(record, profile(record), {
         signal: op.controller.signal,
       });
-      save(s, op, record);
+      await save(s, op, record);
     }
     ensureCurrent(s, op);
     const identity = { ...record, ...record.info };
     if (!record.chatId) {
       record.chatId = await createPrivateChat(identity, record.name);
       record.avatarData = undefined;
-      save(s, op, record);
+      await save(s, op, record);
     }
     const { chatId } = record;
     if (!chatId || !/^oc_[a-zA-Z0-9_-]+$/.test(chatId)) throw new Error("飞书未返回有效群聊");
@@ -288,7 +317,7 @@ export function registerFeishuOnboarding(
       ensureCurrent(s, op);
       signal.throwIfAborted();
       const updated = { ...record, ...credentials, dmChannelId, privateChatAuthorized: true };
-      save(s, op, updated);
+      await save(s, op, updated, signal);
       authorization.state = undefined;
       op.state = { status: "connecting", sessionId: op.state.sessionId, hasBinding: true };
       await op.runtime?.close();
@@ -309,25 +338,32 @@ export function registerFeishuOnboarding(
       });
     return connecting;
   }
-  function run(s: Session, target: Target, resume: Stored | undefined, avatar?: Uint8Array) {
+  function run(s: Session, target: Target, avatar?: Uint8Array) {
+    const key = keyFor(target);
+    const saved = existsSync(bindingFile(s, key));
     const op: Operation = {
       controller: new AbortController(),
       state: { status: "connecting", sessionId: randomUUID() },
-      record: resume,
+      saved,
+      autoReconnect: saved && existsSync(preferenceFile(s, key)),
     };
-    live.set(keyFor(target), op);
+    live.set(key, op);
     op.task = (async () => {
       await stopping;
       const { name, dmChannelId } = await verify(s, target, op);
-      if (resume) {
+      ensureCurrent(s, op);
+      if (saved) {
+        const resume = await load(s, key, op);
+        op.record = resume;
         // A re-created direct pair gets a new conversation id; follow the current one.
         if (dmChannelId && resume.dmChannelId !== dmChannelId) {
           resume.dmChannelId = dmChannelId;
-          save(s, op, resume);
+          await save(s, op, resume);
         }
         return activate(s, op, resume);
       }
-      requireKeychain();
+      await keychain(async () => {});
+      ensureCurrent(s, op);
       await registerAgentBot({
         name,
         avatarPng: avatar,
@@ -342,8 +378,8 @@ export function registerFeishuOnboarding(
             sessionId: op.state.sessionId,
           };
         },
-        onCredentials: (credentials) => {
-          save(s, op, {
+        onCredentials: async (credentials) => {
+          await save(s, op, {
             ...coordinates(target),
             ...credentials,
             name,
@@ -357,7 +393,7 @@ export function registerFeishuOnboarding(
         onAuthorized: async (identity) => {
           if (!op.record) throw new Error("授权资料未保存");
           const { appSecret: _secret, ...info } = identity;
-          save(s, op, { ...op.record, info });
+          await save(s, op, { ...op.record, info });
           await activate(s, op, op.record);
         },
       });
@@ -374,10 +410,10 @@ export function registerFeishuOnboarding(
               ? "飞书授权已保存。请确认应用已发布并具备建群与消息权限，然后重试。"
               : "接入未完成。请确认网络、系统钥匙串及 Agent 的群聊权限，然后重试。";
       op.state = {
-        status: expired ? "expired" : "failed",
+        status: error instanceof StorageUnavailable ? "locked" : expired ? "expired" : "failed",
         message,
         sessionId: op.state.sessionId,
-        hasBinding: !!op.record,
+        hasBinding: op.saved,
       };
     });
     return op;
@@ -397,6 +433,34 @@ export function registerFeishuOnboarding(
     ]).then(() => {});
     return stopping;
   }
+  async function restoreOptedIn(s: Session) {
+    await stopping;
+    if (s !== active) return;
+    const dir = accountDir(s);
+    if (!existsSync(dir)) return;
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const file of entries) {
+      if (s !== active) return;
+      if (!/^[\da-f]{64}\.auto$/.test(file)) continue;
+      try {
+        const key = file.slice(0, -5);
+        if (live.has(key) || !existsSync(bindingFile(s, key))) continue;
+        const target = coordinates(JSON.parse(readFileSync(join(dir, file), "utf8")));
+        if (keyFor(target) !== key) continue;
+        const op = run(s, target);
+        await op.task;
+        // Don't put up more unlock prompts for the other bots after a refusal.
+        if (op.state.status === "locked") return;
+      } catch {
+        /* Invalid or removed preferences must never trigger registration. */
+      }
+    }
+  }
   function attach() {
     const s = session();
     if (
@@ -410,24 +474,38 @@ export function registerFeishuOnboarding(
     void stopAll();
     if (!s) return;
     active = s;
-    const dir = accountDir(s);
-    if (!existsSync(dir)) return;
-    for (const file of readdirSync(dir).filter((n) => /^[\da-f]{64}\.enc$/.test(n))) {
-      try {
-        const r = load(s, file.slice(0, -4));
-        if (r && keyFor(r) + ".enc" === file) run(s, coordinates(r), r);
-      } catch {
-        /* Locked keychain or an unavailable record can be retried from the channel. */
-      }
-    }
+    void restoreOptedIn(s);
   }
   ipc.handle("feishu-onboarding:status", (_e, input: Target & { sessionId?: string }) => {
     const s = requireSession(),
       key = keyFor(input);
     const op = live.get(key);
-    if (!op && existsSync(join(accountDir(s), key + ".enc")))
-      return { status: "failed", hasBinding: true, message: "已有飞书授权，请重试以恢复连接。" };
+    if (!op && existsSync(bindingFile(s, key)))
+      return {
+        status: "saved",
+        hasBinding: true,
+        autoReconnect: existsSync(preferenceFile(s, key)),
+      };
     return op ? snapshotFor(op) : { status: "idle" };
+  });
+  ipc.handle("feishu-onboarding:auto-reconnect", (_e, input: Target & { enabled: boolean }) => {
+    const s = requireSession(),
+      target = coordinates(input),
+      key = keyFor(target);
+    const op = live.get(key);
+    const file = preferenceFile(s, key);
+    if (typeof input.enabled !== "boolean" || !existsSync(bindingFile(s, key)))
+      throw new Error("未找到已保存的飞书连接");
+    if (input.enabled) {
+      if (!op?.record || op.state.status !== "connected") throw new Error("请先恢复飞书连接");
+      const temp = file + "." + randomUUID();
+      writeFileSync(temp, JSON.stringify(target), { mode: 0o600, flag: "wx" });
+      renameSync(temp, file);
+    } else {
+      rmSync(file, { force: true });
+    }
+    if (op) op.autoReconnect = input.enabled;
+    return op ? snapshotFor(op) : { status: "saved", hasBinding: true, autoReconnect: false };
   });
   ipc.handle("feishu-onboarding:start", async (_e, input: Target & { avatarPng?: Uint8Array }) => {
     const s = requireSession(),
@@ -441,7 +519,7 @@ export function registerFeishuOnboarding(
     ) {
       return upgradePrivateChat(s, previous, previous.record);
     }
-    if (previous && !["expired", "failed"].includes(previous.state.status))
+    if (previous && !["expired", "failed", "locked"].includes(previous.state.status))
       return snapshotFor(previous);
     validateAvatar(input.avatarPng);
     if (previous) {
@@ -451,7 +529,7 @@ export function registerFeishuOnboarding(
     ensureCurrent(s);
     const concurrent = live.get(key);
     if (concurrent && concurrent !== previous) return snapshotFor(concurrent);
-    return snapshotFor(run(s, target, load(s, key), input.avatarPng));
+    return snapshotFor(run(s, target, input.avatarPng));
   });
   ipc.handle("feishu-onboarding:cancel", (_e, input: Target & { sessionId?: string }) => {
     requireSession();
@@ -466,7 +544,7 @@ export function registerFeishuOnboarding(
     if (
       op &&
       input.sessionId === op.state.sessionId &&
-      !op.record &&
+      !op.saved &&
       op.state.status !== "connected"
     ) {
       op.controller.abort();

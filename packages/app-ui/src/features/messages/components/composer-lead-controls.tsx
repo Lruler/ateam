@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useRef, type Ref } from "react";
+import { MagicMark } from "@/features/tasks/message-delegation/magic-moment";
 import type { AgentDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
@@ -6,6 +7,33 @@ import { AppDropdownMenu, AppDropdownMenuItem } from "@/components/menus/app-con
 import { useAgentAvatarObjectUrl } from "@/features/agents/hooks/avatar-hooks";
 import { CheckIcon, ChevronDownIcon } from "@/icons";
 import { t } from "@/lib/i18n";
+
+export function ComposerLeadToggle({
+  anchor,
+  active,
+  disabled,
+  toggle,
+}: {
+  anchor?: Ref<HTMLButtonElement>;
+  active: boolean;
+  disabled: boolean;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      ref={anchor}
+      type="button"
+      className="cw-compose-lead-toggle"
+      title={t(active ? "conversationShell.leadToggleOff" : "conversationShell.leadToggleOn")}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={toggle}
+    >
+      <MagicMark />
+      Lead
+    </button>
+  );
+}
 
 export function ComposerLeadRecipient({
   agents,

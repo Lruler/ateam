@@ -80,9 +80,12 @@ impl<D: RuntimeDispatchReadPort> RuntimeStartTransport for StartTransport<D> {
                 StartTransportError::TargetUnavailable,
             ));
         }
-        let params = runtime_start::encode(&self.target, handoff).map_err(|_| {
+        let mut params = runtime_start::encode(&self.target, handoff).map_err(|_| {
             RuntimeDispatchFailure::ProvenNotDispatched(StartTransportError::InvalidRequest)
         })?;
+        if self.plane.supports_turn_usage() {
+            params["options"]["turn_usage"] = json!(true);
+        }
         match self
             .plane
             .dispatch(
@@ -296,13 +299,17 @@ where
                 ));
             }
         };
-        let params = runtime_deliver_params(
+        let mut params = runtime_deliver_params(
             &self.target,
             handoff,
             &batch,
             self.plane.supports_task_activity(),
             self.plane.supports_project_execution(),
+            self.plane.supports_isolated_automation(),
         );
+        if self.plane.supports_turn_usage() {
+            params["spawn_options"]["turn_usage"] = json!(true);
+        }
         match self
             .plane
             .dispatch(
@@ -424,6 +431,7 @@ fn runtime_deliver_params(
     batch: &ClaimedInboxBatch,
     task_activity: bool,
     project_execution: bool,
+    isolation: bool,
 ) -> Value {
     let deliveries = batch
         .deliveries()
@@ -446,6 +454,9 @@ fn runtime_deliver_params(
                     "run_id": execution.run_id,
                     "stage": execution.stage,
                 });
+            }
+            if isolation && delivery.isolated_automation {
+                wire["isolated_automation"] = json!(true);
             }
             if task_activity && delivery.is_task_request() {
                 wire["task_request"] = json!(true);

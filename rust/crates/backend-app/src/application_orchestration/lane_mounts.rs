@@ -44,7 +44,7 @@ use ateam_backend_core::{
             workspace_rename_messaging::ConversationAgentsReadPort,
         },
         post_commit::UnreadPublication,
-        task::{BoardKey, TaskEventKind},
+        task::{BoardKey, TaskEventKind, TaskStatus},
         unread::{UnreadAudience, UnreadReadModel},
     },
     foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId},
@@ -144,10 +144,21 @@ where
         {
             failures.push(error.to_string());
         }
-        let delivery_id=if let Some((id,message))=&wake.assignment {
-            if let Err(error)=self.hub.publish_system_message(&wake.conversation,message.clone()){failures.push(error.to_string())}
-            id
-        }else{&wake.message_id};
+        let mut deliveries = Vec::new();
+        if wake.assignments.is_empty() {
+            deliveries.push((&wake.owner, &wake.message_id));
+        }
+        for (id, message, recipient) in &wake.assignments {
+            if let Err(error) = self
+                .hub
+                .publish_system_message(&wake.conversation, message.clone())
+            {
+                failures.push(error.to_string())
+            }
+            if let Some(agent) = recipient {
+                deliveries.push((agent, id))
+            }
+        }
         match wake.placement {
             ScheduleWakePlacement::Workspace => {
                 if let Err(error) = self
@@ -176,12 +187,14 @@ where
                 }
             }
         }
-        if let Err(error) = self
-            .delivery
-            .deliver_to_sealed_recipient(&wake.conversation, &wake.owner, delivery_id)
-            .await
-        {
-            failures.push(error.to_string());
+        for (recipient, delivery_id) in deliveries {
+            if let Err(error) = self
+                .delivery
+                .deliver_to_sealed_recipient(&wake.conversation, recipient, delivery_id)
+                .await
+            {
+                failures.push(error.to_string());
+            }
         }
         failures
     }
@@ -241,7 +254,7 @@ where
         };
         let mut failures = self.announce(&wake).await.into_iter();
         if let Some(reason) = failures.next() {
-            if wake.assignment.is_some(){
+            if !wake.assignments.is_empty() {
                 // The occurrence and inbox are durable. A websocket failure must
                 // not spend a second occurrence or request a duplicate task.
                 tracing::warn!("commission committed, subscriber notification failed");
@@ -253,9 +266,8 @@ where
     }
 }
 
-/// Owned schedule driver.  Its watch sender is also the create route's
-/// committed-effect input: a create tightens the next sleep immediately, while
-/// the sixty-second branch remains the durable missed-wake backstop.
+/// Recompute the next deadline after a schedule is created, including one
+/// reserved by a task submission. The 60-second sweep covers missed signals.
 #[derive(Clone)]
 pub(super) struct ScheduleDriverHandle {
     rearm: tokio::sync::watch::Sender<u64>,
@@ -265,12 +277,16 @@ impl ateam_backend_core::conversation_messaging::messaging::schedule::ScheduleCr
     for ScheduleDriverHandle
 {
     async fn rearm_near_timer(&self) -> Result<(), PersistenceFailure> {
-        self.rearm.send_modify(|generation| *generation = generation.wrapping_add(1));
+        self.notify_schedule_change();
         Ok(())
     }
 }
 
 impl ScheduleDriverHandle {
+    fn notify_schedule_change(&self) {
+        self.rearm.send_modify(|generation| *generation = generation.wrapping_add(1));
+    }
+
     pub(super) async fn start<E, U, D>(
         store: SqliteScheduleStore<ScheduleSystemClock>,
         wake: ProductionScheduleWake<E, U, D>,
@@ -678,6 +694,7 @@ pub(super) struct LaneEffects<U, A, G, D, S> {
     agents: G,
     delivery: D,
     runtime_stop: S,
+    schedules: ScheduleDriverHandle,
 }
 
 impl<U, A, G, D, S> LaneEffects<U, A, G, D, S> {
@@ -688,6 +705,7 @@ impl<U, A, G, D, S> LaneEffects<U, A, G, D, S> {
         agents: G,
         delivery: D,
         runtime_stop: S,
+        schedules: ScheduleDriverHandle,
     ) -> Self {
         Self {
             hub,
@@ -696,6 +714,7 @@ impl<U, A, G, D, S> LaneEffects<U, A, G, D, S> {
             agents,
             delivery,
             runtime_stop,
+            schedules,
         }
     }
 }
@@ -1239,6 +1258,11 @@ where
     D: LiveConversationRuntimeDelivery,
     S: Clone + Send + Sync + 'static,
 {
+    fn publish_workflow(&self, channel: &ConversationId, root: serde_json::Value) {
+        if let Err(error) = self.hub.publish_system_message(channel, root) {
+            tracing::warn!(reason=%error,"Workflow live notification failed");
+        }
+    }
     async fn wake_lead(&self, conversation: &ConversationId, agent: &AgentId, message: &MessageId) {
         if let Err(error) = self.delivery.deliver_to_live_recipient(conversation, agent, message).await {
             tracing::warn!(reason = %error, "Lead retry queued before runtime delivery");
@@ -1248,6 +1272,11 @@ where
     async fn execute_task_effects(&self, trigger: &TaskAftermathTrigger) -> Vec<String> {
         let mut failures = Vec::new();
         let task = trigger.committed();
+        // Submission can reserve a one-shot review inside the status write.
+        // Recheck only after commit, before waiting on any live recipients.
+        if task.kind == TaskEventKind::Status && task.status == TaskStatus::InReview {
+            self.schedules.notify_schedule_change();
+        }
         if trigger.plan().publish_event() {
             match task_message(trigger) {
                 Ok(message) => {
@@ -1295,7 +1324,18 @@ where
                 Err(error) => failures.push(error.to_string()),
             }
         }
-        if let Some(agent) = trigger.only_wake_agent() {
+        if let Some(assignments) = &task.event_message.assignment_wakes {
+            for (agent, id) in assignments {
+                let message = MessageId::parse(id.as_str()).expect("committed assignment identity");
+                if let Err(error) = self
+                    .delivery
+                    .deliver_to_live_recipient(&task.conversation_id, agent, &message)
+                    .await
+                {
+                    failures.push(error.to_string());
+                }
+            }
+        } else if let Some(agent) = trigger.only_wake_agent() {
             let message = MessageId::parse(task.event_message.id.as_str()).expect("committed message identity");
             if let Err(error) = self.delivery.deliver_to_live_recipient(&task.conversation_id,agent,&message).await {
                 failures.push(error.to_string());
@@ -1851,7 +1891,7 @@ mod tests {
         post_commit::EffectFailure,
         task::{
             CreatedEventMessageId, TaskCommittedEventMessage, TaskEventMessage, TaskId,
-            TaskMutationWitness, TaskNumber, TaskStatus, TaskTitle,
+            TaskMutationWitness, TaskNumber, TaskTitle,
         },
     };
 
@@ -1917,6 +1957,7 @@ mod tests {
             Agents(AgentId::parse("recipient").unwrap()),
             delivery.clone(),
             (),
+            ScheduleDriverHandle { rearm: tokio::sync::watch::channel(0).0 },
         );
         for (index, metadata) in ["{not-json", "null", "[]", "\"scalar\""]
             .into_iter()
@@ -1938,6 +1979,66 @@ mod tests {
         assert_eq!(delivery.0.load(Ordering::SeqCst), 4);
     }
 
+    fn task_witness(
+        conversation: &ConversationId,
+        index: usize,
+        metadata: &str,
+    ) -> TaskMutationWitness {
+        TaskMutationWitness {
+            kind: TaskEventKind::Create,
+            task_id: TaskId::parse(format!("task-{index}")).unwrap(),
+            task_number: TaskNumber::new(index as i64 + 1).unwrap(),
+            event_message: TaskCommittedEventMessage::new(
+                CreatedEventMessageId::parse(format!("message-{index}")).unwrap(),
+                conversation.clone(),
+                None,
+                TaskEventMessage {
+                    content: "committed".to_owned(),
+                    metadata: metadata.to_owned(),
+                },
+                1,
+                1,
+            ),
+            conversation_id: conversation.clone(),
+            board: BoardKey::Workspace(WorkspaceId::parse("workspace").unwrap()),
+            thread_root_id: None,
+            title: TaskTitle::parse("task").unwrap(),
+            status: TaskStatus::Todo,
+            assignee: None,
+            closed_at: None,
+            source_message_id: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn submission_rearms_the_schedule_driver_after_commit() {
+        let (rearm, receiver) = tokio::sync::watch::channel(0);
+        let effects = LaneEffects::new(
+            ScopeEventHub::production().unwrap(),
+            Unread,
+            (),
+            Agents(AgentId::parse("recipient").unwrap()),
+            Delivery::default(),
+            (),
+            ScheduleDriverHandle { rearm },
+        );
+        let conversation = ConversationId::parse("conversation").unwrap();
+        for (index, status) in [TaskStatus::InProgress, TaskStatus::InReview]
+            .into_iter()
+            .enumerate()
+        {
+            let mut task = task_witness(&conversation, index, r#"{"subtype":"task_status"}"#);
+            task.kind = TaskEventKind::Status;
+            task.status = status;
+            let trigger = TaskAftermathTrigger::for_human(task, UserId::parse("viewer").unwrap());
+            effects.execute_task_effects(&trigger).await;
+            assert_eq!(
+                receiver.has_changed().unwrap(),
+                status == TaskStatus::InReview
+            );
+        }
+    }
+
     #[tokio::test]
     async fn malformed_task_metadata_is_observable_and_does_not_skip_live_wake() {
         let delivery = Delivery::default();
@@ -1948,36 +2049,14 @@ mod tests {
             Agents(AgentId::parse("recipient").unwrap()),
             delivery.clone(),
             (),
+            ScheduleDriverHandle { rearm: tokio::sync::watch::channel(0).0 },
         );
         let conversation = ConversationId::parse("conversation").unwrap();
         for (index, metadata) in ["{not-json", "null", "[]", "\"scalar\""]
             .into_iter()
             .enumerate()
         {
-            let witness = TaskMutationWitness {
-                kind: TaskEventKind::Create,
-                task_id: TaskId::parse(format!("task-{index}")).unwrap(),
-                task_number: TaskNumber::new(index as i64 + 1).unwrap(),
-                event_message: TaskCommittedEventMessage::new(
-                    CreatedEventMessageId::parse(format!("message-{index}")).unwrap(),
-                    conversation.clone(),
-                    None,
-                    TaskEventMessage {
-                        content: "committed".to_owned(),
-                        metadata: metadata.to_owned(),
-                    },
-                    1,
-                    1,
-                ),
-                conversation_id: conversation.clone(),
-                board: BoardKey::Workspace(WorkspaceId::parse("workspace").unwrap()),
-                thread_root_id: None,
-                title: TaskTitle::parse("task").unwrap(),
-                status: TaskStatus::Todo,
-                assignee: None,
-                closed_at: None,
-                source_message_id: None,
-            };
+            let witness = task_witness(&conversation, index, metadata);
             let trigger =
                 TaskAftermathTrigger::for_human(witness, UserId::parse("viewer").unwrap());
 

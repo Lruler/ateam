@@ -13,7 +13,8 @@ import type { AgentDto, AgentPublicDto, AgentRuntimeStateDto } from "@ateam/shar
 import { SidePanelHeader } from "@/components/layout/side-panel-header";
 import { AgentHeader } from "./agent-header";
 import { AgentProfileCard } from "./agent-profile-card";
-import { AgentSchedulesCard } from "./agent-schedules-card";
+import { scopedStudioUrl } from "@/navigation/project-studio";
+import { useNav } from "@/router";
 import { AgentSettingsPane } from "./agent-settings-pane";
 import { AgentActivityPane } from "./agent-activity-pane";
 import { AgentActivityTimeline, AgentStreamActivityTimeline } from "./agent-activity-timeline";
@@ -71,6 +72,7 @@ export function AgentView({
   contextWorkspaceId = null,
   onClose,
 }: AgentViewProps): JSX.Element {
+  const nav = useNav();
   const agentQuery = useAgent(agentId);
   const publicView = agentQuery.data?.view === "public";
   const runtimeQuery = useAgentRuntimeState(agentId, {
@@ -110,9 +112,10 @@ export function AgentView({
     ? ["profile"]
     : visibleAgentSideSections(canViewFiles, canManageSchedules);
   const sections = agentSections().filter((item) => visibleSections.includes(item.id));
-  const effectiveSection = publicView
+  const resolvedSection = publicView
     ? "profile"
     : resolveAgentSideSection(section, visibleSections);
+  const effectiveSection = resolvedSection === "schedules" ? "activity" : resolvedSection;
   const showChatAudit = canAuditChats && chatAuditAgent === agentId;
   const dismissChatAudit = () => setChatAuditAgent(null);
   const showingSettings = !showChatAudit && effectiveSection === "settings";
@@ -206,7 +209,7 @@ export function AgentView({
           <AgentHeader
             mode={mode}
             agent={agent}
-            runtimeState={runtimeQuery.data}
+            runtimeState={runtimeQuery.isError ? undefined : runtimeQuery.data}
             onDeleted={onDeleted}
             onMessageAgent={onMessageAgent}
             onOpenChat={onOpenChat}
@@ -235,7 +238,11 @@ export function AgentView({
           <AgentSectionTabs
             sections={sections}
             active={showChatAudit ? null : effectiveSection}
-            onChange={setSection}
+            onChange={(next: AgentSection) => {
+              if (next === "schedules" && canManageSchedules)
+                nav.go(scopedStudioUrl("rules", "") + "&executor=" + encodeURIComponent(agentId));
+              else setSection(next);
+            }}
           />
         ) : null
       }
@@ -276,7 +283,7 @@ function AgentSectionContent({
   onOpenChat,
 }: {
   mode: AgentViewMode;
-  section: Exclude<AgentSection, "settings">;
+  section: Exclude<AgentSection, "settings" | "schedules">;
   agent: AgentDto | AgentPublicDto;
   runtimeState: AgentRuntimeStateDto | undefined;
   runtimePending: boolean;
@@ -311,14 +318,6 @@ function AgentSectionContent({
           runtimeState={runtimeState}
           conversationId={contextConversationId}
         />
-      );
-    case "schedules":
-      return (
-        <div className="agent-section-scroll" data-scroll-root>
-          <div className="agent-detail-column">
-            <AgentSchedulesCard agentId={agent.id} />
-          </div>
-        </div>
       );
   }
 }

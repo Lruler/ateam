@@ -2,7 +2,7 @@ import { MobileHeaderProvider, MobileHeaderScope } from "@/components/layout/mob
 import { useAppOptions } from "./app-options";
 import { NavigationLaunch } from "@/navigation/launch";
 import { NavigationProvider, useNavigationDriver } from "@/navigation/provider";
-import { scopedStudioUrl as studioLink } from "@/navigation/project-studio";
+import { scopedStudioUrl as studioLink, studioTaskUrl } from "@/navigation/project-studio";
 import { useLocation } from "react-router-dom";
 import { PageBarHost } from "@/navigation/page-bar";
 import { PageStack } from "@/navigation/page-stack";
@@ -12,6 +12,7 @@ import { MobileHeader, MobileTabBar } from "@/components/layout/mobile-shell";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ShutdownOverlay } from "@/features/app-shell/shutdown-overlay";
 import { ChatShell, isChatSidebarPage } from "@/pages/chat/chat-shell";
+import { HomeSessionProvider } from "@/pages/chat/home/session";
 import { ChatPeekSidebar } from "@/pages/chat/chat-peek-sidebar";
 import { ActivityShell } from "@/pages/activity/activity-shell";
 import { TaskShell } from "@/pages/task/task-shell";
@@ -27,8 +28,6 @@ import { AgentShell } from "@/pages/agent/agent-shell";
 import { ComputerShell } from "@/pages/computer/computer-shell";
 import { Toaster } from "sonner";
 import { useProjectStudio } from "@/features/app-shell/use-project-studio";
-import { DEFAULT_TASK_FILTERS } from "@/features/tasks/model/task-filters";
-import { useBoardCounts } from "@/features/tasks/hooks/use-board";
 
 import { WorkNavigation } from "@/components/layout/work-navigation";
 import { NavRail } from "@/components/layout/nav-rail";
@@ -205,10 +204,12 @@ export function App({
       <NavigationProvider launch={navigationLaunch} dark={appearance.theme === "slack-dark"}>
         <PageBarHost>
           <LocalPreviewProvider>
-            <RegisteredAppShell
-              toasterTheme={appearance.theme === "slack-dark" ? "dark" : "light"}
-              darkFrame={appearance.theme === "poster"}
-            />
+            <HomeSessionProvider viewer={viewer.data.id} mode={environment.data?.mode}>
+              <RegisteredAppShell
+                toasterTheme={appearance.theme === "slack-dark" ? "dark" : "light"}
+                darkFrame={appearance.theme === "poster"}
+              />
+            </HomeSessionProvider>
           </LocalPreviewProvider>
         </PageBarHost>
       </NavigationProvider>
@@ -332,6 +333,7 @@ function RegisteredAppShell({
     onOpenWorkspace: nav.toWorkspace,
     onOpenDirectPair: nav.toDirect,
     onOpenDirectDraft: nav.toDirectDraft,
+    onOpenWork: (hit) => nav.go(studioTaskUrl(hit.workspace ?? "", hit.id)),
     onOpenAdvanced: (query) => nav.toChatSearch(query ? { q: query } : undefined),
   };
   const fullscreen = shouldSecondaryFullscreen(
@@ -351,6 +353,7 @@ function RegisteredAppShell({
     : undefined;
   const showWorkNavigation =
     appSection === "work" &&
+    !studio.automation &&
     !(route.channelId || route.taskDetailId || route.threadRootId || route.sideConversationId);
   const previewScope = JSON.stringify([
     route.section,
@@ -378,6 +381,7 @@ function RegisteredAppShell({
     ...panes,
     workspace: {
       scope: pathname,
+      conversationId: chatTarget?.id,
       tools: inConversation && localPreview ? { chatTarget } : null,
       toggleRequest: workspaceToggle,
       onPresentation: onWorkspacePresentation,
@@ -460,7 +464,8 @@ function RegisteredAppShell({
                     : null
                 }
                 onOpenAgents={() => nav.toUtilitySection("members")}
-                onOpenTasks={() => nav.go(studioLink("inbox", ""))}
+                onOpenTasks={() => nav.go(studioLink("tasks", ""))}
+                onOpenAutomation={() => nav.go(studioLink("rules", ""))}
                 agentDirectoryActive={appSection === "members" && !route.memberScope}
                 search={<TitlebarSearch nav={searchNav} iconOnly />}
                 conversations={(navigationActions) => (
@@ -480,12 +485,7 @@ function RegisteredAppShell({
               }
               className="flex min-w-0 flex-1 flex-col"
             >
-              {showWorkNavigation && (
-                <WorkNavigation
-                  studio={studio}
-                  reviewCount={studio.project && <ReviewCount project={studio.project} />}
-                />
-              )}
+              {showWorkNavigation && <WorkNavigation studio={studio} />}
               <div className="flex min-h-0 min-w-0 flex-1" style={{ gap: "var(--pane-gap)" }}>
                 <PageStack>
                   <>
@@ -625,8 +625,4 @@ function RegisteredAppShell({
       </MobileHeaderProvider>
     </SidebarLayoutProvider>
   );
-}
-function ReviewCount({ project }: { project: string }) {
-  const counts = useBoardCounts({ ...DEFAULT_TASK_FILTERS, workspaceId: project });
-  return counts.known && counts.value.in_review > 0 ? <b>{counts.value.in_review}</b> : null;
 }

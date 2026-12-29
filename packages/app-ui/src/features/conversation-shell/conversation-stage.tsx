@@ -10,10 +10,12 @@ import {
   useLocalPreview,
   useLocalPreviewOverlay,
 } from "@/features/local-preview/local-preview-context";
-import { CloseIcon, PlusIcon, StarIcon, TaskIcon, ThreadIcon } from "@/icons";
+import { CloseIcon, LayersIcon, PlusIcon, StarIcon, TaskIcon, ThreadIcon } from "@/icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useNav, useRouteState } from "@/router";
+import { ChatTurnSidebar } from "@/features/agents/components/chat-turn-sidebar";
+import { TurnWorkspace, type TurnSelection } from "./turn-workspace";
 import { CollaborationWorkspaceContext } from "./conversation-workspace-context";
 import type {
   ConversationContent,
@@ -29,7 +31,7 @@ type Props = {
 };
 
 type WorkbenchId = (typeof workbenchViews)[number]["id"];
-type TabId = RoutedWorkspaceTab["kind"] | WorkbenchId | "collaboration";
+type TabId = RoutedWorkspaceTab["kind"] | WorkbenchId | "collaboration" | "summary";
 const routeLabels = {
   thread: "conversationShell.workspaceThread",
   conversation: "conversationShell.workspaceSideChat",
@@ -64,6 +66,10 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     !currentRoute && !active && !collapsed,
   );
   const [collaboration, setCollaboration] = useState<string | null>(null);
+  const room = workspace?.conversationId;
+  const [summary, setSummary] = useState<{ room: string; selection: TurnSelection } | null>(null);
+  const [highlights, setHighlights] = useState<readonly string[]>([]);
+  const inspecting = !!room && summary?.room === room;
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const [focusedTab, setFocusedTab] = useState<TabId | null>(null);
   const [routes, setRoutes] = useState<RoutedWorkspaceTab[]>(() => (routeTab ? [routeTab] : []));
@@ -131,6 +137,9 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     icon: route.kind === "task" ? TaskIcon : ThreadIcon,
   }));
   const tabs = [
+    ...(inspecting
+      ? [{ id: "summary" as const, label: "agents.turnSummary" as const, icon: LayersIcon }]
+      : []),
     ...(collaboration
       ? [
           {
@@ -144,9 +153,11 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     ...toolTabs,
   ];
   const resume = collaboration ? "collaboration" : (currentRoute ?? previewTab ?? undefined);
-  const selected = tabs.find((tab) => tab.id === active)?.id ?? resume;
+  const selected =
+    tabs.find((tab) => tab.id === active)?.id ?? resume ?? (inspecting ? "summary" : undefined);
   const activeTool = toolTabs.some((tab) => tab.id === selected);
   const hasContent = !!(
+    inspecting ||
     collaboration ||
     content.secondary ||
     previewTab ||
@@ -157,11 +168,13 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   const stacked = compact || fullscreen;
   const surface: WorkspaceSurface = !showRight
     ? "hidden"
-    : selected === "collaboration"
-      ? "collaboration"
-      : activeTool
-        ? "tools"
-        : "routed";
+    : selected === "summary"
+      ? "summary"
+      : selected === "collaboration"
+        ? "collaboration"
+        : activeTool
+          ? "tools"
+          : "routed";
   useLocalPreviewOverlay(addMenuOpen && showRight && hiddenTools.length > 0);
 
   useLayoutEffect(() => {
@@ -228,7 +241,7 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
   const selectTab = (key: TabId) => {
     const route = routes.find((item) => item.kind === key);
     if (route) openRouted(route);
-    else if (key === "collaboration") setActive(key);
+    else if (key === "collaboration" || key === "summary") setActive(key);
     else if (toolTabs.some((tab) => tab.id === key)) preview?.showTab(key as WorkbenchId);
   };
 
@@ -262,12 +275,19 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
     if (index < 0) return false;
     const restoreThread =
       key === selected && key === currentRoute && key === "task" && !!route.threadRootId;
-    const next = restoreThread
-      ? "thread"
-      : key === selected
-        ? (tabs[index + 1] ?? tabs[index - 1])?.id
-        : selected;
-    if (key === "collaboration") {
+    // Closing the inspector must not launch an unopened file or terminal tab.
+    const next =
+      key === "summary" && selected === key
+        ? resume
+        : restoreThread
+          ? "thread"
+          : key === selected
+            ? (tabs[index + 1] ?? tabs[index - 1])?.id
+            : selected;
+    if (key === "summary") {
+      setSummary(null);
+      setHighlights([]);
+    } else if (key === "collaboration") {
       setCollaboration(null);
     } else if (key === "files" || key === "web" || key === "terminal") {
       setClosedTools((items) => [...items, key]);
@@ -295,7 +315,8 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
       setActive(next ?? null);
       const nextRouted = routes.find((item) => item.kind === next);
       if (nextRouted) setPendingRoute(nextRouted);
-      else if (next && next !== "collaboration") preview?.showTab(next as WorkbenchId);
+      else if (next && toolTabs.some((tab) => tab.id === next))
+        preview?.showTab(next as WorkbenchId);
     }
     if (moveFocus) focusTab(next);
     return true;
@@ -444,6 +465,15 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
           ref={setSlot}
           className={surface === "collaboration" ? "flex min-h-0 min-w-0 flex-1" : "hidden"}
         />
+        {surface === "summary" && inspecting && (
+          <ChatTurnSidebar
+            key={room}
+            room={room}
+            selection={summary.selection}
+            onSelect={(selection) => setSummary({ room, selection })}
+            onHighlight={setHighlights}
+          />
+        )}
         {tools && preview && (
           <LocalPreviewPanel
             embedded
@@ -469,23 +499,43 @@ function WorkspaceStage({ content, fullscreen, storageKey }: Omit<Props, "ready"
         revealRoute,
       }}
     >
-      <SplitPane
-        left={
-          <div ref={primaryPane} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1">
-            <PageLiveBoundary visible={!stacked || !showRight}>{content.primary}</PageLiveBoundary>
-          </div>
+      <TurnWorkspace.Provider
+        value={
+          room
+            ? {
+                room,
+                visible: surface === "summary",
+                highlights: surface === "summary" ? highlights : [],
+                open: (selection) => {
+                  setSummary({ room, selection });
+                  setActive("summary");
+                  setCollapsed(false);
+                },
+                close: () => closeTab("summary"),
+              }
+            : null
         }
-        right={right}
-        rightOpen={showRight}
-        stacked={stacked}
-        storageKey={storageKey + ".workspace"}
-        defaultRatio={0.65}
-        minRatio={0.45}
-        maxRatio={0.78}
-        minLeftWidth={380}
-        minRightWidth={300}
-        resizeLabel={t("conversationShell.workspaceResize")}
-      />
+      >
+        <SplitPane
+          left={
+            <div ref={primaryPane} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1">
+              <PageLiveBoundary visible={!stacked || !showRight}>
+                {content.primary}
+              </PageLiveBoundary>
+            </div>
+          }
+          right={right}
+          rightOpen={showRight}
+          stacked={stacked}
+          storageKey={storageKey + ".workspace"}
+          defaultRatio={0.65}
+          minRatio={0.45}
+          maxRatio={0.78}
+          minLeftWidth={380}
+          minRightWidth={300}
+          resizeLabel={t("conversationShell.workspaceResize")}
+        />
+      </TurnWorkspace.Provider>
     </CollaborationWorkspaceContext.Provider>
   );
 }

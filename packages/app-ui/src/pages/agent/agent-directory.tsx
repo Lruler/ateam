@@ -8,13 +8,15 @@ import { SidebarRowsSkeleton } from "@/components/layout/sidebar-skeleton";
 import { Button } from "@/components/ui/button";
 import { CreateAgentDialog } from "@/features/agents/components/create-agent-dialog";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
-import { useAgents, useAgentPresence } from "@/features/agents/hooks/hooks";
-import { PRESENCE_TONE_DOT, projectPresence } from "@/features/agents/model/presence-projection";
+import { useBotIndex } from "@/features/agents/automation/use-bot-index";
+import { useAgents, useAgentPresence, useAgentRuntimeState } from "@/features/agents/hooks/hooks";
+import { PRESENCE_TONE_DOT, agentWorkStatus } from "@/features/agents/model/presence-projection";
 import { isGeneratedAgentHandle } from "@/lib/mention-resolution";
 import { findAgentDirectPair, useDirectPairs } from "@/features/direct-pairs/hooks";
 import { ArrowUpRightIcon, MessageIcon, PlusIcon, SearchIcon } from "@/icons";
 import { t } from "@/lib/i18n";
 import "./agent-directory.css";
+import { getCurrentUserId } from "@/features/session/current-user";
 
 export function AgentDirectory({
   visible,
@@ -36,6 +38,8 @@ export function AgentDirectory({
   const directory = useAgents();
   const agents = directory.data ?? [];
   const avatars = useAgentAvatarObjectUrls(agents);
+  const { signals } = useBotIndex(visible ? agents : []);
+  const awaiting = new Set(signals.filter((s) => s.kind === "question").map((s) => s.agent.id));
   const title = t("agentPage.agents");
   const pairs = useDirectPairs();
   const [search, setSearch] = useState("");
@@ -129,6 +133,8 @@ export function AgentDirectory({
                 return (
                   <li key={agent.id}>
                     <AgentDirectoryRow
+                      needsReply={awaiting.has(agent.id)}
+                      watch={visible && agent.created_by_user_id === getCurrentUserId()}
                       agent={agent}
                       message={canMessage ? () => onMessageAgent(agent.id) : undefined}
                       avatarUrl={avatars.get(agent.id) ?? null}
@@ -146,11 +152,15 @@ export function AgentDirectory({
 }
 
 function AgentDirectoryRow({
+  watch,
+  needsReply,
   agent,
   avatarUrl,
   onSelect,
   message,
 }: {
+  watch: boolean;
+  needsReply: boolean;
   message?: () => void;
   agent: AgentDto;
   avatarUrl: string | null;
@@ -158,7 +168,12 @@ function AgentDirectoryRow({
 }) {
   const id = useId();
   const presence = useAgentPresence(agent.id);
-  const status = presence ? projectPresence({ scope: "global", presence }) : null;
+  const runtime = useAgentRuntimeState(agent.id, { enabled: watch, interval: 30000 });
+  const status = agentWorkStatus(
+    presence,
+    watch && !runtime.isError ? runtime.data?.seats : undefined,
+    needsReply,
+  );
   const label = agent.display_name.trim() || agent.name;
   const description =
     agent.description?.trim() || (!isGeneratedAgentHandle(agent.name) ? `@${agent.name}` : null);

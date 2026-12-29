@@ -714,6 +714,9 @@ async fn desktop_preview_never_writes_and_repeated_activation_is_idempotent() {
     let user = UserId::parse("user-1").unwrap();
     let owner = AgentId::parse(OWNER).unwrap();
     let submit = |preview| AutomationCommand::Create {
+        steps: vec![],
+        cron: None,
+        timezone: None,
         task_number: None,
         preview,
         key: "request-key-1234".into(),
@@ -759,6 +762,9 @@ async fn desktop_preview_never_writes_and_repeated_activation_is_idempotent() {
                 &user,
                 &owner,
                 AutomationCommand::Create {
+                    steps: vec![],
+                    cron: None,
+                    timezone: None,
                     task_number: None,
                     preview: false,
                     key: "unrelated-123456".into(),
@@ -801,6 +807,9 @@ async fn matching_submission_queues_once_and_pause_cancels_pending_retests() {
     let user = UserId::parse("user-1").unwrap();
     let owner = AgentId::parse(OWNER).unwrap();
     let submit = |preview| AutomationCommand::Create {
+        steps: vec![],
+        cron: None,
+        timezone: None,
         task_number: Some(1),
         preview,
         key: "request-key-1234".into(),
@@ -1562,4 +1571,273 @@ async fn bot_commission_is_bounded_sealed_and_resumes_at_the_next_member() {
     ).fetch_one(&mut db).await.unwrap();
     assert_eq!(leaked, 0);
     assert!(next.receipt.is_some());
+}
+
+#[tokio::test]
+async fn scheduled_steps_are_idempotent_and_join_across_repeated_owners() {
+    use ateam_backend_core::conversation_messaging::messaging::schedule::{
+        Advancement, DueCandidate, FiredCount, ScheduleId, ScheduleStore, WakeContext,
+        automation::*,
+    };
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_sqlite::conversation_messaging::messaging::{
+        MessagingStore, schedule::SqliteScheduleStore,
+    };
+    let (_dir, path, mut db) = open_db().await;
+    for q in [
+        "INSERT INTO workspace_users(workspace_id,user_id,role,joined_at) VALUES('ws-1','user-1','member',1)",
+        "INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conv-1','user-1',1)",
+        "INSERT INTO agents(id,name,host_id,runtime,created_at,updated_at,created_by_user_id,session_scope) VALUES('proof','proof','host-1','codex',1,1,'user-1','conversation')",
+        "INSERT INTO workspace_members(workspace_id,agent_id,joined_at) VALUES('ws-1','proof',1)",
+        "INSERT INTO attachments(id,channel_id,filename,content_type,size,storage,storage_key,created_by_kind,created_by_id,created_at,content_revision)
+         VALUES('artifact','conv-1','report.md','text/markdown',12,'local','k','user','user-1',1,2)",
+        "INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES('conv-1','proof',1)",
+        "INSERT OR IGNORE INTO workspace_agent_capabilities(workspace_id,agent_id,capability) SELECT 'ws-1',a.id,c.value FROM agents a CROSS JOIN json_each('[\"read_messages\",\"send_messages\",\"read_tasks\",\"write_tasks\",\"manage_schedules\"]') c",
+    ] {
+        sqlx::query(q).execute(&mut db).await.unwrap();
+    }
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let user = UserId::parse("user-1").unwrap();
+    let owner = AgentId::parse(OWNER).unwrap();
+
+    let plan = |review: &str, dependency: &str| {
+        serde_json::from_value::<AutomationCommand>(serde_json::json!({
+            "action":"create","key":"multiple-steps-1234","preview":false,"conversation":TARGET,
+            "title":"Review a change","instruction":"Verify the change","cadence":3600,"quota":2,
+            "steps":[
+                {"step_id":"work","agent_id":OWNER,"title":"Initial work"},
+                {"step_id":"check","agent_id":review,"title":"Independent review","depends_on":["work"],"independent_review":true},
+                {"step_id":"merge","agent_id":OWNER,"title":"Summary","depends_on":["work",dependency]}
+            ]
+        })).unwrap()
+    };
+    for invalid in [
+        plan(OWNER, "check"),
+        plan("proof", "merge"),
+        plan("proof", "missing"),
+    ] {
+        assert!(
+            store
+                .manage(&user, &owner, invalid)
+                .await
+                .unwrap()
+                .is_none()
+        );
+    }
+    for _ in 0..2 {
+        let result = store
+            .manage(&user, &owner, plan("proof", "check"))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(result.rules.len(), 1);
+    }
+    assert_eq!(count_rows(&path, OWNER).await, 1);
+    let scheduler = SqliteScheduleStore::open_with_clock(&path, FixedClock(4_000_000))
+        .await
+        .unwrap();
+    let (id, at): (String, i64) =
+        sqlx::query_as("SELECT id,next_fire_at FROM schedules WHERE owner_agent_id=?")
+            .bind(OWNER)
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    let first = scheduler
+        .claim(&DueCandidate {
+            id: ScheduleId::parse(id).unwrap(),
+            expected_fired_count: FiredCount::new(0).unwrap(),
+            expected_next_fire_at: at,
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    let writer = MessagingStore::open(&path)
+        .await
+        .unwrap()
+        .schedule_wake_write();
+    let ctx = || WakeContext {
+        claimed: &first,
+        actual_fire_at: at,
+        advancement: &Advancement::Terminal { missed_count: 0 },
+    };
+
+    sqlx::query("DELETE FROM conversation_agents WHERE agent_id='proof'")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    assert!(writer.write(ctx()).await.is_err());
+    sqlx::query("INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES('conv-1','proof',1)").execute(&mut db).await.unwrap();
+    let wake = writer.write(ctx()).await.unwrap();
+    assert_eq!(wake.assignments.len(), 3);
+    assert_eq!(
+        wake.assignments
+            .iter()
+            .filter(|(_, _, agent)| agent.is_some())
+            .count(),
+        1
+    );
+    assert!(writer.write(ctx()).await.is_err());
+    let counts:(i64,i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM tasks),(SELECT count(*) FROM task_handoffs),(SELECT count(*) FROM conversation_inboxes),(SELECT count(*) FROM automation_firings)").fetch_one(&mut db).await.unwrap();
+    assert_eq!(counts, (3, 3, 1, 1));
+    let result = store
+        .manage(&user, &owner, AutomationCommand::List)
+        .await
+        .unwrap()
+        .unwrap();
+    let firing=&result.rules[0].history[0];
+    assert_eq!(firing.total, 3);
+    assert_eq!(firing.failed,0);
+    assert!(firing.delivered+firing.pending>0);
+    assert_eq!(result.rules[0].history[0].message, wake.message_id.as_str());
+}
+
+#[tokio::test]
+async fn direct_automation_requires_only_its_live_pair_and_rechecks_ownership() {
+    use ateam_backend_core::conversation_messaging::messaging::schedule::{
+        Advancement, DueCandidate, FiredCount, ScheduleId, ScheduleStore, WakeContext,
+        automation::*,
+    };
+    use ateam_backend_core::foundation::identity::UserId;
+    use ateam_backend_sqlite::conversation_messaging::messaging::{
+        MessagingStore, schedule::SqliteScheduleStore,
+    };
+    let (_dir, path, mut db) = open_db().await;
+    sqlx::query("INSERT INTO conversations (id,placement_kind,roster_policy,title,endpoint_a_kind,endpoint_a_id,endpoint_b_kind,endpoint_b_id,status,created_at,updated_at)
+      VALUES('dm1','direct_pair','fixed','Agent','agent',?,'human','user-1','active',1,1)").bind(OWNER).execute(&mut db).await.unwrap();
+    sqlx::query("DELETE FROM workspace_agent_capabilities")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let owner = AgentId::parse(OWNER).unwrap();
+    let user = UserId::parse("user-1").unwrap();
+    let command = |preview| {
+        serde_json::from_value::<AutomationCommand>(serde_json::json!({
+        "action":"create","key":"personal-steps-1234","preview":preview,"conversation":"dm1",
+        "title":"My day","instruction":"My priorities","cadence":86400,"quota":2,"cron":"0 9 * * 1-5","timezone":"Asia/Shanghai"
+    })).unwrap()
+    };
+    assert!(
+        store
+            .manage(&UserId::parse("stranger").unwrap(), &owner, command(false))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        store
+            .manage(&user, &owner, command(true))
+            .await
+            .unwrap()
+            .unwrap()
+            .next
+            .is_some()
+    );
+    assert_eq!(count_rows(&path, OWNER).await, 0);
+    let result = store
+        .manage(&user, &owner, command(false))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(result.rules[0].workspace, "");
+    assert_eq!(result.rules[0].cron.as_deref(), Some("0 9 * * 1-5"));
+    let scheduler = SqliteScheduleStore::open_with_clock(&path, FixedClock(3_600_000))
+        .await
+        .unwrap();
+    let (id, at): (String, i64) =
+        sqlx::query_as("SELECT id,next_fire_at FROM schedules WHERE owner_agent_id=?")
+            .bind(OWNER)
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    let first = scheduler
+        .claim(&DueCandidate {
+            id: ScheduleId::parse(id).unwrap(),
+            expected_fired_count: FiredCount::new(0).unwrap(),
+            expected_next_fire_at: at,
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    let writer = MessagingStore::open(&path)
+        .await
+        .unwrap()
+        .schedule_wake_write();
+    let ctx = || WakeContext {
+        claimed: &first,
+        actual_fire_at: at,
+        advancement: &Advancement::Terminal { missed_count: 0 },
+    };
+
+    sqlx::query("UPDATE conversations SET closed_at=2 WHERE id='dm1'")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    assert!(writer.write(ctx()).await.is_err());
+    assert!(
+        store
+            .manage(&user, &owner, AutomationCommand::List)
+            .await
+            .unwrap()
+            .unwrap()
+            .rules
+            .is_empty()
+    );
+    sqlx::query("UPDATE conversations SET closed_at=NULL WHERE id='dm1'")
+        .execute(&mut db)
+        .await
+        .unwrap();
+    let wake = writer.write(ctx()).await.unwrap();
+    assert!(wake.assignments.is_empty());
+    assert!(writer.write(ctx()).await.is_err());
+    let count: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM conversation_inboxes WHERE conversation_id='dm1'")
+            .fetch_one(&mut db)
+            .await
+            .unwrap();
+    assert_eq!(count, 1);
+}
+
+#[tokio::test]
+async fn attention_includes_questions_and_unsent_notices_without_duplicating_board_reviews() {
+    use ateam_backend_core::conversation_messaging::messaging::schedule::automation::*;
+    use ateam_backend_core::foundation::identity::UserId;
+    let (_dir, path, mut db) = open_db().await;
+    for statement in [
+        "INSERT INTO workspace_users(workspace_id,user_id,role,joined_at) VALUES('ws-1','user-1','member',1)",
+        "INSERT INTO conversation_users(conversation_id,user_id,joined_at) VALUES('conv-1','user-1',1)",
+        "INSERT INTO tasks(id,workspace_id,task_number,conversation_id,title,status,creator_kind,creator_user_id,created_at,board_key,assignee_agent_id)
+         VALUES ('submitted','ws-1',1,'conv-1','Submitted','in_review','user','user-1',1,'ws:ws-1','agent-sched'),
+                ('returned','ws-1',2,'conv-1','Returned','in_progress','user','user-1',2,'ws:ws-1','agent-sched')",
+        "INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,created_at)
+         VALUES ('ask','conv-1','agent','agent-sched','Question',1,1),
+                ('event','conv-1','system',NULL,'Return',2,2)",
+        "INSERT INTO message_options(message_id,mode,items) VALUES('ask','single','[]')",
+        "INSERT INTO review_notices(id,user_id,task_id,agent_id,event_id,body,created_at)
+         VALUES ('retry','user-1','returned','agent-sched','event','Please revise',3)",
+    ] {
+        sqlx::query(statement).execute(&mut db).await.unwrap();
+    }
+    let store = SqliteScheduleCreate::open_with_clock(&path, FixedClock(1000))
+        .await
+        .unwrap();
+    let result = store
+        .manage(
+            &UserId::parse("user-1").unwrap(),
+            &AgentId::parse(OWNER).unwrap(),
+            AutomationCommand::List,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    let reminders: Vec<_> = result
+        .attention
+        .iter()
+        .map(|item| (item.kind.as_str(), item.object.as_str()))
+        .collect();
+    assert_eq!(reminders, [("notice", "returned"), ("question", "ask")]);
 }

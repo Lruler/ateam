@@ -1,5 +1,3 @@
-import { PrivateProjectDialog } from "@/features/workspaces/private-project-dialog";
-import { copy as projectCopy } from "@/features/workspaces/delivery-model";
 import { AnimatePresence } from "motion/react";
 import {
   useCallback,
@@ -20,6 +18,7 @@ import { MagicMark, playMagicMoment } from "@/features/tasks/message-delegation/
 import { useOpenLeadCollaboration } from "@/features/tasks/message-delegation/action-context";
 import { AttachFileIcon, GroupChatIcon, MentionIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
+import { TurnSummaryButton } from "@/features/conversation-shell/turn-workspace";
 import { composerAudience, type ComposerDirectory } from "@/features/conversations/pane-mode";
 import { useServerEnvironment } from "@/features/session/server-environment";
 import { getCurrentUserId } from "@/features/session/current-user";
@@ -51,7 +50,7 @@ import {
 import { MAX_ATTACHMENTS, shouldInterceptOversizedPaste } from "../model/oversize-paste";
 import { ComposerActivityHeader } from "./composer-activity-header";
 import { AbilityChips, AbilityPicker, useAbilityStatus } from "./composer-abilities";
-import { ComposerLeadRecipient } from "./composer-lead-controls";
+import { ComposerLeadRecipient, ComposerLeadToggle } from "./composer-lead-controls";
 import { MessageQuotePreview } from "./message-quote";
 import { PickerMenu } from "./composer-picker-menu";
 import { pickerViewOf } from "../model/composer-picker-rows";
@@ -84,7 +83,6 @@ interface ComposerProps {
   covered?: boolean;
   replyRef?: Ref<ComposerReplyHandle>;
   leadAgents?: readonly AgentDto[];
-  onCommission?: () => void;
   personalHome?: boolean;
   leadQuestionMessageId?: string;
 }
@@ -126,7 +124,6 @@ export function Composer({
   covered = false,
   replyRef,
   leadAgents,
-  onCommission,
   personalHome,
   leadQuestionMessageId,
 }: ComposerProps): JSX.Element {
@@ -135,7 +132,6 @@ export function Composer({
   const disabled = disabledProp || archived || readOnly;
   const audience = composerAudience(directory);
   const privateChat = audience.kind === "private" || !!personalHome;
-  const [projectDialog, openProjectDialog] = useState(false);
   const offersMentions = audience.kind === "group";
   const sources = useComposerDirectory(directory, conversationId);
   const environment = useServerEnvironment();
@@ -753,18 +749,12 @@ export function Composer({
   const leadControls =
     !privateChat && !threadRootId && (preferredLead || leadMode) ? (
       <div className="cw-compose-lead-tools">
-        <button
-          ref={leadFeedback}
-          type="button"
-          className="cw-compose-lead-toggle"
-          title={t(leadMode ? "conversationShell.leadToggleOff" : "conversationShell.leadToggleOn")}
-          aria-pressed={leadMode}
+        <ComposerLeadToggle
+          anchor={leadFeedback}
+          active={leadMode}
           disabled={disabled || covered || composer.sending || leadSending}
-          onClick={toggleLead}
-        >
-          <MagicMark />
-          Lead
-        </button>
+          toggle={toggleLead}
+        />
         {leadMode && (
           <ComposerLeadRecipient
             agents={leadAgents ?? []}
@@ -920,43 +910,23 @@ export function Composer({
               ) : null}
               {abilityControl}
               {leadControls}
-              {privateChat && !threadRootId && (
-                <>
-                  <button
-                    type="button"
-                    disabled={disabled || covered}
-                    className="cw-compose-lead-toggle"
-                    onClick={() => openProjectDialog(true)}
-                  >
-                    {projectCopy("关联项目", "Project")}
-                  </button>
-                  {projectDialog && <PrivateProjectDialog close={() => openProjectDialog(false)} />}
-                </>
-              )}
-              {onCommission && !privateChat && !threadRootId && !leadMode && (
-                <button
-                  type="button"
-                  className="cw-compose-lead-toggle"
-                  onClick={onCommission}
-                  disabled={disabled || covered || composer.sending}
-                >
-                  {t("ui.tasks") === "任务" ? "派工" : "Assign"}
-                </button>
-              )}
             </div>
-            <Button
-              type="submit"
-              variant="default"
-              size="sm"
-              disabled={sendDisabled}
-              title={t("messages.sendEnter")}
-              data-composer-action="send"
-              data-sticker
-              data-sticker-size="md"
-              className="h-7"
-            >
-              {t("messages.send")}
-            </Button>
+            <div className="flex shrink-0 items-center gap-1">
+              {!threadRootId && <TurnSummaryButton room={conversationId} />}
+              <Button
+                type="submit"
+                variant="default"
+                size="sm"
+                disabled={sendDisabled}
+                title={t("messages.sendEnter")}
+                data-composer-action="send"
+                data-sticker
+                data-sticker-size="md"
+                className="h-7"
+              >
+                {t("messages.send")}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

@@ -238,7 +238,15 @@ impl TaskAftermathTrigger {
     }
 
     pub fn wake_only(mut self, agent: AgentId) -> Self {
-        self.only_wake_agent = Some(agent);
+        // Publish a waiting task to viewers now. The final prerequisite's
+        // transaction will enqueue the assignment, never this creation effect.
+        let waiting = serde_json::from_str::<serde_json::Value>(&self.committed().event_message.message.metadata)
+            .is_ok_and(|m| m.pointer("/delegation/depends_on").is_some());
+        if waiting {
+            self.plan.wake_participants = false;
+        } else {
+            self.only_wake_agent = Some(agent);
+        }
         self
     }
     pub fn only_wake_agent(&self) -> Option<&AgentId> { self.only_wake_agent.as_ref() }
@@ -294,6 +302,7 @@ pub trait TaskMutationAftermath: Send + Sync + 'static {
         &self,
         trigger: &TaskAftermathTrigger,
     ) -> impl std::future::Future<Output = AftermathOutcome> + Send;
+    fn publish_workflow(&self, _channel: &ConversationId, _root: serde_json::Value) {}
     fn wake_lead(
         &self,
         _conversation: &ConversationId,
@@ -312,6 +321,7 @@ pub trait TaskEffectExecute: Send + Sync + 'static {
         &self,
         trigger: &TaskAftermathTrigger,
     ) -> impl std::future::Future<Output = Vec<String>> + Send;
+    fn publish_workflow(&self, _channel: &ConversationId, _root: serde_json::Value) {}
     fn wake_lead(
         &self,
         _conversation: &ConversationId,
@@ -342,6 +352,9 @@ impl<E: TaskEffectExecute> TaskMutationAftermath for PublishingTaskAftermath<E> 
                 reason: failures.join("; "),
             })
         }
+    }
+    fn publish_workflow(&self, channel: &ConversationId, root: serde_json::Value) {
+        self.execute.publish_workflow(channel, root);
     }
     async fn wake_lead(
         &self,

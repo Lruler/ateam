@@ -55,9 +55,27 @@ pub(super) async fn agent_claim(
         }
         GateVerdict::Admit => {}
     }
-    if !crate::conversation_messaging::messaging::schedule::automation::bot::can_claim(&mut tx,task_id.as_str(),actor.as_str(),now).await?{
+    if super::super::handoffs::review_conflict(
+        &mut tx,
+        task_id.as_str(),
+        Some(actor.as_str()),
+        None,
+    )
+    .await?
+        || !crate::conversation_messaging::messaging::schedule::automation::bot::can_claim(
+            &mut tx,
+            task_id.as_str(),
+            actor.as_str(),
+            now,
+        )
+        .await?
+    {
         tx.rollback().await.map_err(driver)?;
         return Ok(AgentClaimOutcome::TaskClosed)
+    }
+    if row.status == TaskStatus::Todo && super::super::handoffs::waiting(&mut tx, task_id.as_str()).await? {
+        tx.rollback().await.map_err(driver)?;
+        return Ok(AgentClaimOutcome::WaitingForInputs);
     }
     // Terminal check first (TS order), then the guarded assign-if-free CAS.
     let own = row.assignee_agent_id.as_deref() == Some(actor.as_str());

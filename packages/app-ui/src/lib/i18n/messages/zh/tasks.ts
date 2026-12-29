@@ -32,7 +32,7 @@ export const tasks: Translation<typeof en> = {
   createTask: "创建任务",
   todo: "待办",
   inProgress: "进行中",
-  inReview: "待复核",
+  inReview: "待验收",
   done: "已完成",
   closed: "已关闭",
   loadingTasks: "正在加载任务",
@@ -96,7 +96,7 @@ export const tasks: Translation<typeof en> = {
   badge: {
     todo: "待办",
     inProgress: "进行中",
-    inReview: "待复核",
+    inReview: "待验收",
     done: "已完成",
     closed: "已关闭",
   },

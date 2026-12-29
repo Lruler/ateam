@@ -408,6 +408,7 @@ impl TaskCreateWrite for SqliteTaskCreateWrite {
                 task_number: TaskNumber::new(next_number)
                     .map_err(|_| corrupt("tasks.task_number"))?,
                 event_message: TaskCommittedEventMessage {
+                    assignment_wakes: None,
                     id: CreatedEventMessageId::parse(message_id)
                         .map_err(|_| corrupt("tasks.created_event_message_id"))?,
                     conversation_id: batch.conversation_id().clone(),

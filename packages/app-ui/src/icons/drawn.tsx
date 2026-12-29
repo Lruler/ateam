@@ -1,5 +1,11 @@
 import { createDrawnIcon } from "./icon";
 
+export const HomeIcon = createDrawnIcon("home", () => <path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z" />);
+
+export const TemporaryChatIcon = createDrawnIcon("temporary-chat", () => (
+  <path d="M3 11A9 9 0 0 1 6 5M10 3a9 9 0 0 1 4 0M18 5q3 2 3 6M20.5 15A9.3 9.3 0 0 1 10 21L8 20l-5 1 1-5M12 8q0 4-4 4 4 0 4 4 0-4 4-4-4 0-4-4Z" />
+));
+
 // Glyphs drawn for the product instead of taken from Lucide, as plain SVG on
 // the shared 24px grid and 2 round stroke. Outlines are native `<rect rx>` and
 // `<circle>`, opened with clip paths: Chrome's GPU rasteriser antialiases

@@ -2,6 +2,12 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use ateam_backend_core::conversation_messaging::messaging::task::{
+    HumanTaskBoardRead, TaskBoardAssigneeFilter, TaskBoardColumnRequest, TaskBoardContainer,
+    TaskBoardCreatorFilter, TaskBoardCursor, TaskBoardFilters, TaskBoardPerson, TaskId, TaskNumber,
+    TaskStatus, TaskSummarySource,
+};
+use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
 use axum::{
     Json, Router,
     extract::{Extension, RawQuery, State},
@@ -10,15 +16,11 @@ use axum::{
     routing::get,
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use ateam_backend_core::conversation_messaging::messaging::task::{
-    HumanTaskBoardRead, TaskBoardAssigneeFilter, TaskBoardColumnRequest, TaskBoardContainer,
-    TaskBoardCreatorFilter, TaskBoardCursor, TaskBoardFilters, TaskBoardPerson, TaskId, TaskNumber,
-    TaskStatus, TaskSummarySource,
-};
-use ateam_backend_core::foundation::identity::{AgentId, ConversationId, UserId, WorkspaceId};
 
 use super::wire::project_summary;
 use crate::foundation::http_error::plain_500 as safe_500;
+#[cfg(test)]
+use ateam_backend_core::conversation_messaging::messaging::task::human_board::WorkSearchHit;
 
 const DEFAULT_LIMIT: usize = 20;
 const MAX_LIMIT: usize = 200;
@@ -33,9 +35,42 @@ where
 {
     Router::new()
         .route("/api/tasks/board/column", get(column::<R>))
+        .route("/api/tasks/board/search", get(find_work::<R>))
         .route("/api/tasks/board/counts", get(counts::<R>))
         .route("/api/tasks/board/facets", get(facets::<R>))
         .with_state(Arc::new(state))
+}
+
+async fn find_work<R: HumanTaskBoardRead + Send + Sync + 'static>(
+    State(state): State<Arc<HumanTaskBoardState<R>>>,
+    principal: Option<Extension<UserId>>,
+    RawQuery(raw): RawQuery,
+) -> Response {
+    let Some(Extension(viewer)) = principal else {
+        return safe_500();
+    };
+    let params = query_map(raw.as_deref(), &["q"]);
+    let Some(query) = params
+        .get("q")
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty() && s.chars().count() <= 200)
+    else {
+        return invalid_query();
+    };
+    let Ok(hits) = state.read.find_work(&viewer, query).await else {
+        return safe_500();
+    };
+    Json(
+        hits.into_iter()
+            .map(|h| {
+                serde_json::json!({
+                  "id":h.id,"title":h.title,"kind":h.kind,"conversation":h.conversation,"workspace":h.workspace,
+                  "context":h.context,"number":h.number,"summary":h.summary,"review_round":h.review_round
+                })
+            })
+            .collect::<Vec<_>>(),
+    )
+    .into_response()
 }
 
 async fn column<R: HumanTaskBoardRead + Send + Sync + 'static>(
@@ -78,8 +113,10 @@ async fn column<R: HumanTaskBoardRead + Send + Sync + 'static>(
     let cursor = match values.get("cursor") {
         None => None,
         Some(raw) => match decode_cursor(raw) {
-            Some(value) => Some(value),
-            None => {
+            Some(value) if value.submitted_at.is_none() || status == TaskStatus::InReview => {
+                Some(value)
+            }
+            _ => {
                 return (
                     StatusCode::BAD_REQUEST,
                     Json(serde_json::json!({"error":"invalid cursor","code":"invalid_cursor"})),
@@ -104,7 +141,7 @@ async fn column<R: HumanTaskBoardRead + Send + Sync + 'static>(
     let next_cursor = if page.has_more {
         page.rows
             .last()
-            .map(|row| encode_cursor(row.task().task_number(), row.task().id()))
+            .map(|row| encode_cursor(row.task().task_number(), row.task().id(), row.submitted_at))
     } else {
         None
     };
@@ -114,7 +151,11 @@ async fn column<R: HumanTaskBoardRead + Send + Sync + 'static>(
             task: row.task(),
             display: row.display(),
         }) {
-            Ok(item) => items.push(item),
+            Ok(mut item) => {
+                item.submitted_at = row.submitted_at;
+                item.review_round = row.review_round;
+                items.push(item)
+            }
             Err(_) => return safe_500(),
         }
     }
@@ -286,14 +327,31 @@ fn decode_cursor(raw: &str) -> Option<TaskBoardCursor> {
     if URL_SAFE_NO_PAD.encode(&bytes) != raw {
         return None;
     }
-    let (number, id): (i64, String) = serde_json::from_slice(&bytes).ok()?;
+    let (number, id, submitted_at) = match serde_json::from_slice::<(i64, String)>(&bytes) {
+        Ok((number, id)) => (number, id, None),
+        Err(_) => {
+            let (tag, n, id, at): (String, i64, String, i64) =
+                serde_json::from_slice(&bytes).ok()?;
+            if tag != "review" || !(0..=9_007_199_254_740_991).contains(&at) {
+                return None;
+            }
+            (n, id, Some(at))
+        }
+    };
     Some(TaskBoardCursor {
+        submitted_at,
         task_number: TaskNumber::new(number).ok()?,
         task_id: TaskId::parse(id).ok()?,
     })
 }
 
-fn encode_cursor(number: TaskNumber, id: &TaskId) -> String {
+fn encode_cursor(number: TaskNumber, id: &TaskId, submitted_at: Option<i64>) -> String {
+    if let Some(at) = submitted_at {
+        return URL_SAFE_NO_PAD.encode(
+            serde_json::to_vec(&("review", number.get(), id.as_str(), at))
+                .expect("typed cursor serializes"),
+        );
+    }
     URL_SAFE_NO_PAD
         .encode(serde_json::to_vec(&(number.get(), id.as_str())).expect("typed cursor serializes"))
 }
@@ -313,14 +371,14 @@ mod tests {
         atomic::{AtomicUsize, Ordering},
     };
 
-    use axum::{body::Body, extract::Extension, http::Request};
-    use serde::Deserialize;
     use ateam_backend_core::{
         conversation_messaging::messaging::task::{
             TaskBoardColumnPage, TaskBoardCounts, TaskBoardFacets, TaskBoardFilters,
         },
         foundation::{persistence::PersistenceFailure, wire_number::JsSafeInteger},
     };
+    use axum::{body::Body, extract::Extension, http::Request};
+    use serde::Deserialize;
     use tower::ServiceExt;
 
     use super::*;
@@ -349,6 +407,14 @@ mod tests {
     struct CountingRead(Arc<AtomicUsize>);
 
     impl HumanTaskBoardRead for CountingRead {
+        async fn find_work(
+            &self,
+            _: &UserId,
+            _: &str,
+        ) -> Result<Vec<WorkSearchHit>, PersistenceFailure> {
+            Ok(Vec::new())
+        }
+
         async fn column(
             &self,
             _request: &TaskBoardColumnRequest,
@@ -419,11 +485,22 @@ mod tests {
         let id = TaskId::parse("task-7").unwrap();
         let number = TaskNumber::new(7).unwrap();
         assert_eq!(
-            decode_cursor(&encode_cursor(number, &id)),
+            decode_cursor(&encode_cursor(number, &id, None)),
             Some(TaskBoardCursor {
+                submitted_at: None,
                 task_number: number,
                 task_id: id,
             })
+        );
+        assert_eq!(
+            decode_cursor(&encode_cursor(
+                number,
+                &TaskId::parse("task-7").unwrap(),
+                Some(500)
+            ))
+            .unwrap()
+            .submitted_at,
+            Some(500)
         );
         assert!(decode_cursor("not-base64!").is_none());
         assert!(decode_cursor(&URL_SAFE_NO_PAD.encode(br#"[0,"task-7"]"#)).is_none());

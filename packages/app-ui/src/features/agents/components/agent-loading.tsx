@@ -54,25 +54,6 @@ export function AgentActivitySkeleton(): JSX.Element {
   );
 }
 
-export function SchedulesSkeleton(): JSX.Element {
-  return (
-    <Region label={t("agents.loadingSchedules")}>
-      <div className="schedule-list">
-        {["w-3/5", "w-2/5", "w-1/2"].map((width) => (
-          <div key={width} className="schedule-card">
-            <Block className={`schedule-title h-3.5 ${width}`} />
-            <div className="schedule-cancel size-8" />
-            <div className="schedule-metadata">
-              <Block className="h-2.5 w-16" />
-              <Block className="h-2.5 w-20" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </Region>
-  );
-}
-
 export function McpSkeleton(): JSX.Element {
   return (
     <Region label={t("agents.loadingMcpServers")} className="mx-auto w-full max-w-3xl">

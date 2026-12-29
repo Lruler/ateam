@@ -265,7 +265,7 @@ async fn group(
     } else {
         "task"
     };
-    let title = if kind == "lead" {
+    let title = if kind == "lead" || id.starts_with("workflow:") {
         source_text
             .as_deref()
             .and_then(|s| s.lines().find(|line| !line.trim().is_empty()))
@@ -311,6 +311,7 @@ async fn group(
         channel_title: row.get("channel_title"),
         thread_root_id: row.get("thread_root_id"),
         source_message_id: row.get("source_message_id"),
+        delegation_source_id: row.get("delegation_source_id"),
         source_text,
         lead_agent_id: row.get("lead_agent_id"),
         created_at: row.get("created_at"),

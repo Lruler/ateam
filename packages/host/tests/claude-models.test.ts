@@ -3,7 +3,8 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { queryClaudeModels } from '../src/claude-models.js';
+import { temporaryModelId } from '@ateam/shared';
+import { askTemporaryClaude, queryClaudeModels } from '../src/claude-models.js';
 
 const directories: string[] = [];
 const servers: Server[] = [];
@@ -302,4 +303,184 @@ describe('Claude models from the configured service', () => {
       expect(Date.now() - start).toBeLessThan(3000);
     },
   );
+});
+
+describe('isolated temporary questions', () => {
+  const env = { ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: 'https://example.test/api/v1' };
+  const identity = { name: 'Iris', role: 'Test boundary conditions', description: 'QA' };
+  it('sends the verified role and text turns without tools, history or session identifiers', async () => {
+    const messages = [
+      { role: 'user', content: 'one' },
+      { role: 'assistant', content: 'two' },
+      { role: 'user', content: 'three' },
+    ] as const;
+    const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      expect(body).toEqual({
+        model: 'local-model',
+        max_tokens: 4096,
+        messages,
+        system: expect.any(String),
+      });
+      for (const value of Object.values(identity)) expect(body.system).toContain(value);
+      return Response.json({ content: [{ type: 'text', text: 'four' }] });
+    });
+    expect(
+      await askTemporaryClaude('local-model', identity, messages, {
+        env,
+        home: '/nonexistent',
+        fetch,
+      }),
+    ).toBe('four');
+    expect(fetch).toHaveBeenCalledWith(
+      new URL('https://example.test/api/v1/messages'),
+      expect.objectContaining({
+        method: 'POST',
+        redirect: 'error',
+      }),
+    );
+  });
+  it('only offers discovered models, normalizing the CLI context flag', async () => {
+    expect(temporaryModelId('old-alias', ['matched'])).toBeNull();
+    expect(temporaryModelId('Matched', ['matched[1m]'])).toBe('matched');
+    expect(temporaryModelId('matched[1m]', ['matched'])).toBe('matched');
+    expect(temporaryModelId('Matched', ['matched', 'MATCHED'])).toBeNull();
+    expect(temporaryModelId(null, ['matched'])).toBeNull();
+  });
+  it('drops a request invalidated before contacting the provider', async () => {
+    const fetch = vi.fn();
+    await expect(
+      askTemporaryClaude('model', identity, [{ role: 'user', content: 'hi' }], {
+        env,
+        home: '/nonexistent',
+        fetch,
+        isCurrent: () => false,
+      }),
+    ).rejects.toThrow('Temporary');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('rejects extra context, malformed turns, excessive input and provider failures without leaking details', async () => {
+    const fetch = vi.fn(async () => new Response('secret', { status: 403 }));
+    const ask = (messages: unknown) =>
+      askTemporaryClaude('model', identity, messages, { env, home: '/nonexistent', fetch });
+    for (const messages of [
+      [],
+      [{ role: 'assistant', content: 'first' }],
+      [{ role: 'user', content: 'hi', system: 'x' }],
+      [{ role: 'user', content: 'x'.repeat(64001) }],
+    ]) {
+      await expect(ask(messages)).rejects.toThrow('Temporary');
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    await expect(ask([{ role: 'user', content: 'hi' }])).rejects.toThrow('Temporary');
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
+it('keeps temporary images and selected instructions in the model request only', async () => {
+  const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body));
+    expect(body.system).toContain('Consider leap years');
+    expect(body.messages).toEqual([
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'YWJj' } },
+          { type: 'text', text: 'test' },
+        ],
+      },
+    ]);
+    expect(body.tools).toBeUndefined();
+    return Response.json({ content: [{ type: 'text', text: 'ok' }] });
+  });
+  const call = (type: string) =>
+    askTemporaryClaude(
+      'demo',
+      {
+        name: 'Test',
+        role: 'QA',
+        description: null,
+        skills: [{ name: 'review', text: 'Consider leap years' }],
+      },
+      [{ role: 'user', content: 'test', images: [{ type, data: 'YWJj' }] }],
+      { env: { ANTHROPIC_API_KEY: 'test' }, home: '/nonexistent', fetch },
+    );
+  await expect(call('text/html')).rejects.toThrow();
+  await expect(call('image/png')).resolves.toBe('ok');
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+describe('temporary turn recovery', () => {
+  const env = { ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: 'https://example.test' };
+  const id = { name: 'Tester', role: 'QA', description: null };
+  const user = [{ role: 'user', content: 'run' }];
+  const reply = () =>
+    Response.json({ content: [{ type: 'text', text: 'finished' }], stop_reason: 'end_turn' });
+  const use = () =>
+    Response.json({
+      content: [{ type: 'tool_use', name: 'check', input: { args: ['24'] }, id: 'one' }],
+      stop_reason: 'tool_use',
+    });
+  const toolSet = () => ({
+    definitions: [{ name: 'check', description: 'check', input_schema: { type: 'object' } }],
+    call: vi.fn(async () => ({ failed: false, text: 'count=1' })),
+    close: vi.fn(async () => {}),
+  });
+  it('retries only the inference that lost its response, after a side effect', async () => {
+    const tools = toolSet();
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(use())
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(reply());
+    await expect(
+      askTemporaryClaude('model', id, user, { env, home: '/nonexistent', fetch, tools }),
+    ).resolves.toBe('finished');
+    expect(tools.call).toHaveBeenCalledExactlyOnceWith('check', { args: ['24'] });
+    expect(fetch.mock.calls[1]![1].body).toBe(fetch.mock.calls[2]![1].body);
+    expect(JSON.parse(fetch.mock.calls[2]![1].body).messages.at(-1).content[0]).toMatchObject({
+      type: 'tool_result',
+      tool_use_id: 'one',
+      content: 'count=1',
+    });
+  });
+  it('does not run partial, fabricated or repeated calls', async () => {
+    const tools = toolSet();
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({
+          content: [{ type: 'tool_use', name: 'check', input: {}, id: 'bad' }],
+          stop_reason: 'max_tokens',
+        }),
+      )
+      .mockResolvedValueOnce(use())
+      .mockResolvedValueOnce(use());
+    await expect(
+      askTemporaryClaude('model', id, user, { env, home: '/nonexistent', fetch, tools }),
+    ).rejects.toMatchObject({ reason: 'tool' });
+    expect(JSON.parse(fetch.mock.calls[1]![1].body).max_tokens).toBe(8192);
+    expect(tools.call).toHaveBeenCalledOnce();
+    await expect(
+      askTemporaryClaude('model', id, user, {
+        env,
+        home: '/nonexistent',
+        fetch: async () => use(),
+        tools: { ...tools, definitions: [] },
+      }),
+    ).rejects.toMatchObject({ reason: 'tool' });
+    expect(tools.call).toHaveBeenCalledOnce();
+  });
+  it.each([
+    ['busy', 429],
+    ['timeout', 408],
+    ['authentication', 401],
+    ['incomplete', 200],
+  ] as const)('returns only a redacted %s failure', async (reason, status) => {
+    const fetch = vi.fn(async () => new Response('private detail', { status }));
+    await expect(
+      askTemporaryClaude('model', id, user, { env, home: '/nonexistent', fetch }),
+    ).rejects.toMatchObject({ reason, message: 'Temporary chat unavailable' });
+    expect(fetch).toHaveBeenCalledTimes(status === 401 ? 1 : 2);
+  });
 });

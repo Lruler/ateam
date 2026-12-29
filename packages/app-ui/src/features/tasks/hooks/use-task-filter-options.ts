@@ -41,6 +41,7 @@ export interface TaskFilterOptions {
   /** Upstream cascade axis — people-owned workspaces and agent spaces, sorted by name. */
   workspaceOptions: WorkspaceOption[];
   channelOptions: ChannelOption[];
+  creationChannels: ChannelOption[];
 }
 
 /** Minimal conversation shape the candidate mapper reads. */
@@ -132,5 +133,15 @@ export function useTaskFilterOptions(): TaskFilterOptions {
     });
   }, [workspaces, channelLists]);
 
-  return { workspaceOptions, channelOptions };
+  // Closed channels stay filterable for historical tasks, but cannot receive new ones.
+  const writable = new Set(
+    channelLists.flatMap((q) =>
+      q.isError ? [] : (q.data ?? []).filter((c) => c.closed_at === null).map((c) => c.id),
+    ),
+  );
+  return {
+    workspaceOptions,
+    channelOptions,
+    creationChannels: channelOptions.filter((c) => writable.has(c.id)),
+  };
 }

@@ -226,6 +226,8 @@ where
         Ok(AgentStatusWriteOutcome::AgentNotFound) => agent_not_found(),
         Ok(AgentStatusWriteOutcome::NotFound) => task_not_found(),
         Ok(AgentStatusWriteOutcome::ConversationReadonly) => conversation_readonly(),
+        Ok(AgentStatusWriteOutcome::Handoff(reason)) =>
+            mutation_failure(reason.code(), reason.message(), serde_json::json!({})),
         Ok(AgentStatusWriteOutcome::Refused(refusal)) => status_refused(refusal),
         Err(_) => safe_500(),
     }

@@ -300,6 +300,8 @@ const SEEDS: Record<string, (qc: QueryClient) => void> = {
     qc.setQueryData(["task-by-number", WS, 8], taskRow("t-keep", KEPT));
   },
   search: (qc) => {
+    qc.setQueryData(["work-search", "removed"], [{ conversation: LOST, workspace: "ws" }]);
+    qc.setQueryData(["work-search", "kept"], [{ conversation: KEPT, workspace: "ws" }]);
     qc.setQueryData([...searchKey, { q: "hello" }], searchDto(LOST));
     qc.setQueryData([...searchKey, { q: "other" }], searchDto(KEPT));
   },
@@ -589,6 +591,8 @@ describe("viewer-local channel removal contract (#task:1689)", () => {
 
       // `total`/`truncated` describe a window computed WITH the removed rows, so
       // filtering rows out would leave a set no refetch can return.
+      expect(qc.getQueryState(["work-search", "removed"])).toBeUndefined();
+      expect(qc.getQueryState(["work-search", "kept"])).toBeDefined();
       expect(qc.getQueryState([...searchKey, { q: "hello" }])).toBeUndefined();
       expect(qc.getQueryData([...searchKey, { q: "other" }])).toEqual(searchDto(KEPT));
     });
@@ -1312,6 +1316,7 @@ describe("viewer-local channel removal contract (#task:1689)", () => {
         total: 2,
       });
       qc.setQueryData(messageUnreadSummaryKey, { by_workspace: { [OTHER_WS]: 2 } });
+      qc.setQueryData(["work-search", "revoked"], [{ conversation: LOST, workspace: OTHER_WS }]);
       qc.setQueryData([...searchKey, { q: "x" }], searchDto(LOST, OTHER_WS));
     }
 
@@ -1380,6 +1385,7 @@ describe("viewer-local channel removal contract (#task:1689)", () => {
       expect(qc.getQueryData(messageUnreadSummaryKey)).toEqual({
         by_workspace: { [OTHER_WS]: 0 },
       });
+      expect(qc.getQueryState(["work-search", "revoked"])).toBeUndefined();
       expect(qc.getQueryState([...searchKey, { q: "x" }])).toBeUndefined();
       // …and the workspace the viewer IS looking at is untouched.
       expect(cacheMentions(qc, "ch-in-a")).toBe(true);

@@ -40,6 +40,11 @@ export function defaultAppRoot(
   return join(home(), '.ateam');
 }
 
+/** Protect the default data locations even when the active root is overridden. */
+export function macAppDataRoots(home = homedir()): string[] {
+  return [defaultAppRoot({}, () => home), join(home, 'Library', 'Application Support', 'Ateam')];
+}
+
 /**
  * Standalone-daemon defaults under `<app-root>/daemon/**`.
  */

@@ -13,18 +13,20 @@ type ScanNode = {
   children?: ScanNode[];
   position?: { start: { offset?: number }; end: { offset?: number } };
 };
-export type ComposerLinkRange = { start: number; end: number; kind: "link" | "channel" };
+type Range = { start: number; end: number };
+export type ComposerLinkRange = Range &
+  ({ kind: "channel" } | { kind: "link"; href: string; label?: string; definition?: Range });
 
 export function findComposerLinks(source: string): ComposerLinkRange[] {
-  if (!/(?:https?:|mailto:|www\.|<ateam:|<ateam:|#conv:)/i.test(source)) return [];
+  if (!/(?:https?:|mailto:|www\.|<ateam:|#conv:)/i.test(source)) return [];
   const tree: ScanNode = parser.parse(source);
   const offset = source.charCodeAt(0) === 0xfeff ? 1 : 0;
-  const definitions = new Map<string, string>();
+  const definitions = new Map<string, ScanNode>();
   const collect = [tree];
   while (collect.length) {
     const node = collect.pop()!;
     if (node.type === "definition" && node.identifier && node.url)
-      definitions.set(node.identifier, node.url);
+      definitions.set(node.identifier, node);
     if (node.children) collect.push(...node.children);
   }
   const result: ComposerLinkRange[] = [];
@@ -36,11 +38,28 @@ export function findComposerLinks(source: string): ComposerLinkRange[] {
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
     if (node.type === "link" || node.type === "linkReference") {
-      const url = node.url ?? definitions.get(node.identifier ?? "");
+      const definition = node.identifier ? definitions.get(node.identifier) : undefined;
+      const url = node.url ?? definition?.url;
       if (start === undefined || end === undefined || !url) continue;
       const range = { start: start + offset, end: end + offset };
-      if (/^(?:https?:\/\/|mailto:)/i.test(url)) result.push({ ...range, kind: "link" });
-      else if (
+      if (/^(?:https?:\/\/|mailto:)/i.test(url)) {
+        const labelEnd = node.children?.at(-1)?.position?.end.offset;
+        const defStart = definition?.position?.start.offset;
+        const defEnd = definition?.position?.end.offset;
+        result.push({
+          ...range,
+          kind: "link",
+          href: url,
+          label:
+            source[range.start] === "[" && labelEnd !== undefined
+              ? source.slice(range.start + 1, labelEnd + offset)
+              : undefined,
+          definition:
+            defStart !== undefined && defEnd !== undefined
+              ? { start: defStart + offset, end: defEnd + offset }
+              : undefined,
+        });
+      } else if (
         source.slice(range.start, range.end) === `<${url}>` &&
         parseLocator(url)?.kind === "channel"
       )

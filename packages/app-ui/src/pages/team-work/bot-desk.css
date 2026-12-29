@@ -2,8 +2,6 @@
 .bt-row,
 .bt-chip,
 .bt-status,
-.bt-queue section,
-.bt-queue button,
 .bt-run li {
   display: flex;
   align-items: center;
@@ -226,73 +224,7 @@
   overflow: auto;
   font-size: 13px;
 }
-.bt-inbox {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.bt-inbox .rv-desk {
-  flex: 1;
-  min-height: 0;
-}
-.bt-queue {
-  flex: none;
-  font-size: 13px;
-  max-height: 30vh;
-  overflow: auto;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.bt-queue section {
-  margin-block: 5px;
-  flex-wrap: wrap;
-}
-.bt-queue section > b {
-  font-weight: 600;
-  margin-inline-end: 6px;
-}
-.bt-queue button {
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  padding: 6px 10px;
-  border-radius: 9px;
-  cursor: pointer;
-  max-width: 100%;
-}
-.bt-queue button:hover {
-  background: var(--rv-wash);
-  color: var(--rv-ink);
-}
-.bt-queue button strong {
-  font-weight: 550;
-  color: var(--text-primary);
-  flex: none;
-}
-.bt-queue button span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 200px;
-}
-.bt-inbox[data-global="true"] .bt-queue {
-  max-height: none;
-  padding: 6px 0;
-  border: none;
-}
-.bt-inbox[data-global="true"] section {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-.bt-inbox[data-global="true"] section button {
-  padding: 14px 18px;
-}
-.bt-inbox[data-global="true"] section button span {
-  margin-inline-end: auto;
-  max-width: none;
-}
-:is(.bt-inbox, .bt-desk, .bt-switch) button:focus-visible {
+:is(.bt-desk, .bt-switch) button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

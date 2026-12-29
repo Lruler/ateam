@@ -1,28 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { useConversationMembers } from "@/features/conversations/use-conversation-members";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  CheckIcon,
-  ClockIcon,
-  EditIcon,
-  GroupChatIcon,
-  HashIcon,
-  PlayIcon,
-  RepeatIcon,
-  UserIcon,
-} from "@/icons";
 import { t } from "@/lib/i18n";
-import { MagicMark } from "@/features/tasks/message-delegation/magic-moment";
+import { useNav } from "@/router";
+import { copy } from "@/features/workspaces/delivery-model";
+import { useChannelsForWorkspace } from "@/features/workspaces/hooks";
+import { joinedProjectChats } from "@/features/workspaces/project-studio-model";
+import { findAgentDirectPair, useDirectPairsList } from "@/features/direct-pairs/hooks";
+import { StepEditor, asSteps, type Step } from "@/features/tasks/message-delegation/step-editor";
+import { canDispatch } from "@/features/tasks/message-delegation/draft";
+import type { Assignment } from "@/features/agents/automation/bot-model";
 import {
-  chooseActors,
   buildCommand,
-  starters,
-  triggers,
-  type Starter,
   type Draft,
-  type Result,
   type RuleContext,
 } from "@/features/agents/automation/automation-model";
 import {
@@ -31,423 +21,511 @@ import {
   useRuleWrite,
   type Team,
 } from "@/features/agents/automation/automation-service";
-import { Pick, Portrait, type Choice, Thread } from "./flow-parts";
 
-type Props = Team & {
-  starter: Starter;
+type Props = {
+  team: Team;
+  project: string;
+  projects: readonly { id: string; name: string }[];
+  initial?: Assignment;
+  reuse?: { channel: string; title: string; steps?: Step[]; checks: string[] };
   example: RuleContext | null;
-  executor: string | null;
+  executor: string;
   back: () => void;
-  origin?: () => void;
-  done: (agent: string) => void;
+  done: (scope: string, agent: string) => void;
 };
-function Node({
-  label,
-  title,
-  icon,
-  choices,
-  value,
-  locked,
-  disabled,
-  onPick,
-}: {
-  label: string;
-  title: string;
-  icon: ReactNode;
-  choices: Choice[];
-  value: string;
-  locked?: boolean;
-  disabled: boolean;
-  onPick: (id: string) => void;
-}) {
-  return (
-    <div className="af-node">
-      <span>{label}</span>
-      <Pick
-        className="af-role"
-        label={label}
-        value={value}
-        choices={choices}
-        locked={locked}
-        disabled={disabled}
-        onPick={onPick}
-      >
-        <span className="af-emblem">{icon}</span>
-        <strong dir="auto" title={title}>
-          {title}
-        </strong>
-      </Pick>
-    </div>
+type Timing = "daily" | "weekday" | "hour" | "week" | "event";
+export function AutomationEditor({
+  team,
+  project,
+  projects,
+  initial,
+  reuse,
+  example,
+  executor,
+  back,
+  done,
+}: Props) {
+  const nav = useNav();
+  const seed = initial?.rule;
+  const [scope, selectScope] = useState(project);
+  const personal = !scope;
+  const [channel, selectChannel] = useState(
+    reuse?.channel ?? example?.channel ?? seed?.conversation ?? "",
   );
-}
-
-export function AutomationEditor(props: Props) {
-  const { example, rooms, agents, viewer, executor, starter, avatars, back, done } = props;
-  const [roomId, setRoom] = useState(example?.channel ?? rooms[0]?.id ?? "");
-  const room = rooms.find((r) => r.id === roomId);
-  const roster = useConversationMembers(room?.id ?? null);
-  const loaded = roster.status === "resolved" && !roster.readError;
-  const ids = new Set(roster.members.flatMap((m) => (m.kind === "agent" ? [m.agent_id] : [])));
-  const participants = agents.filter((a) => ids.has(a.id));
-  const mine = participants.filter((a) => a.created_by_user_id === viewer);
-  const preset = starters[starter];
-  const event = starter === "retest";
-  const [draft, setDraft] = useState<Draft>(() => ({
-    key: crypto.randomUUID(),
-    conversation: roomId,
-    cadence: preset.cadence,
-    task_number: example?.number ?? null,
-    source: example?.source ?? null,
-    instruction: t(preset.brief),
-    title: t(preset.title),
-    quota: 5,
-  }));
-  const [picked, setPicked] = useState<string | null>(executor);
-  const initialized = useRef<string | null>(null);
-  const [preview, setPreview] = useState<Result | null>(null);
-  const [editing, edit] = useState<"title" | "brief" | "limit" | null>(null);
-  const [before, setBefore] = useState(draft);
-  const write = useRuleWrite(viewer);
-  const busy = write.isPending;
-  const footer = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!loaded || initialized.current === roomId) return;
-    initialized.current = roomId;
-    const actors = chooseActors(participants, viewer, example?.source ?? null, executor);
-    setPicked(actors.executor);
-    setDraft((d) => ({ ...d, source: event ? actors.source : null }));
-  }, [loaded, roomId, participants, viewer, example, executor, event]);
-  useEffect(() => {
-    if (preview || write.isError) footer.current?.scrollIntoView({ block: "nearest" });
-  }, [preview, write.isError]);
-  const owner = mine.find((a) => a.id === picked);
-  const source = participants.find((a) => a.id === draft.source);
-  const agentChoices = (person: Team["agents"][number]) => ({
-    id: person.id,
-    title: agentName(person),
-    icon: <Portrait agent={person} avatars={avatars} />,
+  const chats = useChannelsForWorkspace(scope || null, !!scope);
+  const pairs = useDirectPairsList();
+  const rooms = joinedProjectChats(scope, chats.data ?? []).filter((r) => r.closed_at === null);
+  const group = rooms.find((r) => r.id === (channel || rooms[0]?.id));
+  const members = useConversationMembers(group?.id ?? null);
+  const ids = new Set(members.members.flatMap((m) => (m.kind === "agent" ? [m.agent_id] : [])));
+  const participants = team.agents.filter((a) => personal || ids.has(a.id));
+  const mine = participants.filter((a) => a.created_by_user_id === team.viewer);
+  const [selected, select] = useState(executor);
+  const [source, trigger] = useState(example?.source ?? seed?.source ?? "");
+  const [steps, change] = useState<Step[]>(() =>
+    reuse?.steps?.length
+      ? asSteps(reuse.steps)
+      : seed?.steps?.length
+        ? asSteps(seed.steps)
+        : seed?.reviewer && initial
+          ? asSteps([
+              { agent_id: initial.owner, title: seed.title },
+              {
+                agent_id: seed.reviewer,
+                title: copy("复核交付结果", "Review the result"),
+                independent_review: true,
+                depends_on: [initial.owner],
+              },
+            ])
+          : [],
+  );
+  const [timing, setTiming] = useState<Timing>(
+    example || seed?.source
+      ? "event"
+      : seed?.cadence === 3600
+        ? "hour"
+        : seed?.cadence === 604800
+          ? "week"
+          : seed?.cron?.endsWith("1-5") || (!seed && personal)
+            ? "weekday"
+            : "daily",
+  );
+  const event = timing === "event";
+  const calendar = timing === "daily" || timing === "weekday";
+  const [clock, setClock] = useState(() => {
+    const [min, hour] = seed?.cron?.split(" ") ?? ["00", "09"];
+    return (hour ?? "9").padStart(2, "0") + ":" + (min ?? "0").padStart(2, "0");
   });
-  const targetChoices = mine.filter((a) => !event || a.id !== source?.id).map(agentChoices);
-  const fromChoices = participants.filter((a) => a.id !== owner?.id).map(agentChoices);
-  const roomsMenu = rooms.map((r) => ({
-    id: r.id,
-    title: r.title,
-    icon: <HashIcon aria-hidden />,
-  }));
-  const times = triggers
-    .filter(([n]) => n > 0)
-    .map(([n, label]) => ({ id: String(n), title: t(label), icon: <ClockIcon aria-hidden /> }));
-  const limit = event ? 300 : 500;
-  const tooLong = draft.instruction.length > limit;
-  const selectedTime = times.find((choice) => choice.id === String(draft.cadence))?.title ?? "";
+  const [hour, minute] = clock.split(":").map(Number);
+  const timezone = seed?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [title, name] = useState(
+    reuse?.title.slice(0, 80) ??
+      seed?.title ??
+      (example ? copy("提交后复测", "Retest on submission") : ""),
+  );
+  const [brief, instruct] = useState(
+    reuse
+      ? [reuse.title, ...reuse.checks.map((text) => "□ " + text)].join("\n")
+      : (seed?.instruction ?? ""),
+  );
+  const [quota, limit] = useState(seed?.quota ?? 10);
+  const [key, rekey] = useState(() => crypto.randomUUID());
+  const write = useRuleWrite(team.viewer);
+  const receipt = useRef<HTMLDivElement>(null);
+  const [preview, approve] = useState<{ signature: string; next: number | null } | null>(null);
+  const first = steps[0]?.agent_id || selected;
+  const owner = first
+    ? mine.find((a) => a.id === first)
+    : mine.find((a) => !event || a.id !== source);
+  const pair =
+    owner && personal ? findAgentDirectPair(pairs.data?.direct_pairs ?? [], owner.id) : null;
+  const target = personal ? !pair?.read_only && pair?.conversation_id : group?.id;
+  const from = participants.find((a) => a.id === source);
+  const draft: Draft = {
+    key,
+    title,
+    instruction: brief,
+    conversation: target || "",
+    quota,
+    cadence: event ? 0 : timing === "hour" ? 3600 : timing === "week" ? 604800 : 86400,
+    cron: calendar ? minute + " " + hour + " * * " + (timing === "weekday" ? "1-5" : "*") : null,
+    timezone: calendar ? timezone : null,
+    source: event ? source : null,
+    task_number: event
+      ? (example?.number ??
+        (seed?.source === source && seed.conversation === target ? seed.task_number : null))
+      : null,
+    steps: steps.map((step) => ({ ...step, title: step.title.trim() })),
+  };
+  const signature = JSON.stringify([owner?.id, draft]);
+  const checked = preview?.signature === signature;
   const valid =
-    !!room &&
-    loaded &&
     !!owner &&
-    (!event || (!!source && owner.id !== source.id)) &&
-    !!draft.title.trim() &&
-    !!draft.instruction.trim() &&
-    !tooLong &&
-    Number.isInteger(draft.quota) &&
-    draft.quota >= 1 &&
-    draft.quota <= 30;
-  function update(patch: Partial<Draft>) {
-    setPreview(null);
-    setDraft((d) => ({ ...d, ...patch, key: crypto.randomUUID() }));
-    write.reset();
-  }
-  function start(field: typeof editing) {
-    setBefore(draft);
-    edit(field);
+    !!target &&
+    (!reuse || target === reuse.channel) &&
+    !!title.trim() &&
+    !!brief.trim() &&
+    brief.length <= (event ? 300 : 500) &&
+    quota >= 1 &&
+    quota <= 30 &&
+    Number.isInteger(quota) &&
+    (!calendar || !!clock) &&
+    (!event || (!personal && !!from && from.id !== owner.id)) &&
+    (!steps.length || (!personal && canDispatch(steps, new Set(mine.map((a) => a.id))))) &&
+    (personal
+      ? !pairs.isError
+      : members.status === "resolved" && !members.readError && !chats.isError);
+  function reset() {
+    if (preview || write.isError) {
+      approve(null);
+      rekey(crypto.randomUUID());
+      write.reset();
+    }
   }
   function submit() {
-    if (!valid || !owner || busy) return;
-    const agent = owner.id;
+    if (!valid || !owner || write.isPending) return;
     write.mutate(
-      { agent, command: buildCommand(draft, !preview) },
+      { agent: owner.id, command: buildCommand(draft, !checked) },
       {
         onSuccess: (result) => {
-          if (!preview) setPreview(result);
-          else done(agent);
+          if (checked) done(scope, owner.id);
+          else {
+            approve({ signature, next: result.next });
+            requestAnimationFrame(() => receipt.current?.scrollIntoView({ block: "nearest" }));
+          }
         },
       },
     );
   }
-  const animated = preview && valid;
-  const actorIcon = (a: typeof owner) =>
-    a ? <Portrait agent={a} avatars={avatars} tier="3xl" /> : <UserIcon aria-hidden />;
-  const label = (a: typeof owner) => (a ? agentName(a) : t("teamWork.pickAgent"));
-  const settingsDisabled = busy || !!editing;
+  const timings: [Timing, string][] = [
+    ["weekday", copy("周一至周五", "Weekdays")],
+    ["daily", copy("每天", "Daily")],
+    ["hour", copy("每小时", "Hourly")],
+    ["week", copy("每 7 天", "Every 7 days")],
+  ];
+  if (!personal) timings.push(["event", copy("提交验收时", "On submission")]);
+  const display = personal ? copy("仅我 · 私聊", "Only me · DM") : group?.title;
   return (
-    <div className="af-compose" data-checked={!!animated}>
-      <div className="af-heading">
-        <button
-          className="af-back focus-outline"
-          type="button"
-          aria-label={t("teamWork.goRules")}
-          disabled={busy}
-          onClick={back}
-        >
-          <ArrowLeftIcon aria-hidden />
+    <form
+      className="auto-editor auto-card"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      onChange={reset}
+    >
+      <header className="auto-line">
+        <h2>{copy("新建自动化", "New automation")}</h2>
+        <button type="button" onClick={back} disabled={write.isPending}>
+          {t("common.cancel")}
         </button>
-        {editing === "title" ? (
-          <input
-            className="af-title-input focus-outline"
-            aria-label={t("teamWork.ruleName")}
-            value={draft.title}
-            autoFocus
-            maxLength={72}
-            onChange={(e) => update({ title: e.target.value })}
-            onBlur={() => {
-              if (!draft.title.trim()) update({ title: before.title });
-              edit(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                update({ title: before.title });
-                edit(null);
-              }
-            }}
-          />
-        ) : (
-          <h1>
-            <button
-              type="button"
-              className="focus-outline"
-              title={t("teamWork.editTitle")}
-              disabled={settingsDisabled}
-              onClick={() => start("title")}
-            >
-              {draft.title}
-              <EditIcon aria-hidden />
-            </button>
-          </h1>
-        )}
-        {example &&
-          (props.origin ? (
-            <button
-              type="button"
-              className="af-origin focus-outline"
-              disabled={busy}
-              onClick={props.origin}
-            >
-              {t("teamWork.readyFromTask", { n: example.number })}
-              <ArrowRightIcon aria-hidden />
-            </button>
-          ) : (
-            <span className="af-origin">{t("teamWork.readyFromTask", { n: example.number })}</span>
-          ))}
-      </div>
-      <section aria-label={t("teamWork.routeLabel")} className="af-map">
-        <Thread />
-        {event && !example && source && owner && source.created_by_user_id === viewer ? (
-          <button
-            type="button"
-            className="af-sigil af-first focus-outline"
-            disabled={settingsDisabled}
-            title={t("teamWork.swapRoles")}
-            aria-label={t("teamWork.swapRoles")}
-            onClick={() => {
-              setPicked(source.id);
-              update({ source: owner.id });
-            }}
-          >
-            <RepeatIcon aria-hidden />
-          </button>
-        ) : (
-          <i aria-hidden className="af-sigil af-first">
-            ✦
-          </i>
-        )}
-        <i aria-hidden className="af-sigil af-second">
-          ✦
-        </i>
-        <Node
-          label={t(event ? "teamWork.onDelivery" : "teamWork.byWhen")}
-          title={event ? label(source) : selectedTime}
-          icon={event ? actorIcon(source) : <ClockIcon aria-hidden />}
-          value={event ? (draft.source ?? "") : String(draft.cadence)}
-          choices={event ? fromChoices : times}
-          locked={!!example}
-          disabled={settingsDisabled}
-          onPick={(id) => update(event ? { source: id } : { cadence: Number(id) })}
-        />
-        <Node
-          label={t("teamWork.executor")}
-          title={label(owner)}
-          icon={actorIcon(owner)}
-          value={owner?.id ?? ""}
-          choices={targetChoices}
-          disabled={settingsDisabled}
-          onPick={(id) => {
-            setPicked(id);
-            update({});
-          }}
-        />
-        <Node
-          label={t("teamWork.deliveryTo")}
-          title={room?.title ?? t("teamWork.selectRoom")}
-          icon={<GroupChatIcon aria-hidden />}
-          value={roomId}
-          choices={roomsMenu}
-          locked={!!example}
-          disabled={settingsDisabled}
-          onPick={(id) => {
-            if (id === roomId) return;
-            setRoom(id);
-            update({ conversation: id });
-          }}
-        />
-      </section>
-      {!room || roster.status === "not_found" || roster.status === "unauthorized" ? (
-        <p role="alert">{t("teamWork.restrictedScope")}</p>
-      ) : roster.readError ? (
-        <button className="af-link focus-outline" type="button" onClick={roster.retry}>
-          {t("common.retry")}
-        </button>
-      ) : !loaded ? (
-        <p role="status">{t("common.loading")}</p>
-      ) : !owner || (event && !source) ? (
-        <p role="alert">
-          {t(
-            !owner
-              ? targetChoices.length
-                ? "teamWork.pickExecutor"
-                : "teamWork.noExecutor"
-              : "teamWork.noSource",
-          )}
-        </p>
-      ) : null}
-      <div className="af-brief">
-        <div className="af-brief-title">
-          <MagicMark />
-          {t("teamWork.ruleTask")}
+      </header>
+      {reuse && (
+        <div className="auto-preview" role="status">
+          <strong>✧ {copy("已从完成的任务生成草稿", "Draft from completed task")}</strong>
+          <p>
+            {copy(
+              "请核对步骤、验收项和接收范围。未复制会话原文、附件和运行记录。",
+              "Check steps, requirements and destination. Chat messages, attachments and run logs are excluded.",
+            )}
+          </p>
         </div>
-        {editing === "brief" ? (
-          <div className="af-writing">
-            <textarea
-              aria-label={t("teamWork.ruleTask")}
-              rows={4}
-              autoFocus
-              value={draft.instruction}
-              onChange={(e) => update({ instruction: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === "Escape") {
-                  update({ instruction: before.instruction });
-                  edit(null);
-                } else if (
-                  e.key === "Enter" &&
-                  (e.metaKey || e.ctrlKey) &&
-                  !tooLong &&
-                  draft.instruction.trim()
-                )
-                  edit(null);
-              }}
+      )}
+      <fieldset disabled={write.isPending}>
+        <div className="auto-grid">
+          <label>
+            {copy("规则名称", "Name")}
+            <input
+              required
+              value={title}
+              maxLength={80}
+              placeholder={
+                personal
+                  ? copy("例如，晨间待办", "Morning briefing")
+                  : copy("例如，版本发布检查", "Release checks")
+              }
+              onChange={(e) => name(e.target.value)}
             />
-            <div>
-              <span>
-                {draft.instruction.length} / {limit}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  update({ instruction: before.instruction });
-                  edit(null);
+          </label>
+          <label>
+            {copy("执行范围", "Scope")}
+            <select
+              value={scope}
+              disabled={!!example || !!reuse}
+              onChange={(e) => {
+                const id = e.target.value;
+                selectScope(id);
+                selectChannel("");
+                trigger("");
+                select("");
+                change([]);
+                if (!id && event) setTiming("weekday");
+              }}
+            >
+              <option value="">{copy("个人 · 私聊", "Personal · DM")}</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!personal && (
+            <label>
+              {copy("项目群聊", "Group chat")}
+              <select
+                value={group?.id ?? ""}
+                disabled={!!example || !!reuse}
+                onChange={(e) => {
+                  selectChannel(e.target.value);
+                  trigger("");
+                  select("");
+                  change([]);
                 }}
               >
-                {t("common.cancel")}
-              </Button>
-              <Button
-                size="sm"
-                disabled={tooLong || !draft.instruction.trim()}
-                onClick={() => edit(null)}
+                {!group && (
+                  <option value="">
+                    {chats.isPending ? t("common.loading") : t("teamWork.selectRoom")}
+                  </option>
+                )}
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!steps.length && (
+            <label>
+              {copy("执行 Agent", "Agent")}
+              <select
+                disabled={!!reuse && personal}
+                value={owner?.id ?? ""}
+                onChange={(e) => select(e.target.value)}
               >
-                {t("teamWork.saveBrief")}
-              </Button>
+                {!owner && <option value="">{t("teamWork.pickAgent")}</option>}
+                {mine.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {agentName(a)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            {copy("触发条件", "Trigger")}
+            <select
+              value={timing}
+              disabled={!!example}
+              onChange={(e) => setTiming(e.target.value as Timing)}
+            >
+              {timings.map(([id, text]) => (
+                <option key={id} value={id}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </label>
+          {event && (
+            <label>
+              {copy("谁提交验收", "Submitted by")}
+              {example ? " · #" + example.number : ""}
+              <select value={source} disabled={!!example} onChange={(e) => trigger(e.target.value)}>
+                <option value="">{t("teamWork.pickAgent")}</option>
+                {participants.map((a) => (
+                  <option disabled={a.id === owner?.id} key={a.id} value={a.id}>
+                    {agentName(a)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {calendar && (
+            <label>
+              {copy("触发时间", "Time")} · {timezone}
+              <input
+                required
+                type="time"
+                value={clock}
+                onChange={(e) => setClock(e.target.value)}
+              />
+            </label>
+          )}
+          <label>
+            {copy("最多执行次数", "Maximum runs")} · 1–30
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={quota || ""}
+              onChange={(e) => limit(Number(e.target.value))}
+            />
+          </label>
+        </div>
+        {personal && owner && !pair && !pairs.isPending && (
+          <p className="auto-help">
+            {copy("该 Agent 还没有可用私聊。", "This agent has no active DM.")}
+            <button
+              type="button"
+              onClick={() => nav.toDirectDraft({ kind: "agent", id: owner.id })}
+            >
+              {copy("发起私聊", "Start a DM")} ↗
+            </button>
+          </p>
+        )}
+        {personal && pair?.read_only && <p role="alert">{t("agents.conversationUnavailable")}</p>}
+        {!personal && !chats.isPending && !rooms.length && (
+          <p role="status">{t("teamWork.noRoom")}</p>
+        )}
+        {group && members.status === "resolved" && !mine.length && (
+          <p role="status">{t("teamWork.noOwner")}</p>
+        )}
+        {((chats.isError && !personal) || members.readError || (pairs.isError && personal)) && (
+          <p role="alert">{t("teamWork.readFailure")}</p>
+        )}
+        <label className="auto-instruction">
+          {copy("执行说明", "Instructions")}
+          <textarea
+            value={brief}
+            rows={3}
+            maxLength={event ? 300 : 500}
+            required
+            placeholder={
+              personal
+                ? copy(
+                    "整理我今天的待办，按优先级列出前三项。",
+                    "List my three highest priorities for today.",
+                  )
+                : copy(
+                    "说明目标、交付物和验收标准。",
+                    "Describe the goal, output and acceptance criteria.",
+                  )
+            }
+            onChange={(e) => instruct(e.target.value)}
+          />
+        </label>
+        {!personal && (
+          <div className="auto-line">
+            <strong>{copy("执行方式", "Execution")}</strong>
+            <div className="auto-tabs">
+              <button
+                type="button"
+                aria-pressed={!steps.length}
+                onClick={() => {
+                  select(owner?.id ?? "");
+                  change([]);
+                }}
+              >
+                {copy("单人执行", "Single agent")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!!steps.length}
+                disabled={!owner && !steps.length}
+                onClick={() => {
+                  if (!steps.length && owner) change(asSteps([{ agent_id: owner.id, title }]));
+                }}
+              >
+                {copy("按步骤协作", "Steps")}
+              </button>
             </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            disabled={settingsDisabled}
-            aria-label={t("teamWork.editBrief")}
-            className="af-text focus-outline"
-            onClick={() => start("brief")}
-          >
-            <span dir="auto">{draft.instruction}</span>
-            <EditIcon aria-hidden />
-          </button>
         )}
-        {tooLong && <p role="alert">{t("teamWork.longText", { limit })}</p>}
-      </div>
-      <div className="af-controls">
-        {example && (
-          <Pick
-            label={t("teamWork.triggerScope")}
-            value={draft.task_number ? "one" : "all"}
-            className="af-token"
-            choices={[
-              { id: "one", title: t("teamWork.onlyTask", { number: example.number }) },
-              { id: "all", title: t("teamWork.allFuture") },
-            ]}
-            disabled={settingsDisabled}
-            onPick={(id) => update({ task_number: id === "one" ? example.number : null })}
-          >
-            <HashIcon aria-hidden />
-            {draft.task_number ? t("teamWork.onTask", { n: example.number }) : t("teamWork.future")}
-          </Pick>
+        {!!steps.length && (
+          <StepEditor
+            agents={mine}
+            steps={steps}
+            onChange={(next) => {
+              reset();
+              change(next);
+            }}
+          />
         )}
-        <Pick
-          className="af-token"
-          label={t("teamWork.maxTimes")}
-          disabled={settingsDisabled}
-          value={String(draft.quota)}
-          onPick={(id) => update({ quota: Number(id) })}
-          choices={Array.from({ length: 30 }, (_, i) => ({
-            id: String(i + 1),
-            title: t("teamWork.times", { n: i + 1 }),
-          }))}
-        >
-          <RepeatIcon aria-hidden />
-          {t("teamWork.ruleBound", { n: draft.quota })}
-        </Pick>
-        {event && <small>{t("teamWork.quotaHelp")}</small>}
-      </div>
-      <div className="af-confirm" ref={footer}>
-        {write.isError ? (
-          <span role="alert">{t("teamWork.ruleRetry")}</span>
-        ) : animated ? (
-          <div role="status">
-            <CheckIcon aria-hidden />
-            <div>
-              <strong>{t("teamWork.previewed")}</strong>
-              <span>
-                {preview?.next
-                  ? t("teamWork.nextAt", { time: ruleTime(preview.next) })
-                  : draft.task_number
-                    ? t("teamWork.onlyTask", { number: draft.task_number })
-                    : t("teamWork.allFuture")}
-              </span>
-            </div>
+        {initial && seed && (
+          <details className="auto-comparison">
+            <summary>{copy("对照原规则与本次草稿", "Compare source rule and draft")}</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th />
+                  <th>{copy("原规则", "Original")}</th>
+                  <th>{copy("本次草稿", "Draft")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    copy("执行者", "Executor"),
+                    (seed.steps?.length ? seed.steps.map((s) => s.agent_id) : [initial.owner])
+                      .map((id) => team.agents.find((a) => a.id === id))
+                      .map((a) => (a ? agentName(a) : t("teamWork.ownerUnavailable")))
+                      .join(" → "),
+                    (steps.length ? steps.map((s) => s.agent_id) : [owner?.id])
+                      .map((id) => mine.find((a) => a.id === id))
+                      .map((a) => (a ? agentName(a) : t("teamWork.ownerUnavailable")))
+                      .join(" → "),
+                  ],
+                  [
+                    copy("接收范围", "Destination"),
+                    seed.workspace
+                      ? seed.channel || seed.conversation
+                      : copy("仅我 · 私聊", "Only me · DM"),
+                    display,
+                  ],
+                  [copy("输入", "Input"), seed.instruction || "—", brief || "—"],
+                  [
+                    copy("步骤", "Steps"),
+                    seed.steps?.map((s) => s.title).join(" → ") || "—",
+                    steps.map((s) => s.title).join(" → ") || "—",
+                  ],
+                ].map(([k, before, after]) => (
+                  <tr key={k} data-changed={before !== after}>
+                    <th>{k}</th>
+                    <td>{before}</td>
+                    <td>{after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        )}
+        {checked && valid && (
+          <div ref={receipt} role="status" className="auto-preview">
+            <strong>✦ {t("teamWork.previewed")}</strong>
+            <p>
+              {event
+                ? agentName(from!) + " · " + copy("提交验收时", "On submission")
+                : preview?.next
+                  ? ruleTime(preview.next)
+                  : ""}{" "}
+              →{" "}
+              {steps.length
+                ? copy(steps.length + " 个步骤", steps.length + " steps")
+                : agentName(owner!)}{" "}
+              → {display}
+            </p>
+            {!event && (
+              <p>
+                {copy("时区", "Time zone")} ·{" "}
+                {calendar ? timezone : Intl.DateTimeFormat().resolvedOptions().timeZone} ·{" "}
+                {copy("执行时需要主机在线", "Execution requires an online host")}
+              </p>
+            )}
+            <p>
+              {copy(
+                "仅向上述会话投递，最多执行 ",
+                "Deliver only to this conversation. Maximum runs ",
+              )}
+              {quota}
+              {copy(" 次。", "")}
+            </p>
           </div>
-        ) : (
-          <span>{event && draft.task_number === null ? t("teamWork.allFuture") : null}</span>
         )}
-        <Button
-          type="button"
-          size="sm"
-          className="af-launch"
-          disabled={settingsDisabled || !valid}
-          onClick={submit}
-        >
-          {preview ? <CheckIcon aria-hidden /> : <PlayIcon aria-hidden />}
-          {t(busy ? "common.loading" : preview ? "teamWork.ruleStart" : "teamWork.ruleCheck")}
-        </Button>
-      </div>
-    </div>
+        {write.isError && <p role="alert">{t("teamWork.ruleRetry")}</p>}
+        <footer className="auto-line">
+          <small>
+            {checked
+              ? copy("启用后等待触发", "Waits for the trigger once enabled")
+              : copy(
+                  "检查权限和时间，不执行任务或发送消息。",
+                  "Check access and timing without running or sending.",
+                )}
+          </small>
+          <Button
+            className="automation-primary"
+            variant="primary"
+            type="submit"
+            disabled={!valid || write.isPending}
+          >
+            {write.isPending
+              ? t("common.loading")
+              : checked
+                ? copy("启用自动化", "Enable automation")
+                : copy("检查配置", "Check settings")}
+          </Button>
+        </footer>
+      </fieldset>
+    </form>
   );
 }

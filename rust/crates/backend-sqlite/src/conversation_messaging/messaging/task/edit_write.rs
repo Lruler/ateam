@@ -314,6 +314,7 @@ impl TaskEditWrite for SqliteTaskEditWrite {
             task_id: task_id.clone(),
             task_number: aggregate.task_number(),
             event_message: TaskCommittedEventMessage {
+                assignment_wakes: None,
                 id: CreatedEventMessageId::parse(message_id)
                     .map_err(|_| corrupt("task_edit.event_message_id"))?,
                 conversation_id: conversation_id.clone(),

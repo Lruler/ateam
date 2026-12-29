@@ -7,6 +7,7 @@ WITH visible AS MATERIALIZED (
                   AND NULLIF(json_extract(CASE WHEN json_valid(src.metadata) THEN src.metadata END,
                                           '$.lead_agent_id'), '') IS NOT NULL
                   THEN 'lead:' || src.id
+                WHEN d.step_id IS NOT NULL AND src.id IS NOT NULL THEN 'workflow:' || src.id
                 ELSE 'task:' || t.id END AS delivery,
            coalesce(b.id,archived.id) AS run, src.id AS source,
            coalesce(a.stage,json_extract(origin.metadata,'$.commission.stage')) AS stage,
@@ -51,13 +52,17 @@ SELECT totals.total, p.delivery, p.first_number, v.run,
        c.id AS channel_id, c.title AS channel_title,
        c.closed_at IS NULL AND c.archived_at IS NULL AND w.archived_at IS NULL AS writable,
        root.id AS thread_root_id, src.id AS source_message_id, src.from_user_id AS source_user_id,
-       CASE WHEN v.run IS NOT NULL AND json_valid(src.metadata)
+       CASE WHEN p.delivery LIKE 'workflow:%' AND src.from_kind='system' AND json_valid(src.metadata)
+              THEN coalesce(json_extract(src.metadata,'$.title'),src.content)
+            WHEN v.run IS NOT NULL AND json_valid(src.metadata)
               THEN coalesce(json_extract(src.metadata,'$.body'),src.content)
             ELSE src.content END AS source_text,
        CASE WHEN p.delivery LIKE 'lead:%'
             THEN json_extract(src.metadata,'$.lead_agent_id') END AS lead_agent_id,
        v.version, v.stage, b.updated_at AS run_updated_at, r.user_id AS run_user,
-       d.event_message_id, d.initial_agent_id, d.report_message_id,
+       CASE WHEN d.task_id IS NOT NULL AND v.run IS NULL AND (src.from_kind IN ('user','agent') OR d.step_id IS NOT NULL)
+            THEN src.id END AS delegation_source_id,
+       d.event_message_id, coalesce(d.dispatch_agent_id,d.initial_agent_id) AS initial_agent_id, d.report_message_id,
        i.delivered_at, i.failed_at
 FROM (SELECT count(*) AS total FROM grouped) totals
 LEFT JOIN page p ON true
@@ -73,5 +78,5 @@ LEFT JOIN bot_runs b ON b.id=v.run
 LEFT JOIN delivery_rules r ON r.id=b.rule_id
 LEFT JOIN message_task_delegations d ON d.task_id=t.id
 LEFT JOIN conversation_inboxes i ON i.message_id=d.event_message_id
-    AND i.agent_id=d.initial_agent_id AND i.conversation_id=c.id AND i.delivery_kind='turn'
+    AND i.agent_id=coalesce(d.dispatch_agent_id,d.initial_agent_id) AND i.conversation_id=c.id AND i.delivery_kind='turn'
 ORDER BY p.first_number DESC,t.task_number

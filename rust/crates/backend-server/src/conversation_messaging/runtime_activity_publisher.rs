@@ -242,6 +242,7 @@ fn activity_payload_value(
 ) -> Result<Value, LiveProjectionFailure> {
     Ok(match payload {
         RuntimeActivityPayload::None => Value::Null,
+        RuntimeActivityPayload::TurnUsage(usage) => json!({ "usage": usage }),
         RuntimeActivityPayload::Text { text } => json!({ "text": text }),
         RuntimeActivityPayload::ToolCall {
             name,

@@ -40,7 +40,7 @@ export function renderConversationPanes(model: ConversationPanesModel) {
   };
 }
 
-export type WorkspaceSurface = "routed" | "collaboration" | "tools" | "hidden";
+export type WorkspaceSurface = "routed" | "collaboration" | "summary" | "tools" | "hidden";
 export type WorkspacePresentation = {
   surface: WorkspaceSurface;
   stacked: boolean;
@@ -54,6 +54,7 @@ export type ConversationContent = Pick<
   secondaryTab?: RoutedWorkspaceTab | null;
   workspace?: {
     scope: string;
+    conversationId?: string;
     toggleRequest: number;
     onPresentation: (scope: string, presentation: WorkspacePresentation) => void;
     tools: { chatTarget: InspectorChatTarget | null } | null;

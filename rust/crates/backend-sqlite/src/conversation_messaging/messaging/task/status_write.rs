@@ -219,6 +219,10 @@ impl TaskStatusWrite for SqliteTaskStatusWrite {
             }
         };
 
+        if let Some(reason) = super::handoffs::check_transition(&mut tx, task_id.as_str(), target).await? {
+            tx.rollback().await.map_err(driver)?;
+            return Ok(AgentStatusWriteOutcome::Handoff(reason));
+        }
         sqlx::query(APPLY_STATUS)
             .bind(change.target().as_str())
             .bind(change.closed_at())
@@ -340,7 +344,7 @@ pub(in crate::conversation_messaging::messaging) async fn append_status_event(
         }
         event.metadata = meta.to_string();
     }
-    let event_message = append_task_event(
+    let mut event_message = append_task_event(
         tx,
         aggregate.conversation_id(),
         thread_root.as_deref(),
@@ -348,6 +352,9 @@ pub(in crate::conversation_messaging::messaging) async fn append_status_event(
         now,
     )
     .await?;
+    if matches!(aggregate.status(), TaskStatus::Done | TaskStatus::Todo) {
+        super::handoffs::release_ready(tx, task_id.as_str(), &mut event_message, now).await?;
+    }
     if aggregate.status() == TaskStatus::InReview
         && let Assignee::Agent(source) = aggregate.assignee()
     {
@@ -489,6 +496,10 @@ impl SqliteTaskStatusWrite {
             }
         };
 
+        if let Some(reason) = super::handoffs::check_transition(&mut tx, task_id.as_str(), target).await? {
+            tx.rollback().await.map_err(driver)?;
+            return Ok(HumanStatusWriteOutcome::Handoff(reason));
+        }
         sqlx::query(APPLY_STATUS)
             .bind(change.target().as_str())
             .bind(change.closed_at())

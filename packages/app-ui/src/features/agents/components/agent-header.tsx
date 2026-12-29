@@ -15,7 +15,9 @@ import { iconMarkup, useNativeBar } from "@/components/layout/native-page-bar";
 import { SidePanelHeader } from "@/components/layout/side-panel-header";
 import { ProfileHeaderAction as HeaderAction } from "@/features/profile/profile-header-action";
 import { useAgentPresence } from "../hooks/hooks";
-import { projectPresence, PRESENCE_TONE_DOT } from "../model/presence-projection";
+import { isCurrentUserId } from "@/features/session/current-user";
+import { useBotIndex } from "../automation/use-bot-index";
+import { agentWorkStatus, PRESENCE_TONE_DOT } from "../model/presence-projection";
 import { useAgentAvatarObjectUrl } from "../hooks/avatar-hooks";
 import { DeleteAgentDialog } from "./delete-agent-dialog";
 import { useAgentInteractions, type AgentHeaderCommand } from "./use-agent-interactions";
@@ -55,6 +57,7 @@ function PrivilegedAgentHeader({
   onClose,
   mode,
 }: AgentHeaderProps & { agent: AgentDto }): JSX.Element {
+  const { signals } = useBotIndex([agent]);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const { commands, canManage, dialog, homeWorkspace, openChannel } = useAgentInteractions({
@@ -91,6 +94,8 @@ function PrivilegedAgentHeader({
         agent={agent}
         mode={mode}
         onClose={onClose}
+        seats={isCurrentUserId(agent.created_by_user_id) ? runtimeState?.seats : undefined}
+        needsReply={signals.some((signal) => signal.kind === "question")}
         commands={commands}
         onDelete={canManage ? () => setDeleteOpen(true) : undefined}
       />
@@ -119,9 +124,13 @@ function AgentHeaderLayout({
   agent,
   mode,
   onClose,
+  seats,
+  needsReply,
   commands = [],
   onDelete,
 }: Pick<AgentHeaderProps, "agent" | "mode" | "onClose"> & {
+  seats?: AgentRuntimeStateDto["seats"];
+  needsReply?: boolean;
   commands?: AgentHeaderCommand[];
   onDelete?: () => void;
 }): JSX.Element | null {
@@ -129,7 +138,7 @@ function AgentHeaderLayout({
   const avatarObjectUrl = useAgentAvatarObjectUrl(agent.avatar_url);
   const presence = useAgentPresence(agent.id);
   const displayName = agent.display_name || agent.name;
-  const presenceDisplay = presence === null ? null : projectPresence({ scope: "global", presence });
+  const presenceDisplay = agentWorkStatus(presence, seats, needsReply);
   const deleteAction = {
     id: "delete",
     label: t("agents.delete"),
@@ -186,7 +195,7 @@ function AgentHeaderLayout({
         onClose={onClose}
         nativeBar={{
           title: displayName,
-          subtitle: presenceDisplay?.a11yLabel,
+          subtitle: presenceDisplay.a11yLabel,
           titleAction: null,
           actions: nativeActions.length ? [nativeActions] : [],
           tabs: null,
@@ -206,14 +215,12 @@ function AgentHeaderLayout({
           }
           displayName={displayName}
           status={
-            presenceDisplay ? (
-              <span
-                role="img"
-                aria-label={presenceDisplay.a11yLabel}
-                title={presenceDisplay.detail}
-                className={`size-1.5 shrink-0 self-center rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`}
-              />
-            ) : null
+            <span
+              role="img"
+              aria-label={presenceDisplay.a11yLabel}
+              title={presenceDisplay.detail}
+              className={`size-1.5 shrink-0 self-center rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`}
+            />
           }
           description={agent.description}
           actions={compactActions}
@@ -241,19 +248,17 @@ function AgentHeaderLayout({
           <div className="agent-page-name">
             <div className="agent-page-name-line">
               <h1>{displayName}</h1>
-              {presenceDisplay ? (
+              <span
+                className="agent-page-presence"
+                aria-label={presenceDisplay.a11yLabel}
+                title={presenceDisplay.detail}
+              >
                 <span
-                  className="agent-page-presence"
-                  aria-label={presenceDisplay.a11yLabel}
-                  title={presenceDisplay.detail}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`size-1.5 shrink-0 rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`}
-                  />
-                  {presenceDisplay.label}
-                </span>
-              ) : null}
+                  aria-hidden="true"
+                  className={`size-1.5 shrink-0 rounded-full ${PRESENCE_TONE_DOT[presenceDisplay.tone]}`}
+                />
+                {presenceDisplay.label}
+              </span>
             </div>
             <p>
               {runtimeCliLabel(agent.runtime)}

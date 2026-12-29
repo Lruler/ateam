@@ -44,6 +44,84 @@
     border-bottom: 1px solid var(--border-subtle);
   }
 
+  & .task-stage-filters,
+  & .task-reminders {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  & .task-stage-filters {
+    flex-wrap: wrap;
+  }
+  & .task-stage-filters button,
+  & .task-reminders button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 9px;
+    min-height: 32px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  & .task-stage-filters button:hover,
+  & .task-reminders button:hover {
+    background: var(--bg-hover);
+  }
+  & .task-stage-filters button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  & .task-review-total {
+    padding-inline: 5px;
+    min-width: 18px;
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    border-radius: 10px;
+    background: var(--bg-base);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+  & .task-reminders {
+    flex: none;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  & .task-reminders button {
+    flex: none;
+    max-width: min(310px, 100%);
+    background: var(--bg-base);
+    border: 1px solid var(--studio-iris-line, var(--border-subtle));
+    font-size: 12px;
+  }
+  & .task-reminders strong {
+    color: var(--studio-iris-ink, var(--accent));
+  }
+  & :is(.task-stage-filters, .task-reminders) .ateam-magic-mark {
+    width: 11px;
+    height: 11px;
+    flex: none;
+  }
+  &
+    [data-task-view="board"][data-task-stage]:not([data-task-stage="all"])
+    [data-tasks-column-body]
+    > ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr));
+    & li[aria-hidden],
+    & .task-stage-notice {
+      grid-column: 1 / -1;
+    }
+    & [data-task-row] {
+      height: 100%;
+    }
+  }
+
   & .task-view-switch {
     display: inline-flex;
     gap: 3px;
@@ -334,6 +412,38 @@
   }
 }
 
+/* The desktop titlebar already names the global board. Keep the scoped
+   heading on project and conversation boards, where it identifies the source. */
+[data-client="desktop"][data-layout="regular"] .task-workspace-tab-root {
+  & [data-pane-chrome] {
+    display: flex;
+    flex-direction: row-reverse;
+    flex: none;
+    align-items: center;
+    width: min(100%, calc(var(--task-sheet-width) + var(--task-sheet-pad) * 2));
+    margin-inline: auto;
+    padding: 16px var(--task-sheet-pad) 8px;
+    gap: 8px;
+  }
+
+  & [data-pane-header] {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  & [data-pane-header-title] {
+    display: none;
+  }
+
+  & [data-task-board-toolbar] {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+}
+
 [data-layout="compact"] .task-workspace {
   &.task-workspace-tab-root header[data-pane-header]:not(:has(.mobile-back)) {
     display: none;
@@ -371,5 +481,167 @@
 
   & .task-stage-list {
     gap: 15px;
+  }
+}
+
+@container tasks-board (max-width: 870px) {
+  .task-stage-filters + .task-progress {
+    display: none;
+  }
+}
+@container tasks-board (max-width: 580px) {
+  .task-workspace .task-stage-filters {
+    width: 100%;
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .task-workspace .task-stage-filters button {
+    font-size: 12px;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+}
+@container tasks-board (max-width: 360px) {
+  .task-workspace .task-stage-filters {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .task-workspace .task-stage-filters button {
+    justify-content: center;
+  }
+}
+
+/* Share a tone across the progress bar, each lane and its selection. */
+[data-client="desktop"][data-theme="studio-light"] .task-workspace {
+  & :is([data-stage="todo"], [data-tasks-column][data-status="todo"]) {
+    --lane-color: #828bb3;
+  }
+  & :is([data-stage="in_progress"], [data-tasks-column][data-status="in_progress"]) {
+    --lane-color: #d69843;
+  }
+  & :is([data-stage="in_review"], [data-tasks-column][data-status="in_review"]) {
+    --lane-color: var(--studio-violet);
+  }
+  & :is([data-stage="done"], [data-tasks-column][data-status="done"]) {
+    --lane-color: #439b83;
+  }
+  & :is([data-stage="closed"], [data-tasks-column][data-status="closed"]) {
+    --lane-color: #9ba0aa;
+  }
+  & .task-progress [data-stage] {
+    --progress-tone: var(--lane-color);
+    --progress-ink: 88%;
+  }
+  & .task-progress .task-progress-summary {
+    color: var(--studio-iris-ink);
+    font-weight: 600;
+  }
+  & .task-progress [data-task-progress-spark] .ateam-magic-mark {
+    width: 12px;
+    height: 12px;
+  }
+  & [data-task-view] .task-view-bar {
+    border: 1px solid var(--studio-iris-line);
+    border-radius: 14px;
+    padding: 8px 10px;
+    background: var(--studio-summary);
+  }
+  & [data-task-create],
+  & .task-stage-filters button[aria-pressed="true"] {
+    background: linear-gradient(110deg, var(--studio-iris-ink), #8054bf);
+    box-shadow:
+      inset 0 1px 0 #ffffff47,
+      0 2px 6px #60379129;
+    color: white;
+  }
+  & [data-task-create]:hover {
+    background: var(--studio-iris-ink);
+  }
+  & .task-stage-filters button[aria-pressed="true"] .ateam-magic-mark {
+    color: #ffe3b6;
+  }
+  & .task-review-total {
+    background: linear-gradient(120deg, #ffe1ee, #f1ddff);
+    color: #803c78;
+    box-shadow: inset 0 0 0 1px #d68fb735;
+  }
+  & .task-stage-filters button[aria-pressed="true"] .task-review-total {
+    background: #ffeff9;
+  }
+  & .task-reminders button:hover {
+    background: var(--studio-iris-wash);
+  }
+  & .task-progress-track {
+    border-radius: 10px;
+  }
+  & .task-progress[data-condensed] .task-progress-segment::before {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--lane-color) 70%, white),
+      var(--lane-color)
+    );
+    border-radius: 6px;
+  }
+  & .task-view-switch {
+    background: #75609812;
+  }
+  & .task-view-switch [aria-pressed="true"] {
+    background: var(--bg-base);
+    color: var(--studio-iris-ink);
+    box-shadow: 0 1px 4px #69489a18;
+  }
+  & [data-tasks-column] {
+    --lane-ink: color-mix(in srgb, var(--lane-color) 64%, var(--text-primary));
+    --lane-tint: color-mix(in srgb, var(--lane-color) 9%, var(--bg-base));
+    --lane-edge: color-mix(in srgb, var(--lane-color) 18%, var(--border-subtle));
+  }
+  & [data-task-view="board"] [data-tasks-column] {
+    background: linear-gradient(
+      var(--lane-tint),
+      color-mix(in srgb, var(--lane-color) 4%, var(--bg-base)) 210px
+    );
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--lane-edge);
+  }
+  & [data-task-view="board"] [data-tasks-column-header][aria-expanded] {
+    background: transparent;
+    box-shadow: none;
+  }
+  & [data-task-view="list"] [data-tasks-column-header][aria-expanded] {
+    background: linear-gradient(90deg, var(--lane-tint), var(--bg-base));
+    box-shadow: inset 0 0 0 1px var(--lane-edge);
+    border-radius: 10px;
+  }
+  & [data-task-view] [data-tasks-column-header][aria-expanded]:hover {
+    background: color-mix(in srgb, var(--lane-color) 14%, var(--bg-base));
+  }
+  & [data-tasks-column] [data-task-row-status] [data-task-cube] {
+    --task-cube-color: var(--lane-ink);
+  }
+  & .task-stage-icon {
+    color: var(--lane-ink);
+  }
+  & [data-task-group-count] {
+    min-width: 22px;
+    padding: 1px 6px;
+    text-align: center;
+    border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-base);
+    box-shadow: inset 0 0 0 1px var(--lane-edge);
+    color: var(--lane-ink);
+  }
+  & [data-task-view="board"] [data-task-row] {
+    border-color: var(--lane-edge);
+    box-shadow: 0 2px 4px #492f7510;
+  }
+  & [data-task-view] [data-task-row]:is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--lane-color) 48%, var(--border));
+    background: color-mix(in srgb, var(--lane-color) 4%, var(--bg-base));
+  }
+  & [data-task-view] [data-task-row][data-task-selected] {
+    background: linear-gradient(105deg, var(--lane-tint), var(--bg-base));
+    border-color: var(--lane-color);
+    box-shadow: inset 3px 0 var(--lane-color);
   }
 }

@@ -1,0 +1,152 @@
+.step-editor {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+}
+.step-editor > section {
+  padding: 10px;
+  border-radius: 13px;
+  border: 1px solid var(--studio-iris-line, var(--border-subtle));
+  background: var(--studio-iris-wash, var(--bg-primary));
+  min-width: 0;
+}
+.step-editor > section > header,
+.step-deps,
+.step-deps label,
+.step-editor .add-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.step-editor > section > header b {
+  color: var(--studio-iris-ink, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+.step-editor select,
+.step-editor input:not([type="checkbox"]) {
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: inherit;
+  font: inherit;
+}
+.step-editor select {
+  max-width: 138px;
+}
+.step-editor input:not([type="checkbox"]) {
+  flex: 1 1 140px;
+}
+.step-editor button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+}
+.step-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.step-editor .add-step {
+  color: var(--studio-iris-ink, var(--accent));
+  padding: 8px 10px;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px dashed var(--studio-iris-line, var(--border-subtle));
+}
+.step-editor .add-step svg {
+  width: 15px;
+  height: 15px;
+}
+.step-editor small {
+  color: var(--error);
+}
+.step-editor .step-deps {
+  margin-top: 9px;
+  font-size: 12px;
+}
+.step-editor .step-deps button {
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 3px 8px;
+}
+.step-editor .step-deps button[aria-pressed="true"] {
+  color: var(--studio-iris-ink, var(--accent));
+  background: var(--bg-base);
+  border-color: currentColor;
+}
+.step-editor .step-deps label {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.step-editor input[type="checkbox"] {
+  accent-color: var(--studio-iris-ink, var(--accent));
+}
+:root[data-layout="regular"] .task-create-dialog {
+  top: 8dvh;
+  max-height: 84dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 24px 84px;
+}
+:root[data-layout="regular"] .task-create-dialog .task-create-actions {
+  position: sticky;
+  bottom: -24px;
+  z-index: 1;
+  padding: 14px 0 20px;
+  margin-bottom: -20px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-floating);
+}
+:root[data-theme="studio-light"] .task-create-dialog {
+  border-color: var(--studio-iris-line);
+  background-image: radial-gradient(
+    ellipse 85% 100px at 20% 0,
+    var(--studio-iris-wash),
+    transparent
+  );
+}
+:root[data-theme="studio-light"] .task-create-dialog h2::before {
+  content: "✦";
+  margin-right: 8px;
+  color: var(--studio-iris-ink);
+}
+:root[data-theme="studio-light"]
+  :is(.task-create-dialog button[type="submit"], .automation-hub button.automation-primary) {
+  background: linear-gradient(114deg, #69469e, #7650b0);
+  color: #fff;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 #ffffff42,
+    0 3px 9px #68339e20;
+}
+:root[data-theme="studio-light"]
+  :is(
+    .task-create-dialog button[type="submit"],
+    .automation-hub button.automation-primary
+  ):enabled:hover {
+  filter: brightness(1.08);
+}
+
+.step-editor .step-deps button:disabled {
+  color: var(--text-muted);
+  background: var(--bg-base);
+  white-space: normal;
+  cursor: not-allowed;
+}
+.step-editor .step-deps button:disabled small {
+  font-size: inherit;
+}
+.step-editor .step-ready {
+  color: var(--text-secondary);
+  font-size: 12px;
+}

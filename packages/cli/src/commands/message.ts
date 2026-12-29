@@ -20,6 +20,7 @@ import {
   type AgentStaleReceiveResult,
   type AgentStaleResolveParams,
 } from '@ateam/host';
+import { historyContext } from './history-context.js';
 import { CliError, mapHttpError } from '../errors.js';
 import type { BackendClient } from '../client.js';
 import type { CliEnv } from '../env.js';
@@ -660,7 +661,7 @@ const historyCommand: Command = {
   help: `ateam message history --target <address>
                              [--before-seq N | --after-seq N | --around <id>]
                              [--include-content] [--no-include-system]
-                             [--limit N]
+                             [--limit N] [--view context]
 
 Read a window of messages from ONE stream. With no anchor, returns the latest
 window in ascending seq order. Pass at most one of --before-seq, --after-seq,
@@ -696,8 +697,13 @@ A read never creates anything: \`dm:@<handle>\` finds an existing pair and
 does not open one, so a mistyped handle stays an error instead of becoming
 a permanent empty conversation.
 
-stdout: full AgentReadHistoryDto JSON.`,
-  flags: ['before-seq', 'after-seq', 'around', 'target', 'limit'] as const,
+  --view context        For agent reading. Identical message_ref coordinates
+                        inherit from target via message_ref_inherits_target.
+                        Keeps every row, including content if requested.
+
+stdout: full AgentReadHistoryDto JSON by default. The optional context view
+uses history.v1 when smaller and otherwise returns the original JSON.`,
+  flags: ['before-seq', 'after-seq', 'around', 'target', 'limit', 'view'] as const,
   booleanFlags: ['include-content', 'include-system'],
   async run({ env, client, args }) {
     const target = requireTargetFlag(flagString(args, 'target'), env, {
@@ -706,6 +712,14 @@ stdout: full AgentReadHistoryDto JSON.`,
         'a read acts on one stream, and the conversation this CLI is ' +
         'authenticated in is not a default subject.',
     });
+    const view = flagString(args, 'view');
+    if (args.flags.view !== undefined && view !== 'context') {
+      throw new CliError({
+        code: 'validation_error',
+        message: 'message history --view accepts only context',
+        retriable: false,
+      });
+    }
     const before = flagNumber(args, 'before-seq');
     const after = flagNumber(args, 'after-seq');
     const around = flagString(args, 'around');
@@ -731,7 +745,7 @@ stdout: full AgentReadHistoryDto JSON.`,
       limit,
     });
 
-    return dto;
+    return view === 'context' ? historyContext(dto) : dto;
   },
 };
 

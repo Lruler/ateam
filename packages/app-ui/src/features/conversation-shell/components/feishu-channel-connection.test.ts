@@ -10,16 +10,35 @@ function render(snapshot: FeishuOnboardingSnapshot) {
       snapshot,
       busy: false,
       onStart() {},
+      onSetAutoReconnect() {},
       onOpen() {},
     }),
   );
 }
 
 function buttons(html: string) {
-  return html.match(/<button\b/g) ?? [];
+  return html.match(/<button\b(?![^>]*role="checkbox")/g) ?? [];
 }
 
 describe("Feishu onboarding", () => {
+  it("restores an existing binding without suggesting a new QR scan or automatic authorization", () => {
+    const saved = render({ status: "saved", hasBinding: true });
+    expect(saved).toContain("Restore connection");
+    expect(saved).not.toContain("Show QR code");
+    expect(saved).not.toContain('role="checkbox"');
+    const locked = render({ status: "locked", hasBinding: true, autoReconnect: true });
+    expect(locked).toContain("keychain");
+    expect(locked).toContain("Retry");
+    expect(locked).toContain('role="checkbox"');
+    expect(locked).toContain('aria-checked="true"');
+    const active = render({
+      status: "connected",
+      hasBinding: true,
+      groupUrl: "https://applink.feishu.cn/client/chat/open",
+    });
+    expect(active).toContain("Reconnect at startup");
+    expect(active).toContain('aria-checked="false"');
+  });
   it("shows only the chat action and connected status for an existing binding", () => {
     const html = render({
       status: "connected",

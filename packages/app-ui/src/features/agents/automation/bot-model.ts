@@ -41,7 +41,7 @@ export type Run = {
   attempts: Attempt[];
 };
 export type Signal = {
-  kind: "question" | "notice" | "review";
+  kind: "question" | "notice";
   room: string;
   object: string;
   workspace: string | null;

@@ -40,6 +40,7 @@ pub struct TaskBoardFilters {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TaskBoardCursor {
+    pub submitted_at: Option<i64>,
     pub task_number: TaskNumber,
     pub task_id: TaskId,
 }
@@ -78,7 +79,25 @@ pub struct TaskBoardFacets {
     pub has_unassigned: bool,
 }
 
+pub struct WorkSearchHit {
+    pub id: String,
+    pub title: String,
+    pub kind: String,
+    pub conversation: String,
+    pub workspace: Option<String>,
+    pub number: Option<i64>,
+    pub context: Option<String>,
+    pub summary: Option<String>,
+    pub review_round: i64,
+}
+
 pub trait HumanTaskBoardRead {
+    fn find_work(
+        &self,
+        viewer: &UserId,
+        query: &str,
+    ) -> impl Future<Output = Result<Vec<WorkSearchHit>, PersistenceFailure>> + Send;
+
     fn column(
         &self,
         request: &TaskBoardColumnRequest,

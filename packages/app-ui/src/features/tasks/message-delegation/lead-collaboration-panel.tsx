@@ -34,6 +34,7 @@ import {
 type Assignment = MessageDelegationResult["assignments"][number];
 
 const groupLabels = {
+  waiting: "conversationShell.workWaiting",
   queued: "conversationShell.taskDue",
   active: "conversationShell.leadTasksActive",
   review: "conversationShell.taskReview",
@@ -384,6 +385,7 @@ export function LeadCollaborationPanel({
           <LeadCollaborationGraph
             key={source.id}
             snapshot={query.data}
+            requester={source.author?.display_name || source.author?.name}
             lead={lead}
             members={memberById}
             avatars={avatars}

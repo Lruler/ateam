@@ -39,7 +39,8 @@ import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
 import { useDirectPairs } from "@/features/direct-pairs/hooks";
 import type { DirectMessageTarget } from "@/features/direct-pairs/target";
-import { useMessageSearch } from "@/features/search/hooks";
+import { copy } from "@/features/workspaces/delivery-model";
+import { useMessageSearch, useWorkSearch, type WorkHit } from "@/features/search/hooks";
 import { SearchResultItem, type SearchItem } from "@/features/search/search-result-item";
 import { t } from "@/lib/i18n";
 
@@ -55,21 +56,24 @@ export interface TitlebarSearchNav {
   onOpenDirectPair: (conversationId: string) => void;
   onOpenDirectDraft: (target: DirectMessageTarget) => void;
   onOpenAdvanced: (query: string) => void;
+  onOpenWork: (hit: WorkHit) => void;
 }
 
 type FlatRow =
+  | { kind: "work"; key: string; hit: WorkHit; source: string }
   | { kind: "recent"; key: string; conversation: RecentConversation }
   | { kind: "channel"; key: string; result: Extract<SearchResultDto, { type: "conversation" }> }
   | { kind: "workspace"; key: string; result: Extract<SearchResultDto, { type: "workspace" }> }
   | { kind: "identity"; key: string; candidate: SearchIdentity }
   | { kind: "message"; key: string; result: Extract<SearchResultDto, { type: "message" }> };
 
-type FilterKind = "all" | "channels" | "people" | "messages";
+type FilterKind = "work" | "all" | "channels" | "people" | "messages";
 
 const filterTabs = (): Array<{ value: FilterKind; label: string }> => [
   { value: "all", label: t("search.all") },
   { value: "people", label: t("search.humanAgents") },
   { value: "channels", label: t("search.channels") },
+  { value: "work", label: copy("任务与交付", "Work") },
   { value: "messages", label: t("search.messages") },
 ];
 
@@ -318,6 +322,7 @@ function useTitlebarSearchModel(nav: TitlebarSearchNav, onDone: () => void) {
     limit: 30,
     include_identities: true,
   });
+  const work = useWorkSearch(deferredQuery);
   const identities = isError ? undefined : data?.identities;
   const results = useMemo(() => data?.results ?? [], [data]);
 
@@ -366,14 +371,27 @@ function useTitlebarSearchModel(nav: TitlebarSearchNav, onDone: () => void) {
   const recentAgentAvatars = useAgentAvatarObjectUrls(recentSources.agents);
   const recentHumanAvatars = useUserAvatarObjectUrls(recentSources.users);
 
+  const pairs = useDirectPairs();
+  const workRows = useMemo(() => {
+    if (work.isError || work.isFetching || trimmed !== deferredQuery.trim()) return [];
+    const peers = new Map(
+      pairs.map((pair) => [pair.conversation_id, presentCounterpart(pair.counterpart).label]),
+    );
+    return (work.data ?? []).map((hit): FlatRow => ({
+      kind: "work",
+      hit,
+      key: "work-" + hit.kind + hit.id,
+      source: hit.context || peers.get(hit.conversation) || copy("私聊", "Direct message"),
+    }));
+  }, [work.data, work.isError, work.isFetching, pairs, trimmed, deferredQuery]);
   // One flat ordered list drives both the sections and the arrow-key cursor, so
   // the highlighted row and the row Enter opens can never disagree.
   const sections = useMemo(
     () =>
       trimmed.length === 0
         ? recentSection(recent)
-        : buildSections(filter, channels, workspaces, identityRows, messages),
-    [trimmed.length, recent, filter, channels, workspaces, identityRows, messages],
+        : buildSections(filter, channels, workspaces, identityRows, messages, workRows),
+    [trimmed.length, recent, filter, channels, workspaces, identityRows, messages, workRows],
   );
   const flatRows = useMemo(() => sections.flatMap((section) => section.rows), [sections]);
 
@@ -385,15 +403,15 @@ function useTitlebarSearchModel(nav: TitlebarSearchNav, onDone: () => void) {
     if (activeIndex >= flatRows.length) setActiveIndex(Math.max(0, flatRows.length - 1));
   }, [activeIndex, flatRows.length]);
 
-  const pairs = useDirectPairs();
-
   const finish = (): void => {
     setQuery("");
     onDone();
   };
 
   const runRow = (row: FlatRow): void => {
-    if (row.kind === "recent") {
+    if (row.kind === "work") {
+      nav.onOpenWork(row.hit);
+    } else if (row.kind === "recent") {
       const conversation = row.conversation;
       if (conversation.kind === "channel") {
         nav.onOpenConversation(conversation.workspaceId, conversation.id);
@@ -490,7 +508,13 @@ function useTitlebarSearchModel(nav: TitlebarSearchNav, onDone: () => void) {
     activeIndex,
     setActiveIndex,
     counts: {
-      all: channels.length + workspaces.length + identityRows.length + messages.length,
+      work: workRows.length,
+      all:
+        workRows.length +
+        channels.length +
+        workspaces.length +
+        identityRows.length +
+        messages.length,
       channels: channels.length + workspaces.length,
       people: identityRows.length,
       messages: messages.length,
@@ -498,9 +522,9 @@ function useTitlebarSearchModel(nav: TitlebarSearchNav, onDone: () => void) {
     identities,
     sections,
     flatRows,
-    isFetching,
-    isError,
-    refetch,
+    isFetching: isFetching || work.isFetching,
+    isError: filter === "work" ? work.isError : isError,
+    refetch: filter === "work" ? work.refetch : refetch,
     runRow,
     openAdvanced,
     press,
@@ -795,6 +819,7 @@ function buildSections(
   workspaces: Array<Extract<SearchResultDto, { type: "workspace" }>>,
   identityRows: SearchIdentity[],
   messages: Array<Extract<SearchResultDto, { type: "message" }>>,
+  workRows: FlatRow[],
 ): Section[] {
   const showChannels = filter === "all" || filter === "channels";
   const showPeople = filter === "all" || filter === "people";
@@ -835,6 +860,13 @@ function buildSections(
     });
   }
 
+  if ((filter === "all" || filter === "work") && workRows.length)
+    sections.push({
+      key: "work",
+      label: copy("任务与交付报告", "Tasks and reports"),
+      icon: <ClockIcon className="size-3" />,
+      rows: workRows,
+    });
   if (showMessages && messages.length > 0) {
     sections.push({
       key: "messages",
@@ -876,6 +908,36 @@ function TitlebarSearchRow({
   onMouseEnter: () => void;
   onClick: () => void;
 }): JSX.Element {
+  if (row.kind === "work") {
+    const { hit, source } = row;
+    return (
+      <button
+        type="button"
+        onMouseEnter={onMouseEnter}
+        onClick={onClick}
+        className={cn(
+          "flex items-center w-full py-2 px-3 text-left gap-3 rounded-(--control-radius) focus-outline",
+          active && "bg-bg-hover",
+        )}
+      >
+        <span className="shrink-0 text-xs text-accent">
+          {hit.kind === "report" ? copy("报告", "Report") : copy("任务", "Task")}
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong className="block truncate font-medium" dir="auto">
+            {hit.title}
+          </strong>
+          <span className="block truncate text-xs text-text-muted">
+            {source}
+            {hit.number != null ? " · #" + hit.number : ""}
+            {hit.review_round > 0 &&
+              copy(" · 第 " + hit.review_round + " 轮", " · Round " + hit.review_round)}
+            {hit.summary && " · " + hit.summary}
+          </span>
+        </span>
+      </button>
+    );
+  }
   const item: SearchItem =
     row.kind === "channel"
       ? { kind: "conversation", result: row.result }

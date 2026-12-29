@@ -30,6 +30,22 @@ async fn history_returns_only_this_tasks_lifecycle_events_behind_the_by_id_gate(
     ] {
         sqlx::query(statement).execute(&mut db).await.unwrap();
     }
+    sqlx::raw_sql(r#"
+      INSERT INTO hosts(id,name,kind,created_at,user_id) VALUES('host-1','host-1','remote',1,'user-1');
+      INSERT INTO agents(id,name,host_id,runtime,created_at,updated_at,created_by_user_id,session_scope)
+         VALUES('worker','worker','host-1','codex',1,1,'user-1','agent');
+      UPDATE tasks SET status='done',assignee_agent_id='worker';
+      INSERT INTO tasks(id,workspace_id,task_number,conversation_id,title,content,status,creator_kind,creator_user_id,assignee_agent_id,created_at,board_key)
+         VALUES ('task-2','ws-1',2,'conv-1','Next','Private original text','done','user','user-1','worker',1,'ws:ws-1');
+      INSERT INTO message_task_delegations(task_id,event_message_id,source_message_id,initial_agent_id,initial_title,step_id)
+         VALUES ('task-1','e1','source','worker','First','one'),('task-2','o1','source','worker','Next','two');
+      INSERT INTO task_handoffs(task_id,prerequisite_id) VALUES ('task-2','task-1');
+      INSERT INTO task_message_requests(message_id,task_id,agent_id) VALUES ('o4','task-1','worker');
+      INSERT INTO conversation_events(conversation_id,agent_id,kind,payload,created_at,task_message_id) VALUES
+         ('conv-1','worker','turn_end','{"usage":{"input_tokens":40,"output_tokens":2,"cached_input_tokens":10}}',1,'o4'),
+         ('conv-1','worker','turn_end',NULL,2,'o4'),
+         ('conv-1','worker','turn_end','{"usage":{"input_tokens":800,"output_tokens":2}}',3,NULL);
+    "#).execute(&mut db).await.unwrap();
     db.close().await.unwrap();
 
     let store = SqliteTaskStore::open(&path).await.unwrap();
@@ -43,6 +59,13 @@ async fn history_returns_only_this_tasks_lifecycle_events_behind_the_by_id_gate(
         .expect("member reads history");
     let ids: Vec<_> = events.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(ids, ["e2", "e1"]);
+    let steps = &events[0].metadata["workflow_steps"];
+    assert_eq!(steps[1]["depends_on"], serde_json::json!(["task-1"]));
+    assert!(!steps.to_string().contains("Private original text"));
+    assert_eq!(
+        events[0].metadata["linked_usage"],
+        serde_json::json!({"tokens":42,"measured":1,"turns":2})
+    );
     assert_eq!(events[1].created_at, 10);
     assert_eq!(
         events[1].metadata,

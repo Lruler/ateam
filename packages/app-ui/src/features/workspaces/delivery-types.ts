@@ -19,6 +19,7 @@ export type ProjectDelivery = {
   channel_title: string;
   thread_root_id: string | null;
   source_message_id: string | null;
+  delegation_source_id?: string | null;
   source_text: string | null;
   lead_agent_id: string | null;
   created_at: number;

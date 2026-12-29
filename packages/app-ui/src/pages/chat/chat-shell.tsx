@@ -12,6 +12,7 @@ import type { ChatShellModel } from "@/features/conversation-shell/conversation-
 import type { ConversationContent } from "@/features/conversation-shell/conversation-content";
 import { ConversationStage } from "@/features/conversation-shell/conversation-stage";
 import { ChatWelcome } from "./chat-welcome";
+import { ChatHome } from "./home/chat-home";
 
 export function isChatSidebarPage(model: ChatShellModel, content: ConversationContent): boolean {
   return (
@@ -81,7 +82,9 @@ export function ChatShell({
               </SidebarSlot>
             )}
             {!showList &&
-              (view === "saved" ? (
+              (view === "home" ? (
+                <ChatHome />
+              ) : view === "saved" ? (
                 <SavedListView
                   workspaces={workspaces}
                   filter={savedFilter}

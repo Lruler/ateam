@@ -362,3 +362,29 @@
   background: var(--bg-base);
   box-shadow: var(--poster-shadow);
 }
+
+.task-workspace [data-task-view="board"] [data-task-row] {
+  grid-template-areas: "number status" "title title" "source source" "assignee assignee" "time time";
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.task-workspace [data-task-view="board"] [data-task-row] > [data-task-row-time] {
+  max-width: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.task-workspace [data-task-view="board"] [data-tasks-column-header][aria-expanded="false"] {
+  padding: 8px 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.task-workspace
+  [data-task-view="board"]
+  [data-tasks-column-header][aria-expanded="false"]
+  .task-stage-icon {
+  display: none;
+}
+.task-workspace [data-task-view="list"] [data-task-row] > [data-task-row-time] {
+  white-space: normal;
+  line-height: 1.45;
+}

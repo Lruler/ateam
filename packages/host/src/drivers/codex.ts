@@ -9,6 +9,7 @@ import {
   type ParsedEvent,
   type ToolOutcome,
 } from './index.js';
+import { CodexTurnUsage } from './turn-usage.js';
 import { codexFileChange, codexTool } from './tools.js';
 
 type ThreadRequest =
@@ -68,6 +69,7 @@ export class CodexDriver implements Driver {
 
   private io: DriverIO | null = null;
   private requestId = 0;
+  private readonly tokens = new CodexTurnUsage();
   private threadId: string | null = null;
   private activeTurnId: string | null = null;
   private lineTurnId: string | undefined;
@@ -270,6 +272,7 @@ export class CodexDriver implements Driver {
 
         const thread = message.result?.thread;
         if (matchesThreadRequest(request, thread)) {
+          this.tokens.model = message.result?.model;
           this.nameThreadIfUnnamed(thread.id, thread.name);
           this.handleThreadReady(thread.id, events);
         } else {
@@ -320,6 +323,17 @@ export class CodexDriver implements Driver {
     switch (message.method) {
       case 'thread/started': {
         // Only the correlated start/resume response establishes ownership.
+        break;
+      }
+      case 'thread/tokenUsage/updated': {
+        if (
+          this.threadId &&
+          eventThreadId === this.threadId &&
+          this.activeTurnId &&
+          eventTurnId === this.activeTurnId
+        ) {
+          this.tokens.observe(this.activeTurnId, message.params?.tokenUsage);
+        }
         break;
       }
       case 'turn/started': {
@@ -378,8 +392,10 @@ export class CodexDriver implements Driver {
         this.streamedReasoningIds.clear();
         this.pendingFileChanges.clear();
         this.pendingWebSearchIds.clear();
+        const usage = this.tokens.finish(turn?.id);
         events.push({
           kind: 'turn_end',
+          ...(usage ? { usage } : {}),
           sessionId: this.threadId ?? undefined,
         });
         break;

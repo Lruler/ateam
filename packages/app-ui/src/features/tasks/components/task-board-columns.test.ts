@@ -3,10 +3,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import type { TaskSummaryDto } from "@ateam/shared";
 import { t } from "@/lib/i18n";
+import type { TaskStage } from "@/navigation/project-studio";
+import { boardCountLabel } from "../model/board-authority";
 import type { BoardColumnRead } from "../hooks/use-board";
 import { FIRST_COLUMN_WINDOW } from "../model/column-window";
 import type { BoardAuthority, BoardCounts } from "../model/board-authority";
 import { TaskBoardColumns, type TaskBoardView } from "./task-board-columns";
+
+it("uses the same review state for the board filter, lanes, badges and chat", () => {
+  for (const label of [
+    t("tasks.inReview"),
+    t("tasks.badge.inReview"),
+    t("conversationShell.taskReview"),
+  ]) {
+    expect(label.toLowerCase()).toBe(t("taskPage.forReview").toLowerCase());
+  }
+});
 
 const noop = () => {};
 const unread: BoardColumnRead = {
@@ -27,15 +39,18 @@ function render(
   canWriteTask?: (task: TaskSummaryDto) => boolean,
   counts: BoardAuthority<BoardCounts> = { known: false, failed: false },
   view: TaskBoardView = "list",
+  stage?: TaskStage,
 ) {
   return renderToStaticMarkup(
     createElement(TaskBoardColumns, {
       view,
       onViewChange: noop,
+      stage,
+      onStageChange: stage ? noop : undefined,
       columns: {
-        todo: { ...unread, items },
+        todo: { ...unread, items: items.filter((item) => item.status === "todo") },
         in_progress: unread,
-        in_review: unread,
+        in_review: { ...unread, items: items.filter((item) => item.status === "in_review") },
         done: unread,
         closed: unread,
       },
@@ -43,9 +58,11 @@ function render(
       workspaceNames,
       window: FIRST_COLUMN_WINDOW,
       isCollapsed: (status) =>
-        view === "board"
-          ? status === "done" || status === "closed"
-          : status !== "todo" || items.length === 0,
+        stage && stage !== "all"
+          ? stage !== status
+          : view === "board"
+            ? status === "done" || status === "closed"
+            : status !== "todo" || items.length === 0,
       onToggleCollapse: noop,
       onGrow: noop,
       onOpenTask: noop,
@@ -171,3 +188,77 @@ it("shows each aggregate task's project even when projects share task numbers an
   expect(writable).toContain(statusLabel);
   expect(writable).toMatch(/<div data-task-row="true"[^>]*data-state="closed"/);
 });
+
+it.each(["board", "list"] as const)(
+  "filters %s by review status and counts every page exactly once",
+  (view) => {
+    const task: TaskSummaryDto = {
+      id: "pending-dm",
+      place: { kind: "direct_pair", conversation_id: "room", pair_key: "p" },
+      title: "Review the proposal",
+      task_number: 1,
+      thread_root_id: null,
+      status: "in_review",
+      assignee: null,
+      creator: { type: "user", id: "me", name: "Me" },
+      created_at: 0,
+      closed_at: null,
+    };
+    const items: TaskSummaryDto[] = [
+      task,
+      {
+        ...task,
+        id: "pending-project",
+        place: {
+          kind: "workspace",
+          workspace_id: "team",
+          conversation_id: "review",
+          channel_name: "Group",
+        },
+      },
+      { ...task, id: "elsewhere", status: "todo" },
+    ];
+    const counts = { todo: 1, in_progress: 0, in_review: 79, done: 3, closed: 0 };
+    const html = render(
+      items,
+      new Map([["team", "Studio"]]),
+      undefined,
+      { known: true, value: counts },
+      view,
+      "in_review",
+    );
+    expect(html.match(/data-task-stage-filter="[^"]+"/g)).toHaveLength(4);
+    expect(html).toContain('data-task-stage-filter="in_review" aria-pressed="true"');
+    expect(html).toContain('class="task-review-total">79</span>');
+    expect(html).toContain(t("taskPage.privateTasks"));
+    expect(html).toContain("Studio");
+    expect(html).toContain('data-task-id="pending-project"');
+    expect(html).toContain('data-task-id="pending-dm"');
+    expect(html).not.toContain("elsewhere");
+    expect(html).not.toContain("data-tasks-column-header");
+    const all = render(items, undefined, undefined, { known: true, value: counts }, view, "all");
+    expect(all).toContain('data-task-stage-filter="all" aria-pressed="true"');
+    expect(all).toContain('data-task-id="elsewhere"');
+    const done = render([], undefined, undefined, { known: true, value: counts }, view, "done");
+    expect(done.match(/data-status="[^"]+"/g)).toEqual(['data-status="done"']);
+    const empty = render(
+      [],
+      undefined,
+      undefined,
+      { known: true, value: { ...counts, in_review: 0 } },
+      view,
+      "in_review",
+    );
+    expect(empty).toContain(t("taskPage.noReviews"));
+    const unknown = render(
+      [],
+      undefined,
+      undefined,
+      { known: false, failed: true },
+      view,
+      "in_review",
+    );
+    expect(unknown).toContain('class="task-review-total">' + boardCountLabel(null) + "</span>");
+    expect(unknown).not.toContain(t("taskPage.noReviews"));
+  },
+);

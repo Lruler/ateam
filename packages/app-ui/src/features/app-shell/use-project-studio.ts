@@ -52,28 +52,20 @@ export function useProjectStudio() {
   }, [project, projects, route.section, route.workspaceId, route.channelId]);
   useEffect(() => {
     const url = canonicalWorkUrl(loc.pathname, loc.search, project);
-    if (url && directory.isSuccess) nav.go(url, { replace: true });
+    if (url && (directory.isSuccess || new URLSearchParams(loc.search).has("project"))) {
+      nav.go(url, { replace: true });
+    }
   }, [loc.pathname, loc.search, project, directory.isSuccess, nav.go]);
   const channels = useChannelsForWorkspace(
     project || null,
     !!project && projects.some((p) => p.id === project),
   );
   const chats = project && channels.data ? joinedProjectChats(project, channels.data) : [];
-  const review =
-    route.section === "work" && new URLSearchParams(loc.search).get("view") === "changes";
-  const view = new URLSearchParams(loc.search).get("view");
-  const projectView: "inbox" | "rules" | undefined =
-    route.section === "work" && ((!!project && view === "rules") || view === "inbox")
-      ? view
-      : undefined;
+  const view = route.section === "work" ? new URLSearchParams(loc.search).get("view") : null;
+  const review = view === "changes";
+  const automation = view === "rules";
   function open(action: StudioAction, scope = memberChannelId ? (project ?? "") : project) {
-    if (
-      action === "inbox" ||
-      action === "rules" ||
-      action === "work" ||
-      action === "changes" ||
-      action === "tasks"
-    ) {
+    if (action === "rules" || action === "work" || action === "changes" || action === "tasks") {
       nav.navigate({ kind: "section", tab: "tasks", root: scopedStudioUrl(action, scope) });
     } else if (action === "chat" && scope) {
       const joined =
@@ -112,11 +104,11 @@ export function useProjectStudio() {
     pending: directory.isPending || (!!memberChannelId && memberChannel.isPending),
     failed: directory.isError,
     review,
-    projectView,
+    automation,
     open,
     changeProject: (id: string) => {
       remember(id);
-      open(id && projectView ? projectView : switchedStudioAction(route.section, review, id), id);
+      open(automation ? "rules" : switchedStudioAction(route.section, review, id), id);
     },
   };
 }

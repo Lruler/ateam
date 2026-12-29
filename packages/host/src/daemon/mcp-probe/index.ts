@@ -157,7 +157,7 @@ async function readSourceConfig(
 
 /** Build the real SDK transport for a server, honoring its declared type.
  * The prefix is never applied here — a probe talks to the raw endpoint. */
-function buildTransport(server: McpServerConfig): Transport {
+export function buildTransport(server: McpServerConfig, cwd?: string): Transport {
   if ('url' in server) {
     const url = new URL(server.url);
     const headers = server.headers;
@@ -170,16 +170,17 @@ function buildTransport(server: McpServerConfig): Transport {
       // fully-built `Headers` object, and spreading it would drop the
       // protocol headers (Headers has no enumerable own props).
       return new SSEClientTransport(url, {
-        requestInit: headers ? { headers } : undefined,
+        requestInit: cwd ? { headers, redirect: 'error' } : headers ? { headers } : undefined,
       });
     }
     return new StreamableHTTPClientTransport(url, {
-      requestInit: headers ? { headers } : undefined,
+      requestInit: cwd ? { headers, redirect: 'error' } : headers ? { headers } : undefined,
     });
   }
   // stdio: merge the safe default env (PATH etc.) with the server's own env so
   // the launcher is actually resolvable; passing only server.env would drop PATH.
   return new StdioClientTransport({
+    ...(cwd && { cwd, stderr: 'ignore' as const }),
     command: server.command,
     args: server.args,
     env: server.env ? { ...getDefaultEnvironment(), ...server.env } : undefined,

@@ -10,7 +10,7 @@ window.ateam.onFullScreenChange((fullScreen) => {
 });
 configurePlatform(createDesktopPlatform(window.ateam, () => window.location.reload()));
 mountApp(root, {
-  home: "/chat",
+  home: DESKTOP_REMOTE_ONLY ? "/chat" : "/chat/home",
   showServerAddress: DESKTOP_REMOTE_ONLY,
   localOnly: DESKTOP_LOCAL_ONLY,
 });

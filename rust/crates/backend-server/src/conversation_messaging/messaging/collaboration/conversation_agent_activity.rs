@@ -147,6 +147,7 @@ enum QueryRefusal {
 
 #[derive(Debug, Default, Deserialize)]
 struct ActivityQuery {
+    turns_only: Option<String>,
     limit: Option<String>,
     before_id: Option<String>,
 }
@@ -172,7 +173,9 @@ fn page_request(query: &ActivityQuery) -> Result<ActivityPageRequest, QueryRefus
             },
         ),
     };
-    ActivityPageRequest::new(limit, before).map_err(|_| QueryRefusal::Limit)
+    ActivityPageRequest::new(limit, before)
+        .map(|page| page.with_turns_only(query.turns_only.as_deref() == Some("true")))
+        .map_err(|_| QueryRefusal::Limit)
 }
 
 #[derive(Debug)]
@@ -247,6 +250,11 @@ where
 {
     Router::new()
         .route("/api/agents/{aid}/activity", get(read_agent::<P>))
+        .route("/api/conversations/{id}/turns", get(chat_turns::<P>))
+        .route(
+            "/api/agents/{aid}/activity/{event}/context",
+            get(turn_context::<P>),
+        )
         .with_state(ActivityState(Arc::new(port)))
 }
 async fn read_agent<P: AgentActivityReadPort>(
@@ -298,4 +306,81 @@ async fn read_agent<P: AgentActivityReadPort>(
 mod tests {
     use super::*;
     include!("conversation_agent_activity_tests.rs");
+}
+
+#[derive(Deserialize)]
+struct ChatTurnsQuery {
+    before_id: Option<i64>,
+    reply: Option<String>,
+}
+
+async fn chat_turns<P: AgentActivityReadPort>(
+    State(state): State<ActivityState<P>>,
+    principal: Option<Extension<UserId>>,
+    Path(raw): Path<String>,
+    Query(query): Query<ChatTurnsQuery>,
+) -> Response {
+    use ateam_backend_core::conversation_messaging::messaging::MessageId;
+    let Some(Extension(viewer)) = principal else {
+        return error(StatusCode::UNAUTHORIZED, "unauthorized");
+    };
+    let (Ok(room), Ok(before), Ok(reply)) = (
+        ConversationId::parse(raw),
+        query.before_id.map(ActivityEventId::new).transpose(),
+        query.reply.map(MessageId::parse).transpose(),
+    ) else {
+        return error(StatusCode::BAD_REQUEST, "invalid turn selection");
+    };
+    match state
+        .0
+        .chat_turns(&viewer, &room, before, reply.as_ref())
+        .await
+    {
+        Ok(page) if page.conversation_id == room.as_str() => (
+            [(axum::http::header::CACHE_CONTROL, "private, no-store")],
+            Json(page),
+        )
+            .into_response(),
+        _ => internal(),
+    }
+}
+
+#[derive(Deserialize)]
+struct ContextQuery {
+    conversation_id: Option<String>,
+}
+
+async fn turn_context<P: AgentActivityReadPort>(
+    State(state): State<ActivityState<P>>,
+    principal: Option<Extension<UserId>>,
+    Path((raw_agent, raw_event)): Path<(String, i64)>,
+    Query(query): Query<ContextQuery>,
+) -> Response {
+    let Some(Extension(viewer)) = principal else {
+        return error(StatusCode::UNAUTHORIZED, "unauthorized");
+    };
+    let (Ok(agent), Ok(anchor), Ok(conversation)) = (
+        AgentId::parse(raw_agent),
+        ActivityEventId::new(raw_event),
+        query.conversation_id.map(ConversationId::parse).transpose(),
+    ) else {
+        return error(StatusCode::BAD_REQUEST, "invalid activity coordinates");
+    };
+    match state
+        .0
+        .read_turn_context(&viewer, &agent, conversation.as_ref(), anchor)
+        .await
+    {
+        Ok(Some(context))
+            if context.agent_id == agent.as_str() && context.anchor == anchor.get() =>
+        {
+            (
+                [(axum::http::header::CACHE_CONTROL, "private, no-store")],
+                Json(context),
+            )
+                .into_response()
+        }
+        Ok(None) => error(StatusCode::NOT_FOUND, "turn unavailable"),
+        _ => internal(),
+    }
 }

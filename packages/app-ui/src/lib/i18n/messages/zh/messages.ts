@@ -296,7 +296,7 @@ export const messages: Translation<typeof en> = {
   taskStatus: {
     todo: "待办",
     inProgress: "进行中",
-    inReview: "待复核",
+    inReview: "待验收",
     done: "已完成",
     closed: "已关闭",
   },

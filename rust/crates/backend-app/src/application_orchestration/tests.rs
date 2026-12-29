@@ -2579,7 +2579,7 @@ async fn the_composition_mounts_every_declared_route() {
     // The 123 human-perimeter product doors. Anonymous (no bearer) → the human
     // session perimeter's `401` envelope, never a `404`: each path IS mounted and
     // guarded. (`.layer` runs the perimeter for any matched human route.)
-    const HUMAN_PERIMETER_DOORS: [(&str, &str); 123] = [
+    const HUMAN_PERIMETER_DOORS: [(&str, &str); 124] = [
         ("POST", "/api/hosts"),
         // #2219 CP4 host-custody batch B — the three perimeter-guarded custody doors.
         // `GET /api/hosts` shares the path node with the invite POST above, so its anon
@@ -2812,6 +2812,7 @@ async fn the_composition_mounts_every_declared_route() {
         ("POST", "/api/tasks/task-1/unclaim"),
         ("POST", "/api/tasks/task-1/status"),
         ("POST", "/api/tasks/task-1/edit"),
+        ("GET", "/api/tasks/board/search"),
         ("GET", "/api/tasks/board/column"),
         ("GET", "/api/tasks/board/counts"),
         ("GET", "/api/tasks/board/facets"),
@@ -2821,7 +2822,7 @@ async fn the_composition_mounts_every_declared_route() {
         ("POST", "/api/tasks/task-1/review"),
         ("GET", "/api/tasks/task-1/history"),
     ];
-    assert_eq!(HUMAN_PERIMETER_DOORS.len(), 123);
+    assert_eq!(HUMAN_PERIMETER_DOORS.len(), 124);
     for (method, path) in HUMAN_PERIMETER_DOORS {
         let (status, body) = request(&router, method, path, None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {path}: {body}");
@@ -8912,6 +8913,72 @@ async fn fresh_scope_high_water(address: std::net::SocketAddr, scope: &str) -> i
 /// router/adapter tests; this gate proves the route is MOUNTED and reaches the
 /// composition's real adapters.
 #[tokio::test]
+async fn turn_context_resolves_direct_deliveries_by_id_across_same_tick_restarts() {
+    let fixture = fixture(true).await;
+    seed_human(&fixture.path).await;
+    seed_direct_pair_target(&fixture.path).await;
+    let app = prepare(&config(fixture.path.clone())).await.unwrap();
+    let bearer = format!("Bearer {TOKEN}");
+    let path = format!("/api/agents/{DP_TARGET_AGENT}/direct-messages");
+    let long_message = "夏".repeat(601);
+    for text in ["previous runtime", &long_message, "follow-up"] {
+        let (status, body) = request_with_body(
+            &app.router,
+            "POST",
+            &path,
+            Some(&bearer),
+            Body::from(serde_json::json!({ "content": text }).to_string()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CREATED, "{body}");
+    }
+    // All three land in the same private conversation and millisecond.
+    // An interrupted runtime's receipt cannot become input to its successor.
+    let room = direct_pair_conversation_id(&fixture.path).await;
+    let pool = SqlitePoolOptions::new()
+        .connect(fixture.path.to_str().unwrap())
+        .await
+        .unwrap();
+    let mut ids: Vec<i64> = sqlx::query_scalar(
+        "UPDATE conversation_inboxes SET delivered_at=40 WHERE conversation_id=? RETURNING id",
+    )
+    .bind(&room)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    ids.sort();
+    assert_eq!(ids.len(), 3);
+    let mut last = 0;
+    for (i, id) in ids.iter().enumerate() {
+        last = sqlx::query(
+            "INSERT INTO conversation_events(conversation_id,agent_id,kind,payload,created_at,runtime_generation)
+             VALUES(?,?,'message_received',?,40,?)",
+        )
+        .bind(&room)
+        .bind(DP_TARGET_AGENT)
+        .bind(serde_json::json!({"count":1,"_context_inboxes":[id]}).to_string())
+        .bind(if i == 0 { 4 } else { 5 })
+        .execute(&pool)
+        .await
+        .unwrap()
+        .last_insert_rowid();
+    }
+    let stream = format!("/api/agents/{DP_TARGET_AGENT}/activity/{last}/context");
+    let (status, body) = request(&app.router, "GET", &stream, Some(&bearer)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let view: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(view["complete"], false);
+    assert_eq!(view["partial"], false);
+    assert_eq!(view["received"], 2);
+    assert_eq!(view["inputs"][0]["direct"], true);
+    assert_eq!(view["inputs"][0]["historical"], false);
+    assert_eq!(view["inputs"][0]["excerpt"], "夏".repeat(600));
+    assert_eq!(view["inputs"][0]["truncated"], true);
+    assert_eq!(view["inputs"][1]["excerpt"], "follow-up");
+    assert!(!body.contains("previous runtime"));
+}
+
+#[tokio::test]
 async fn the_composition_opens_a_direct_pair_and_sends_behind_the_perimeter() {
     let fixture = fixture(true).await;
     seed_human(&fixture.path).await;
@@ -9508,6 +9575,138 @@ mod runtime_activity_activation {
             .await
             .unwrap();
         pool.close().await;
+    }
+
+    #[tokio::test]
+    async fn turn_context_scopes_history_and_never_guesses_a_missing_receipt() {
+        let fixture = fixture(true).await;
+        seed_human(&fixture.path).await;
+        seed_channel_directory(&fixture.path).await;
+        seed_channel_agent(&fixture.path).await;
+        let app = prepare(&config(fixture.path.clone())).await.unwrap();
+        let router = app.router;
+        let bearer = format!("Bearer {TOKEN}");
+        let pool = SqlitePoolOptions::new()
+            .connect(fixture.path.to_str().unwrap())
+            .await
+            .unwrap();
+        sqlx::raw_sql(r#"
+            INSERT INTO messages(id,conversation_id,from_kind,from_user_id,content,metadata,seq,created_at)
+             VALUES('source1','conv000000000001','user','user-1','release notes','{"attachments":[{"filename":"release.md"}]}',1,11);
+            INSERT INTO conversation_inboxes(conversation_id,agent_id,message_id,created_at,delivered_at)
+             VALUES ('conv000000000001','agent-1','source1',11,20);
+            INSERT INTO conversation_events(conversation_id,agent_id,kind,payload,created_at,runtime_generation) VALUES
+             ('conv000000000001','agent-1','session_init','{"text":"private-native-id"}',10,2),
+             ('conv000000000001','agent-1','tool_call','{"name":"PreviousTool"}',11,2),
+             ('conv000000000001','agent-1','turn_end',NULL,12,2),
+             ('conv000000000001','agent-1','message_received','{"count":1}',20,2),
+             ('conv000000000001','agent-1','session_init','{"text":"private-native-id"}',21,2),
+             ('conv000000000001','agent-1','tool_call','{"name":"Read","tool_call_id":"private-call","input":{"key":"private-arg"}}',21,2),
+             ('conv000000000001','agent-1','tool_output','{"tool_call_id":"private-call","outcome":"success","text":"private-result"}',22,2),
+             ('conv000000000001','agent-1','tool_call','{"name":"Read"}',22,2),
+             ('conv000000000001','agent-1','compaction_finished',NULL,23,2),
+             ('conv000000000001','agent-1','turn_end',NULL,24,2);
+        "#).execute(&pool).await.unwrap();
+        let anchor: i64 = sqlx::query_scalar("SELECT max(id) FROM conversation_events")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        let stream = format!("/api/agents/{AGENT_ID}/activity/{anchor}/context");
+        let path = format!("{stream}?conversation_id={CONVERSATION_ID}");
+        assert_eq!(
+            request(&router, "GET", &path, None).await.0,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            request(&router, "GET", &stream, Some(&bearer)).await.0,
+            StatusCode::NOT_FOUND
+        );
+        let read = || request(&router, "GET", &path, Some(&bearer));
+        let (status, body) = read().await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(!body.contains("private-") && !body.contains("PreviousTool"));
+        let result: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(result["session"], "continued");
+        assert_eq!(result["partial"], false);
+        assert_eq!(result["inputs"][0]["historical"], true);
+        assert_eq!(result["inputs"][0]["excerpt"], "release notes");
+        assert_eq!(result["inputs"][0]["attachments"][0], "release.md");
+        assert_eq!(
+            result["tools"],
+            serde_json::json!([{"name":"Read","count":2}])
+        );
+        assert_eq!(result["compactions"], 1);
+        assert_eq!(result["calls"][0]["outcome"], "success");
+        assert_eq!(result["calls"][0]["elapsed_ms"], 1);
+        assert!(result["calls"][1]["outcome"].is_null());
+        let index = format!("/api/conversations/{CONVERSATION_ID}/turns");
+        let exact = format!("{index}?reply=reply1");
+        assert_eq!(
+            request(&router, "GET", &index, None).await.0,
+            StatusCode::UNAUTHORIZED
+        );
+        sqlx::raw_sql(r#"
+            INSERT INTO messages(id,conversation_id,from_kind,from_agent_id,content,seq,created_at)
+              VALUES('reply1','conv000000000001','agent','agent-1','private-answer',2,24);
+            UPDATE conversation_events SET payload=json_set(payload,'$._context_replies',json('["reply1"]'))
+              WHERE kind='message_received';
+            UPDATE conversation_events SET payload='{"usage":{"source":"codex","input_tokens":25,"output_tokens":8}}'
+              WHERE kind='turn_end' AND created_at=24;
+        "#).execute(&pool).await.unwrap();
+        let (status, text) = request(&router, "GET", &index, Some(&bearer)).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert!(!text.contains("private-"));
+        let page: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(page["turns"].as_array().unwrap().len(), 2);
+        assert_eq!(page["turns"][0]["anchor"], anchor);
+        assert_eq!(page["turns"][0]["usage"]["input_tokens"], 25);
+        assert_eq!(page["turns"][0]["replies"][0], "reply1");
+        assert_eq!(page["turns"][0]["receipts"].as_array().unwrap().len(), 1);
+        let (status, text) = request(&router, "GET", &exact, Some(&bearer)).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let page: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(page["turns"].as_array().unwrap().len(), 1);
+        assert_eq!(page["turns"][0]["anchor"], anchor);
+        // An ambiguous millisecond must never be used to guess the original sender.
+        sqlx::query("INSERT INTO conversation_events(conversation_id,agent_id,kind,payload,created_at,runtime_generation)
+            VALUES('conv000000000001','agent-1','message_received','{\"count\":1}',20,3)")
+            .execute(&pool).await.unwrap();
+        let (_, body) = read().await;
+        let result: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(result["partial"], true);
+        assert_eq!(result["inputs"], serde_json::json!([]));
+        sqlx::query("DELETE FROM conversation_users")
+            .execute(&pool)
+            .await
+            .unwrap();
+        assert_eq!(read().await.0, StatusCode::NOT_FOUND);
+        let (_, text) = request(&router, "GET", &exact, Some(&bearer)).await;
+        assert!(!text.contains("reply1"));
+        // Shared agent visibility alone grants no rights to a private source.
+        sqlx::raw_sql(r#"
+            INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id,session_scope)
+             VALUES('agent-2','other','claude','host-1',1,1,'user-1','agent');
+            INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES ('conv000000000001','agent-2',1);
+            INSERT INTO conversation_inboxes(conversation_id,agent_id,message_id,created_at,delivered_at)
+             VALUES ('conv000000000001','agent-2','source1',11,20);
+            INSERT INTO conversation_events(conversation_id,agent_id,kind,payload,created_at,runtime_generation) VALUES
+             ('conv000000000001','agent-2','message_received','{"count":1}',20,3),
+             ('conv000000000001','agent-2','tool_call','{"name":"Read"}',21,3),
+             ('conv000000000001','agent-2','turn_end',NULL,22,3);
+        "#).execute(&pool).await.unwrap();
+        let anchor: i64 = sqlx::query_scalar("SELECT max(id) FROM conversation_events")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        let stream = format!("/api/agents/agent-2/activity/{anchor}/context");
+        let (status, body) = request(&router, "GET", &stream, Some(&bearer)).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(
+            !body.contains("release notes") && !body.contains("Read") && !body.contains("General")
+        );
+        let result: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(result["partial"], true);
+        assert_eq!(read().await.0, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

@@ -1,3 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { apiPaths } from "@ateam/shared";
+import { useAgents } from "@/features/agents/hooks/hooks";
+import { useConversationMembers } from "@/features/conversations/use-conversation-members";
+import { api } from "@/lib/api";
+import { copy } from "@/features/workspaces/delivery-model";
+import { StepEditor, type Step } from "../message-delegation/step-editor";
+import { canDispatch } from "../message-delegation/draft";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpinnerIcon } from "@/icons";
 import { TASK_CONTENT_MAX_LEN, TASK_TITLE_MAX_LEN } from "@ateam/shared";
@@ -13,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { CreateTaskChannelPicker } from "@/features/tasks/components/create-task-channel-picker";
 import { createTaskErrorMessage } from "@/features/tasks/model/create-task-error";
 import { useCreateTask } from "@/features/tasks/hooks/hooks";
-import type { ChannelOption } from "@/features/tasks/components/task-filter-bar";
+import type { TaskDestination } from "../model/task-destinations";
 import { t } from "@/lib/i18n";
 
 /**
@@ -22,6 +30,7 @@ import { t } from "@/lib/i18n";
  * human create route/DTO can land independently (invariant #9).
  */
 export interface CreateTaskFormValues {
+  workflow?: { key: string; steps: Step[]; lead?: string };
   title: string;
   /** Empty string when the optional description is left blank. */
   body: string;
@@ -30,38 +39,9 @@ export interface CreateTaskFormValues {
   conversationId: string;
 }
 
-/**
- * WHERE a new task will be created. Two shapes, because the two placements the
- * product has admit different target choices (contract §5):
- *
- *  - `pick` — a workspace-like surface (the global board or a per-conversation Tasks tab):
- *    the actor chooses a member channel from `channelOptions`, pre-focused on
- *    `defaultChannelId` when the surface opened on one. The global "All" board
- *    leaves it unseeded (`defaultChannelId: null`) — it never GUESSES a DM as the
- *    target; a DM task is created only from that direct line's own Tasks tab.
- *  - `locked` — a direct line's own Tasks tab: the target IS the pair
- *    conversation, so there is nothing to pick — no channel picker shows and the
- *    task is created straight onto `conversationId`.
- *
- * The server's create route is the final admission gate for either shape; this
- * union only decides whether the actor is offered a choice.
- */
+/** Global boards require an explicit destination. A direct conversation stays locked. */
 export type CreateTaskTarget =
-  | {
-      kind: "pick";
-      /** Candidate channels to create in (same member-scoped projection as the
-       *  filter bar). This is a picker source, NOT the create-admission gate: the
-       *  server is the final authority and can still reject a listed channel with
-       *  a typed code. The projection filters `archived_at IS NULL` but NOT
-       *  `closed_at`, so a member CLOSED channel stably appears here (an accepted
-       *  v1 residue) and is rejected server-side with `conversation_closed`; a
-       *  typed `conversation_archived` only covers a race / stale client, since
-       *  archived is normally filtered out upstream. */
-      channelOptions: ChannelOption[];
-      /** Channel pre-selected when opened from a conversation; null on the global
-       *  board (the actor picks one). */
-      defaultChannelId: string | null;
-    }
+  | { kind: "pick"; channelOptions: TaskDestination[]; defaultChannelId: string | null }
   | { kind: "locked"; conversationId: string };
 
 export interface CreateTaskDialogProps {
@@ -69,33 +49,15 @@ export interface CreateTaskDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Where the task will be created — see {@link CreateTaskTarget}. */
   target: CreateTaskTarget;
-  onCommission?: (project: string, channel: string) => void;
   /** Owner performs the create and any post-success navigation. Resolve to let
    *  the dialog close + reset; reject to keep it open and surface the message. */
   onSubmit: (values: CreateTaskFormValues) => Promise<void>;
 }
 
-/**
- * Create a task straight from a task surface (the global board and the
- * per-conversation Tasks tab), naming the channel it belongs to. Deliberately minimal — a required
- * title, a required channel, an optional description — so the form carries no
- * explanatory prose; the required marks and labels do the work (shiki: no
- * conversational helper text stealing the information budget).
- *
- * In a locked (direct line) target there is no channel to choose, so the picker
- * is omitted entirely and the pair conversation is the target — the Tasks tab's own
- * header already names the direct line, so a read-only channel field would only
- * repeat it.
- *
- * The dialog owns only presentation and local form state. The create call and
- * what happens after (open the new task) belong to the owner via `onSubmit`, so
- * this stays independent of the human create contract.
- */
 export function CreateTaskDialog({
   open,
   onOpenChange,
   target,
-  onCommission,
   onSubmit,
 }: CreateTaskDialogProps): JSX.Element {
   const [title, setTitle] = useState("");
@@ -106,15 +68,13 @@ export function CreateTaskDialog({
 
   // In a locked target the pair conversation IS the destination — the local
   // channelId state and its picker exist only in the `pick` target.
-  const room =
-    target.kind === "pick"
-      ? target.channelOptions.find((c) => c.id === channelId && c.group === "workspace")
-      : undefined;
   const locked = target.kind === "locked";
   const defaultChannelId = target.kind === "pick" ? target.defaultChannelId : null;
   // The conversation the create will target: fixed to the pair in a locked
   // context, the actor's channel pick otherwise.
-  const conversationId = target.kind === "locked" ? target.conversationId : channelId;
+  const selected =
+    target.kind === "pick" ? target.channelOptions.find((c) => c.id === channelId) : undefined;
+  const conversationId = target.kind === "locked" ? target.conversationId : (selected?.id ?? "");
 
   // Reset ONLY on the closed→open transition — never while the dialog is up.
   // `defaultChannelId` (and the option list behind it) can settle asynchronously
@@ -123,6 +83,7 @@ export function CreateTaskDialog({
   const wasOpen = useRef(false);
   useEffect(() => {
     if (open && !wasOpen.current) {
+      resetPlan();
       setTitle("");
       setBody("");
       setChannelId(defaultChannelId ?? "");
@@ -142,14 +103,52 @@ export function CreateTaskDialog({
     }
   }, [open, channelId, defaultChannelId]);
 
-  const canSubmit = title.trim().length > 0 && conversationId !== "";
+  const group = open && target.kind === "pick" && selected?.group === "workspace";
+  const members = useConversationMembers(group ? conversationId : null);
+  const directory = useAgents({ enabled: group });
+  const memberIds = new Set(
+    members.members.flatMap((m) => (m.kind === "agent" ? [m.agent_id] : [])),
+  );
+  const agents = (directory.data ?? []).filter((a) => memberIds.has(a.id));
+  const [mode, setMode] = useState<"plain" | "assign" | "steps" | "lead">("plain");
+  const [agent, select] = useState("");
+  const [steps, change] = useState<Step[]>([]);
+  const submission = useRef({ signature: "", key: "" });
+  const coordinated = group && mode !== "plain";
+  const canSubmit =
+    title.trim().length > 0 &&
+    conversationId !== "" &&
+    (!coordinated ||
+      (!members.readError &&
+        members.status === "resolved" &&
+        (mode === "steps" ? canDispatch(steps, memberIds) : memberIds.has(agent))));
+  function resetPlan() {
+    setMode("plain");
+    select("");
+    change([]);
+    submission.current = { signature: "", key: "" };
+  }
 
   const submit = async (): Promise<void> => {
     if (!canSubmit || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      await onSubmit({ title: title.trim(), body, conversationId });
+      const values: CreateTaskFormValues = { title: title.trim(), body, conversationId };
+      if (coordinated) {
+        const signature = JSON.stringify([values, mode, agent, steps]);
+        if (signature !== submission.current.signature)
+          submission.current = { signature, key: crypto.randomUUID() };
+        values.workflow = {
+          key: submission.current.key,
+          lead: mode === "lead" ? agent : undefined,
+          steps:
+            mode === "steps"
+              ? steps.map((s) => ({ ...s, title: s.title.trim() }))
+              : [{ step_id: "work", title: values.title, agent_id: agent }],
+        };
+      }
+      await onSubmit(values);
     } catch (e) {
       // Failure PRESERVES the draft: show the error and stay open, never reset
       // or close. A rejected create is an expected path here — the picker lists
@@ -174,7 +173,11 @@ export function CreateTaskDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="max-w-lg">
+      <DialogContent
+        className={
+          mode === "steps" ? "task-create-dialog max-w-2xl" : "task-create-dialog max-w-lg"
+        }
+      >
         <DialogHeader>
           <DialogTitle>{t("tasks.newTask")}</DialogTitle>
         </DialogHeader>
@@ -186,41 +189,45 @@ export function CreateTaskDialog({
             void submit();
           }}
         >
+          {locked ? null : (
+            <div className="flex flex-col gap-1.5">
+              <Label required>{copy("交给谁", "Send to")}</Label>
+              <CreateTaskChannelPicker
+                channelOptions={target.channelOptions}
+                value={channelId}
+                onChange={(id) => {
+                  setChannelId(id);
+                  resetPlan();
+                }}
+              />
+              {selected && (
+                <span role="status" className="text-xs text-text-secondary">
+                  {selected.group === "direct"
+                    ? copy(
+                        `仅在与 ${selected.label} 的私聊中发布`,
+                        `Only in your direct chat with ${selected.label}`,
+                      )
+                    : copy(
+                        `${selected.sublabel ?? ""} · ${selected.label}，按会话权限可见`,
+                        `${selected.sublabel ?? ""} · ${selected.label}, visible to conversation readers`,
+                      )}
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="create-task-title" required>
               {t("tasks.title")}
             </Label>
             <Input
               id="create-task-title"
-              autoFocus
+              autoFocus={locked}
               value={title}
               maxLength={TASK_TITLE_MAX_LEN}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
-
-          {locked ? null : (
-            <div className="flex flex-col gap-1.5">
-              <Label required>{t("tasks.channel")}</Label>
-              <CreateTaskChannelPicker
-                channelOptions={target.channelOptions}
-                value={channelId}
-                onChange={setChannelId}
-              />
-              {room && onCommission && !title && !body && (
-                <button
-                  type="button"
-                  className="text-xs text-accent self-start"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onCommission(room.workspaceId, room.id);
-                  }}
-                >
-                  {t("ui.tasks") === "任务" ? "改为双人协作派工" : "Assign to two agents"} ↗
-                </button>
-              )}
-            </div>
-          )}
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="create-task-body">{t("tasks.description")}</Label>
@@ -237,9 +244,69 @@ export function CreateTaskDialog({
             />
           </div>
 
+          {group && (agents.length > 0 || coordinated) && (
+            <fieldset className="flex min-w-0 flex-col gap-3" disabled={submitting}>
+              <Label>{copy("执行方式", "Execution")}</Label>
+              <div className="auto-tabs">
+                {(
+                  [
+                    ["plain", copy("仅创建", "Task only")],
+                    ["assign", copy("指定负责人", "Assign")],
+                    ["steps", copy("按步骤协作", "Steps")],
+                    ["lead", copy("交给 Lead", "Ask Lead")],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-pressed={key === mode}
+                    onClick={() => {
+                      setMode(key);
+                      const id = agent || agents[0]?.id || "";
+                      select(id);
+                      if (key === "steps" && !steps.length)
+                        change([
+                          { step_id: crypto.randomUUID(), title: title.trim(), agent_id: id },
+                        ]);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {(mode === "assign" || mode === "lead") && (
+                <select
+                  aria-label={copy("选择 Agent", "Select agent")}
+                  className="w-full bg-base border border-border-subtle rounded-lg p-2 text-sm"
+                  value={agent}
+                  onChange={(e) => select(e.target.value)}
+                >
+                  {agents.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.display_name || a.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {mode === "steps" && <StepEditor agents={agents} steps={steps} onChange={change} />}
+              {coordinated && (
+                <small className="text-text-secondary">
+                  {mode === "lead"
+                    ? copy(
+                        "将目标发到所选群聊，由 Lead 拆分任务。",
+                        "Send this goal to the group for Lead planning.",
+                      )
+                    : copy(
+                        "将目标和步骤发到所选群聊，仅启动一次。",
+                        "Share the goal and steps in this group and run once.",
+                      )}
+                </small>
+              )}
+            </fieldset>
+          )}
           {error ? <p className="text-xs text-error">{error}</p> : null}
 
-          <DialogFooter>
+          <DialogFooter className="task-create-actions">
             <Button
               type="button"
               variant="cancel"
@@ -255,7 +322,7 @@ export function CreateTaskDialog({
               disabled={!canSubmit || submitting}
             >
               {submitting ? <SpinnerIcon className="size-4 animate-spin" /> : null}
-              {t("tasks.createTask")}
+              {coordinated ? copy("发起任务", "Start task") : t("tasks.createTask")}
             </Button>
           </DialogFooter>
         </form>
@@ -276,8 +343,35 @@ export function CreateTaskDialog({
  */
 export function useCreateTaskSubmit(): (values: CreateTaskFormValues) => Promise<void> {
   const createTask = useCreateTask();
+  const qc = useQueryClient();
   return useCallback(
     async (values: CreateTaskFormValues): Promise<void> => {
+      const workflow = values.workflow;
+      if (workflow) {
+        const content = [values.title, values.body.trim()].filter(Boolean).join("\n\n");
+        try {
+          if (workflow.lead)
+            await api(apiPaths.channelLeadRequest(values.conversationId, workflow.lead), {
+              method: "POST",
+              body: JSON.stringify({ content, client_message_id: workflow.key }),
+            });
+          else
+            await api("/api/channels/" + encodeURIComponent(values.conversationId) + "/workflows", {
+              method: "POST",
+              body: JSON.stringify({ content, key: workflow.key, assignments: workflow.steps }),
+            });
+          void qc.invalidateQueries({ queryKey: ["tasks"] });
+          void qc.invalidateQueries({
+            queryKey: ["workspaces"],
+            predicate: (q) => q.queryKey[2] === "team-activity",
+          });
+        } catch (err) {
+          throw new Error(
+            workflow.lead ? t("conversationShell.leadRequestFailed") : createTaskErrorMessage(err),
+          );
+        }
+        return;
+      }
       const body = values.body.trim();
       try {
         await createTask.mutateAsync({
@@ -289,6 +383,6 @@ export function useCreateTaskSubmit(): (values: CreateTaskFormValues) => Promise
         throw new Error(createTaskErrorMessage(err));
       }
     },
-    [createTask],
+    [createTask, qc],
   );
 }

@@ -5284,3 +5284,40 @@ async fn task_private_message_projects_the_committed_association_on_send_replay_
     assert_eq!(selected.metadata.json(), None);
     assert!(selected.linked_task.is_none());
 }
+
+#[tokio::test]
+async fn task_feedback_stays_in_the_assigned_pair_and_replay_is_idempotent() {
+    use ateam_backend_core::conversation_messaging::messaging::{ClientMessageId, task::TaskId};
+    let mut fixture = Fixture::with_scope("agent").await;
+    fixture
+        .execute("UPDATE conversations SET status='idle',title='' WHERE id='pair-1'")
+        .await;
+    fixture.execute("INSERT INTO tasks (id,task_number,conversation_id,title,status,assignee_agent_id,creator_kind,created_at,board_key)
+             VALUES ('private',1,'pair-1','Private task','in_progress','agent-1','system',1,(SELECT 'pair:'||pair_key FROM conversations WHERE id='pair-1'))").await;
+    let store = fixture.store().await;
+    let send = prepared(draft(user_actor(), PAIR_ID, "Only missing evidence"))
+        .with_task_context(Some(TaskId::parse("private").unwrap()))
+        .with_client_message_id(Some(
+            ClientMessageId::parse("00000000-1234-4234-8234-123456789abc".into()).unwrap(),
+        ));
+    let sent = store.send_message(send.clone()).await.unwrap();
+    assert_eq!(
+        sent.committed()
+            .message()
+            .task_context_id
+            .as_ref()
+            .unwrap()
+            .as_str(),
+        "private"
+    );
+    assert!(store.send_message(send).await.unwrap().is_replay());
+    fixture
+        .execute("UPDATE tasks SET assignee_agent_id=NULL WHERE id='private'")
+        .await;
+    let stale = prepared(draft(user_actor(), PAIR_ID, "Reassigned"))
+        .with_task_context(Some(TaskId::parse("private").unwrap()));
+    assert!(matches!(
+        store.send_message(stale).await,
+        Err(SendMessageError::TaskContextUnavailable)
+    ));
+}

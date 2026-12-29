@@ -312,4 +312,19 @@ async fn production_router_reads_the_current_schema_snapshot() {
     assert_eq!(body["events"][0]["payload"], json!({"text":"one"}));
     assert_eq!(body["events"][1]["payload"], Value::Null);
     assert_eq!(body["next_before_id"], Value::Null);
+
+    let mut turns = Request::builder()
+        .uri("/api/conversations/c/agents/a/activity?turns_only=true&limit=1")
+        .body(Body::empty())
+        .unwrap();
+    turns.extensions_mut().insert(UserId::parse("viewer").unwrap());
+    let response = router(store.conversation_agent_activity())
+        .oneshot(turns)
+        .await
+        .unwrap();
+    let body: Value =
+        serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap();
+    assert_eq!(body["events"].as_array().unwrap().len(), 1);
+    assert_eq!(body["events"][0]["kind"], "turn_end");
+    assert_eq!(body["next_before_id"], Value::Null);
 }

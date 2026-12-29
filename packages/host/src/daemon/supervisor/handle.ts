@@ -221,10 +221,12 @@ export interface PullWaiter {
 
 export interface RuntimeHandle {
   project?: ProjectTurn;
+  readonly isolatedAutomation?: boolean;
   projectWatch?: NodeJS.Timeout;
   replacingIdleProcess?: boolean;
   /** Stable session identity. Never reconstructed from the current target. */
   readonly runtimeScope: RuntimeScope;
+  readonly turnUsage?: boolean;
   /** Stable runtime cwd selected by the same scope authority. */
   readonly cwd: string;
   /** Current/focus delivery target. Mutable only for agent-scoped sessions. */

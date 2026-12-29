@@ -3,6 +3,7 @@ import { type MessageDto, type SystemSubtype, type UserDto, resolveSubtype } fro
 import type { ChannelReference } from "./channel-ref";
 import type { WorkspaceChannelReference } from "./conversation-ref";
 import { type SystemMessageRenderer, GenericNarrationFallback } from "./system-message/shared";
+import { WorkflowStartRow } from "./system-message/workflow";
 import { ScheduleFireRow } from "./system-message/schedule-fire";
 import { TaskEventRow } from "./system-message/task-event";
 import { MessageAnswerRow, MessageAnswerWithdrawnRow } from "./system-message/message-answer";
@@ -120,6 +121,7 @@ const systemMessageRenderers: Record<SystemSubtype, SystemMessageRenderer | null
   // P0 (PR-3): inline audit row + RotateCcw icon (no longer a toast).
   session_cleared: SessionClearedCard,
   schedule_fire: ScheduleFireRow,
+  workflow_start: WorkflowStartRow,
   // P1 (PR-5): unified context-card series — shared chrome (left
   // accent line + kind tag + source chip + collapsible body), color
   // per kind. Each subtype renderer parses its enriched metadata and

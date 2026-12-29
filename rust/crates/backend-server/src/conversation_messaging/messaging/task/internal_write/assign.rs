@@ -204,6 +204,11 @@ where
         Ok(AssignOutcome::ConversationReadonly) => conversation_readonly(),
         Ok(AssignOutcome::TaskDone) => task_done(),
         Ok(AssignOutcome::TaskClosed) => task_closed(),
+        Ok(AssignOutcome::IndependentReviewConflict) => mutation_failure(
+            "independent_review_conflict",
+            "Review and implementation require distinct assignees",
+            json!({}),
+        ),
         Ok(AssignOutcome::AssigneeNotConversationMember) => mutation_failure(
             "assignee_not_conversation_member",
             "assignee is not a member of this task's conversation",

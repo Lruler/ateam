@@ -10,6 +10,7 @@ import type {
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { AgentAvatar, agentAvatarImage } from "@/components/agent-avatar";
 import { loadAvatarBlobUrl } from "@/features/identity/avatar-blob-cache";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -174,6 +175,17 @@ function ConnectionState({
       return state.data?.status === "waiting" || state.data?.status === "connecting" ? 2500 : false;
     },
   });
+  const updateSnapshot = async (next: FeishuOnboardingSnapshot | undefined) => {
+    if (!next || signal.aborted) return;
+    await client.cancelQueries({ queryKey: key });
+    if (!signal.aborted) client.setQueryData(key, next);
+  };
+  const reconnect = useMutation({
+    mutationFn: (enabled: boolean) => capability.setAutoReconnect({ ...target, enabled }),
+    onMutate: () => client.cancelQueries({ queryKey: key }),
+    onSuccess: updateSnapshot,
+    onError: () => toast.error(t("conversationShell.feishuPreferenceFailed")),
+  });
   const start = useMutation({
     mutationFn: async () => {
       const avatar = status.data?.hasBinding ? undefined : await avatarPng(agent);
@@ -181,11 +193,7 @@ function ConnectionState({
       return scan.observe(await capability.start({ ...target, avatarPng: avatar }));
     },
     onMutate: () => client.cancelQueries({ queryKey: key }),
-    onSuccess: async (next) => {
-      if (!next || signal.aborted) return;
-      await client.cancelQueries({ queryKey: key });
-      if (!signal.aborted) client.setQueryData(key, next);
-    },
+    onSuccess: updateSnapshot,
   });
   if (status.isError || start.isError)
     return (
@@ -220,7 +228,8 @@ function ConnectionState({
   return (
     <FeishuConnectionStatus
       snapshot={status.data}
-      busy={start.isPending}
+      busy={start.isPending || reconnect.isPending}
+      onSetAutoReconnect={(enabled) => reconnect.mutate(enabled)}
       onStart={() => start.mutate()}
       onOpen={(url) => {
         void getPlatform()
@@ -263,11 +272,13 @@ export function FeishuConnectionStatus({
   snapshot,
   busy,
   onStart,
+  onSetAutoReconnect,
   onOpen,
 }: {
   snapshot: FeishuOnboardingSnapshot;
   busy: boolean;
   onStart: () => void;
+  onSetAutoReconnect: (enabled: boolean) => void;
   onOpen: (url: string) => void;
 }) {
   const { verificationUrl, groupUrl, privateChatUrl, needsPrivateChatPermission } = snapshot;
@@ -295,6 +306,40 @@ export function FeishuConnectionStatus({
         {t("conversationShell.feishuConnecting")}
       </p>
     );
+  const preference =
+    (snapshot.status === "connected" || snapshot.autoReconnect) && snapshot.hasBinding ? (
+      <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border-subtle bg-base p-3">
+        <Checkbox
+          className="mt-0.5"
+          checked={!!snapshot.autoReconnect}
+          disabled={busy}
+          onCheckedChange={onSetAutoReconnect}
+          aria-label={t("conversationShell.feishuAutoReconnect")}
+        />
+        <span className="text-sm font-medium text-text-primary">
+          {t("conversationShell.feishuAutoReconnect")}
+          <span className="mt-1 block text-xs font-normal leading-relaxed text-text-secondary">
+            {t("conversationShell.feishuAutoReconnectHint")}
+          </span>
+        </span>
+      </label>
+    ) : null;
+  if (snapshot.status === "saved" || snapshot.status === "locked")
+    return (
+      <div className="space-y-3">
+        <p role="status" className="text-sm leading-relaxed text-text-secondary">
+          {t(
+            snapshot.status === "saved"
+              ? "conversationShell.feishuSaved"
+              : "conversationShell.feishuLocked",
+          )}
+        </p>
+        <Button className="w-full" disabled={busy} onClick={onStart}>
+          {t(snapshot.status === "saved" ? "conversationShell.feishuRestore" : "common.retry")}
+        </Button>
+        {preference}
+      </div>
+    );
   if (snapshot.status === "connected" && groupUrl)
     return (
       <div className="space-y-3">
@@ -321,6 +366,7 @@ export function FeishuConnectionStatus({
           {t("conversationShell.feishuOpenGroup")}
           <OpenExternalIcon className="size-3.5" />
         </Button>
+        {preference}
       </div>
     );
   const idle = snapshot.status === "idle";
@@ -350,6 +396,7 @@ export function FeishuConnectionStatus({
                   : "common.retry",
             )}
       </Button>
+      {preference}
       {needsPrivateChatPermission && groupUrl && (
         <Button className="w-full" variant="neutral" onClick={() => onOpen(groupUrl)}>
           {t("conversationShell.feishuOpenGroup")}

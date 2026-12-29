@@ -1,6 +1,57 @@
 import { describe, it, expect } from "vitest";
-import { traceGraph, intervals, compareReport, matchesCommit } from "./delivery-model";
+import type { ProjectDelivery } from "./delivery-types";
+import {
+  deliveryState,
+  traceGraph,
+  intervals,
+  compareReport,
+  matchesCommit,
+} from "./delivery-model";
 describe("one delivery across handoffs", () => {
+  it("keeps the review state visible until final acceptance", () => {
+    const item: ProjectDelivery = {
+      id: "one",
+      kind: "lead",
+      title: "Release",
+      number: 1,
+      channel_id: "room",
+      channel_title: "studio",
+      thread_root_id: null,
+      source_message_id: null,
+      source_text: null,
+      lead_agent_id: "lead",
+      created_at: 0,
+      updated_at: 1,
+      events: [],
+      reports: [],
+      receipts: [],
+      bot: null,
+      lead: null,
+      tasks: [
+        {
+          id: "check",
+          number: 1,
+          title: "Check",
+          status: "done",
+          agent_id: "qa",
+          agent_name: "QA",
+          created_at: 0,
+          stage: null,
+          version: null,
+          review_of: null,
+        },
+      ],
+    };
+    expect(deliveryState(item).tone).toBe("review");
+    expect(
+      deliveryState({ ...item, lead: { accepted: true, evidence: null, report_message_ids: [] } })
+        .tone,
+    ).toBe("done");
+    expect(
+      deliveryState({ ...item, tasks: [{ ...item.tasks[0]!, status: "in_progress" }] }).tone,
+    ).toBe("active");
+    expect(deliveryState({ ...item, kind: "bot" }).tone).toBe("muted");
+  });
   it("does not attribute contemporaneous commits or a different task number", () => {
     const tasks = new Set(["Dcvd6zpc_M5CewRA"]);
     expect(matchesCommit({ tasks: ["other"] }, tasks)).toBe(false);

@@ -282,24 +282,13 @@ pub(super) async fn compose_after_audit(
         lane_committed_message_ensure,
         daemon_runtime.effects(),
     );
-    let lane_effects = LaneEffects::new(
-        hub.clone(),
-        lane_unread,
-        lane_attention_projection,
-        lane_agent_audience,
-        lane_delivery.clone(),
-        ProductionMembershipRuntimeStop::new(
-            membership_runtime_seats,
-            daemon_runtime.scope_runtime_stop(),
-        ),
-    );
     let schedule_driver_handle = ScheduleDriverHandle::start(
         schedule_driver,
         ProductionScheduleWake::new(
             lane_schedule_wake_write,
             hub.clone(),
             lane_schedule_unread,
-            lane_delivery,
+            lane_delivery.clone(),
         ),
     )
     .await
@@ -307,6 +296,18 @@ pub(super) async fn compose_after_audit(
         name: "schedule fire driver",
         source: Box::new(source),
     })?;
+    let lane_effects = LaneEffects::new(
+        hub.clone(),
+        lane_unread,
+        lane_attention_projection,
+        lane_agent_audience,
+        lane_delivery,
+        ProductionMembershipRuntimeStop::new(
+            membership_runtime_seats,
+            daemon_runtime.scope_runtime_stop(),
+        ),
+        schedule_driver_handle.clone(),
+    );
     // Every authenticated write door — the two
     // ordinary sends and the human direct-pair initiation — rides the SAME
     // `MessagingStore`, in every write role it needs: channel access, send capability,

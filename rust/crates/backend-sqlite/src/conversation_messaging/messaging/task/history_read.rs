@@ -169,7 +169,67 @@ impl TaskHistoryRead for SqliteTaskStore {
                     })
                 })
                 .collect::<Result<Vec<_>, PersistenceFailure>>()?;
+            // Only use explicit report provenance from a prior review of this task.
+            // Never infer an attachment or a reply by matching timestamps.
+            let prior=entries.iter().skip(1).find(|e|e.metadata["review_of"].is_string())
+                .and_then(|e|e.metadata["review_report_id"].as_str()).map(str::to_owned);
             if let Some(head) = entries.first_mut() {
+                // Only attribution by the request id is authoritative. A nearby
+                // turn in a shared session can belong to a different task.
+                let usage=sqlx::query("WITH reports AS (
+                     SELECT CASE WHEN json_valid(e.payload) THEN json_extract(e.payload,'$.usage') END u
+                     FROM task_message_requests r JOIN messages m ON m.id=r.message_id
+                     JOIN conversation_events e ON e.task_message_id=m.id AND e.agent_id=r.agent_id
+                       AND e.conversation_id=m.conversation_id AND e.kind='turn_end'
+                     WHERE r.task_id=? AND m.from_user_id=? AND m.from_kind='user'
+                   ), totals AS (
+                     SELECT CASE WHEN json_valid(u) THEN CASE WHEN json_type(u,'$.input_tokens')='integer'
+                         AND json_type(u,'$.output_tokens')='integer' AND json_extract(u,'$.input_tokens')>=0
+                         AND json_extract(u,'$.output_tokens')>=0
+                       THEN json_extract(u,'$.input_tokens')+json_extract(u,'$.output_tokens') END END amount
+                     FROM reports)
+                   SELECT count(*) turns, count(amount) measured,coalesce(sum(amount),0) tokens FROM totals")
+                    .bind(task.as_str()).bind(viewer.as_str()).fetch_one(&mut *connection).await.map_err(driver)?;
+                if usage.get::<i64,_>("turns")>0 {
+                    head.metadata["linked_usage"]=serde_json::json!({"turns":usage.get::<i64,_>("turns"),
+                        "measured":usage.get::<i64,_>("measured"),"tokens":usage.get::<i64,_>("tokens")});
+                }
+                // A workflow is reusable only as a whole. Scope it to this
+                // conversation and omit messages, reports, file paths and tool output.
+                if head.metadata["task_status"]=="done" {
+                    let steps=sqlx::query("SELECT t.id,t.title,t.status,t.assignee_agent_id,step.independent_review,
+                        (SELECT json_group_array(h.prerequisite_id) FROM task_handoffs h WHERE h.task_id=t.id) inputs
+                      FROM message_task_delegations root
+                      JOIN message_task_delegations step ON step.source_message_id=root.source_message_id
+                      JOIN tasks t ON t.id=step.task_id AND t.conversation_id=?
+                      WHERE root.task_id=? ORDER BY t.task_number LIMIT 13")
+                        .bind(conversation.as_str()).bind(task.as_str())
+                        .fetch_all(&mut *connection).await.map_err(driver)?;
+                    if (2..=12).contains(&steps.len()) && steps.iter().all(|r| r.get::<&str,_>("status")=="done" && r.get::<Option<&str>,_>("assignee_agent_id").is_some()){
+                        head.metadata["workflow_steps"]=steps.iter().map(|r|serde_json::json!({
+                            "step_id":r.get::<&str,_>("id"), "agent_id":r.get::<&str,_>("assignee_agent_id"),
+                            "title":r.get::<&str,_>("title"),"independent_review":r.get::<bool,_>("independent_review"),
+                            "depends_on":serde_json::from_str::<Vec<String>>(r.get("inputs")).unwrap_or_default()
+                        })).collect();
+                    }
+                }
+                if head.metadata["task_status"]=="in_review" {
+                    let waiting=sqlx::query("SELECT t.task_number,t.title FROM task_handoffs h
+                        JOIN tasks t ON t.id=h.task_id AND t.conversation_id=? AND t.status='todo'
+                        WHERE h.prerequisite_id=? AND h.released_at IS NULL ORDER BY t.task_number")
+                        .bind(conversation.as_str()).bind(task.as_str())
+                        .fetch_all(&mut *connection).await.map_err(driver)?;
+                    if !waiting.is_empty(){
+                        head.metadata["waiting_tasks"]=waiting.iter().map(|r|serde_json::json!({
+                            "number":r.get::<i64,_>("task_number"),"title":r.get::<&str,_>("title")
+                        })).collect();
+                    }
+                    if let Some(id)=prior {
+                        let body:Option<String>=sqlx::query_scalar("SELECT content FROM messages WHERE id=? AND conversation_id=? AND from_kind='agent'")
+                            .bind(&id).bind(conversation.as_str()).fetch_optional(&mut *connection).await.map_err(driver)?;
+                        if let Some(body)=body { head.metadata["prior_report"]=serde_json::json!({"id":id,"body":body}); }
+                    }
+                }
                 let (key, records) =
                     review_snapshot(&mut connection, &viewer, &task, head.id.as_str()).await?;
                 if let Some(notice)=sqlx::query("SELECT n.id,n.body,n.agent_id FROM review_notices n

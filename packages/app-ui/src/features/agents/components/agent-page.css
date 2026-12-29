@@ -757,3 +757,76 @@
 button.agent-audit-row:hover {
   background: var(--bg-hover);
 }
+
+[data-client="desktop"][data-theme="studio-light"] [data-profile-host="agent"] {
+  --agent-graph-accent: var(--studio-violet);
+  --agent-graph-selection: var(--studio-iris-wash);
+
+  & .agent-header-full {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(24px, 3.7cqi, 38px);
+  }
+  & .agent-header-full::before {
+    position: absolute;
+    content: "";
+    z-index: -1;
+    pointer-events: none;
+    inset: 8px calc(var(--agent-inset) * 0.5);
+    border: 1px solid var(--studio-iris-line);
+    border-radius: 18px;
+    background:
+      var(--studio-orbit) right top / auto 100% no-repeat,
+      var(--studio-summary);
+  }
+  & .agent-page-portrait {
+    padding: 4px;
+    border-color: var(--studio-iris-line);
+    background: var(--bg-base);
+    box-shadow:
+      0 0 0 3px #ffffffa6,
+      0 5px 16px #7956bd25;
+  }
+  & .agent-page-presence {
+    background: var(--bg-base);
+    border-color: var(--studio-iris-line);
+  }
+  & .agent-section-tabs {
+    padding-block: 4px;
+    gap: 4px;
+  }
+  & .agent-section-tab {
+    border-radius: 10px;
+    color: var(--text-secondary);
+  }
+  & .agent-section-tab:hover {
+    background: var(--bg-hover);
+  }
+  & .agent-section-tabs .agent-section-tab-selected {
+    color: var(--studio-iris-ink);
+    background: linear-gradient(110deg, var(--studio-iris-wash), #fef4fa);
+    box-shadow: inset 0 0 0 1px var(--studio-iris-line);
+    font-weight: 600;
+  }
+  & .agent-activity-overview {
+    border-radius: 16px;
+    border-color: var(--studio-iris-line);
+    background: linear-gradient(145deg, #fbf9ff, var(--bg-base) 55%);
+  }
+  & .agent-activity-ranges button[aria-pressed="true"] {
+    background: var(--studio-iris-wash);
+    color: var(--studio-iris-ink);
+  }
+  & .agent-activity-records-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  & .agent-activity-records-title::before {
+    content: "";
+    width: 5px;
+    height: 14px;
+    border-radius: 4px;
+    background: linear-gradient(var(--studio-violet), var(--studio-rose));
+  }
+}

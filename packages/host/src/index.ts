@@ -225,3 +225,7 @@ export {
   type ProjectWorkspaceGrant,
   type ProjectWorkspaceExecution,
 } from './project-workspace.js';
+
+export { askTemporaryClaude, TemporaryRequestError } from './claude-models.js';
+export { openTemporaryTools, type TemporaryToolContext } from './temporary-tools.js';
+export { readTemporarySkills } from './daemon/agent-abilities.js';

@@ -88,6 +88,32 @@ export const ToolSchema = z.discriminatedUnion('type', [
 ]);
 export type Tool = z.infer<typeof ToolSchema>;
 
+const tokens = z.number().int().nonnegative().safe();
+export const TurnTokenUsageSchema = z
+  .object({
+    source: z.enum(['codex', 'claude']),
+    model: z
+      .string()
+      .min(1)
+      .max(128)
+      .regex(/^[a-zA-Z0-9_.: +@/-]+$/)
+      .optional(),
+    // input includes both cache counts. Output includes reasoning.
+    input_tokens: tokens,
+    output_tokens: tokens,
+    cached_input_tokens: tokens.optional(),
+    cache_write_tokens: tokens.optional(),
+    reasoning_tokens: tokens.optional(),
+  })
+  .strict()
+  .refine(
+    (u) =>
+      Number.isSafeInteger(u.input_tokens + u.output_tokens) &&
+      (u.cached_input_tokens ?? 0) + (u.cache_write_tokens ?? 0) <= u.input_tokens &&
+      (u.reasoning_tokens ?? 0) <= u.output_tokens,
+  );
+export type TurnTokenUsage = z.infer<typeof TurnTokenUsageSchema>;
+
 export const ParsedEventSchema = z.discriminatedUnion('kind', [
   z
     .object({
@@ -166,6 +192,7 @@ export const ParsedEventSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('turn_end'),
+      usage: TurnTokenUsageSchema.optional(),
       sessionId: z.string().min(1).optional(),
     })
     .strict(),

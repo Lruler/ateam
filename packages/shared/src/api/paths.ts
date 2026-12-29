@@ -431,6 +431,15 @@ export const apiPaths = {
   attentionModes: '/api/attention/modes',
   conversationLogDebug: (id: string) => `/api/conversations/${id}/log-debug`,
   agentActivity: (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}/activity`,
+  chatTurns: (id: string, before?: number, reply?: string) => {
+    const query = new URLSearchParams();
+    if (before != null) query.set('before_id', String(before));
+    if (reply) query.set('reply', reply);
+    return `/api/conversations/${encodeURIComponent(id)}/turns` + (query.size ? '?' + query : '');
+  },
+  agentTurnContext: (agentId: string, event: number, conversationId?: string) =>
+    `/api/agents/${encodeURIComponent(agentId)}/activity/${event}/context` +
+    (conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''),
   conversationAgentActivity: (id: string, agentId: string) =>
     `/api/conversations/${id}/agents/${agentId}/activity`,
 

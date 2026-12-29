@@ -1,3 +1,16 @@
+.tw-inner[data-studio="rules"] {
+  --rv-ink: color-mix(in srgb, var(--accent) 66%, #8852d9);
+  --rv-wash: color-mix(in srgb, var(--rv-ink) 8%, var(--bg-base));
+  --rv-hair: color-mix(in srgb, var(--rv-ink) 14%, var(--border-subtle));
+  --rv-dim: color-mix(in srgb, var(--text-primary) 18%, var(--text-muted));
+  --rv-good: color-mix(in srgb, #26a679 85%, var(--text-primary));
+  --rv-dark: color-mix(in srgb, var(--rv-ink) 70%, #48399a);
+  padding: 0;
+  margin: 0 auto;
+}
+:root .team-work .tw-inner[data-studio="rules"] {
+  max-width: none;
+}
 .af-desk,
 .af-empty {
   font-size: 14px;

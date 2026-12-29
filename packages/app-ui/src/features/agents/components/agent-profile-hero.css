@@ -94,10 +94,22 @@
   min-width: 0;
 }
 
-[data-client="desktop"][data-theme="studio-light"] [data-agent-profile] [data-fact-band] {
-  padding: 0;
-  border: 0;
-  background: transparent;
+[data-client="desktop"][data-theme="studio-light"] [data-agent-profile] {
+  gap: 18px;
+  & .agent-profile-identity {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--studio-iris-line);
+    background: var(--studio-summary);
+  }
+  & [data-fact-band] {
+    border-radius: 14px;
+    border-color: var(--studio-iris-line);
+    padding: 14px;
+  }
+  & [data-fact] > :first-child {
+    color: var(--studio-iris-ink);
+  }
 }
 
 .agent-profile-projects {

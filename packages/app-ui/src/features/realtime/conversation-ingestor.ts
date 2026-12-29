@@ -33,6 +33,8 @@ import {
   bumpAttachmentRevision,
 } from "@/features/attachments/attachment-blob-cache";
 import { getCurrentUserId } from "@/features/session/current-user";
+import { chatTurnKey } from "@/features/agents/model/chat-turns";
+import { appendTeamTurn } from "@/features/agents/model/token-usage";
 import {
   appendAgentActivityToCache,
   hasActiveAgentActivityReader,
@@ -575,6 +577,13 @@ function ingestConversationActivity(
 ): void {
   const agentId = row.agent_id;
   if (!agentId) return;
+  if (row.kind === "turn_end") {
+    cursorInertEffect("agent_activity_feed");
+    appendTeamTurn(qc, channelId, row);
+  }
+  if (row.kind === "turn_end" || row.kind === "message_received") {
+    void qc.invalidateQueries({ queryKey: chatTurnKey(channelId), type: "active" });
+  }
   if (hasActiveAgentActivityReader(qc, channelId, agentId)) {
     cursorInertEffect("agent_activity_feed");
     appendAgentActivityToCache(qc, channelId, agentId, row);
@@ -753,6 +762,7 @@ function ingestSideSnapshotRequired(qc: QueryClient, channelId: string): void {
   // Agent-activity feeds are per-agentId; invalidate the whole conversation
   // prefix so every mounted feed refetches (item-2 gap, §4.1 / P1c #2).
   void reconcileAgentActivityOnSnapshotRequired(qc, channelId);
+  void qc.invalidateQueries({ queryKey: chatTurnKey(channelId), type: "active" });
   // A side-scope gap may have dropped an `attachment_changed` whose id the
   // `snapshot_required` cannot name (#task:1769). Coarse-bump the blob epoch so
   // every displayed preview refetches the latest bytes; the precise per-id

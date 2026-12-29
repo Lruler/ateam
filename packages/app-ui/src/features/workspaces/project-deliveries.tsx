@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import type { MessageJumpTarget } from "../channels/use-message-jump-controller";
 import { useLocalPreview } from "../local-preview/local-preview-context";
 import type { ProjectDeliveries, ProjectDelivery } from "./delivery-types";
-import { commissionUrl, copy, origin, stamp, state, statusName } from "./delivery-model";
+import { copy, origin, stamp, deliveryState, statusName } from "./delivery-model";
 import { Progress } from "./delivery-progress";
 import { Results, Receipts } from "./delivery-results";
 import { DeliveryHistory } from "./delivery-history";
+import { ProjectWorkTree } from "./project-work-tree";
 import "./deliveries.css";
 
 type Props = {
@@ -21,6 +22,15 @@ type Props = {
   onJump: (target: MessageJumpTarget) => boolean;
   setup: () => void;
 };
+function DeliveryBadge({ item }: { item: ProjectDelivery }) {
+  const { label, tone } = deliveryState(item);
+  return (
+    <span className="dl-badge" data-tone={tone}>
+      {label}
+    </span>
+  );
+}
+
 export function ProjectTools({ project, setup }: { project: string; setup: () => void }) {
   const preview = useLocalPreview();
   if (!preview?.workbench) return null;
@@ -141,8 +151,17 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
     )
       nav.toChannel(project, d.channel_id);
   };
+  const trees = Array.from(
+    new Map(
+      scope.flatMap((d) => {
+        const source = d.delegation_source_id ?? (d.kind === "lead" ? d.source_message_id : null);
+        return source ? [[source, d] as const] : [];
+      }),
+    ),
+  );
   const tabs = [
     ["overview", copy("概览", "Overview")],
+    ...(trees.length || tab === "tree" ? [["tree", copy("协作工作树", "Work tree")] as const] : []),
     ["results", copy("产物", "Outputs")],
     ["git", copy("提交树", "Commits")],
     ["progress", copy("执行节奏", "Timeline")],
@@ -164,6 +183,24 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
       </div>
     );
   if (list.isPending) return <div className="dl-empty">{copy("加载变更…", "Loading…")}</div>;
+  if (!items.length && !target && tab === "overview")
+    return (
+      <div className="dl-empty dl-first">
+        <h2>{copy("从第一项协作开始", "Start collaborating")}</h2>
+        <p>
+          {data.brief.goal ||
+            copy(
+              "在群聊里讨论需求，分工后的进展和交付会出现在这里。",
+              "Discuss the brief in a chat. Work and deliveries will appear here.",
+            )}
+        </p>
+        {data.archived_at == null && (
+          <Button variant="outline" size="sm" onClick={() => setParams({ view: "channels" })}>
+            {copy("进入项目群聊", "Open project chats")} ↗
+          </Button>
+        )}
+      </div>
+    );
   return (
     <div className="dl-grid">
       <aside>
@@ -173,6 +210,7 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
         {items.length > 0 && (
           <input
             type="search"
+            aria-label={copy("筛选已加载的变更", "Filter loaded changes")}
             placeholder={copy("筛选已加载的变更", "Filter loaded changes")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -183,11 +221,18 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
             <button
               key={d.id}
               aria-pressed={d.id === selected?.id}
-              onClick={() => change({ change: d.id })}
+              onClick={() =>
+                change({
+                  change: d.id,
+                  ...(tab === "tree" && (d.delegation_source_id || d.kind === "lead")
+                    ? { panel: "tree" }
+                    : {}),
+                })
+              }
             >
               <small>
                 #{d.number} · {origin(d)}
-                <span>{state(d)}</span>
+                <DeliveryBadge item={d} />
               </small>
               <strong dir="auto">{d.title}</strong>
               <small>
@@ -215,7 +260,7 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
                   <button onClick={() => jump(selected)}># {selected.channel_title} ↗</button>
                   <span>{origin(selected)}</span>
                   <span>#{selected.number}</span>
-                  <strong className="dl-badge">{state(selected)}</strong>
+                  <DeliveryBadge item={selected} />
                 </>
               ) : (
                 <span>
@@ -223,15 +268,15 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
                   {copy("条已加载变更", "loaded")}
                 </span>
               )}
-              {params.get("from") === "inbox" && (
+              {params.get("from") === "tasks" && (
                 <button
                   onClick={() =>
                     nav.go(
-                      routes.work() +
+                      routes.tasks() +
                         "?" +
                         new URLSearchParams({
                           project: params.get("originProject") === project ? project : "",
-                          view: "inbox",
+                          ...(params.get("stage") === "in_review" && { stage: "in_review" }),
                         }),
                     )
                   }
@@ -240,7 +285,7 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
                 </button>
               )}
             </div>
-            <h2 dir="auto">{selected?.title ?? data.name}</h2>
+            <h2 dir="auto">{selected?.title ?? copy("全部变更", "All changes")}</h2>
             <nav>
               {tabs.map(([k, label]) => (
                 <button key={k} aria-pressed={tab === k} onClick={() => panel(k)}>
@@ -249,7 +294,37 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
                 </button>
               ))}
             </nav>
-            {tab === "git" ? (
+            {tab === "tree" ? (
+              selected && trees[0] ? (
+                <ProjectWorkTree
+                  key={trees[0][0]}
+                  project={project}
+                  item={selected}
+                  source={trees[0][0]}
+                  jump={(message) => jump(selected, message)}
+                  openTask={(id) => nav.go(studioTaskUrl(project, id))}
+                />
+              ) : (
+                <div className="dl-list">
+                  {trees.map(([source, d]) => (
+                    <button key={source} onClick={() => change({ change: d.id, panel: "tree" })}>
+                      <small>
+                        # {d.channel_title} · {deliveryState(d).label}
+                      </small>
+                      <strong dir="auto">{d.source_text || d.title}</strong>
+                    </button>
+                  ))}
+                  {!trees.length && (
+                    <p>
+                      {copy(
+                        "已加载的变更中没有群聊分工记录。",
+                        "No group assignments in the loaded changes.",
+                      )}
+                    </p>
+                  )}
+                </div>
+              )
+            ) : tab === "git" ? (
               <DeliveryHistory
                 selectedId={selected?.id}
                 project={project}
@@ -291,6 +366,7 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
                   {selected.tasks.map((a) => (
                     <button
                       key={a.id}
+                      data-status={a.status}
                       title={a.title}
                       onClick={() => nav.go(studioTaskUrl(project, a.id))}
                     >
@@ -321,26 +397,8 @@ export function ProjectDeliveriesView({ project, data, onJump, setup }: Props) {
               <>
                 <p className="dl-source">{data.brief.goal}</p>
                 {data.brief.acceptance && <p className="dl-source">{data.brief.acceptance}</p>}
-                {items.length ? (
+                {items.length > 0 && (
                   <Progress project={project} items={items} jump={jump} compact />
-                ) : (
-                  <div className="dl-empty">
-                    {copy("还没有业务变更", "No changes yet")}
-                    {data.archived_at == null && (
-                      <div className="dl-actions">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => nav.go(commissionUrl(project))}
-                        >
-                          {copy("发起协作", "Assign work")}
-                        </Button>
-                        <button onClick={() => setParams({ view: "channels" })}>
-                          {copy("进入群聊", "Open chats")} ↗
-                        </button>
-                      </div>
-                    )}
-                  </div>
                 )}
               </>
             )}

@@ -2,15 +2,6 @@
   container: agent-schedules / inline-size;
 }
 
-.schedule-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px;
-  padding-block-end: 12px;
-  border-block-end: 1px solid var(--border-subtle);
-}
-
 .schedule-filters {
   display: flex;
   flex-wrap: wrap;

@@ -7,7 +7,7 @@ import {
 
 const CONV = 'Q1VI9x6vUK1a9oN9';
 
-function promptFor(sessionContext: SessionContextInput): string {
+function promptFor(sessionContext: SessionContextInput, historyContext?: boolean): string {
   const input: PlatformPromptInput = {
     agentId: 'a1',
     agentName: 'Alice',
@@ -18,9 +18,20 @@ function promptFor(sessionContext: SessionContextInput): string {
     memoryNotesCatalog: { entries: [], omittedCount: 0 },
     workspaceMemoryIndex: [],
     sessionContext,
+    historyContext,
   };
   return buildPlatformPrompt(input);
 }
+
+it('the context hint leaves all participation instructions intact for each session scope', () => {
+  for (const { sessionContext } of SCOPES) {
+    const legacy = promptFor(sessionContext);
+    const current = promptFor(sessionContext, true);
+    expect(legacy).not.toContain('--view context');
+    expect(current).toContain('--view context');
+    expect(current.replace(/\n- When reading .*--view context.*\n/, '\n')).toBe(legacy);
+  }
+});
 
 /**
  * One case per scope: the credential the daemon issues for it, and the prompt an

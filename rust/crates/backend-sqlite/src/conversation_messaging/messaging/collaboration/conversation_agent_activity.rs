@@ -144,11 +144,12 @@ impl SqliteConversationAgentActivityRead {
         let selected = sqlx::query(
             "SELECT id,conversation_id,agent_id,kind,payload,created_at \
              FROM conversation_events \
-             WHERE conversation_id=? AND agent_id=? AND (? IS NULL OR id < ?) \
+             WHERE conversation_id=? AND agent_id=? AND (NOT ? OR kind='turn_end') AND (? IS NULL OR id < ?) \
              ORDER BY id DESC LIMIT ?",
         )
         .bind(requested.as_str())
         .bind(target.as_str())
+        .bind(page.turns_only())
         .bind(page.before().and_then(|value| value.persisted_value()))
         .bind(page.before().and_then(|value| value.persisted_value()))
         .bind(i64::from(page.limit()) + 1)
@@ -253,14 +254,47 @@ fn decode_payload(
     let parsed: Value =
         serde_json::from_str(&raw).map_err(|_| ConversationAgentActivityStoreError::Payload)?;
     match parsed {
-        Value::Object(object) => Ok(ActivityPayload::object_json(
-            Value::Object(object).to_string(),
-        )),
+        Value::Object(mut object) => {
+            // Receipts can belong to a private chat on a shared agent stream.
+            // The separate, permission-checked context read resolves these ids.
+            object.remove("_context_inboxes");
+            object.remove("_context_replies");
+            Ok(ActivityPayload::object_json(
+                Value::Object(object).to_string(),
+            ))
+        }
         _ => Ok(ActivityPayload::Null),
     }
 }
 
+mod chat_turns;
+mod turn_context;
+
 impl AgentActivityReadPort for SqliteConversationAgentActivityRead {
+    async fn chat_turns(
+        &self,
+        viewer: &UserId,
+        conversation: &ConversationId,
+        before: Option<ActivityEventId>,
+        reply: Option<&ateam_backend_core::conversation_messaging::messaging::MessageId>,
+    ) -> Result<chat_turns::ChatTurnPage, PersistenceFailure> {
+        chat_turns::read(&self.pool, viewer, conversation, before, reply)
+            .await
+            .map_err(PersistenceFailure::from)
+    }
+
+    async fn read_turn_context(
+        &self,
+        viewer: &UserId,
+        agent: &AgentId,
+        conversation: Option<&ConversationId>,
+        anchor: ActivityEventId,
+    ) -> Result<Option<turn_context::TurnContext>, PersistenceFailure> {
+        turn_context::read(&self.pool, viewer, agent, conversation, anchor)
+            .await
+            .map_err(PersistenceFailure::from)
+    }
+
     async fn read_agent_activity(
         &self,
         viewer: &UserId,
@@ -286,8 +320,8 @@ impl SqliteConversationAgentActivityRead {
             tx.commit().await?;
             return Ok(None);
         }
-        let selected = sqlx::query("SELECT id,conversation_id,agent_id,kind,payload,created_at FROM conversation_events WHERE agent_id=? AND (? IS NULL OR id < ?) ORDER BY id DESC LIMIT ?")
-            .bind(target.as_str()).bind(page.before().and_then(|v| v.persisted_value()))
+        let selected = sqlx::query("SELECT id,conversation_id,agent_id,kind,payload,created_at FROM conversation_events WHERE agent_id=? AND (NOT ? OR kind='turn_end') AND (? IS NULL OR id < ?) ORDER BY id DESC LIMIT ?")
+            .bind(target.as_str()).bind(page.turns_only()).bind(page.before().and_then(|v| v.persisted_value()))
             .bind(page.before().and_then(|v| v.persisted_value())).bind(i64::from(page.limit())+1)
             .fetch_all(&mut *tx).await?;
         let mut decoded = decode_rows(selected)?;

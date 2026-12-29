@@ -1271,3 +1271,58 @@ it('emits only terminal markers for command and MCP results', () => {
     expect(JSON.stringify(events)).not.toContain('private body');
   }
 });
+
+describe('native per-turn token usage', () => {
+  it('excludes prior threads, handles overlapping notifications and includes all model requests in a turn', async () => {
+    const d = new CodexDriver();
+    await bindThread(d, 'T');
+    const event = (method: string, params: object) =>
+      d.parseLine(JSON.stringify({ method, params: { threadId: 'T', ...params } }));
+    const start = (id: string) => event('turn/started', { turn: { id } });
+    const end = (id: string) => event('turn/completed', { turn: { id, status: 'completed' } });
+    const usage = (turnId: string, n: number, threadId = 'T') => {
+      const counts = (k: number) => ({
+        inputTokens: 100 * k,
+        outputTokens: 10 * k,
+        cachedInputTokens: 60 * k,
+        reasoningOutputTokens: k,
+      });
+      return event('thread/tokenUsage/updated', {
+        threadId,
+        turnId,
+        tokenUsage: { total: counts(n), last: counts(1) },
+      });
+    };
+    start('a');
+    usage('a', 10);
+    usage('a', 10);
+    usage('b', 60);
+    usage('a', 70, 'other');
+    usage('a', 11);
+    usage('a', 10);
+    expect(end('a')).toMatchObject([
+      {
+        kind: 'turn_end',
+        usage: {
+          source: 'codex',
+          input_tokens: 200,
+          output_tokens: 20,
+          cached_input_tokens: 120,
+          reasoning_tokens: 2,
+        },
+      },
+    ]);
+    start('b');
+    usage('b', 11);
+    usage('b', 12);
+    expect(end('b')).toMatchObject([
+      { kind: 'turn_end', usage: { input_tokens: 100, output_tokens: 10 } },
+    ]);
+    start('c');
+    event('thread/tokenUsage/updated', {
+      turnId: 'c',
+      tokenUsage: { total: { inputTokens: -1, outputTokens: 0 } },
+    });
+    expect(end('c')[0]).not.toHaveProperty('usage');
+  });
+});

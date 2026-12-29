@@ -18,7 +18,9 @@ const submit: Command = {
 Copy the target and delivery id from the current Lead planning request.
 Pipe one JSON object with assignments and optional summary, or clarification.
 
-  {"assignments":[{"agent_id":"<id>","title":"Review the change","details":"Check the test results."}],"summary":"I assigned the review."}
+Give each step a unique step_id. Use depends_on to list prerequisite step IDs.
+A member can own several steps. Set independent_review for separate review. A dependent task starts after each input is reported and done.
+  {"assignments":[{"step_id":"check","agent_id":"<worker>","title":"Review the change"},{"step_id":"summary","agent_id":"<lead>","title":"Summarize findings","depends_on":["check"]}]}
   {"clarification":"Which project should we use?"}`,
   flags: ['target', 'planning-delivery-id'],
   async run({ env, client, args }) {

@@ -8,8 +8,7 @@ import { SplitPane } from "@/components/layout/split-pane";
 import { useDirectPairPane } from "@/features/direct-pairs/hooks";
 import { useCompactLayout } from "@/navigation/layout";
 import { useNavigationDriver } from "@/navigation/provider";
-import { commissionUrl } from "@/features/workspaces/delivery-model";
-import { scopedStudioUrl } from "@/navigation/project-studio";
+import { taskStage, taskStageUrl } from "@/navigation/project-studio";
 import { TaskDetailPanel } from "@/features/tasks/components/task-detail-panel";
 import { taskContainerBaseline } from "@/features/tasks/model/task-container";
 import { TaskIcon } from "@/icons";
@@ -33,6 +32,7 @@ export function TaskShell({
   const directScope = pathname === routes.tasks() ? params.get("direct") : null;
   const direct = useDirectPairPane(directScope);
   const isTaskPage = pathname === routes.tasks();
+  const stage = taskStage(search);
   const scope = isTaskPage ? (params.get("project") ?? "") : "";
   const workspaceId = scope || null;
   const [savedFilters, saveFilters] = useState<TaskFilters>(DEFAULT_TASK_FILTERS);
@@ -95,8 +95,17 @@ export function TaskShell({
         onFiltersChange={setFilters}
         onOpenTask={openTask}
         selectedTaskId={taskId}
-        onCommission={(id, channel) => nav.go(commissionUrl(id, channel))}
-        onOpenInbox={(projectId) => nav.go(scopedStudioUrl("inbox", projectId))}
+        creating={isTaskPage && params.get("create") === "1"}
+        finishCreating={() => {
+          params.delete("create");
+          nav.go(pathname + "?" + params, { replace: true });
+        }}
+        onJump={visible ? onJump : undefined}
+        stage={stage}
+        onStageChange={(next) => {
+          if (editingRef.current || next === stage) return;
+          nav.go(taskStageUrl(search, next), { replace: true });
+        }}
         onOpenDelivery={(projectId) => nav.go(routes.project(projectId))}
       />
     ) : direct.kind === "ready" ? (

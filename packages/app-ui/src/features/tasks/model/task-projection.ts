@@ -61,13 +61,15 @@ import { applyTaskChangedToTaskByNumberCache } from "../hooks/use-task-by-number
 export type BoardColumnPages = InfiniteData<TaskBoardColumnDto, string | null>;
 
 /** The row order the wire contract delivers and pages are concatenated in:
- *  `task_number DESC, id DESC` (`services/task/board.ts` — `task_number` alone
+ *  Awaiting review sorts by current submission first, then `task_number DESC, id DESC` (`services/task/board.ts` — `task_number` alone
  *  is not total on the cross-workspace board, `id` is the unique tiebreak).
  *  True when `a` sorts strictly before `b`. */
 export function taskRowPrecedes(
-  a: Pick<TaskSummaryDto, "id" | "task_number">,
-  b: Pick<TaskSummaryDto, "id" | "task_number">,
+  a: Pick<TaskSummaryDto, "id" | "task_number" | "submitted_at">,
+  b: Pick<TaskSummaryDto, "id" | "task_number" | "submitted_at">,
 ): boolean {
+  if (a.submitted_at !== b.submitted_at)
+    return (a.submitted_at ?? Infinity) < (b.submitted_at ?? Infinity);
   if (a.task_number !== b.task_number) return a.task_number > b.task_number;
   return a.id > b.id;
 }
@@ -313,6 +315,8 @@ export function moveTaskStatusInBoardColumns(
 
     const moved: TaskSummaryDto = {
       ...cut.row,
+      submitted_at: undefined,
+      review_round: undefined,
       status: args.status,
       closed_at:
         args.closedAt !== undefined

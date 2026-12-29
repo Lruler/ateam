@@ -1,32 +1,19 @@
-import { SchedulesSkeleton } from "./agent-loading";
 import { useEffect, useState } from "react";
-import {
-  CancelledIcon,
-  ClockIcon,
-  ReloadIcon,
-  RepeatIcon,
-  ScheduledIcon,
-  TimerIcon,
-} from "@/icons";
+import { CancelledIcon, ClockIcon, RepeatIcon, ScheduledIcon, TimerIcon } from "@/icons";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import type { ScheduleDto, ScheduleListStatusFilter, ScheduleStatus } from "@ateam/shared";
 import { toast } from "@/lib/toast";
 import { useNav } from "@/router";
 import { useConversationIdentity } from "@/features/conversations/conversation-identity";
-import { cn } from "@/lib/cn";
-import { useAgentSchedules, useCancelAgentSchedule } from "../hooks/hooks";
-import { t, useLocale } from "@/lib/i18n";
+import { useCancelAgentSchedule } from "../hooks/hooks";
+import { t, locale } from "@/lib/i18n";
 
 import "./agent-schedules-card.css";
 
 dayjs.extend(relativeTime);
 
-interface AgentSchedulesCardProps {
-  agentId: string;
-}
-
-type CardFilter = ScheduleListStatusFilter | "issues";
+export type CardFilter = ScheduleListStatusFilter | "issues";
 const statusFilters = (): Array<{ value: CardFilter; label: string }> => [
   { value: "active", label: t("agents.active") },
   { value: "issues", label: t("agents.scheduleIssues") },
@@ -44,71 +31,12 @@ const scheduleStatusLabels = {
   failed: "agents.failed2",
 } as const satisfies Record<ScheduleStatus, string>;
 
-export function AgentSchedulesCard({ agentId }: AgentSchedulesCardProps): JSX.Element {
-  useLocale();
-  const [filter, setFilter] = useState<CardFilter>("active");
-  const query = useAgentSchedules(agentId, filter);
-  const entries = query.isError ? [] : (query.data ?? []);
-  const rows = filter === "issues" ? entries.filter(scheduleProblem) : entries;
-  const filters = statusFilters();
-
-  return (
-    <div className="agent-schedules min-w-0">
-      <div className="schedule-toolbar">
-        <ScheduleFilters filters={filters} value={filter} onChange={setFilter} />
-        <button
-          type="button"
-          onClick={() => query.refetch()}
-          disabled={query.isFetching}
-          className="schedule-action focus-outline"
-          aria-label={t("agents.refreshSchedules")}
-          title={t("agents.refresh")}
-        >
-          <ReloadIcon
-            className={cn("size-4", query.isFetching && "motion-safe:animate-spin")}
-            aria-hidden
-          />
-        </button>
-      </div>
-
-      {query.isError && (
-        <p className="schedule-message text-error" role="alert">
-          {t("agents.failedToLoadSchedules")}
-        </p>
-      )}
-
-      {query.isLoading ? (
-        <SchedulesSkeleton />
-      ) : rows.length > 0 ? (
-        <ul className="schedule-list">
-          {rows.map((row) => (
-            <ScheduleItem key={row.id} row={row} agentId={agentId} />
-          ))}
-        </ul>
-      ) : !query.isError ? (
-        <div className="schedule-message" role="status">
-          <ScheduledIcon className="size-4 shrink-0" aria-hidden />
-          <span>
-            {filter === "active"
-              ? t("agents.noActiveSchedules")
-              : filter === "all"
-                ? t("agents.noSchedules")
-                : t("agents.noSchedulesWithStatus", {
-                    status: filters.find((option) => option.value === filter)?.label ?? filter,
-                  })}
-          </span>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 export function scheduleProblem(row: ScheduleDto) {
   if (row.status === "cancelled") return null;
   if (row.status === "failed") return row.failure_reason || t("agents.failed2");
   return row.consecutive_failure_count > 0 ? row.last_failure_reason || t("agents.failed2") : null;
 }
-function ScheduleItem({ row, agentId }: { row: ScheduleDto; agentId: string }): JSX.Element {
+export function ScheduleItem({ row, agentId }: { row: ScheduleDto; agentId: string }): JSX.Element {
   const cancel = useCancelAgentSchedule(agentId);
   const problem = scheduleProblem(row);
   const cancellable = row.status === "pending" || row.status === "firing";
@@ -194,7 +122,13 @@ function ScheduleTiming({ row }: { row: ScheduleDto }): JSX.Element {
     spec.kind === "once"
       ? dayjs(spec.fire_at).format("YYYY-MM-DD HH:mm")
       : spec.kind === "interval"
-        ? t("agents.scheduleEverySeconds", { seconds: spec.every_seconds })
+        ? locale === "zh" && spec.every_seconds % 3600 === 0
+          ? spec.every_seconds === 3600
+            ? "每小时"
+            : spec.every_seconds % 86400 === 0
+              ? "每 " + spec.every_seconds / 86400 + " 天"
+              : "每 " + spec.every_seconds / 3600 + " 小时"
+          : t("agents.scheduleEverySeconds", { seconds: spec.every_seconds })
         : spec.expression;
   const type = t(spec.kind === "once" ? "agents.scheduleOnce" : "agents.scheduleRecurring");
 
@@ -271,18 +205,16 @@ export function formatFiredCount(row: ScheduleDto): string {
   return `${fired} / ∞ fired`;
 }
 
-function ScheduleFilters({
-  filters,
+export function ScheduleFilters({
   value,
   onChange,
 }: {
-  filters: ReturnType<typeof statusFilters>;
   value: CardFilter;
   onChange: (next: CardFilter) => void;
 }): JSX.Element {
   return (
     <div className="schedule-filters" role="group" aria-label={t("agents.scheduleStatus")}>
-      {filters.map((opt) => (
+      {statusFilters().map((opt) => (
         <button
           key={opt.value}
           type="button"

@@ -11,6 +11,7 @@ const studio = {
     { id: "archived", name: "Archived project" },
   ],
   review: false,
+  automation: false,
 };
 
 function read(path: string, draftLabel?: string) {
@@ -37,7 +38,8 @@ describe("desktop titlebar context", () => {
   });
 
   it("keeps unscoped tasks unscoped and titles an explicit project filter", () => {
-    expect(read("/tasks?project=").scope).toBeUndefined();
+    expect(read("/tasks?project=")).toEqual({ scope: undefined, title: t("taskPage.myTasks") });
+    expect(read("/tasks?project=&stage=in_review").title).toBe(t("taskPage.myTasks"));
     expect(read("/tasks?project=active")).toEqual({
       scope: "Active project",
       title: t("ui.tasks"),

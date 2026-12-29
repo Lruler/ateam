@@ -2,6 +2,7 @@ import type { AgentAvailability, ConversationAgentStatus } from "@ateam/shared";
 import type { GlobalPresence } from "../hooks/hooks";
 import type { AgentSlotScopeKind, MemberRuntimeStatus } from "./member-runtime-status";
 import { t } from "@/lib/i18n";
+import { copy } from "@/features/workspaces/delivery-model";
 
 /**
  * THE ONE PLACE A PRESENCE NATIVE STATE BECOMES WORDS (#task:2128).
@@ -177,4 +178,61 @@ function sessionSentence(
   state: "online" | "starting" | "idle" | "failed",
 ): string {
   return t(`agents.sessionState.${scope}.${state}`);
+}
+
+/** Directory workload is not an IM presence. Never infer CLI authorization from idle. */
+export function agentWorkStatus(
+  presence: GlobalPresence | null,
+  seats?: readonly { status: ConversationAgentStatus; queue_depth: number }[],
+  needsReply = false,
+): PresenceDisplay {
+  if (!presence)
+    return display(
+      copy("状态未确认", "Unknown"),
+      "membership",
+      copy("正在确认主机和成员状态", "Availability is unconfirmed"),
+    );
+  if (presence === "offline")
+    return display(
+      copy("暂不可用", "Unavailable"),
+      "offline",
+      copy("请检查主机连接和 Agent 配置", "Check the host and agent configuration"),
+    );
+  if (needsReply)
+    return display(
+      copy("等你答复", "Needs your reply"),
+      "away",
+      copy("还有未回答的问题", "An unanswered question is waiting"),
+    );
+  const active = seats?.filter((s) => s.status === "active").length ?? 0;
+  const queue = seats?.reduce((n, s) => n + s.queue_depth, 0) ?? 0;
+  if (active)
+    return display(
+      copy(`执行中 · ${active}`, `Active · ${active}`),
+      "online",
+      queue
+        ? copy(`另有 ${queue} 项在排队`, `${queue} more in the queue`)
+        : copy("正在执行任务", "Work is in progress"),
+    );
+  if (seats?.some((s) => s.status === "starting"))
+    return display(t("agents.connecting"), "online", copy("正在启动会话", "Starting a session"));
+  if (seats?.some((s) => s.status === "crashed"))
+    return display(copy("运行异常", "Runtime error"), "failed", t("agents.offlineSessionFailed"));
+  if (queue)
+    return display(
+      copy(`排队中 · ${queue}`, `Queued · ${queue}`),
+      "away",
+      copy("有任务等待执行", "Work is queued"),
+    );
+  if (seats?.length)
+    return display(
+      copy("空闲", "Idle"),
+      "online",
+      copy("当前没有运行中或排队的任务", "No work is running or queued"),
+    );
+  return display(
+    copy("主机可达", "Reachable"),
+    "online",
+    copy("主机已连接，尚无会话状态", "Host connected. No session status yet."),
+  );
 }

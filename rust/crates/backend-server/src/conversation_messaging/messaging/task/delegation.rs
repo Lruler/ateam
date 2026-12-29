@@ -16,7 +16,6 @@ use ateam_backend_core::{
     conversation_messaging::messaging::task::{SourceMessageId, TaskId, TaskTitle, delegation::*},
     foundation::identity::{AgentId, ConversationId, UserId},
 };
-use std::collections::HashSet;
 
 #[derive(Deserialize, garde::Validate)]
 #[serde(deny_unknown_fields)]
@@ -29,6 +28,22 @@ struct Body {
 struct Item {
     agent_id: String,
     title: String,
+    step_id: Option<String>,
+    #[serde(default)]
+    independent_review: bool,
+    #[serde(default)]
+    depends_on: Vec<String>,
+}
+
+#[derive(Deserialize, garde::Validate)]
+#[serde(deny_unknown_fields)]
+struct WorkflowBody {
+    #[garde(skip)]
+    key: String,
+    #[garde(skip)]
+    content: String,
+    #[garde(skip)]
+    assignments: Vec<Item>,
 }
 
 #[derive(Deserialize)]
@@ -41,6 +56,7 @@ pub fn message_delegation_router<W: MessageDelegationStore, A: TaskMutationAfter
     aftermath: A,
 ) -> Router {
     Router::new()
+        .route("/api/channels/{id}/workflows", post(start_workflow::<W, A>))
         .route(
             "/api/channels/{id}/messages/{mid}/delegations",
             post(delegate::<W, A>).get(list::<W, A>),
@@ -98,6 +114,73 @@ async fn retry_lead<W: MessageDelegationStore, A: TaskMutationAftermath>(
     }
     finish(&state.1, &actor, result).await
 }
+fn parse_items(assignments: Vec<Item>, details: &str) -> Option<Vec<Delegation>> {
+    if !(1..=12).contains(&assignments.len()) {
+        return None;
+    }
+    let mut items = Vec::with_capacity(assignments.len());
+    for item in assignments {
+        let (Ok(agent), Ok(title)) = (AgentId::parse(item.agent_id), TaskTitle::parse(&item.title))
+        else {
+            return None;
+        };
+        items.push(Delegation {
+            agent,
+            title,
+            details: details.to_owned(),
+            step_id: item.step_id,
+            independent_review: item.independent_review,
+            depends_on: item.depends_on,
+        });
+    }
+    if !valid_plan(&items) {
+        return None;
+    }
+    Some(items)
+}
+
+async fn start_workflow<W: MessageDelegationStore, A: TaskMutationAftermath>(
+    State(state): State<std::sync::Arc<(W, A)>>,
+    Path(cid): Path<String>,
+    Extension(actor): Extension<UserId>,
+    body: Result<ValidatedJson<WorkflowBody>, ValidatedJsonRejection>,
+) -> Response {
+    let invalid = || refuse(StatusCode::UNPROCESSABLE_ENTITY, "invalid_input");
+    let (Ok(channel), Ok(ValidatedJson(body))) = (ConversationId::parse(cid), body) else {
+        return invalid();
+    };
+    let content = body.content.trim();
+    if content.is_empty()
+        || content.len() > 12000
+        || !(12..=100).contains(&body.key.len())
+        || body.assignments.iter().any(|a| a.step_id.is_none())
+    {
+        return invalid();
+    }
+    let Some(items) = parse_items(body.assignments, content) else {
+        return invalid();
+    };
+    let result = state
+        .0
+        .start_workflow(&actor, &channel, &body.key, content, &items)
+        .await
+        .map(|res| {
+            res.map(|run| {
+                if let Some(root) = run.root
+                    && let Ok(message) = super::aftermath::event_dto(&root)
+                {
+                    state.1.publish_workflow(&channel, message);
+                }
+                DelegationList {
+                    assignments: run.assignments,
+                    lead: None,
+                    requeued: None,
+                }
+            })
+        });
+    finish(&state.1, &actor, result).await
+}
+
 async fn delegate<W: MessageDelegationStore, A: TaskMutationAftermath>(
     State(state): State<std::sync::Arc<(W, A)>>,
     Path((cid, mid)): Path<(String, String)>,
@@ -112,25 +195,9 @@ async fn delegate<W: MessageDelegationStore, A: TaskMutationAftermath>(
     else {
         return invalid();
     };
-    if !(1..=12).contains(&body.assignments.len()) {
+    let Some(items) = parse_items(body.assignments, "") else {
         return invalid();
-    }
-    let mut ids = HashSet::new();
-    let mut items = Vec::with_capacity(body.assignments.len());
-    for item in body.assignments {
-        let (Ok(agent), Ok(title)) = (AgentId::parse(item.agent_id), TaskTitle::parse(&item.title))
-        else {
-            return invalid();
-        };
-        if !ids.insert(agent.clone()) {
-            return invalid();
-        }
-        items.push(Delegation {
-            agent,
-            title,
-            details: String::new(),
-        });
-    }
+    };
     finish(
         &state.1,
         &actor,
@@ -176,10 +243,24 @@ async fn finish<A: TaskMutationAftermath>(
                 .wake_only(record.agent.clone());
             run_aftermath(aftermath, &trigger).await;
         }
-        assignments.push(json!({"agent_id":record.agent.as_str(),"task_id":record.id.as_str(),"task_number":record.number.get(),
-            "assignee_agent_id":record.assignee_agent,"assignee_user_id":record.assignee_user,"report_message_id":record.report_message_id,"title":record.title.as_str(),"status":record.status.as_str(),"created":created,"delivery":match record.delivery {DelegationDelivery::Consumed=>"consumed",DelegationDelivery::Queued=>"queued",DelegationDelivery::Failed=>"failed"}}));
+        let inputs: Vec<_> = record.inputs.iter().map(|input| json!({
+            "task_id":input.task_id, "report_message_id":input.report_message_id, "released_at":input.released_at
+        })).collect();
+        assignments.push(json!({
+            "step_id":record.step_id,"independent_review":record.independent_review,"agent_id":record.agent.as_str(),"task_id":record.id.as_str(),"task_number":record.number.get(),
+            "assignee_agent_id":record.assignee_agent,"assignee_user_id":record.assignee_user,
+            "report_message_id":record.report_message_id,"title":record.title.as_str(),
+            "status":record.status.as_str(),"created":created,"inputs":inputs,
+            "dispatch_agent_id":record.dispatcher,"assigner_name":record.assigner,
+            "assigner_id":record.assigner_id,"requester_name":record.requester,"owner_name":record.owner_name,
+            "delivery":match record.delivery {
+                DelegationDelivery::Consumed=>"consumed",
+                DelegationDelivery::Queued=>"queued", DelegationDelivery::Failed=>"failed"
+            }
+        }));
     }
-    let mut body = json!({"assignments":assignments});
+    let mut body =
+        json!({"assignments":assignments,"supports_handoffs":true,"supports_steps":true});
     if let Some(lead) = records.lead {
         let mut state = json!({"status":lead.status.as_str()});
         if let Some(message_id) = lead.message_id {

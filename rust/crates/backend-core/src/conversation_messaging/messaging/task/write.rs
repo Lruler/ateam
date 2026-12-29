@@ -193,6 +193,9 @@ where
 /// (status/claim/unclaim/edit; create has its richer [`TaskCreatedWitness`]).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TaskCommittedEventMessage {
+    /// None uses normal participant delivery. A workflow event only wakes
+    /// the assignment messages actually queued by this commit (possibly none).
+    pub assignment_wakes: Option<Vec<(AgentId, CreatedEventMessageId)>>,
     pub id: CreatedEventMessageId,
     pub conversation_id: ConversationId,
     pub thread_root_id: Option<ThreadRootId>,
@@ -211,6 +214,7 @@ impl TaskCommittedEventMessage {
         created_at: i64,
     ) -> Self {
         Self {
+            assignment_wakes: None,
             id,
             conversation_id,
             thread_root_id,
@@ -244,7 +248,28 @@ pub struct TaskMutationWitness {
 /// under the write lock: the refusals are the same envelopes `updateStatusAgent`
 /// returns, and `Applied` means the fresh row authorized and transitioned.
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub enum HandoffRefusal {
+    Waiting,
+    ReportRequired,
+}
+impl HandoffRefusal {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Waiting => "task_waiting_for_inputs",
+            Self::ReportRequired => "task_report_required",
+        }
+    }
+    pub fn message(&self) -> &'static str {
+        match self {
+            Self::Waiting => "waiting for prerequisite task reports and completion",
+            Self::ReportRequired => "submit a current task report before completing this prerequisite",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AgentStatusWriteOutcome {
+    Handoff(HandoffRefusal),
     /// The fresh row authorized the actor and permitted the transition; the row was
     /// updated (`status` + `closed_at`) AND the `task_status` system message appended
     /// in the same transaction. The witness binds the change to its notice.
@@ -298,6 +323,7 @@ pub trait TaskStatusWrite {
 /// under the write lock.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum HumanStatusWriteOutcome {
+    Handoff(HandoffRefusal),
     /// Review was based on an older event or the task already left review.
     StaleReview,
     /// Participation + read-only passed and the status changed; the row was updated
@@ -425,6 +451,7 @@ pub trait TaskEditWrite {
 /// `in_progress`, else unchanged) for the caller's event/ack.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AgentClaimOutcome {
+    WaitingForInputs,
     /// The task was free and not terminal; assigned to the actor. The resulting
     /// status is `todo` → `in_progress`, else the current status unchanged. The
     /// `task_claim` system message was appended in the same transaction.
@@ -504,6 +531,7 @@ pub enum AssignOutcome {
     TaskClosed,
     /// The named assignee does not participate in the task's conversation.
     AssigneeNotConversationMember,
+    IndependentReviewConflict,
 }
 
 /// The outcome shared by two distinct unclaim commands. Agent self-release clears

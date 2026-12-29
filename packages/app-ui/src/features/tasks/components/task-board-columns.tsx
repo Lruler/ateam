@@ -2,7 +2,7 @@ import "./task-board-columns.css";
 import { TaskRowsSkeleton } from "./task-body-skeleton";
 import { taskChannelLabel, taskWorkspaceId } from "../model/task-place.js";
 import { TaskProgressOverview } from "./task-progress-overview";
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
   ArchiveIcon,
   CheckIcon,
@@ -26,7 +26,8 @@ import {
   type BoardColumns,
 } from "@/features/tasks/hooks/use-board";
 import { useColumnEndSentinel } from "@/features/tasks/hooks/use-column-window";
-import { playMagicMoment } from "@/features/tasks/message-delegation/magic-moment";
+import { taskStages, type TaskStage } from "@/navigation/project-studio";
+import { MagicMark, playMagicMoment } from "@/features/tasks/message-delegation/magic-moment";
 import type { ColumnWindow } from "@/features/tasks/model/column-window";
 import { useRelativeTime } from "@/features/messages/hooks/use-relative-time";
 import { ChannelIcon } from "@/components/channel-icon";
@@ -37,6 +38,7 @@ import {
   TaskStatusButton,
 } from "@/features/tasks/components/task-status-badge";
 import { t } from "@/lib/i18n";
+import { copy } from "@/features/workspaces/delivery-model";
 
 /** Shared status groups for the global board and a conversation's Tasks tab.
  * The parent owns the filter, pagination window and task mutations. */
@@ -76,12 +78,16 @@ function columnSpecs(view: TaskBoardView): ColumnSpec[] {
 export interface TaskBoardColumnsProps {
   view: TaskBoardView;
   onViewChange: (view: TaskBoardView) => void;
+  stage?: TaskStage;
+  onStageChange?: (stage: TaskStage) => void;
+  reminders?: React.ReactNode;
   /** The per-status paged reads (`useBoardColumns`). */
   columns: BoardColumns;
   /** The per-status authoritative totals (`useBoardCounts`). */
   counts: BoardAuthority<BoardCounts>;
   /** When provided, show the stored workspace next to each task's conversation. */
   workspaceNames?: ReadonlyMap<string, string>;
+  directNames?: ReadonlyMap<string, string>;
   /** The render bound this surface owns: the section and tab pass their live
    *  `columnWindow`. */
   window: ColumnWindow;
@@ -98,8 +104,12 @@ export interface TaskBoardColumnsProps {
 export function TaskBoardColumns({
   view,
   onViewChange,
+  stage = "all",
+  onStageChange,
+  reminders,
   columns,
   counts,
+  directNames,
   workspaceNames,
   window,
   isCollapsed,
@@ -187,7 +197,7 @@ export function TaskBoardColumns({
     previousRows.current = next;
   }, [columns, window, view]);
 
-  const allSpecs = columnSpecs(view);
+  const allSpecs = columnSpecs(view).filter((col) => stage === "all" || col.status === stage);
   const nonEmpty = allSpecs.filter(({ status }) => {
     const read = columns[status];
     return boardColumnTotal(counts, status) !== 0 || read.items.length > 0 || read.isError;
@@ -199,6 +209,23 @@ export function TaskBoardColumns({
             (column.status !== "done" && column.status !== "closed") || nonEmpty.includes(column),
         )
       : nonEmpty;
+  // Structural empty lanes take only a slim header until explicitly opened.
+  // Loaded/error rows and a focused stage always get their normal width.
+  const [openEmpty, expand] = useState<TaskStatus[]>([]);
+  const emptyLane = (status: TaskStatus) =>
+    view === "board" &&
+    stage === "all" &&
+    nonEmpty.length > 0 &&
+    !nonEmpty.some((col) => col.status === status);
+  const folded = (status: TaskStatus) =>
+    emptyLane(status) ? !openEmpty.includes(status) : isCollapsed(status);
+  function toggle(status: TaskStatus) {
+    if (!emptyLane(status)) return onToggleCollapse(status);
+    if (isCollapsed(status)) onToggleCollapse(status);
+    expand((list) =>
+      list.includes(status) ? list.filter((key) => key !== status) : [...list, status],
+    );
+  }
   function focusStatus(status: TaskStatus) {
     const board = boardRef.current;
     const section = board?.querySelector<HTMLElement>(
@@ -206,7 +233,7 @@ export function TaskBoardColumns({
     );
     const header = section?.querySelector<HTMLButtonElement>("[data-tasks-column-header]");
     if (!board || !section || !header) return;
-    if (isCollapsed(status)) onToggleCollapse(status);
+    if (folded(status)) toggle(status);
     header.focus({ preventScroll: true });
     const behavior = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ? "instant"
@@ -242,9 +269,10 @@ export function TaskBoardColumns({
       isLoading={columns[col.status].isLoading}
       isError={columns[col.status].isError}
       onRetry={columns[col.status].refetch}
-      collapsed={isCollapsed(col.status)}
+      collapsed={folded(col.status)}
+      directNames={directNames}
       workspaceNames={workspaceNames}
-      onToggleCollapse={() => onToggleCollapse(col.status)}
+      onToggleCollapse={stage === "all" ? () => toggle(col.status) : undefined}
       onReachEnd={() => onGrow(col.status)}
       onOpenTask={onOpenTask}
       selectedTaskId={selectedTaskId}
@@ -258,16 +286,22 @@ export function TaskBoardColumns({
       ref={boardRef}
       data-tasks-board
       data-task-view={view}
+      data-task-stage={onStageChange ? stage : undefined}
       data-scroll-root
       className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 scrollbar-hide"
     >
       <div className="task-workflow-list">
         <div className="task-view-bar">
-          <TaskProgressOverview
-            counts={counts}
-            onFocusStatus={focusStatus}
-            condensed={view === "board"}
-          />
+          {onStageChange && (
+            <TaskStageFilters stage={stage} counts={counts} onChange={onStageChange} />
+          )}
+          {stage === "all" && (
+            <TaskProgressOverview
+              counts={counts}
+              onFocusStatus={focusStatus}
+              condensed={!!onStageChange || view === "board"}
+            />
+          )}
           <div className="task-view-switch" role="group" aria-label={t("taskPage.view")}>
             {(["board", "list"] as const).map((option) => (
               <button
@@ -283,13 +317,27 @@ export function TaskBoardColumns({
             ))}
           </div>
         </div>
+        {reminders}
         {specs.length === 0 ? (
           <p className="task-workspace-empty" role="status">
-            {t("taskPage.noTasks")}
+            {stage === "in_review" ? t("taskPage.noReviews") : t("taskPage.noTasks")}
           </p>
         ) : (
           <div
             className="task-stage-list"
+            style={
+              view === "board" && specs.some((col) => folded(col.status))
+                ? {
+                    gridTemplateColumns: specs
+                      .map((col) =>
+                        folded(col.status)
+                          ? "minmax(4.8rem, 0.32fr)"
+                          : "minmax(min(12rem, 83cqw),1fr)",
+                      )
+                      .join(" "),
+                  }
+                : undefined
+            }
             ref={lanesRef}
             data-task-lanes={view === "board" || undefined}
           >
@@ -297,6 +345,46 @@ export function TaskBoardColumns({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+const stageLabels = {
+  all: "taskPage.allTasks",
+  in_review: "taskPage.forReview",
+  in_progress: "tasks.inProgress",
+  done: "tasks.done",
+} as const;
+
+function TaskStageFilters({
+  stage,
+  counts,
+  onChange,
+}: {
+  stage: TaskStage;
+  counts: BoardAuthority<BoardCounts>;
+  onChange: (stage: TaskStage) => void;
+}) {
+  return (
+    <div className="task-stage-filters" role="group" aria-label={t("taskPage.filterStage")}>
+      {taskStages.map((key) => (
+        <button
+          key={key}
+          type="button"
+          className="focus-outline"
+          data-task-stage-filter={key}
+          aria-pressed={stage === key}
+          onClick={() => onChange(key)}
+        >
+          {key === "all" && <MagicMark />}
+          {t(stageLabels[key])}
+          {key === "in_review" && (
+            <span className="task-review-total">
+              {boardCountLabel(boardColumnTotal(counts, key))}
+            </span>
+          )}
+        </button>
+      ))}
     </div>
   );
 }
@@ -315,6 +403,7 @@ function StatusGroup({
   isError,
   onRetry,
   collapsed,
+  directNames,
   workspaceNames,
   onToggleCollapse,
   onReachEnd,
@@ -342,7 +431,8 @@ function StatusGroup({
   onRetry: () => void;
   collapsed: boolean;
   workspaceNames?: ReadonlyMap<string, string>;
-  onToggleCollapse: () => void;
+  directNames?: ReadonlyMap<string, string>;
+  onToggleCollapse?: () => void;
   onReachEnd: () => void;
   onOpenTask: (taskId: string) => void;
   selectedTaskId?: string | null;
@@ -369,7 +459,7 @@ function StatusGroup({
       header.getBoundingClientRect().top > section.getBoundingClientRect().top
         ? header.getBoundingClientRect().top
         : null;
-    onToggleCollapse();
+    onToggleCollapse?.();
   };
   const StageIcon = stageIcons[status];
   const canGrow = !collapsed && !isError && hasMore;
@@ -399,6 +489,7 @@ function StatusGroup({
       <TaskRow
         task={task}
         selected={selectedTaskId === task.id}
+        directNames={directNames}
         workspaceNames={workspaceNames}
         onOpen={() => onOpenTask(task.id)}
         onStatusChange={
@@ -412,51 +503,54 @@ function StatusGroup({
     <section
       ref={sectionRef}
       data-tasks-column
+      onDragEnter={collapsed ? () => onToggleCollapse?.() : undefined}
       data-status={status}
       className="flex flex-none flex-col"
     >
-      <button
-        ref={headerRef}
-        type="button"
-        data-tasks-column-header
-        onClick={toggle}
-        aria-expanded={!collapsed}
-        aria-label={t(collapsed ? "tasks.expandColumn" : "tasks.collapseColumn", { title })}
-        className={cn(
-          "group/header relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-(--control-radius) px-3 text-left transition-colors hover:bg-bg-hover",
-          collapsed ? "bg-bg-base" : "bg-bg-elevated",
-        )}
-      >
-        <ChevronRightIcon
+      {onToggleCollapse && (
+        <button
+          ref={headerRef}
+          type="button"
+          data-tasks-column-header
+          onClick={toggle}
+          aria-expanded={!collapsed}
+          aria-label={t(collapsed ? "tasks.expandColumn" : "tasks.collapseColumn", { title })}
           className={cn(
-            "size-3.5 shrink-0 motion-safe:transition-transform motion-safe:duration-150",
-            collapsed ? "text-text-muted" : "rotate-90 text-text-primary",
-          )}
-          aria-hidden
-        />
-        <span className="task-stage-icon" aria-hidden>
-          <StageIcon size={16} />
-        </span>
-        <span
-          data-task-group-title
-          className={cn(
-            "text-(length:--text-meta) font-semibold",
-            // Collapsed terminal and empty groups recede; expanded headers read
-            // in primary ink so every open section stands out at a glance.
-            collapsed && (status === "done" || status === "closed")
-              ? "text-text-muted"
-              : "text-text-primary",
+            "group/header relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-(--control-radius) px-3 text-left transition-colors hover:bg-bg-hover",
+            collapsed ? "bg-bg-base" : "bg-bg-elevated",
           )}
         >
-          {title}
-        </span>
-        <span
-          data-task-group-count
-          className="text-(length:--text-meta) tabular-nums text-text-muted"
-        >
-          {boardCountLabel(total)}
-        </span>
-      </button>
+          <ChevronRightIcon
+            className={cn(
+              "size-3.5 shrink-0 motion-safe:transition-transform motion-safe:duration-150",
+              collapsed ? "text-text-muted" : "rotate-90 text-text-primary",
+            )}
+            aria-hidden
+          />
+          <span className="task-stage-icon" aria-hidden>
+            <StageIcon size={16} />
+          </span>
+          <span
+            data-task-group-title
+            className={cn(
+              "text-(length:--text-meta) font-semibold",
+              // Collapsed terminal and empty groups recede; expanded headers read
+              // in primary ink so every open section stands out at a glance.
+              collapsed && (status === "done" || status === "closed")
+                ? "text-text-muted"
+                : "text-text-primary",
+            )}
+          >
+            {title}
+          </span>
+          <span
+            data-task-group-count
+            className="text-(length:--text-meta) tabular-nums text-text-muted"
+          >
+            {boardCountLabel(total)}
+          </span>
+        </button>
+      )}
       {collapsed ? null : (
         <div ref={bodyRef} data-tasks-column-body data-scroll-root={view === "board" || undefined}>
           {isLoading ? (
@@ -504,6 +598,7 @@ function StatusGroup({
 function TaskRow({
   task,
   selected,
+  directNames,
   workspaceNames,
   onOpen,
   onStatusChange,
@@ -511,16 +606,19 @@ function TaskRow({
   task: TaskSummaryDto;
   selected: boolean;
   workspaceNames?: ReadonlyMap<string, string>;
+  directNames?: ReadonlyMap<string, string>;
   onOpen: () => void;
   onStatusChange?: (next: TaskStatus) => void;
 }): JSX.Element {
-  const { absolute, relative } = useRelativeTime(task.created_at);
+  const { absolute, relative } = useRelativeTime(task.submitted_at ?? task.created_at);
   const channelLabel = taskChannelLabel(task);
   const workspaceId = taskWorkspaceId(task);
   const projectLabel =
     workspaceNames &&
     (workspaceId === null
-      ? t("taskPage.privateTasks")
+      ? directNames?.get(task.place.conversation_id)
+        ? [directNames.get(task.place.conversation_id), t("taskPage.privateTasks")].join(" · ")
+        : t("taskPage.privateTasks")
       : (workspaceNames.get(workspaceId) ?? t("taskPage.unnamedWorkspace")));
   const sourceLabel = [projectLabel, channelLabel].filter(Boolean).join(" · ");
   const detailLabel = `${t("tasks.openTaskDetail")} #${task.task_number} · ${task.title}`;
@@ -602,7 +700,12 @@ function TaskRow({
           )}
         </span>
         <span data-task-row-time className="pointer-events-none relative" title={absolute}>
-          {relative}
+          {task.submitted_at != null
+            ? copy(
+                `第 ${task.review_round ?? 1} 轮 · ${relative}提验`,
+                `Round ${task.review_round ?? 1} · submitted ${relative}`,
+              )
+            : copy(`${relative}创建`, `Created ${relative}`)}
         </span>
         <span data-task-row-status className="relative z-(--z-raised) flex">
           {onStatusChange ? (

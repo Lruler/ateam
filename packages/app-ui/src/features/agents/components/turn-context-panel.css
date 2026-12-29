@@ -1,0 +1,182 @@
+.turn-context-dialog[data-dialog-content] {
+  top: min(8vh, 68px);
+  width: min(42rem, 96vw);
+  max-height: min(84vh, calc(var(--dialog-viewport-height, 100vh) - 64px));
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--text-primary);
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--turn-line);
+}
+.turn-context-head {
+  position: relative;
+  padding: 21px 24px 14px;
+  background:
+    radial-gradient(ellipse 45% 140% at 100% -30%, #f4a8cd38, transparent),
+    linear-gradient(120deg, var(--turn-mist), var(--bg-floating) 85%);
+  border-bottom: 1px solid var(--turn-line);
+}
+.turn-context-head .token-gem {
+  width: 38px;
+}
+.turn-context-head::after {
+  content: "";
+  position: absolute;
+  right: 74px;
+  top: 21px;
+  width: 68px;
+  height: 29px;
+  background: radial-gradient(ellipse at 50% 50%, var(--turn-gold) 1px, transparent 2px) 0 0/13px
+    14px;
+  mask-image: linear-gradient(90deg, transparent, black);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.turn-context-nav,
+.turn-context-scope,
+.turn-context-origin {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.turn-context-nav {
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.turn-context-nav select,
+.turn-context-nav button,
+.turn-context-origin button {
+  border-radius: 9px;
+  background: var(--bg-floating);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 30px;
+}
+.turn-context-nav select {
+  min-width: 0;
+  max-width: calc(100% - 72px);
+  padding: 0 8px;
+  border: 1px solid var(--turn-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.turn-context-nav button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.turn-context-nav .turn-context-earlier {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 0 6px;
+}
+.turn-context-nav button:enabled:hover,
+.turn-context-origin button:hover {
+  background: var(--turn-mist);
+  color: var(--turn-ink);
+}
+.turn-context-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 24px 22px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.turn-context-scroll strong,
+.turn-context-scroll b {
+  font-weight: 560;
+  color: var(--text-primary);
+}
+.turn-context-status {
+  padding: 32px 0;
+  text-align: center;
+}
+.turn-context-status button {
+  margin-left: 8px;
+  color: var(--turn-ink);
+}
+.turn-context-scope,
+.turn-context-origin {
+  font-size: 12px;
+}
+.turn-context-scope strong {
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: var(--turn-mist);
+  color: var(--turn-ink);
+}
+.turn-context-scope {
+  margin-top: 12px;
+}
+.turn-context-scope strong::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  clip-path: var(--turn-star);
+  background: var(--turn-in);
+  margin: 0 5px -1px 0;
+}
+.turn-context-scope time {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.turn-context-notice {
+  margin-top: 12px;
+  border-left: 2px solid var(--warning);
+  padding-left: 9px;
+  font-size: 12px;
+}
+.turn-context-inputs li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+.turn-context-origin {
+  margin-bottom: 4px;
+  gap: 4px 9px;
+}
+.turn-context-origin strong {
+  font-size: 13px;
+}
+.turn-context-origin button {
+  margin-left: auto;
+  height: 24px;
+  min-width: 24px;
+}
+.turn-context-matched {
+  color: var(--text-muted);
+}
+.turn-context-inputs p {
+  white-space: pre-wrap;
+  user-select: text;
+}
+.turn-context-inputs li > p {
+  color: var(--text-primary);
+}
+.turn-context-footnote {
+  color: var(--text-muted);
+  margin-top: 16px;
+  font-size: 12px;
+}
+@media (max-width: 520px) {
+  .turn-context-head::after {
+    display: none;
+  }
+  .turn-context-head,
+  .turn-context-scroll {
+    padding-inline: 16px;
+  }
+  .turn-context-nav {
+    margin-top: 10px;
+  }
+  .turn-context-dialog[data-dialog-content] {
+    top: 4vh;
+    max-height: 92vh;
+  }
+}

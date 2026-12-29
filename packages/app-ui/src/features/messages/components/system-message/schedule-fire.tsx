@@ -1,3 +1,4 @@
+import { WorkflowLink } from "./workflow";
 import { deliveryUrl } from "@/features/workspaces/delivery-model";
 import { useNav } from "@/router";
 import { AlarmIcon } from "@/icons";
@@ -50,6 +51,7 @@ export function ScheduleFireRow({ message }: RendererProps): JSX.Element {
         >
           {time}
         </time>
+        {meta?.workflow_steps && <WorkflowLink message={message} />}
         {meta?.commission && <CommissionLink {...meta.commission} />}
       </div>
       {meta && meta.missed_count > 0 ? (

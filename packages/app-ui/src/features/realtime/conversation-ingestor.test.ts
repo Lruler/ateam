@@ -1,4 +1,10 @@
 import * as apiModule from "@/lib/api";
+import {
+  mergeTurns,
+  summarizeTurns,
+  teamTurnKey,
+  type TeamFeed,
+} from "@/features/agents/model/token-usage";
 import { beginMessageWindowRead } from "@/features/channels/message-window-read";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -665,6 +671,45 @@ const agentActivityKey = (cid: string, aid: string) =>
   ["conversations", cid, "agent-activity", aid] as const;
 
 describe("ingestConversationFrame — agent activity feed gate (#1255 P1c #2)", () => {
+  it("merges completed turns only for the open team and lets backfill overlap live rows", () => {
+    const qc = new QueryClient();
+    const key = teamTurnKey("c1", ["a1", "a2"]);
+    const read = () => qc.getQueryData<TeamFeed>(key);
+    const send = (channel: string, agent: string, id: number) => {
+      const event = conversationActivityFrame(channel, agent, id);
+      if (event.type !== "event") throw new Error("expected activity");
+      ingestConversationFrame(qc, {
+        ...event,
+        payload: {
+          id,
+          agent_id: agent,
+          conversation_id: channel,
+          kind: "turn_end",
+          created_at: id,
+          payload: { usage: { source: "codex", input_tokens: 30, output_tokens: 5 } },
+        },
+      } as ServerFrame);
+    };
+    send("c1", "a1", 1);
+    expect(read()).toBeUndefined();
+    const unsub = mountReader(qc, key);
+    send("c2", "a1", 2);
+    send("c1", "a3", 3);
+    ingestConversationFrame(qc, conversationActivityFrame("c1", "a1", 4));
+    expect(read()).toBeUndefined();
+    send("c1", "a1", 5);
+    expect(read()?.ready).toBe(false);
+    const rows = read()!.turns;
+    qc.setQueryData<TeamFeed>(key, { ready: true, turns: mergeTurns(rows, rows) });
+    send("c1", "a1", 5);
+    send("c1", "a2", 6);
+    unsub();
+    send("c1", "a1", 7);
+    expect(read()?.ready).toBe(true);
+    expect(read()?.turns.map((t) => t.id)).toEqual([6, 5]);
+    expect(summarizeTurns(read()!.turns).total).toBe(70);
+  });
+
   it("appends conversation_activity to the agent feed when its reader is mounted", () => {
     const qc = new QueryClient();
     // Reader loaded the feed (has data) AND observes the key.

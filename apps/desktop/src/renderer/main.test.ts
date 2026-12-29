@@ -39,7 +39,7 @@ it.each([
     await import("./main");
     expect(h.mount).toHaveBeenCalledWith(
       {},
-      { home: "/chat", showServerAddress: remoteOnly, localOnly },
+      { home: remoteOnly ? "/chat" : "/chat/home", showServerAddress: remoteOnly, localOnly },
     );
   },
 );

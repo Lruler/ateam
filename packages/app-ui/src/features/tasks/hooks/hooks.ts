@@ -179,7 +179,7 @@ export function useUpdateTaskStatus() {
       return res;
     },
     onMutate: (vars) => beginOptimisticStatusWrite(qc, vars),
-    onError: (_err, _vars, write) => {
+    onError: (err, _vars, write) => {
       if (write) {
         revertOptimisticStatusWrite(qc, write);
         // Reconcile on the failure path too: the revert is refused wherever a
@@ -198,7 +198,16 @@ export function useUpdateTaskStatus() {
       // The card has just moved back on its own. Four of the five surfaces that
       // drive this mutation render no failure state, so without this the revert
       // reads as the app undoing the user's click for no reason.
-      toast.error(t("tasks.couldntUpdateStatus"));
+      const reason = err instanceof ApiError && err.status === 409 ? err.body : "";
+      toast.error(
+        t(
+          reason.includes("task_waiting_for_inputs")
+            ? "conversationShell.workWaitingError"
+            : reason.includes("task_report_required")
+              ? "conversationShell.workReportError"
+              : "tasks.couldntUpdateStatus",
+        ),
+      );
     },
     onSuccess: (_res, vars, write) => {
       if (vars.status === "done") playTaskFinish(vars.taskId);

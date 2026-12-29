@@ -29,7 +29,7 @@ export function useLeadCollaborationEvents(channelId: string, messageId: string)
           if (message?.id !== messageId && message?.thread_root_id !== messageId) return;
         } else if (frame.kind === "task_changed") {
           const task = frame.payload as TaskChangedEvent | null;
-          if (task?.source_message_id !== messageId) return;
+          if (task?.source_message_id !== messageId && task?.thread_root_id !== messageId) return;
         } else {
           return;
         }
@@ -46,7 +46,12 @@ export function useLeadCollaborationEvents(channelId: string, messageId: string)
   }, [channelId, client, messageId]);
 }
 
-export function useLeadCollaboration(channelId: string, messageId: string, enabled = true) {
+export function useLeadCollaboration(
+  channelId: string,
+  messageId: string,
+  enabled = true,
+  interval = 2500,
+) {
   return useQuery({
     queryKey: leadCollaborationKey(channelId, messageId),
     queryFn: async ({ signal }) =>
@@ -62,7 +67,7 @@ export function useLeadCollaboration(channelId: string, messageId: string, enabl
         data?.lead?.status === "awaiting_alignment" ||
         data?.assignments.some((row) => row.status !== "done" && row.status !== "closed")
       ) {
-        return 2500;
+        return interval;
       }
       return false;
     },

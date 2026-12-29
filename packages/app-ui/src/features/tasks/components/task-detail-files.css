@@ -166,3 +166,21 @@
   padding: 8px 9px;
   overflow-wrap: anywhere;
 }
+
+.task-detail-files [data-review-line] {
+  min-width: 26px;
+  padding-inline: 4px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.task-detail-files [data-review-line]:is(:hover, :focus-visible) {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+.task-detail-files tr:has([data-review-line][aria-current]) td {
+  background: var(--accent-soft);
+}
+.task-detail-files [data-review-line][aria-current] {
+  background: var(--accent);
+  color: white;
+}

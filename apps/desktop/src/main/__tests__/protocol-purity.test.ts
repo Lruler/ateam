@@ -166,7 +166,11 @@ describe("Desktop architecture boundaries (no renderer execution)", () => {
       expect(config.files).toContain(`!node_modules/${dep}`);
       expect(config.files).toContain(`!node_modules/${dep}/**`);
     }
-    expect(config.asarUnpack).toEqual(["**/node_modules/node-pty/prebuilds/**"]);
+    // Both profiles load the browser worker from a real path via worker_threads.
+    expect(config.asarUnpack).toEqual([
+      "**/node_modules/node-pty/prebuilds/**",
+      "out/main/chrome-cookie-worker.cjs",
+    ]);
     expect(config.files).toContainEqual({
       from: "package.remote-only.generated.json",
       to: "package.json",

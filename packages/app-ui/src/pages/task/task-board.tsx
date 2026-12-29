@@ -2,6 +2,9 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import type { DirectPairListItem } from "@ateam/shared";
 import "./task-workspace.css";
 
+import type { MessageJumpTarget } from "@/features/channels/use-message-jump-controller";
+import type { TaskStage } from "@/navigation/project-studio";
+import { TaskReminders } from "./task-reminders";
 import { copy } from "@/features/workspaces/delivery-model";
 import "@/features/workspaces/deliveries.css";
 import { FileIcon, PlusIcon, TaskIcon } from "@/icons";
@@ -15,6 +18,7 @@ import { useTaskFilterOptions } from "@/features/tasks/hooks/use-task-filter-opt
 import { useBoardColumns, useBoardCounts, useBoardFacets } from "@/features/tasks/hooks/use-board";
 import { useColumnWindow } from "@/features/tasks/hooks/use-column-window";
 import { DEFAULT_TASK_FILTERS, type TaskFilters } from "@/features/tasks/model/task-filters";
+import { creationTarget } from "@/features/tasks/model/task-destinations";
 import { taskPlaceIsWritable } from "@/features/tasks/model/task-place";
 import {
   TaskBoardColumns,
@@ -37,16 +41,22 @@ export interface TaskBoardProps {
   onFiltersChange: (filters: TaskFilters) => void;
   onOpenTask: (taskId: string) => void;
   selectedTaskId?: string | null;
-  onCommission?: (projectId: string, channel: string) => void;
-  onOpenInbox?: (projectId: string) => void;
+  creating?: boolean;
+  finishCreating?: () => void;
+  stage?: TaskStage;
+  onStageChange?: (stage: TaskStage) => void;
+  onJump?: (target: MessageJumpTarget) => boolean;
   onOpenDelivery?: (projectId: string) => void;
 }
 
 export const TaskBoard = memo(function TaskBoard({
   onOpenTask,
   selectedTaskId,
-  onOpenInbox,
-  onCommission,
+  creating,
+  finishCreating,
+  stage = "all",
+  onStageChange,
+  onJump,
   onOpenDelivery,
   filters,
   baselineFilters = {
@@ -66,7 +76,7 @@ export const TaskBoard = memo(function TaskBoard({
   // changes what the columns hold goes through `applyFilters` below, which resets
   // the window in the same commit.
   const { columnWindow, grow: growColumn, reset: resetColumnWindow } = useColumnWindow();
-  useEffect(resetColumnWindow, [filters.workspaceId, resetColumnWindow]);
+  useEffect(resetColumnWindow, [filters.workspaceId, stage, resetColumnWindow]);
   const applyFilters = useCallback(
     (next: TaskFilters) => {
       setFilters(
@@ -79,7 +89,7 @@ export const TaskBoard = memo(function TaskBoard({
     [filters.workspaceId, resetColumnWindow, setFilters],
   );
 
-  const { workspaceOptions, channelOptions } = useTaskFilterOptions();
+  const { workspaceOptions, channelOptions, creationChannels } = useTaskFilterOptions();
   const selectedWorkspace = workspaceOptions.find((item) => item.id === filters.workspaceId);
   const workspaceNames = useMemo(
     () => new Map(workspaceOptions.map((item) => [item.id, item.label])),
@@ -91,7 +101,12 @@ export const TaskBoard = memo(function TaskBoard({
   // render no body AND fetch none, so the gate has to reach the queries. The
   // column still receives the resolved bit + its toggle, so the store stays the
   // single source both surfaces share.
-  const { isCollapsed, toggle: toggleCollapse } = useKanbanColumnCollapse("workspace");
+  const { isCollapsed: savedCollapse, toggle: toggleCollapse } =
+    useKanbanColumnCollapse("workspace");
+
+  // A focused stage always opens, without changing saved lane preferences.
+  const isCollapsed: typeof savedCollapse = (status) =>
+    stage === "all" ? savedCollapse(status) : stage !== status;
 
   // The authority read faces (#task:1884): one paged query per column, the
   // per-status totals, and the filter menus' option sets. Every filter axis is
@@ -111,40 +126,35 @@ export const TaskBoard = memo(function TaskBoard({
     ? presentCounterpart(directPair.counterpart).label
     : channelOptions.find((o) => o.id === filters.channelId)?.label;
 
-  // A task must name a channel; seed the create picker from the current channel
-  // FILTER only when it resolves to a real member-channel option (a thread-scoped
-  // or ALL filter has no channel to pre-select — the actor picks one). On success
-  // the dialog closes and the list refreshes in place; the new task is NOT opened
-  // in a detail modal (shiki 2026-07-30). A scoped private board creates into
-  // the verified conversation; the global board continues to offer channels.
-  const conversationId = directPair?.conversation_id;
-  const createTarget = useMemo<CreateTaskTarget>(() => {
-    if (conversationId) return { kind: "locked", conversationId };
-    const scopedChannels = filters.workspaceId
-      ? channelOptions.filter((channel) => channel.workspaceId === filters.workspaceId)
-      : channelOptions;
-    const defaultChannelId = scopedChannels.some((channel) => channel.id === filters.channelId)
-      ? filters.channelId
-      : null;
-    return { kind: "pick", channelOptions: scopedChannels, defaultChannelId };
-  }, [channelOptions, conversationId, filters.channelId, filters.workspaceId]);
-  const submitCreate = useCreateTaskSubmit();
   const directPairs = useDirectPairs();
+  const directNames = useMemo(
+    () =>
+      new Map(
+        directPairs.map((pair) => [
+          pair.conversation_id,
+          presentCounterpart(pair.counterpart).label,
+        ]),
+      ),
+    [directPairs],
+  );
+  const createTarget: CreateTaskTarget = directPair
+    ? { kind: "locked", conversationId: directPair.conversation_id }
+    : creationTarget(filters, creationChannels, directPairs, copy("私聊", "Direct messages"));
+  const submitCreate = useCreateTaskSubmit();
   const knownPairs = directPair ? [directPair] : directPairs;
   const canCreate = directPair?.read_only !== true;
   const compact = useCompactLayout();
   const nativeBar = useNativeBarPlatform();
-  const compactOverview = compact && !directPair && !filters.workspaceId && !filters.channelId;
+  const overview = !directPair && !filters.workspaceId && !filters.channelId;
+  const compactOverview = compact && overview;
   const title = selectedChannelName
     ? t("taskPage.tasksIn", { channel: selectedChannelName })
     : selectedWorkspace
       ? t("taskPage.workspaceTasks", { project: selectedWorkspace.label })
-      : t("taskPage.tasks");
+      : t("taskPage.myTasks");
 
   return (
-    <PaneShell
-      className={compactOverview ? "task-workspace task-workspace-tab-root" : "task-workspace"}
-    >
+    <PaneShell className={overview ? "task-workspace task-workspace-tab-root" : "task-workspace"}>
       <FloatingPaneChrome>
         <PaneHeader
           icon={<TaskIcon className="size-5" aria-hidden />}
@@ -197,17 +207,12 @@ export const TaskBoard = memo(function TaskBoard({
           allChannelsLabel={t("taskPage.all")}
           people={people}
           trailing={
-            !directPair && onOpenInbox ? (
+            project && onOpenDelivery && !directPair ? (
               <div className="dl-actions">
-                <button onClick={() => onOpenInbox(filters.workspaceId ?? "")}>
-                  {t("teamWork.inbox")}
+                <button data-task-project-delivery onClick={() => onOpenDelivery(project.id)}>
+                  <FileIcon className="size-3.5" />
+                  {copy("项目变更", "Project changes")}
                 </button>
-                {project && onOpenDelivery && (
-                  <button data-task-project-delivery onClick={() => onOpenDelivery(project.id)}>
-                    <FileIcon className="size-3.5" />
-                    {copy("项目变更", "Project changes")}
-                  </button>
-                )}
               </div>
             ) : null
           }
@@ -216,8 +221,28 @@ export const TaskBoard = memo(function TaskBoard({
       <TaskBoardColumns
         view={preferredView ?? (compact ? "list" : "board")}
         onViewChange={setPreferredView}
+        stage={stage}
+        onStageChange={onStageChange}
+        reminders={
+          onJump &&
+          !directPair &&
+          (stage === "all" || stage === "in_review") &&
+          filters.assignee.kind === "any" &&
+          filters.creator.kind === "any" &&
+          (!filters.workspaceId || project) ? (
+            <TaskReminders
+              project={filters.workspaceId}
+              projects={workspaceOptions.filter((w) => w.owner_agent_id === null).map((w) => w.id)}
+              channel={filters.channelId}
+              stage={stage}
+              jump={onJump}
+              onOpenTask={onOpenTask}
+            />
+          ) : null
+        }
         columns={columns}
         counts={counts}
+        directNames={directNames}
         workspaceNames={!directPair && !filters.workspaceId ? workspaceNames : undefined}
         window={columnWindow}
         isCollapsed={isCollapsed}
@@ -231,10 +256,12 @@ export const TaskBoard = memo(function TaskBoard({
 
       {canCreate && (
         <CreateTaskDialog
-          open={createOpen}
-          onOpenChange={setCreateOpen}
+          open={createOpen || !!creating}
+          onOpenChange={(open) => {
+            setCreateOpen(open);
+            if (!open && creating) finishCreating?.();
+          }}
           target={createTarget}
-          onCommission={onCommission}
           onSubmit={submitCreate}
         />
       )}

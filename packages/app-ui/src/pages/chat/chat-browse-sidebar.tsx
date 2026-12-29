@@ -3,6 +3,9 @@ import { useEventCallback } from "@/hooks/use-event-callback";
 import { routes } from "@/router";
 import { scopedStudioUrl } from "@/navigation/project-studio";
 import { ChatSidebar } from "./sidebar/chat-sidebar";
+import { HomeIcon } from "@/icons";
+import { t } from "@/lib/i18n";
+import { useHomeEnabled } from "./home/session";
 import type { WorkspaceActions } from "./use-workspace-actions";
 import type { ChatShellModel } from "@/features/conversation-shell/conversation-shell-models";
 
@@ -88,11 +91,30 @@ export function ChatBrowseSidebar({
       }),
   );
 
+  const homeEnabled = useHomeEnabled();
   return (
     <ChatSidebar
       embedded={embedded}
       fill={fill}
-      navigationActions={navigationActions}
+      navigationActions={
+        homeEnabled ? (
+          <>
+            <button
+              type="button"
+              data-nav-destination="home"
+              className="studio-action focus-outline"
+              aria-current={route.section === "chat" && view === "home" ? "page" : undefined}
+              onClick={() => nav.go(routes.chatHome())}
+            >
+              <HomeIcon className="size-4" aria-hidden />
+              <span>{t("chat.home")}</span>
+            </button>
+            {navigationActions}
+          </>
+        ) : (
+          navigationActions
+        )
+      }
       reminderCount={reminderCount}
       onOpenReminders={onOpenReminders}
       workspacesLoading={workspacesLoading}

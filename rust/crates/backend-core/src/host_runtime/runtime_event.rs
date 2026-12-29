@@ -83,8 +83,46 @@ impl RuntimeObservedStatus {
 #[error("runtime observed status is outside the closed set")]
 pub struct UnknownRuntimeObservedStatus;
 
+/// Per native turn. Cached input and reasoning are subsets of the totals.
+/// Missing usage remains absent, including for historical or unsupported turns.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TurnTokenUsage {
+    pub source: TokenSource,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cached_input_tokens: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_write_tokens: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reasoning_tokens: Option<u64>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TokenSource {
+    Codex,
+    Claude,
+}
+
+impl TurnTokenUsage {
+    pub fn is_valid(&self) -> bool {
+        self.input_tokens.saturating_add(self.output_tokens) <= 9_007_199_254_740_991
+            && self.cached_input_tokens.unwrap_or(0).saturating_add(self.cache_write_tokens.unwrap_or(0)) <= self.input_tokens
+            && self.reasoning_tokens.unwrap_or(0) <= self.output_tokens
+            && self.model.as_ref().is_none_or(|name| {
+                !name.is_empty() && name.len() <= 128
+                    && name.bytes().all(|c| c.is_ascii_alphanumeric() || b"._: +-/@".contains(&c))
+            })
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RuntimeActivityPayload {
+    TurnUsage(TurnTokenUsage),
     None,
     Text {
         text: String,

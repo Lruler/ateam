@@ -415,6 +415,12 @@ async fn message_delegations_are_atomic_targeted_replayable_and_keep_the_origina
 }
 
 async fn claim_lead_delivery(pool: &sqlx::SqlitePool, database: &Path, at: i64) -> String {
+    consume_lead_turn(pool, database, at).await
+        .split_once("--planning-delivery-id '").unwrap().1
+        .split_once('\'').unwrap().0.to_owned()
+}
+
+async fn consume_lead_turn(pool: &sqlx::SqlitePool, database: &Path, at: i64) -> String {
     use ateam_backend_core::{
         conversation_messaging::{
             messaging::{MessageContent, ReferencePositions},
@@ -454,15 +460,12 @@ async fn claim_lead_delivery(pool: &sqlx::SqlitePool, database: &Path, at: i64) 
         owner.clone(), at, 500, &NoReferences).await.unwrap();
     let ClaimPendingInbox::Claimed(batch) = claimed else { panic!("expected planning delivery") };
     let [item] = batch.deliveries() else { panic!("planning needs its own turn") };
-    let token = item.presentation()
-        .split_once("--planning-delivery-id '").unwrap().1
-        .split_once('\'').unwrap().0.to_owned();
-
+    let text = item.presentation().to_owned();
     let at = RuntimeEventTime::from_unix_millis(at + 1);
     delivery.commit_consumed(CommitRuntimeConsumed::new(
         RuntimeEventAdmission::new(host, runtime), conversation, owner, vec![item.id()], at, at,
     )).await.unwrap();
-    token
+    text
 }
 
 #[tokio::test]
@@ -716,4 +719,509 @@ async fn lead_displays_alignment_then_dispatches_the_valid_plan_in_the_original_
     }
     stop.send(()).unwrap();
     server.await.unwrap().unwrap();
+}
+
+#[tokio::test]
+async fn work_tree_hands_two_pinned_reports_to_the_lead_in_one_real_turn() {
+    work_tree_handoff(false, false).await;
+}
+
+#[tokio::test]
+async fn work_tree_routes_pending_results_to_the_new_owner() {
+    work_tree_handoff(true, false).await;
+}
+
+#[tokio::test]
+async fn repeated_worker_keeps_distinct_steps_across_reassignment_and_replay() {
+    work_tree_handoff(true, true).await;
+}
+
+async fn work_tree_handoff(transfer: bool, repeat: bool) {
+    let initial_owner = if repeat {
+        "copy"
+    } else if transfer {
+        "merger"
+    } else {
+        "test-lead"
+    };
+    let fixture = fixture(true).await;
+    seed_human(&fixture.path).await;
+    seed_workspace_conversation(&fixture.path).await;
+    seed_runtime_agent(&fixture.path, "test-lead").await;
+    let pool = SqlitePoolOptions::new()
+        .connect(fixture.path.to_str().unwrap())
+        .await
+        .unwrap();
+    sqlx::query("UPDATE conversations SET status='idle' WHERE id=?")
+        .bind(CONVERSATION_ID)
+        .execute(&pool)
+        .await
+        .unwrap();
+    for id in ["test-lead", "copy", "qa"]
+        .into_iter()
+        .chain(transfer.then_some("merger"))
+    {
+        if id != "test-lead" {
+            sqlx::query("INSERT INTO agents(id,name,runtime,host_id,created_at,updated_at,created_by_user_id,materialization_status,session_scope)
+                VALUES(?,?,'qoder','h-registry-probe',1,1,'user-1','active','agent')")
+                .bind(id).bind(id).execute(&pool).await.unwrap();
+        }
+        sqlx::query("INSERT INTO workspace_members(workspace_id,agent_id,joined_at) VALUES(?,?,1)")
+            .bind(WORKSPACE_ID)
+            .bind(id)
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO conversation_agents(conversation_id,agent_id,joined_at) VALUES(?,?,1)",
+        )
+        .bind(CONVERSATION_ID)
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+        for capability in [
+            "read_messages",
+            "send_messages",
+            "read_tasks",
+            "write_tasks",
+        ] {
+            sqlx::query("INSERT INTO workspace_agent_capabilities(workspace_id,agent_id,capability) VALUES(?,?,?)")
+                .bind(WORKSPACE_ID).bind(id).bind(capability).execute(&pool).await.unwrap();
+        }
+    }
+    let app = prepare(&config(fixture.path.clone())).await.unwrap();
+    let lead = mint_runtime_bearer(&app, "test-lead").await;
+    let copy = mint_runtime_bearer(&app, "copy").await;
+    let qa = mint_runtime_bearer(&app, "qa").await;
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let (stop, stopped) = oneshot::channel();
+    let server = tokio::spawn(serve(listener, app, async move {
+        let _ = stopped.await;
+        Ok::<(), std::io::Error>(())
+    }));
+    let human = format!("Bearer {TOKEN}");
+    let (_, request) = call(
+        address,
+        "POST",
+        &format!("/api/channels/{CONVERSATION_ID}/lead-requests/test-lead"),
+        &human,
+        json!({"content":"Check copy and timing, then merge results."}),
+    )
+    .await;
+    let source = request["message"]["id"].as_str().unwrap();
+    let path = format!("/api/channels/{CONVERSATION_ID}/messages/{source}/delegations");
+    let state = || call(address, "GET", &path, &human, Value::Null);
+    let target = format!("#conv:{CONVERSATION_ID}/thread:{source}");
+    let planning = claim_lead_delivery(&pool, &fixture.path, 100).await;
+    let submit = |body| {
+        call(
+            address,
+            "POST",
+            "/internal/agents/test-lead/lead-submit",
+            &lead,
+            body,
+        )
+    };
+    let mut plan = json!({"target":target,"planning_delivery_id":planning,"freshness_bypass":true,
+    "assignments":[
+        {"agent_id":initial_owner,"title":"Merge results","depends_on":["copy","qa"]},
+        {"agent_id":"copy","title":"Check copy"},
+        {"agent_id":"qa","title":"Test payment boundaries"}
+    ]});
+    if repeat {
+        for (i, step) in ["merge", "copy", "qa"].into_iter().enumerate() {
+            plan["assignments"][i]["step_id"] = json!(step);
+        }
+        let mut bad = plan.clone();
+        bad["assignments"][0]["independent_review"] = json!(true);
+        assert_ne!(submit(bad).await.0, 200);
+    }
+    for edge in [
+        json!([if repeat { "merge" } else { initial_owner }]),
+        json!(["missing"]),
+        json!(["qa", "qa"]),
+    ] {
+        let mut bad = plan.clone();
+        bad["assignments"][1]["depends_on"] = edge;
+        assert_ne!(submit(bad).await.0, 200);
+        assert_eq!(state().await.1["assignments"], json!([]));
+    }
+    let (status, reply) = submit(plan.clone()).await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(
+        submit(plan.clone()).await.1["message_id"],
+        reply["message_id"]
+    );
+    // The planning receipt and its actual reply are linked once even on retry.
+    let (status, page) = call(
+        address,
+        "GET",
+        &format!(
+            "/api/conversations/{CONVERSATION_ID}/turns?reply={}",
+            reply["message_id"].as_str().unwrap()
+        ),
+        &human,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(status, 200, "{page}");
+    assert_eq!(page["turns"].as_array().unwrap().len(), 1, "{page}");
+    assert_eq!(page["turns"][0]["replies"], json!([reply["message_id"]]));
+    assert_eq!(page["turns"][0]["agent_id"], "test-lead");
+    let mut changed = plan.clone();
+    changed["assignments"][0]["depends_on"] = json!(["copy"]);
+    assert_eq!(submit(changed).await.0, 409);
+    let snapshot = state().await.1;
+    let rows = &snapshot["assignments"];
+    let summary = &rows[0];
+    assert_eq!(snapshot["supports_handoffs"], true);
+    if repeat {
+        assert_eq!(rows[0]["step_id"], "merge");
+        assert_eq!(rows[1]["step_id"], "copy");
+        assert_ne!(rows[0]["task_id"], rows[1]["task_id"]);
+        assert_eq!(rows[0]["agent_id"], rows[1]["agent_id"]);
+    }
+    assert_eq!(summary["delivery"], "queued");
+    assert!(summary["inputs"].as_array().unwrap().iter().all(|input| input["released_at"].is_null()));
+    assert_eq!(summary["assigner_id"], "test-lead");
+    assert_eq!(summary["inputs"].as_array().unwrap().len(), 2);
+    let summary_id = summary["task_id"].as_str().unwrap();
+    let inbox_count = || {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM conversation_inboxes i
+        JOIN message_task_delegations d ON i.message_id=d.event_message_id
+        WHERE d.task_id=? AND i.agent_id='test-lead' AND i.delivery_kind='turn'",
+        )
+        .bind(summary_id)
+        .fetch_one(&pool)
+    };
+    assert_eq!(inbox_count().await.unwrap(), 0);
+    if !transfer {
+        let (_, early) = call(
+            address,
+            "POST",
+            "/internal/agents/test-lead/tasks/claim",
+            &lead,
+            json!({"task_numbers":[summary["task_number"]],"workspace_id":WORKSPACE_ID}),
+        )
+        .await;
+        assert_eq!(
+            early["results"][0]["code"], "task_waiting_for_inputs",
+            "{early}"
+        );
+    }
+    for status in ["in_progress", "done"] {
+        let result = call(
+            address,
+            "POST",
+            &format!("/api/tasks/{summary_id}/status"),
+            &human,
+            json!({"status":status}),
+        )
+        .await;
+        assert_eq!(result.0, 409, "{result:?}");
+    }
+    let mut reports = Vec::new();
+    for (idx, id, key, content) in [
+        (1, "copy", &copy, "Use payment time"),
+        (2, "qa", &qa, "Three cases passed"),
+    ] {
+        let row = &rows[idx];
+        accept(
+            address,
+            id,
+            key,
+            row["task_number"].as_i64().unwrap(),
+            false,
+        )
+        .await;
+        let status_path = format!("/internal/agents/{id}/tasks/update-status");
+        let done = || {
+            call(
+                address,
+                "POST",
+                &status_path,
+                key,
+                json!({
+            "task_number":row["task_number"],"workspace_id":WORKSPACE_ID,"status":"done"}),
+            )
+        };
+        let (_, missing) = done().await;
+        assert_eq!(missing["code"], "task_report_required", "{missing}");
+        let report = || {
+            call(
+                address,
+                "POST",
+                if id == "copy" {
+                    "/internal/agents/copy/send-message"
+                } else {
+                    "/internal/agents/qa/send-message"
+                },
+                key,
+                json!({"target":target,"content":content,"task_report_id":row["task_id"],"freshness_bypass":true}),
+            )
+        };
+        let (s, output) = report().await;
+        assert_eq!(s, 200, "{output}");
+        reports.push(output["message_id"].clone());
+        assert_eq!(inbox_count().await.unwrap(), 0);
+        assert_eq!(done().await.0, 200);
+        assert_eq!(report().await.1["message_id"], output["message_id"]);
+        let next = state().await.1;
+        let merge = &next["assignments"][0];
+        assert_eq!(
+            merge["inputs"][idx - 1]["report_message_id"],
+            output["message_id"]
+        );
+        if idx == 1 {
+            assert_eq!(merge["delivery"], "queued");
+            assert!(merge["inputs"][0]["released_at"].is_null());
+            if transfer {
+                let (status, assigned) = call(
+                    address,
+                    "POST",
+                    &format!("/api/tasks/{summary_id}/assign"),
+                    &human,
+                    json!({"agent_id":"test-lead"}),
+                )
+                .await;
+                assert_eq!(status, 200, "{assigned}");
+                let subsequent = state().await.1;
+                let changed = &subsequent["assignments"][0];
+                assert_eq!(changed["assigner_id"], "user-1", "{changed}");
+                assert_eq!(changed["assignee_agent_id"], "test-lead");
+                assert_eq!(changed["delivery"], "queued");
+                assert!(changed["inputs"][0]["released_at"].is_null());
+                assert_eq!(inbox_count().await.unwrap(), 0);
+            }
+        } else {
+            assert_eq!(merge["delivery"], "queued");
+            assert!(merge["inputs"][0]["released_at"].is_number());
+        }
+    }
+    assert_eq!(inbox_count().await.unwrap(), 1);
+    if transfer {
+        let stale: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM conversation_inboxes i
+            JOIN message_task_delegations d ON i.message_id=d.event_message_id
+            WHERE d.task_id=? AND i.agent_id=? AND i.delivery_kind='turn'",
+        )
+        .bind(summary_id)
+        .bind(initial_owner)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(stale, 0);
+    }
+    // Acknowledge ordinary thread notifications separately; claim the actual
+    // assignment through the runtime lease and inspect its bounded inputs.
+    sqlx::query(
+        "UPDATE conversation_inboxes SET delivered_at=600 WHERE agent_id='test-lead'
+        AND message_id<>(SELECT event_message_id FROM message_task_delegations WHERE task_id=?)",
+    )
+    .bind(summary_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let text = consume_lead_turn(&pool, &fixture.path, 700).await;
+    assert_eq!(text.contains("reassigned to you"), transfer);
+    let event: i64 = sqlx::query_scalar(
+        "SELECT MAX(id) FROM conversation_events WHERE agent_id='test-lead' AND kind='message_received'",
+    ).fetch_one(&pool).await.unwrap();
+    let (s, context) = call(
+        address,
+        "GET",
+        &format!("/api/agents/test-lead/activity/{event}/context"),
+        &human,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(s, 200, "{context}");
+    let input = context["inputs"].as_array().unwrap().last().unwrap();
+    assert_eq!(input["historical"], false);
+    assert_eq!(input["kind"], "assignment");
+    assert_eq!(input["handoffs"][0]["excerpt"], "Use payment time");
+    assert_eq!(input["handoffs"][1]["excerpt"], "Three cases passed");
+    let (_, stream) = call(
+        address,
+        "GET",
+        "/api/agents/test-lead/activity",
+        &human,
+        Value::Null,
+    )
+    .await;
+    assert!(!stream.to_string().contains("_context_inboxes"));
+    for report in reports {
+        assert!(text.contains(report.as_str().unwrap()), "{text}");
+    }
+    assert!(
+        text.contains("Use payment time") && text.contains("Three cases passed"),
+        "{text}"
+    );
+    assert_eq!(state().await.1["assignments"][0]["delivery"], "consumed");
+    accept(
+        address,
+        "test-lead",
+        &lead,
+        summary["task_number"].as_i64().unwrap(),
+        false,
+    )
+    .await;
+    let (s, project) = call(
+        address,
+        "GET",
+        &format!("/api/projects/{WORKSPACE_ID}/deliveries?task_id={summary_id}"),
+        &human,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(s, 200, "{project}");
+    assert_eq!(project["items"][0]["source_message_id"], source);
+    assert_eq!(project["items"][0]["delegation_source_id"], source);
+    assert_eq!(project["items"][0]["tasks"].as_array().unwrap().len(), 3);
+    if repeat {
+        // The project form creates tasks immediately and never arms a timer.
+        let url = format!("/api/channels/{CONVERSATION_ID}/workflows");
+        let create = |body| call(address, "POST", &url, &human, body);
+        let draft = json!({"key":"group-task-key-001","content":"Verify totals","assignments":[
+            {"step_id":"calculate","title":"Calculate","agent_id":"copy"},
+            {"step_id":"verify","title":"Review","agent_id":"qa","depends_on":["calculate"],"independent_review":true},
+            {"step_id":"summarize","title":"Summarize","agent_id":"copy","depends_on":["verify"]}
+        ]});
+        let mut invalid = draft.clone();
+        invalid["assignments"][1]["agent_id"] = json!("unknown");
+        assert_ne!(create(invalid).await.0, 200);
+        let (code, created) = create(draft.clone()).await;
+        assert_eq!(code, 200, "{created}");
+        let replay = create(draft.clone()).await.1;
+        assert_eq!(
+            created["assignments"][0]["task_id"],
+            replay["assignments"][0]["task_id"]
+        );
+        assert_eq!(replay["assignments"][2]["created"], false);
+        let tid = created["assignments"][1]["task_id"].as_str().unwrap();
+        let conflict = call(
+            address,
+            "POST",
+            &format!("/api/tasks/{tid}/assign"),
+            &human,
+            json!({"agent_id":"copy"}),
+        )
+        .await;
+        assert_eq!(conflict.0, 409, "{conflict:?}");
+        let (roots, timers): (i64, i64) = sqlx::query_as(
+            "SELECT (SELECT count(*) FROM manual_workflows),(SELECT count(*) FROM delivery_rules)",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!((roots, timers), (1, 0));
+        let root: String = sqlx::query_scalar("SELECT message_id FROM manual_workflows")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        let list = call(
+            address,
+            "GET",
+            &format!("/api/channels/{CONVERSATION_ID}/messages/{root}/delegations"),
+            &human,
+            Value::Null,
+        )
+        .await;
+        assert_eq!(list.1["assignments"].as_array().unwrap().len(), 3);
+        let projection = call(
+            address,
+            "GET",
+            &format!("/api/projects/{WORKSPACE_ID}/deliveries?task_id={tid}"),
+            &human,
+            Value::Null,
+        )
+        .await;
+        assert_eq!(
+            projection.1["items"][0]["tasks"].as_array().unwrap().len(),
+            3,
+            "{projection:?}"
+        );
+        // The only turns in this thread must be the assignments, even if a
+        // worker has already joined the thread by submitting a report.
+        verify_workflow_delivery(address, &pool, &root, &created["assignments"], &copy, &qa).await;
+    }
+    stop.send(()).unwrap();
+    server.await.unwrap().unwrap();
+}
+
+async fn verify_workflow_delivery(
+    address: SocketAddr,
+    pool: &sqlx::SqlitePool,
+    root: &str,
+    rows: &Value,
+    copy: &str,
+    qa: &str,
+) {
+    let target = format!("#conv:{CONVERSATION_ID}/thread:{root}");
+    // Acknowledge the prior conversation, then only acknowledge actual
+    // assignments. Unsolicited notifications would block task report.
+    sqlx::query("UPDATE conversation_inboxes SET delivered_at=600
+                 WHERE delivered_at IS NULL AND message_id IN (
+                   SELECT id FROM messages WHERE conversation_id=? AND id<>? AND thread_root_id IS NOT ?)")
+        .bind(CONVERSATION_ID)
+        .bind(root)
+        .bind(root)
+        .execute(pool)
+        .await
+        .unwrap();
+    for (idx, (agent, key)) in [("copy", copy), ("qa", qa), ("copy", copy)]
+        .into_iter()
+        .enumerate()
+    {
+        let current = &rows[idx];
+        let id = current["task_id"].as_str().unwrap();
+        let number = current["task_number"].as_i64().unwrap();
+        let owners: Vec<(String, String)> = sqlx::query_as(
+            "SELECT i.agent_id, d.task_id FROM conversation_inboxes i
+             JOIN message_task_delegations d ON d.event_message_id=i.message_id
+             JOIN tasks t ON t.id=d.task_id
+             WHERE d.source_message_id=? AND i.delivery_kind='turn' ORDER BY t.task_number",
+        )
+        .bind(root)
+        .fetch_all(pool)
+        .await
+        .unwrap();
+        assert_eq!(owners.len(), idx + 1, "{owners:?}");
+        assert_eq!(owners[idx], (agent.to_owned(), id.to_owned()));
+        sqlx::query("UPDATE conversation_inboxes SET delivered_at=601 WHERE agent_id=?
+                     AND message_id=(SELECT event_message_id FROM message_task_delegations WHERE task_id=?)")
+            .bind(agent).bind(id).execute(pool).await.unwrap();
+        accept(address, agent, key, number, false).await;
+        let (status, report) = call(
+            address,
+            "POST",
+            &format!("/internal/agents/{agent}/send-message"),
+            key,
+            json!({"target":target,"content":format!("Result {idx}"),"task_report_id":id}),
+        )
+        .await;
+        assert_eq!(status, 200, "{report}");
+        let (status, done) = call(
+            address,
+            "POST",
+            &format!("/internal/agents/{agent}/tasks/update-status"),
+            key,
+            json!({"task_number":number,"workspace_id":WORKSPACE_ID,"status":"done"}),
+        )
+        .await;
+        assert_eq!(status, 200, "{done}");
+        let noise: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM conversation_inboxes i JOIN messages m ON m.id=i.message_id
+             WHERE m.thread_root_id=? AND (m.from_kind='agent'
+                 OR json_extract(m.metadata,'$.subtype') IN ('task_status','task_claim'))",
+        )
+        .bind(root)
+        .fetch_one(pool)
+        .await
+        .unwrap();
+        assert_eq!(noise, 0, "workflow changes must not wake other agents");
+    }
 }

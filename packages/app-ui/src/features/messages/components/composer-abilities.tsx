@@ -1,6 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useState, useRef, useEffect, type RefObject } from "react";
-import { runtimeCatalogEntry, type AgentDto } from "@ateam/shared";
+import { TEMPORARY_CHAT_LIMITS, runtimeCatalogEntry, type AgentDto } from "@ateam/shared";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { AVATAR_PX } from "@/components/avatar-scale";
 import { useAbilityCatalog } from "../hooks/use-ability-catalog";
@@ -116,12 +116,14 @@ export function AbilityChips({ agents, selected, disabled, change, resume, inval
 }
 
 type PickerProps = Controls & {
+  temporary?: boolean;
   triggerRef: RefObject<HTMLButtonElement>;
   workspaceId?: string;
   preferred?: string;
   avatars: ReadonlyMap<string, string | null>;
 };
 export function AbilityPicker({
+  temporary = false,
   triggerRef,
   workspaceId,
   preferred,
@@ -155,8 +157,10 @@ export function AbilityPicker({
     if (list.current) list.current.scrollTop = 0;
   }, [agent?.id, kind, query]);
   if (!agent) return null;
-  const history = recentAbilities(agent);
-  const names = active.items;
+  const history = temporary ? [] : recentAbilities(agent);
+  const names = temporary ? active.items.filter((item) => item.source !== "project") : active.items;
+  const tabs = ["all", "skill", "mcp"] as const;
+  const labelForPicker = t(temporary ? "chat.tempSkills" : "messages.abilityTrigger");
   const matches = open
     ? filterAbilities(names, kind, query, history, (item) => sourceLabel(item, agent))
     : [];
@@ -167,13 +171,15 @@ export function AbilityPicker({
       : null;
   const focus = () => field.current?.focus();
   const choose = (item: Ability) => change(toggleAbility(selected, agent, item));
-  const meta = active.legacy
-    ? t("messages.abilityLegacy")
-    : active.incomplete
-      ? t("messages.abilityPartial")
-      : kind === "mcp" || selected?.items.some((i) => i.kind === "mcp")
-        ? t("messages.abilityConfigured")
-        : t("messages.abilityScope");
+  const meta = temporary
+    ? t("chat.tempSkillHint")
+    : active.legacy
+      ? t("messages.abilityLegacy")
+      : active.incomplete
+        ? t("messages.abilityPartial")
+        : kind === "mcp" || selected?.items.some((i) => i.kind === "mcp")
+          ? t("messages.abilityConfigured")
+          : t("messages.abilityScope");
   function finish() {
     restore.current = true;
     setOpen(false);
@@ -199,12 +205,12 @@ export function AbilityPicker({
           className="ability-trigger focus-outline"
           data-composer-tool="abilities"
           disabled={disabled}
-          title={t("messages.abilityTrigger") + " · ⌘/"}
-          aria-label={t("messages.abilityTrigger")}
+          title={labelForPicker + " · ⌘/"}
+          aria-label={labelForPicker}
           aria-keyshortcuts="Meta+/ Control+/"
         >
           <LayersIcon className="ability-glyph" aria-hidden />
-          <span>{t("messages.abilities")}</span>
+          <span>{t(temporary ? "chat.tempSkills" : "messages.abilities")}</span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -214,7 +220,7 @@ export function AbilityPicker({
           sideOffset={12}
           collisionPadding={12}
           className="ability-menu"
-          aria-label={t("messages.abilityTrigger")}
+          aria-label={labelForPicker}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             focus();
@@ -257,7 +263,7 @@ export function AbilityPicker({
             ))}
           </div>
           <div className="ability-tabs">
-            {(["all", "skill", "mcp"] as const).map((k) => (
+            {tabs.map((k) => (
               <button
                 key={k}
                 type="button"
@@ -297,8 +303,8 @@ export function AbilityPicker({
               ref={field}
               type="search"
               value={query}
-              placeholder={t("messages.abilitySearch")}
-              aria-label={t("messages.abilitySearch")}
+              placeholder={t(temporary ? "chat.tempFindSkill" : "messages.abilitySearch")}
+              aria-label={t(temporary ? "chat.tempFindSkill" : "messages.abilitySearch")}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
@@ -363,6 +369,11 @@ export function AbilityPicker({
                     aria-pressed={checked}
                     data-kind={item.kind}
                     data-source={item.source}
+                    disabled={
+                      temporary &&
+                      !checked &&
+                      (selected?.items.length ?? 0) >= TEMPORARY_CHAT_LIMITS.skills
+                    }
                     title={item.name + " · " + source}
                     onClick={() => choose(item)}
                   >

@@ -29,49 +29,57 @@ export const statusName = (s: string) =>
     done: copy("已完成", "Done"),
     closed: copy("已关闭", "Closed"),
   })[s] ?? s;
-export function state(item: ProjectDelivery) {
+const botTones = {
+  queued: "muted",
+  working: "active",
+  decision: "review",
+  external: "active",
+  recovery: "attention",
+  review: "review",
+  accepted: "done",
+  stopped: "muted",
+} as const;
+
+export function deliveryState(item: ProjectDelivery) {
   if (item.kind === "bot" && !item.bot) {
     const decision = item.receipts.at(-1)?.kind;
     return decision === "accepted"
-      ? copy("已验收", "Accepted")
-      : decision === "stopped"
-        ? copy("已停止", "Stopped")
-        : copy("历史委托", "Archived");
+      ? { label: copy("已验收", "Accepted"), tone: "done" }
+      : {
+          label: decision === "stopped" ? copy("已停止", "Stopped") : copy("历史委托", "Archived"),
+          tone: "muted",
+        };
   }
-  if (item.bot)
-    return item.bot.phase === "working" && item.bot.stage === "verify"
-      ? copy("复核中", "Verifying")
-      : t(phaseLabels[item.bot.phase]);
-  if (item.tasks.some((a) => a.status === "in_review")) return statusName("in_review");
-  if (item.tasks.some((a) => a.status === "in_progress")) return statusName("in_progress");
-  if (item.tasks.some((a) => a.status === "todo")) return statusName("todo");
-  if (item.tasks.every((a) => a.status === "closed")) return statusName("closed");
+  if (item.bot) {
+    const { phase, stage } = item.bot;
+    if (phase === "working" && stage === "verify")
+      return { label: copy("复核中", "Verifying"), tone: "review" };
+    return { label: t(phaseLabels[phase]), tone: botTones[phase] };
+  }
+  if (item.tasks.some((a) => a.status === "in_review"))
+    return { label: statusName("in_review"), tone: "review" };
+  if (item.tasks.some((a) => a.status === "in_progress"))
+    return { label: statusName("in_progress"), tone: "active" };
+  if (item.tasks.some((a) => a.status === "todo"))
+    return { label: statusName("todo"), tone: "muted" };
+  if (item.tasks.every((a) => a.status === "closed"))
+    return { label: statusName("closed"), tone: "muted" };
   if (item.kind === "lead") {
-    if (item.lead?.accepted) return copy("已整体验收", "Accepted");
+    if (item.lead?.accepted) return { label: copy("已整体验收", "Accepted"), tone: "done" };
     return item.tasks.every((t) => t.status === "done")
-      ? copy("待整体验收", "Final review")
-      : copy("部分关闭", "Partly closed");
+      ? { label: copy("待整体验收", "Final review"), tone: "review" }
+      : { label: copy("部分关闭", "Partly closed"), tone: "muted" };
   }
-  return item.tasks.every((a) =>
+  const accepted = item.tasks.every((a) =>
     item.receipts.some((r) => r.kind === "accepted" && r.task_id === a.id),
-  )
-    ? copy("已验收", "Accepted")
-    : statusName("done");
+  );
+  return { label: accepted ? copy("已验收", "Accepted") : statusName("done"), tone: "done" };
 }
 export function deliveryUrl(project: string, query: Record<string, string> = {}) {
   return routes.project(project) + "?" + new URLSearchParams({ view: "deliveries", ...query });
 }
-export function commissionUrl(project: string, channel?: string) {
-  return (
-    routes.work() +
-    "?" +
-    new URLSearchParams({
-      project,
-      view: "rules",
-      compose: "once",
-      ...(channel && { commissionRoom: channel }),
-    })
-  );
+export function newTaskUrl(project: string) {
+  return routes.tasks() + "?" + new URLSearchParams({ project, create: "1" });
 }
 
 export const matchesCommit = (commit: Pick<GitCommit, "tasks">, ids: Set<string>) =>

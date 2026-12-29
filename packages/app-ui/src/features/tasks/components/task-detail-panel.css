@@ -237,3 +237,18 @@
     margin-block: 0;
   }
 }
+
+[data-client="desktop"][data-theme="studio-light"] .task-detail-summary {
+  border: 1px solid var(--studio-iris-line);
+  padding: 14px;
+  border-radius: 14px;
+  background:
+    var(--studio-orbit) right -46px top / auto 88px no-repeat,
+    var(--studio-summary);
+}
+[data-client="desktop"][data-theme="studio-light"] .task-detail-links {
+  border-bottom-color: var(--studio-iris-line);
+}
+[data-client="desktop"][data-theme="studio-light"] .task-detail-source > svg {
+  color: var(--studio-iris-ink);
+}

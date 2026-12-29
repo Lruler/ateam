@@ -251,6 +251,16 @@
   --studio-ink: #24252b;
   --studio-accent: #365ba8;
   --studio-gold: #ae752a;
+  /* Keep identity and summary surfaces in the same palette as turn usage. */
+  --studio-violet: #9272eb;
+  --studio-rose: #ef86b7;
+  --studio-orbit: url("./studio-orbit.svg");
+  --studio-iris-ink: #6644a3;
+  --studio-iris-line: color-mix(in srgb, var(--studio-violet) 20%, var(--border-subtle));
+  --studio-iris-wash: color-mix(in srgb, var(--studio-violet) 9%, var(--bg-base));
+  --studio-summary:
+    radial-gradient(ellipse 50% 100% at 100% 0, #ffcde549, transparent),
+    linear-gradient(108deg, #f4efff, var(--bg-base) 48%, #fcf5fc);
 }
 
 :root[data-client="desktop"]:is(:not([data-theme]), [data-theme="studio-light"]) {

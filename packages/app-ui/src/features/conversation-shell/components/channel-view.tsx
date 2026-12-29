@@ -1,3 +1,6 @@
+import { useQuery as useAttentionQuery } from "@tanstack/react-query";
+import { projectAttention, type WorkSource } from "@/features/workspaces/project-attention";
+import { ProjectWorkTree } from "@/features/workspaces/project-work-tree";
 import "./conversation-studio.css";
 import "./group-work.css";
 import { isCommittedMessage } from "@/features/channels/pending-message";
@@ -37,8 +40,9 @@ import {
 } from "@/features/attachments/attachment-preview";
 import { ConversationViewSkeleton } from "@/features/conversation-shell/components/conversation-view-skeleton";
 import { TaskRefContextProvider } from "@/features/tasks/components/task-ref-context";
-import { commissionUrl } from "@/features/workspaces/delivery-model";
 import { routes, useNav, useRouteState } from "@/router";
+import { CollaborationHint } from "@/features/tasks/message-delegation/lead-message-entry";
+import { readLeadAgentId } from "@/features/tasks/message-delegation/lead-proposal";
 import { useAgents } from "@/features/agents/hooks/hooks";
 import { useAgentAvatarObjectUrls } from "@/features/agents/hooks/avatar-hooks";
 import {
@@ -441,6 +445,7 @@ function ActiveChannelView({
       ? taskBoardContainer.workspaceId
       : null;
   const [dispatchSource, setDispatchSource] = useState<MessageDto | null>(null);
+  const [tree, setTree] = useState<WorkSource | null>(null);
   const [leadSource, setLeadSource] = useState<MessageDto | null>(null);
   const collaborationWorkspace = useCollaborationWorkspace();
   const live = usePageLive();
@@ -473,6 +478,7 @@ function ActiveChannelView({
   useEffect(() => {
     setDispatchSource(null);
     setLeadSource(null);
+    setTree(null);
   }, [conversation.id]);
   // Thread children carry a single thread_anchor system message — the
   // header surfaces it as "Thread — #parent" + jump-back. The row
@@ -628,6 +634,14 @@ function ActiveChannelView({
     : conversation.title;
   const nativeTitle = showThreadHeader ? (parentTitle ?? headerTitle) : headerTitle;
   const counterpart = paneMode.kind === "direct_message" ? paneMode.counterpart : null;
+  const scopeAgent =
+    !onCloseChild &&
+    !conversation.read_only &&
+    counterpart?.kind === "agent" &&
+    counterpart.status === "active"
+      ? agents.find((a) => a.id === counterpart.id)
+      : undefined;
+
   // A deleted counterpart is absent from the sidebar, so the existing title
   // provides access to tasks retained in that private conversation.
   const canOpenHistoricalTasks =
@@ -815,6 +829,29 @@ function ActiveChannelView({
         .reverse(),
     [visibleMessages, conversation.id],
   );
+  const attention = useAttentionQuery({
+    ...projectAttention(groupId ?? ""),
+    enabled: canViewCollaboration && live && chatSurfaceActive && !compact,
+  });
+
+  const recentLead = visibleMessages
+    .filter(isCommittedMessage)
+    .slice()
+    .reverse()
+    .find((m) => m.conversation_id === conversation.id && readLeadAgentId(m));
+  const activeTree = attention.isError
+    ? undefined
+    : attention.data?.sources.find((source) => source.channel_id === conversation.id);
+  const hint = activeTree
+    ? { id: activeTree.source, conversation_id: conversation.id }
+    : recentLead;
+  const viewTree = () => {
+    if (activeTree && activeTree.source !== recentLead?.id) {
+      setLeadSource(null);
+      setTree(activeTree);
+      collaborationWorkspace?.open(activeTree.source);
+    } else if (recentLead) openLeadCollaboration(recentLead);
+  };
   const groupAgents = agents.filter((a) => channelAgents.some((m) => m.agent_id === a.id));
   const leadCandidates =
     canDispatch &&
@@ -885,6 +922,7 @@ function ActiveChannelView({
       message.conversation_id !== conversation.id
     )
       return;
+    setTree(null);
     setLeadSource(message);
     collaborationWorkspace?.open(message.id);
   });
@@ -1012,6 +1050,18 @@ function ActiveChannelView({
                           compact && "glass-surface",
                         )}
                       >
+                        {hint && canOpenLeadCollaboration && !compact && (
+                          <CollaborationHint source={hint} open={viewTree} />
+                        )}
+                        {scopeAgent && (
+                          <span className="whitespace-nowrap text-xs text-text-secondary">
+                            {t(
+                              scopeAgent.session_scope === "agent"
+                                ? "chat.sharedContext"
+                                : "chat.localContext",
+                            )}
+                          </span>
+                        )}
                         {rosterTarget !== null ? (
                           <MemberStrip
                             channelId={rosterTarget}
@@ -1207,11 +1257,6 @@ function ActiveChannelView({
                       replyRef={replyRef}
                       leadAgents={leadCandidates}
                       personalHome={!!agentHome}
-                      onCommission={
-                        groupId && leadCandidates
-                          ? () => nav.go(commissionUrl(groupId, conversation.id))
-                          : undefined
-                      }
                       disabled={closed}
                       archived={isArchived}
                       // A pair whose counterpart principal is gone: writes can never
@@ -1249,6 +1294,22 @@ function ActiveChannelView({
             </div>
             {manualPanel}
             {leadPanel}
+            {tree &&
+              groupId &&
+              tree.channel_id === conversation.id &&
+              collaborationWorkspace?.slot &&
+              collaborationWorkspace.sourceId === tree.source &&
+              createPortal(
+                <ProjectWorkTree
+                  key={tree.source}
+                  project={groupId}
+                  item={tree}
+                  source={tree.source}
+                  openTask={openTaskFromChat}
+                  jump={(id) => openThreadFromChat(tree.source, id)}
+                />,
+                collaborationWorkspace.slot,
+              )}
           </LeadCollaborationContext.Provider>
         </MessageDelegationContext.Provider>
       </ConversationPaneCapabilitiesProvider>

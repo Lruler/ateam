@@ -264,7 +264,7 @@ mod tests {
                VALUES ('dispatch','c','src','system','Assigned','{"subtype":"task_create","task_id":"old"}',2,13);
            UPDATE conversations SET latest_message_seq=2 WHERE id='c';
            UPDATE tasks SET thread_root_id='src' WHERE id='old';
-           INSERT INTO message_task_delegations VALUES ('old','dispatch','src','a','Older',null);
+           INSERT INTO message_task_delegations(task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id) VALUES ('old','dispatch','src','a','Older',null);
         "#)).await.unwrap();
         let response = app
             .clone()

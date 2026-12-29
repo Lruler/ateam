@@ -31,6 +31,7 @@ import type { LocatorTarget } from "@/features/conversations/locator-target";
 export const routes = {
   home: () => "/",
   chat: () => "/chat",
+  chatHome: () => "/chat/home",
   /**
    * Advanced search, optionally SEEDED by the inline header find's hand-off
    * (#task:1335, extended #task:2114).
@@ -166,7 +167,7 @@ export const routePatterns = {
   me: "/me",
 } as const;
 
-export type ChatView = "channel" | "saved" | "search" | "archived";
+export type ChatView = "channel" | "home" | "saved" | "search" | "archived";
 
 /**
  * Resolved view of the current URL. Components read this instead of
@@ -395,13 +396,16 @@ export function parseRouteState(pathname: string, search: string): RouteState {
   else if (pathname.startsWith("/activity")) section = "activity";
   else if (pathname === "/me") section = "me";
 
-  const chatView: ChatView = pathname.startsWith("/chat/saved")
-    ? "saved"
-    : pathname.startsWith("/chat/search")
-      ? "search"
-      : pathname.startsWith("/chat/archived")
-        ? "archived"
-        : "channel";
+  const chatView: ChatView =
+    pathname === routes.chatHome()
+      ? "home"
+      : pathname.startsWith("/chat/saved")
+        ? "saved"
+        : pathname.startsWith("/chat/search")
+          ? "search"
+          : pathname.startsWith("/chat/archived")
+            ? "archived"
+            : "channel";
 
   return {
     ...((pathname === "/chat" || !!mWorkspace) && searchParams.get("entry") === "project"

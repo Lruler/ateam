@@ -19,7 +19,7 @@
     {
       "epoch": 71,
       "firstStep": 100,
-      "lastStep": 116,
+      "lastStep": 118,
       "released": false
     }
   ],
@@ -30,8 +30,8 @@
     "packages/shared/src/db/baseline-schema.ts": "7e5b7e9a0aca9b79fa433dca341d68ef4f761c5a545069c6005a4519851130e6",
     "packages/shared/src/db/migration-contracts/development-v103.ts": "00edef0a12ff36bdfb00aa2fbb4fd3cc4c4e2ece3bb7f6e55cff861c357aadaf",
     "packages/shared/src/db/migration-contracts/task-title-v96.ts": "98b0881301cb959962489178aefca16aa4228c786f03b0b849a654d58504d583",
-    "packages/shared/src/db/migrations.ts": "74318e6c554518826061f6546c5a55700f50caa4e8d934c869ce0970985f84b2",
-    "packages/shared/src/db/schema-epochs.ts": "15a52cb46c90243178f83a5e2c798b08572f68255b3da1af5ad9a34390934f88",
+    "packages/shared/src/db/migrations.ts": "13f76d749759385cbef339bf2d72e2fa84943d2ef82380b046363168db8dd612",
+    "packages/shared/src/db/schema-epochs.ts": "2f815b5241fa5c55b8145d84b5512ada494d5960df5bcd8eb9e4e0596447b35c",
     "packages/shared/src/display-name-charset.ts": "9d5b574480b3956f37d53bba816b7bff6d3e3edfc861e58c32b896a919f2f8ba",
     "packages/shared/src/unicode-case-fold.ts": "b5cb75d46582dc93b640434ad78fe8f0a741e5e1aa183adbb27368ce2aceb120",
     "packages/shared/src/unicode-name-charset.ts": "5df850a46af5686a6424a587e0c05f2f4bee2268f1b311d89726e63001e40df7",
@@ -547,6 +547,20 @@
       "version": 116,
       "name": "bot_commissions",
       "up": "\n      CREATE TABLE bot_plans (\n        rule_id TEXT PRIMARY KEY NOT NULL REFERENCES delivery_rules(id) ON DELETE CASCADE,\n        worker_host TEXT NOT NULL,\n        reviewer TEXT NOT NULL,\n        reviewer_host TEXT NOT NULL,\n        once_only INTEGER NOT NULL CHECK(once_only IN (0,1))\n      );\n      CREATE TABLE bot_runs (\n        id TEXT PRIMARY KEY NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n        rule_id TEXT NOT NULL REFERENCES bot_plans(rule_id) ON DELETE CASCADE,\n        schedule_id TEXT NOT NULL,\n        planned_at INTEGER NOT NULL,\n        revision INTEGER NOT NULL,\n        phase TEXT NOT NULL CHECK(phase IN ('queued','working','decision','external','recovery','review','accepted','stopped')),\n        stage TEXT NOT NULL CHECK(stage IN ('work','verify')),\n        worker TEXT NOT NULL,\n        worker_host TEXT NOT NULL,\n        pending TEXT UNIQUE, private_note TEXT, accepted_evidence TEXT,\n        updated_at INTEGER NOT NULL,\n        UNIQUE(schedule_id,planned_at)\n      );\n      CREATE INDEX bot_runs_rule ON bot_runs(rule_id,updated_at);\n      CREATE TABLE bot_attempts (\n        task_id TEXT PRIMARY KEY NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        run_id TEXT NOT NULL REFERENCES bot_runs(id) ON DELETE CASCADE,\n        version INTEGER NOT NULL,\n        agent_id TEXT NOT NULL,\n        stage TEXT NOT NULL,\n        schedule_id TEXT NOT NULL,\n        planned_at INTEGER NOT NULL,\n        created_at INTEGER NOT NULL,\n        UNIQUE(run_id,version),\n        UNIQUE(schedule_id,planned_at)\n      );\n      CREATE TABLE review_notices (\n        id TEXT PRIMARY KEY NOT NULL,\n        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n        task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,\n        event_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,\n        body TEXT NOT NULL,\n        created_at INTEGER NOT NULL,\n        UNIQUE(task_id,event_id)\n      );\n      CREATE INDEX review_notices_owner ON review_notices(user_id,agent_id);\n    ",
+      "foreignKeyEscape": false,
+      "precondition": false
+    },
+    {
+      "version": 117,
+      "name": "task_handoffs",
+      "up": "\n      CREATE TABLE task_handoffs (\n        task_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,\n        prerequisite_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,\n        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,\n        released_at INTEGER,\n        PRIMARY KEY (task_id, prerequisite_id),\n        CHECK (task_id <> prerequisite_id)\n      );\n      CREATE INDEX task_handoffs_by_prerequisite ON task_handoffs(prerequisite_id, task_id);\n      ALTER TABLE message_task_delegations ADD COLUMN dispatch_agent_id TEXT;\n    ",
+      "foreignKeyEscape": false,
+      "precondition": false
+    },
+    {
+      "version": 118,
+      "name": "workflow_steps_and_automation",
+      "up": "\n      CREATE TABLE saved_handoffs_118 AS SELECT * FROM task_handoffs;\n      DROP TABLE task_handoffs;\n      CREATE TABLE delegations_118 (\n        task_id TEXT PRIMARY KEY NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,\n        event_message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,\n        source_message_id TEXT NOT NULL,\n        initial_agent_id TEXT NOT NULL,\n        initial_title TEXT NOT NULL,\n        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,\n        dispatch_agent_id TEXT,\n        step_id TEXT,\n        independent_review INTEGER NOT NULL DEFAULT 0 CHECK(independent_review IN (0,1))\n      );\n      INSERT INTO delegations_118(task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id,dispatch_agent_id)\n        SELECT task_id,event_message_id,source_message_id,initial_agent_id,initial_title,report_message_id,dispatch_agent_id FROM message_task_delegations;\n      DROP TABLE message_task_delegations;\n      ALTER TABLE delegations_118 RENAME TO message_task_delegations;\n      CREATE UNIQUE INDEX delegation_source_step ON message_task_delegations(source_message_id,coalesce(step_id,initial_agent_id));\n      CREATE TABLE task_handoffs (\n        task_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,\n        prerequisite_id TEXT NOT NULL REFERENCES message_task_delegations(task_id) ON DELETE CASCADE,\n        report_message_id TEXT REFERENCES messages(id) ON DELETE SET NULL,\n        released_at INTEGER,\n        PRIMARY KEY (task_id, prerequisite_id),\n        CHECK (task_id <> prerequisite_id)\n      );\n      CREATE INDEX task_handoffs_by_prerequisite ON task_handoffs(prerequisite_id, task_id);\n      INSERT INTO task_handoffs SELECT * FROM saved_handoffs_118;\n      DROP TABLE saved_handoffs_118;\n      ALTER TABLE delivery_rules ADD COLUMN steps TEXT;\n      ALTER TABLE delivery_rules ADD COLUMN cron TEXT;\n      ALTER TABLE delivery_rules ADD COLUMN timezone TEXT;\n      CREATE TABLE manual_workflows (\n        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n        request_key TEXT NOT NULL,\n        message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,\n        fingerprint TEXT NOT NULL,\n        PRIMARY KEY(user_id,request_key)\n      );\n      CREATE TABLE automation_firings (\n        schedule_id TEXT NOT NULL REFERENCES schedules(id) ON DELETE CASCADE,\n        planned_at INTEGER NOT NULL,\n        message_id TEXT NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,\n        PRIMARY KEY(schedule_id,planned_at)\n      );\n    ",
       "foreignKeyEscape": false,
       "precondition": false
     }

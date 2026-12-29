@@ -83,6 +83,8 @@ import {
   PACKAGED_DEFAULT_SERVER_URL,
 } from "../build-flags.js";
 import type { LocalHostWsAttachment } from "@ateam/client";
+import { registerTemporaryActions } from "./temporary-actions.js";
+import { answerTemporaryChat } from "./temporary-chat.js";
 import { describeLocalHostWsAttachment } from "./local-host/local-host-ws-attachment.js";
 import {
   enableNodeSystemCa,
@@ -2380,6 +2382,51 @@ guardedIpc.handle("auth:logout", () => logoutUserSession());
 
 guardedIpc.handle("auth:passwordRecovery", (_event, input: PasswordRecoveryCall) =>
   passwordRecovery(input),
+);
+
+const beginTemporaryRequest = registerTemporaryActions(guardedIpc);
+// Resolve the model and ownership here, never from renderer-supplied configuration.
+// Temporary text stays outside the message, task, history and daemon pipelines.
+guardedIpc.handle(
+  "chat:temporary",
+  async (
+    { sender },
+    input: Parameters<NonNullable<import("@ateam/client").ClientPlatform["temporaryChat"]>>[0],
+  ) => {
+    const token = userSessionToken;
+    const viewer = userSessionUser?.id;
+    const current = clientSessionGeneration.capture();
+    const host = localHostClaim.status === "claimed" ? localHostClaim.hostId : null;
+    const valid = () =>
+      current() &&
+      !switchingServer &&
+      backend?.kind === "embedded" &&
+      userSessionToken === token &&
+      viewer === userSessionUser?.id &&
+      localHostClaim.status === "claimed" &&
+      host === localHostClaim.hostId;
+    if (!token || !viewer || !host || !valid()) return { error: "unavailable" };
+    const request = beginTemporaryRequest(sender, valid);
+    try {
+      return await answerTemporaryChat(input, {
+        execution: { dataRoot, signal: request.signal, update: request.update },
+        host,
+        viewer,
+        valid: request.valid,
+        read: async (path) => {
+          const response = await backendFetch(backendUrl(path), {
+            headers: { Authorization: `Bearer ${token}` },
+            redirect: "error",
+            signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
+          });
+          if (!response.ok) throw new Error();
+          return response.json();
+        },
+      });
+    } finally {
+      request.close();
+    }
+  },
 );
 
 guardedIpc.handle("backend:request", (_event, input: BackendProxyRequest) =>

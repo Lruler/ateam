@@ -40,6 +40,8 @@ export interface DesktopBridge {
   localPreview: LocalPreviewCapability;
   localWorkbench: LocalWorkbenchCapability;
   getDesktopBuildConfig(): Promise<DesktopBuildConfig>;
+  temporaryChat: NonNullable<import("@ateam/client").ClientPlatform["temporaryChat"]>;
+  temporaryActions: NonNullable<import("@ateam/client").ClientPlatform["temporaryActions"]>;
   getBackendInfo(): Promise<DesktopBackendInfo | null>;
   getAuthState(): Promise<ClientAuthState>;
   getServerInfo(): Promise<ServerInfo>;

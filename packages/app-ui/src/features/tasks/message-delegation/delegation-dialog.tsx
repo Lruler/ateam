@@ -1,6 +1,6 @@
 import { taskStatusLabel } from "@/features/tasks/components/task-status-badge";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   apiPaths,
   MessageDelegationResultSchema,
@@ -14,13 +14,19 @@ import { AVATAR_PX } from "@/components/avatar-scale";
 import { AgentAvatar } from "@/components/agent-avatar";
 import { api, ApiError } from "@/lib/api";
 import { localeTag, t } from "@/lib/i18n";
-import { canDispatch, draftLines, MAX_DELEGATES } from "./draft";
+import { leadTaskGroup } from "./lead-collaboration-state";
+import { StepEditor, asSteps, type Step } from "./step-editor";
+import { canDispatch, draftLines, MAX_DELEGATES, validDependencies } from "./draft";
 import { LeadProposalControl } from "./lead-proposal-control";
 import { LeadCollaborationPanel } from "./lead-collaboration-panel";
 import { readLeadAgentId } from "./lead-proposal";
-import { leadCollaborationKey } from "./use-lead-collaboration";
-import { MagicMoment } from "./magic-moment";
-import { CheckIcon, ChevronDownIcon, WarningIcon } from "@/icons";
+import { LeadCollaborationGraph } from "./lead-collaboration-graph";
+import {
+  leadCollaborationKey,
+  useLeadCollaboration,
+  useLeadCollaborationEvents,
+} from "./use-lead-collaboration";
+import { CheckIcon, ChevronDownIcon } from "@/icons";
 
 function sourceByline(message: MessageDto) {
   const author =
@@ -44,6 +50,7 @@ function assignmentState(a: MessageDelegationResult["assignments"][number]) {
       : (a.assignee_agent_id || a.assignee_user_id
           ? t("conversationShell.reassignedWork")
           : t("conversationShell.unassignedWork")) + " · ";
+  if (leadTaskGroup(a) === "waiting") return owner + t("conversationShell.workWaiting");
   const receipt = t(
     a.delivery === "failed"
       ? "conversationShell.dispatchUndelivered"
@@ -103,6 +110,7 @@ function ManualDelegationDialog({
   avatars,
   close,
   openTask,
+  openThread,
 }: DelegationDialogProps) {
   const qc = useQueryClient();
   const [source, setSource] = useState(initial.id);
@@ -117,19 +125,30 @@ function ManualDelegationDialog({
   );
   const current = offered.get(source);
   const key = leadCollaborationKey(channel, source);
-  const prior = useQuery({
-    queryKey: key,
-    queryFn: async ({ signal }) =>
-      MessageDelegationResultSchema.parse(
-        await api(apiPaths.messageDelegations(channel, source), { signal }),
-      ),
-    retry: false,
-  });
+  const prior = useLeadCollaboration(channel, source);
+  useLeadCollaborationEvents(channel, source);
+  const [showTree, setShowTree] = useState(false);
+  const [edges, setEdges] = useState<Record<string, Record<string, string[]>>>({});
+  const dependencies = prior.data?.supports_handoffs ? (edges[source] ?? {}) : {};
+  const setDependencies = (next: Record<string, string[]>) =>
+    setEdges((old) => ({ ...old, [source]: next }));
+  const flexible = !!prior.data?.supports_steps;
+  const [plans, setPlans] = useState<Record<string, Step[]>>({});
+  const steps = plans[source] ?? [];
+  const change = (rows: Step[]) => setPlans((old) => ({ ...old, [source]: rows }));
   const assigned = new Map(prior.data?.assignments.map((a) => [a.agent_id, a]));
   const eligible = new Set(
-    agents.filter((agent) => !assigned.has(agent.id)).map((agent) => agent.id),
+    agents.filter((agent) => flexible || !assigned.has(agent.id)).map((agent) => agent.id),
   );
-  const lines = draftLines(draft, eligible);
+  const raw = draftLines(draft, eligible);
+  const lines = flexible
+    ? steps.map((s) => ({ ...s, title: s.title.trim() }))
+    : raw.map((line) => {
+        const ids = dependencies[line.agent_id]?.filter((id) =>
+          raw.some((candidate) => candidate.agent_id === id),
+        );
+        return ids?.length ? { ...line, depends_on: ids } : line;
+      });
   const missing = lines.filter((line) => !line.title).length;
   const committable =
     !!current && prior.isSuccess && membersState === "ready" && canDispatch(lines, eligible);
@@ -150,6 +169,14 @@ function ManualDelegationDialog({
       void qc.invalidateQueries({ queryKey: ["workspaces", project, "team-activity"] });
     },
   });
+  const snapshot =
+    prior.data?.assignments.length &&
+    (!send.data ||
+      send.data.assignments.every((row) =>
+        prior.data?.assignments.some((a) => a.task_id === row.task_id),
+      ))
+      ? prior.data
+      : send.data;
   const issue = send.error instanceof ApiError ? send.error : null;
   const detail =
     issue?.status === 409 && issue.body.includes("assignee_cannot_claim")
@@ -174,40 +201,33 @@ function ManualDelegationDialog({
             )}
           </DialogTitle>
         </DialogHeader>
-        {send.data ? (
+        {snapshot && (showTree || send.data) ? (
           <>
-            <ul className="cw-confirm">
-              {send.data.assignments.map((a) => (
-                <li key={a.task_id}>
-                  <button
-                    type="button"
-                    className="cw-result relative focus-outline"
-                    onClick={() => {
+            <LeadCollaborationGraph
+              key={source}
+              snapshot={snapshot}
+              lead={agents.find((agent) => agent.id === readLeadAgentId(current ?? initial))}
+              members={new Map(agents.map((a) => [a.id, a]))}
+              avatars={avatars}
+              openTask={(id) => {
+                close();
+                openTask(id);
+              }}
+              openThread={
+                current && openThread
+                  ? (jump) => {
                       close();
-                      openTask(a.task_id);
-                    }}
-                  >
-                    {a.created && a.delivery !== "failed" && <MagicMoment kind="meteor" />}
-                    {a.delivery === "failed" ? (
-                      <WarningIcon aria-hidden className="cw-result-warning" />
-                    ) : (
-                      <CheckIcon aria-hidden />
-                    )}
-                    <span>
-                      <b dir="auto">{a.title}</b>
-                      <small>
-                        {agents.find((x) => x.id === a.agent_id)?.display_name ||
-                          agents.find((x) => x.id === a.agent_id)?.name ||
-                          a.agent_id}{" "}
-                        · {assignmentState(a)}
-                      </small>
-                    </span>
-                    <em>#{a.task_number} ↗</em>
-                  </button>
-                </li>
-              ))}
-            </ul>
+                      openThread(current, jump);
+                    }
+                  : undefined
+              }
+            />
             <footer>
+              {!send.data && (
+                <Button type="button" variant="outline" onClick={() => setShowTree(false)}>
+                  {t("conversationShell.dispatchFromMessage")}
+                </Button>
+              )}
               <Button variant="outline" onClick={close}>
                 {t("common.close")}
               </Button>
@@ -263,6 +283,8 @@ function ManualDelegationDialog({
                     agents={agents}
                     eligible={eligible}
                     apply={(rows) => {
+                      if (flexible) change(asSteps(rows));
+                      setDependencies({});
                       setDraft(Object.fromEntries(rows.map((r) => [r.agent_id, r.title])));
                       send.reset();
                     }}
@@ -280,8 +302,8 @@ function ManualDelegationDialog({
                   </button>
                 </p>
               )}
-              {Array.from(assigned.values())
-                .filter((r) => !agents.some((a) => a.id === r.agent_id))
+              {(prior.data?.assignments ?? [])
+                .filter((r) => flexible || !agents.some((a) => a.id === r.agent_id))
                 .map((r) => (
                   <div key={r.task_id} className="cw-recipient cw-existing">
                     <button
@@ -310,83 +332,138 @@ function ManualDelegationDialog({
               {membersState === "ready" && agents.length === 0 && (
                 <p>{t("conversationShell.noDelegates")}</p>
               )}
-              {agents.map((a) => {
-                const added = Object.hasOwn(draft, a.id);
-                const name = a.display_name || a.name;
-                const was = assigned.get(a.id);
-                if (was)
+              {flexible && agents.length > 0 ? (
+                <StepEditor steps={steps} agents={agents} onChange={change} />
+              ) : (
+                agents.map((a) => {
+                  const added = Object.hasOwn(draft, a.id);
+                  const name = a.display_name || a.name;
+                  const was = assigned.get(a.id);
+                  if (was)
+                    return (
+                      <div className="cw-recipient cw-existing" key={a.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            close();
+                            openTask(was.task_id);
+                          }}
+                        >
+                          <CheckIcon aria-hidden />
+                          <span dir="auto">
+                            <b>{name}</b> · #{was.task_number} {was.title}
+                          </span>
+                          <small>{assignmentState(was)}</small>
+                        </button>
+                      </div>
+                    );
                   return (
-                    <div className="cw-recipient cw-existing" key={a.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          close();
-                          openTask(was.task_id);
-                        }}
-                      >
-                        <CheckIcon aria-hidden />
-                        <span dir="auto">
-                          <b>{name}</b> · #{was.task_number} {was.title}
-                        </span>
-                        <small>{assignmentState(was)}</small>
-                      </button>
-                    </div>
-                  );
-                return (
-                  <div className="cw-recipient" key={a.id}>
-                    <label>
+                    <div className="cw-recipient" key={a.id}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={added}
+                          disabled={
+                            !prior.isSuccess ||
+                            membersState !== "ready" ||
+                            (!added && lines.length >= MAX_DELEGATES)
+                          }
+                          onChange={(e) => {
+                            const next = { ...draft };
+                            if (e.target.checked) next[a.id] = "";
+                            else {
+                              delete next[a.id];
+                              setDependencies(
+                                Object.fromEntries(
+                                  Object.entries(dependencies)
+                                    .filter(([id]) => id !== a.id)
+                                    .map(([id, ids]) => [id, ids.filter((v) => v !== a.id)]),
+                                ),
+                              );
+                            }
+                            setDraft(next);
+                            send.reset();
+                          }}
+                        />
+                        <AgentAvatar
+                          runtime={a.runtime}
+                          size={AVATAR_PX.lg}
+                          avatarObjectUrl={avatars.get(a.id)}
+                          alt=""
+                        />
+                        <b dir="auto">{name}</b>
+                        <small>{a.runtime}</small>
+                      </label>
                       <input
-                        type="checkbox"
-                        checked={added}
+                        type="text"
+                        value={draft[a.id] ?? ""}
                         disabled={
                           !prior.isSuccess ||
                           membersState !== "ready" ||
                           (!added && lines.length >= MAX_DELEGATES)
                         }
+                        required={added}
+                        maxLength={200}
+                        aria-label={t("conversationShell.taskFor", { name })}
+                        placeholder={t("tasks.taskTitle")}
                         onChange={(e) => {
-                          const next = { ...draft };
-                          if (e.target.checked) next[a.id] = "";
-                          else delete next[a.id];
-                          setDraft(next);
+                          setDraft({ ...draft, [a.id]: e.target.value });
                           send.reset();
                         }}
                       />
-                      <AgentAvatar
-                        runtime={a.runtime}
-                        size={AVATAR_PX.lg}
-                        avatarObjectUrl={avatars.get(a.id)}
-                        alt=""
-                      />
-                      <b dir="auto">{name}</b>
-                      <small>{a.runtime}</small>
-                    </label>
-                    <input
-                      type="text"
-                      value={draft[a.id] ?? ""}
-                      disabled={
-                        !prior.isSuccess ||
-                        membersState !== "ready" ||
-                        (!added && lines.length >= MAX_DELEGATES)
-                      }
-                      required={added}
-                      maxLength={200}
-                      aria-label={t("conversationShell.taskFor", { name })}
-                      placeholder={t("tasks.taskTitle")}
-                      onChange={(e) => {
-                        setDraft({ ...draft, [a.id]: e.target.value });
-                        send.reset();
-                      }}
-                    />
-                  </div>
-                );
-              })}
+                      {prior.data?.supports_handoffs && added && lines.length > 1 && (
+                        <details className="cw-prerequisites">
+                          <summary>
+                            {t("conversationShell.workSelect")} ·{" "}
+                            {lines.find((l) => l.agent_id === a.id)?.depends_on?.length ?? 0}
+                          </summary>
+                          {lines
+                            .filter((other) => other.agent_id !== a.id)
+                            .map((other) => {
+                              const member = agents.find((agent) => agent.id === other.agent_id);
+                              const ids = dependencies[a.id] ?? [];
+                              return (
+                                <label key={other.agent_id}>
+                                  <input
+                                    type="checkbox"
+                                    checked={ids.includes(other.agent_id)}
+                                    onChange={(e) => {
+                                      setDependencies({
+                                        ...dependencies,
+                                        [a.id]: e.target.checked
+                                          ? [...ids, other.agent_id]
+                                          : ids.filter((id) => id !== other.agent_id),
+                                      });
+                                      send.reset();
+                                    }}
+                                  />
+                                  {member?.display_name || member?.name} {other.title}
+                                </label>
+                              );
+                            })}
+                        </details>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </fieldset>
+            {!flexible && !validDependencies(lines) && (
+              <p className="cw-error" role="alert">
+                {t("conversationShell.workCycle")}
+              </p>
+            )}
             {send.isError && (
               <p className="cw-error" role="alert">
                 {t(`conversationShell.${detail}`)}
               </p>
             )}
             <footer>
+              {!!snapshot && (
+                <Button variant="outline" type="button" onClick={() => setShowTree(true)}>
+                  {t("conversationShell.leadGraphView")}
+                </Button>
+              )}
               {eligible.size > 0 && !send.isPending && missing > 0 && (
                 <small className="cw-guidance" role="status">
                   {t("conversationShell.missingTitles", { n: missing })}

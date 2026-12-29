@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { AgentAbilityCatalogSchema } from '@ateam/shared';
 import { AgentAbilityCatalogParamsSchema } from '../src/protocol.js';
-import { discoverAgentAbilities } from '../src/daemon/agent-abilities.js';
+import { discoverAgentAbilities, readTemporarySkills } from '../src/daemon/agent-abilities.js';
 
 let home: string;
 beforeEach(async () => {
@@ -162,4 +162,23 @@ it('skips disabled plugin services and ignores empty or unsafe server declaratio
   expect((await discover('claude')).items).toEqual([
     { kind: 'mcp', name: 'usable', source: 'runtime' },
   ]);
+});
+it('only opens enabled native skill entrypoints selected by name, ignoring project and configuration paths', async () => {
+  await put('.claude/skills/example/SKILL.md', 'guide');
+  await put('.agents/skills/shared/SKILL.md', 'shared');
+  const example = { kind: 'skill', source: 'runtime', name: 'example' } as const;
+  expect(
+    await readTemporarySkills(
+      'claude',
+      [example, { ...example, source: 'shared', name: 'shared' }],
+      { home, env: {} },
+    ),
+  ).toEqual(['guide', 'shared']);
+  for (const item of [
+    { ...example, name: '../settings.json' },
+    { ...example, source: 'project' as const },
+    { ...example, kind: 'mcp' as const },
+  ]) {
+    await expect(readTemporarySkills('claude', [item], { home, env: {} })).rejects.toThrow();
+  }
 });
